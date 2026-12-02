@@ -17,12 +17,20 @@ import net.minecraftforge.items.SlotItemHandler;
 public class ContainerReactor extends Container {
 
     public static final int PROP_HEAT = 0, PROP_RODS = 1, PROP_SCRAM = 2, PROP_OUTPUT = 3, PROP_VALID = 4, PROP_ALERT = 5;
+    public static final int PROP_FACE_COOLANT = 6, PROP_FACE_BORON = 7, PROP_FACE_STEAM = 8, PROP_BORON = 9;
     public static final int BTN_SCRAM = 0, BTN_RESET = 1, BTN_RODS_DOWN = 2, BTN_RODS_UP = 3;
+    public static final int BTN_FACE_COOLANT = 4, BTN_FACE_BORON = 5, BTN_FACE_STEAM = 6;
 
     private final ReactorTile tile;
     private final int slotsCount;
     // valeurs côté client, lues depuis les propriétés
     private int heat100, rods100, scram, output, valid, alert;
+    private int faceCoolant = -1, faceBoron = -1, faceSteam = -1, boronMb;
+
+    public int getFaceCoolant() { return faceCoolant; }
+    public int getFaceBoron() { return faceBoron; }
+    public int getFaceSteam() { return faceSteam; }
+    public int getBoronMb() { return boronMb; }
 
     public ContainerReactor(InventoryPlayer playerInv, ReactorTile tile) {
         this.tile = tile;
@@ -32,11 +40,11 @@ public class ContainerReactor extends Container {
         }
         for (int r = 0; r < 3; r++) {
             for (int c = 0; c < 9; c++) {
-                addSlotToContainer(new Slot(playerInv, c + r * 9 + 9, 8 + c * 18, 104 + r * 18));
+                addSlotToContainer(new Slot(playerInv, c + r * 9 + 9, 8 + c * 18, 138 + r * 18));
             }
         }
         for (int c = 0; c < 9; c++) {
-            addSlotToContainer(new Slot(playerInv, c, 8 + c * 18, 162));
+            addSlotToContainer(new Slot(playerInv, c, 8 + c * 18, 196));
         }
     }
 
@@ -58,6 +66,10 @@ public class ContainerReactor extends Container {
             IntSync.send(l, this, PROP_OUTPUT, tile.getLastOutput()); // MK3 : jusqu'à 10 M RF/t
             IntSync.send(l, this, PROP_VALID, tile.isValid() ? 1 : 0);
             IntSync.send(l, this, PROP_ALERT, tile.getThermal().alert().ordinal());
+            IntSync.send(l, this, PROP_FACE_COOLANT, tile.getFaceCoolant());
+            IntSync.send(l, this, PROP_FACE_BORON, tile.getFaceBoron());
+            IntSync.send(l, this, PROP_FACE_STEAM, tile.getFaceSteam());
+            IntSync.send(l, this, PROP_BORON, tile.getBoronMb());
         }
     }
 
@@ -70,6 +82,10 @@ public class ContainerReactor extends Container {
             case PROP_OUTPUT: output = IntSync.receive(output, rawId, value); break;
             case PROP_VALID: valid = IntSync.receive(valid, rawId, value); break;
             case PROP_ALERT: alert = IntSync.receive(alert, rawId, value); break;
+            case PROP_FACE_COOLANT: faceCoolant = IntSync.receive(faceCoolant, rawId, value); break;
+            case PROP_FACE_BORON: faceBoron = IntSync.receive(faceBoron, rawId, value); break;
+            case PROP_FACE_STEAM: faceSteam = IntSync.receive(faceSteam, rawId, value); break;
+            case PROP_BORON: boronMb = IntSync.receive(boronMb, rawId, value); break;
             default: break;
         }
     }
@@ -81,6 +97,9 @@ public class ContainerReactor extends Container {
             case BTN_RESET: tile.handleButton(BTN_RESET); return true;
             case BTN_RODS_DOWN: tile.handleButton(BTN_RODS_DOWN); return true;
             case BTN_RODS_UP: tile.handleButton(BTN_RODS_UP); return true;
+            case BTN_FACE_COOLANT: tile.handleButton(BTN_FACE_COOLANT); return true;
+            case BTN_FACE_BORON: tile.handleButton(BTN_FACE_BORON); return true;
+            case BTN_FACE_STEAM: tile.handleButton(BTN_FACE_STEAM); return true;
             default: return false;
         }
     }

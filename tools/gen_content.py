@@ -346,6 +346,17 @@ def gen_assets():
         "gui.newreactors.reset": "Reset",
         "gui.newreactors.rod_minus": "-10%",
         "gui.newreactors.rod_plus": "+10%",
+        "gui.newreactors.face.any": "All",
+        "gui.newreactors.face.down": "Bot",
+        "gui.newreactors.face.up": "Top",
+        "gui.newreactors.face.north": "N",
+        "gui.newreactors.face.south": "S",
+        "gui.newreactors.face.west": "W",
+        "gui.newreactors.face.east": "E",
+        "gui.newreactors.face_coolant": "Water: %s",
+        "gui.newreactors.face_boron": "Boron: %s",
+        "gui.newreactors.face_steam": "Steam: %s",
+        "gui.newreactors.boron": "Boron: %s mB",
         "msg.newreactors.geiger": "Radiation: %s mSv/h",
         "msg.newreactors.dosimeter": "Accumulated dose: %s mSv",
         "msg.newreactors.iodine": "Iodine protection active for 20 min",
@@ -385,6 +396,17 @@ def gen_assets():
         "gui.newreactors.reset": "Réarmer",
         "gui.newreactors.rod_minus": "-10%",
         "gui.newreactors.rod_plus": "+10%",
+        "gui.newreactors.face.any": "Tous",
+        "gui.newreactors.face.down": "Bas",
+        "gui.newreactors.face.up": "Haut",
+        "gui.newreactors.face.north": "N",
+        "gui.newreactors.face.south": "S",
+        "gui.newreactors.face.west": "O",
+        "gui.newreactors.face.east": "E",
+        "gui.newreactors.face_coolant": "Eau : %s",
+        "gui.newreactors.face_boron": "Bore : %s",
+        "gui.newreactors.face_steam": "Vap : %s",
+        "gui.newreactors.boron": "Bore : %s mB",
         "msg.newreactors.geiger": "Rayonnement : %s mSv/h",
         "msg.newreactors.dosimeter": "Dose cumulée : %s mSv",
         "msg.newreactors.iodine": "Protection à l'iode active pendant 20 min",
@@ -562,7 +584,7 @@ def gen_gui_texture():
     # ---- Réacteur : fond 176×186 ----------------------------------------------
     r = Image.new("RGBA", (256, 256), (0, 0, 0, 0))
     rd = ImageDraw.Draw(r)
-    panel(rd, 176, 186)
+    panel(rd, 176, 220)
     title_band(rd, 176)
     inset(rd, 6, 17, 169, 44, (30, 34, 40))                     # baie combustible
     hazard(rd, 8, 19, 167, 20)
@@ -571,7 +593,7 @@ def gen_gui_texture():
     inset(rd, 6, 70, 169, 94, (14, 24, 18))                     # écran de télémétrie
     for y in range(72, 93, 2): rd.line([8, y, 167, y], fill=(18, 30, 22))   # scanlines
     inset(rd, 7, 95, 168, 99, (18, 20, 24))                     # jauge de chaleur (remplissage x8..167, y96..98)
-    player_inv(rd, 104)
+    player_inv(rd, 138)
     sprites(r)
     r.save(os.path.join(RES, "textures/gui/reactor_controller.png"))
 

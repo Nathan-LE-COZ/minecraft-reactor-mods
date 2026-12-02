@@ -14,23 +14,52 @@ public class GuiReactor extends GuiContainer {
 
     private static final ResourceLocation TEX = new ResourceLocation(NewReactors.MODID, "textures/gui/reactor_controller.png");
     private final ContainerReactor container;
+    private GuiButton btnCoolant, btnBoron, btnSteam;
 
     public GuiReactor(ContainerReactor container) {
         super(container);
         this.container = container;
         this.xSize = 176;
-        this.ySize = 186; // zone de contrôle entre combustible et inventaire
+        this.ySize = 220; // zone de contrôle + ligne faces ; inventaire à y 138
     }
 
     @Override
     public void initGui() {
         super.initGui();
         int x = guiLeft, y = guiTop;
-        // une rangée de 4 boutons sous les slots combustible (y 48..68), textes en dessous (y 72..90)
+        // rangée 1 (y 48..68) : SCRAM / RESET / barres
         buttonList.add(new GuiButton(ContainerReactor.BTN_SCRAM, x + 8, y + 48, 40, 20, I18n.format("gui.newreactors.scram")));
         buttonList.add(new GuiButton(ContainerReactor.BTN_RESET, x + 50, y + 48, 44, 20, I18n.format("gui.newreactors.reset")));
         buttonList.add(new GuiButton(ContainerReactor.BTN_RODS_DOWN, x + 96, y + 48, 36, 20, I18n.format("gui.newreactors.rod_minus")));
         buttonList.add(new GuiButton(ContainerReactor.BTN_RODS_UP, x + 134, y + 48, 34, 20, I18n.format("gui.newreactors.rod_plus")));
+        // rangée 3 (y 116..134) : face eau / bore / vapeur, texte bore à y 104
+        btnCoolant = new GuiButton(ContainerReactor.BTN_FACE_COOLANT, x + 7, y + 116, 53, 18, "");
+        btnBoron = new GuiButton(ContainerReactor.BTN_FACE_BORON, x + 60, y + 116, 53, 18, "");
+        btnSteam = new GuiButton(ContainerReactor.BTN_FACE_STEAM, x + 113, y + 116, 53, 18, "");
+        buttonList.add(btnCoolant);
+        buttonList.add(btnBoron);
+        buttonList.add(btnSteam);
+    }
+
+    @Override
+    public void updateScreen() {
+        super.updateScreen();
+        btnCoolant.displayString = I18n.format("gui.newreactors.face_coolant", faceName(container.getFaceCoolant()));
+        btnBoron.displayString = I18n.format("gui.newreactors.face_boron", faceName(container.getFaceBoron()));
+        btnSteam.displayString = I18n.format("gui.newreactors.face_steam", faceName(container.getFaceSteam()));
+    }
+
+    /** -1 = toutes, sinon EnumFacing ordinal (0 bas, 1 haut, 2 N, 3 S, 4 O, 5 E). */
+    private static String faceName(int face) {
+        switch (face) {
+            case 0: return I18n.format("gui.newreactors.face.down");
+            case 1: return I18n.format("gui.newreactors.face.up");
+            case 2: return I18n.format("gui.newreactors.face.north");
+            case 3: return I18n.format("gui.newreactors.face.south");
+            case 4: return I18n.format("gui.newreactors.face.west");
+            case 5: return I18n.format("gui.newreactors.face.east");
+            default: return I18n.format("gui.newreactors.face.any");
+        }
     }
 
     @Override
@@ -61,6 +90,7 @@ public class GuiReactor extends GuiContainer {
         fontRendererObj.drawString(I18n.format("gui.newreactors.output", container.getOutput()), 90, 74, 0xFFFFFF);
         String status = I18n.format(container.isValid() ? "gui.newreactors.status.valid" : "gui.newreactors.status.invalid");
         fontRendererObj.drawString(status, 90, 85, container.isValid() ? 0x55FF55 : 0xFF5555);
+        fontRendererObj.drawString(I18n.format("gui.newreactors.boron", container.getBoronMb()), 8, 104, 0x55FFFF);
     }
 
     private static int heatColor(ReactorThermal.Alert alert) {

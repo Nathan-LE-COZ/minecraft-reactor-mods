@@ -289,6 +289,7 @@ public class ReactorTile extends TileEntity implements ITickable {
         FluidStack s = steam.getFluid();
         if (s == null || s.amount <= 0) return;
         for (EnumFacing f : EnumFacing.values()) {
+            if (!faceOk(faceSteam, f)) continue;
             TileEntity te = w.getTileEntity(getPos().offset(f));
             if (te == null || te instanceof ReactorTile) continue;
             if (!te.hasCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, f.getOpposite())) continue;
@@ -309,11 +310,42 @@ public class ReactorTile extends TileEntity implements ITickable {
             case 1: thermal.resetScram(); break;
             case 2: if (!thermal.isScrammed()) thermal.setRodInsertion(thermal.getRodInsertion() - 0.1); break;
             case 3: if (!thermal.isScrammed()) thermal.setRodInsertion(thermal.getRodInsertion() + 0.1); break;
+            case 4: case 5: case 6: cycleFace(id - 4); return;
             default: break;
         }
         markDirty();
     }
     public ReactorThermal getThermal() { return thermal; }
+
+    // ---- Config de faces : -1 = toutes, sinon EnumFacing.ordinal() ----------
+    private int faceCoolant = -1;
+    private int faceBoron = EnumFacing.UP.ordinal();
+    private int faceSteam = -1;
+
+    public int getFaceCoolant() { return faceCoolant; }
+    public int getFaceBoron() { return faceBoron; }
+    public int getFaceSteam() { return faceSteam; }
+    public int getBoronMb() { return boron.getFluidAmount(); }
+
+    /** 0 eau, 1 bore, 2 vapeur. Cycle : toutes → bas → haut → N → S → O → E → toutes. */
+    public void cycleFace(int which) {
+        switch (which) {
+            case 0: faceCoolant = nextFace(faceCoolant); break;
+            case 1: faceBoron = nextFace(faceBoron); break;
+            case 2: faceSteam = nextFace(faceSteam); break;
+            default: return;
+        }
+        markDirty();
+    }
+
+    private static int nextFace(int f) { return (f + 2) % 7 - 1; }
+
+    private static boolean faceOk(int cfg, EnumFacing f) {
+        return cfg < 0 || f == null || f.ordinal() == cfg;
+    }
+
+    private boolean acceptsCoolant(EnumFacing side) { return faceOk(faceCoolant, side); }
+    private boolean acceptsBoron(EnumFacing side) { return tier() == ReactorTier.MK3 && faceOk(faceBoron, side); }
     public int getInteriorVolume() { return interiorVolume; }
 
     // ---- Capabilities -----------------------------------------------------
@@ -330,58 +362,49 @@ public class ReactorTile extends TileEntity implements ITickable {
     public <T> T getCapability(Capability<T> capability, EnumFacing facing) {
         if (capability == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY) return (T) fuel;
         if (capability == CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY) {
-            return facing == EnumFacing.UP ? (T) boronHandler : (T) coolantHandler;
+            if (facing == null) return (T) anySideHandler;
+            return (T) sideHandlers[facing.ordinal()];
         }
         return super.getCapability(capability, facing);
     }
 
-    /** Entrée d'eau déminéralisée uniquement. */
-    private final IFluidHandler coolantHandler = new IFluidHandler() {
+    /**
+     * Entrée par face : eau déminéralisée (faceCoolant) et acide borique MK3 (faceBoron).
+     * Pas d'extraction. Accepte seulement les tanks autorisés sur la face.
+     */
+    private final class SideFluidHandler implements IFluidHandler {
+        private final EnumFacing side; // null = pas de restriction
+
+        SideFluidHandler(EnumFacing side) { this.side = side; }
+
         @Override
         public IFluidTankProperties[] getTankProperties() {
-            return coolant.getTankProperties();
+            java.util.List<IFluidTankProperties> list = new java.util.ArrayList<>();
+            if (acceptsCoolant(side)) list.addAll(java.util.Arrays.asList(coolant.getTankProperties()));
+            if (acceptsBoron(side)) list.addAll(java.util.Arrays.asList(boron.getTankProperties()));
+            return list.toArray(new IFluidTankProperties[0]);
         }
 
         @Override
         public int fill(FluidStack resource, boolean doFill) {
-            if (resource == null || resource.getFluid() != ModFluids.DEMINERALIZED_WATER) return 0;
-            return coolant.fill(resource, doFill);
+            if (resource == null) return 0;
+            if (resource.getFluid() == ModFluids.DEMINERALIZED_WATER && acceptsCoolant(side)) return coolant.fill(resource, doFill);
+            if (resource.getFluid() == ModFluids.BORIC_ACID && acceptsBoron(side)) return boron.fill(resource, doFill);
+            return 0;
         }
 
         @Override
-        public FluidStack drain(FluidStack resource, boolean doDrain) {
-            return null; // pas d'extraction
-        }
+        public FluidStack drain(FluidStack resource, boolean doDrain) { return null; }
 
         @Override
-        public FluidStack drain(int maxDrain, boolean doDrain) {
-            return null;
-        }
-    };
+        public FluidStack drain(int maxDrain, boolean doDrain) { return null; }
+    }
 
-    /** Injection d'acide borique par le haut (MK3 seulement). Pas d'extraction. */
-    private final IFluidHandler boronHandler = new IFluidHandler() {
-        @Override
-        public IFluidTankProperties[] getTankProperties() {
-            return boron.getTankProperties();
-        }
-
-        @Override
-        public int fill(FluidStack resource, boolean doFill) {
-            if (resource == null || resource.getFluid() != ModFluids.BORIC_ACID) return 0;
-            if (tier() != ReactorTier.MK3) return 0;
-            return boron.fill(resource, doFill);
-        }
-
-        @Override
-        public FluidStack drain(FluidStack resource, boolean doDrain) {
-            return null;
-        }
-
-        @Override
-        public FluidStack drain(int maxDrain, boolean doDrain) {
-            return null;
-        }
+    private final SideFluidHandler anySideHandler = new SideFluidHandler(null);
+    private final SideFluidHandler[] sideHandlers = new SideFluidHandler[] {
+            new SideFluidHandler(EnumFacing.DOWN), new SideFluidHandler(EnumFacing.UP),
+            new SideFluidHandler(EnumFacing.NORTH), new SideFluidHandler(EnumFacing.SOUTH),
+            new SideFluidHandler(EnumFacing.WEST), new SideFluidHandler(EnumFacing.EAST)
     };
 
     // ---- Persistance (les assemblages sont dans l'inventaire) --------------
@@ -394,6 +417,9 @@ public class ReactorTile extends TileEntity implements ITickable {
         tag.setTag("steam", steam.writeToNBT(new NBTTagCompound()));
         tag.setTag("boron", boron.writeToNBT(new NBTTagCompound()));
         tag.setBoolean("contained", contained);
+        tag.setInteger("faceCoolant", faceCoolant);
+        tag.setInteger("faceBoron", faceBoron);
+        tag.setInteger("faceSteam", faceSteam);
         tag.setDouble("heat", thermal.getHeat());
         tag.setDouble("rods", thermal.getRodInsertion());
         tag.setBoolean("scram", thermal.isScrammed());
@@ -408,6 +434,9 @@ public class ReactorTile extends TileEntity implements ITickable {
         steam.readFromNBT(tag.getCompoundTag("steam"));
         boron.readFromNBT(tag.getCompoundTag("boron"));
         contained = tag.getBoolean("contained");
+        if (tag.hasKey("faceCoolant")) faceCoolant = tag.getInteger("faceCoolant");
+        if (tag.hasKey("faceBoron")) faceBoron = tag.getInteger("faceBoron");
+        if (tag.hasKey("faceSteam")) faceSteam = tag.getInteger("faceSteam");
         thermal.setHeat(tag.getDouble("heat"));
         thermal.setRodInsertion(tag.getDouble("rods"));
         if (tag.getBoolean("scram")) thermal.scram();
