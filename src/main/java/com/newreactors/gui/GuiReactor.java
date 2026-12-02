@@ -44,7 +44,10 @@ public class GuiReactor extends GuiContainer {
     protected void drawGuiContainerBackgroundLayer(float partialTicks, int mouseX, int mouseY) {
         Minecraft.getMinecraft().getTextureManager().bindTexture(TEX);
         // texture au format exact du fond (pas 256x256) : UV en pixels de l'image
-        drawModalRectWithCustomSizedTexture(guiLeft, guiTop, 0, 0, xSize, ySize, xSize, ySize);
+        drawModalRectWithCustomSizedTexture(guiLeft, guiTop, 0, 0, xSize, ySize, 256, 256);
+        // Jauge de chaleur sous l'écran (sprite 0,250 : vert -> rouge)
+        int hw = (int) (160L * Math.min(10000, container.getHeatPercent100()) / 10000L);
+        if (hw > 0) drawModalRectWithCustomSizedTexture(guiLeft + 8, guiTop + 96, 0, 250, hw, 3, 256, 256);
     }
 
     @Override

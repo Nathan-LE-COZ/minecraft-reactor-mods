@@ -473,38 +473,105 @@ def gen_assets():
         tex(os.path.join(RES, f"textures/blocks/fluids/{name}_flow.png"), color)
 
 def gen_gui_texture():
-    """Fonds d'interface. Cadre de slot = x-1..x+16 (comme vanilla) pour un slot placé en (x, y)."""
-    def slot(d, x, y):
-        d.rectangle([x - 1, y - 1, x + 16, y + 16], fill=(90, 90, 100, 255), outline=(20, 20, 24, 255))
+    """Fonds d'interface 256×256 (fond en 0,0 ; sprites à droite). Thème panneau de contrôle sombre.
+    Slot placé en (x, y) : cadre x-1..x+16 (comme vanilla). Sprites : flèche pleine (176,0) 24×16,
+    barre d'énergie pleine (176,16) 6×60, jauge de chaleur pleine (0,250) 160×3."""
+    STEEL, HI, LO, OUT = (58, 63, 71), (108, 115, 126), (28, 31, 36), (8, 9, 11)
+    INSET, INSET_HI, INSET_LO = (34, 38, 44), (74, 80, 90), (16, 18, 21)
+
+    def bevel(d, x0, y0, x1, y1, fill, hi, lo):
+        d.rectangle([x0, y0, x1, y1], fill=fill)
+        d.line([x0, y0, x1 - 1, y0], fill=hi); d.line([x0, y0, x0, y1 - 1], fill=hi)
+        d.line([x0 + 1, y1, x1, y1], fill=lo); d.line([x1, y0 + 1, x1, y1], fill=lo)
+
+    def panel(d, w, h):
+        d.rectangle([0, 0, w - 1, h - 1], fill=OUT)
+        bevel(d, 1, 1, w - 2, h - 2, STEEL, HI, LO)
+        for cx, cy in [(4, 4), (w - 5, 4), (4, h - 5), (w - 5, h - 5)]:   # rivets
+            d.point((cx, cy), fill=HI); d.point((cx + 1, cy + 1), fill=LO)
+
+    def inset(d, x0, y0, x1, y1, fill=INSET):
+        bevel(d, x0, y0, x1, y1, fill, INSET_LO, INSET_HI)
+
+    def hazard(d, x0, y0, x1, y1):
+        for x in range(x0, x1 + 1):
+            for y in range(y0, y1 + 1):
+                d.point((x, y), fill=(230, 180, 30) if ((x + y) // 3) % 2 == 0 else (25, 25, 25))
+
+    def slot(d, x, y, tint=None):
+        lo = INSET_LO if tint is None else tuple(c // 2 for c in tint)
+        hi = INSET_HI if tint is None else tint
+        bevel(d, x - 1, y - 1, x + 16, y + 16, (44, 48, 55), lo, hi)
 
     def player_inv(d, top):
+        inset(d, 6, top - 3, 169, top + 77, (48, 52, 60))
         for r in range(3):
             for c in range(9):
                 slot(d, 8 + 18 * c, top + 18 * r)
         for c in range(9):
             slot(d, 8 + 18 * c, top + 58)
 
-    # Réacteur : 176x186 = bandeau combustible, zone de contrôle (boutons + textes), inventaire à y 104
-    img = Image.new("RGBA", (176, 186), (56, 56, 62, 255))
-    d = ImageDraw.Draw(img)
-    d.rectangle([0, 0, 175, 185], outline=(10, 10, 12, 255), width=2)
-    d.rectangle([6, 16, 169, 44], fill=(40, 40, 46, 255))          # bandeau assemblages
-    for i in range(8):
-        slot(d, 16 + 18 * i, 24)
-    d.rectangle([6, 46, 169, 96], fill=(40, 40, 46, 255))          # zone de contrôle
-    player_inv(d, 104)
-    os.makedirs(os.path.join(RES, "textures/gui"), exist_ok=True)
-    img.save(os.path.join(RES, "textures/gui/reactor_controller.png"))
+    def title_band(d, w):
+        inset(d, 5, 3, w - 6, 15, (36, 40, 47))
+        hazard(d, 16, 5, 27, 12); hazard(d, w - 28, 5, w - 17, 12)
 
-    # Machines : 176x166, entrée (44,34), sorties (116,34) (134,34) (134,14), inventaire à y 84
-    m = Image.new("RGBA", (176, 166), (56, 56, 62, 255))
+    def arrow(d, x, y, fill, edge):
+        # flèche 24×16 : corps 16×6 + pointe triangulaire 8 px
+        d.rectangle([x, y + 5, x + 15, y + 10], fill=fill)
+        d.polygon([(x + 15, y + 1), (x + 23, y + 7), (x + 23, y + 8), (x + 15, y + 14)], fill=fill)
+        d.line([x, y + 5, x + 15, y + 5], fill=edge); d.line([x, y + 10, x + 15, y + 10], fill=edge)
+
+    def sprites(img):
+        d = ImageDraw.Draw(img)
+        arrow(d, 176, 0, (90, 220, 120), (40, 150, 70))                       # flèche pleine
+        for i in range(60):                                                   # énergie : rouge (bas) -> jaune (haut)
+            t = i / 59
+            c = (255, int(120 + 110 * t), int(20 + 40 * t))
+            d.line([176, 16 + 59 - i, 181, 16 + 59 - i], fill=c)
+            if i % 6 == 0: d.line([176, 16 + 59 - i, 181, 16 + 59 - i], fill=(200, 90, 10))
+        for i in range(160):                                                  # chaleur : vert -> jaune -> rouge
+            t = i / 159
+            c = (int(60 + 195 * min(1, t * 2)), int(200 - 170 * max(0, t * 2 - 1)), 40)
+            d.line([i, 250, i, 252], fill=c)
+
+    os.makedirs(os.path.join(RES, "textures/gui"), exist_ok=True)
+    IN_TINT, OUT_TINT = (70, 140, 220), (230, 150, 50)
+
+    # ---- Machines : fond 176×166 ---------------------------------------------
+    m = Image.new("RGBA", (256, 256), (0, 0, 0, 0))
     md = ImageDraw.Draw(m)
-    md.rectangle([0, 0, 175, 165], outline=(10, 10, 12, 255), width=2)
-    md.rectangle([6, 12, 174, 74], fill=(40, 40, 46, 255))
-    for x, y in [(44, 34), (116, 34), (134, 34), (134, 14)]:
-        slot(md, x, y)
+    panel(md, 176, 166)
+    title_band(md, 176)
+    inset(md, 5, 17, 149, 77)                                   # zone process
+    inset(md, 7, 13, 14, 74, (18, 20, 24))                      # cadre énergie (remplissage x8..13, y14..73)
+    for y in range(20, 74, 6): md.point((13, y), fill=(60, 64, 72))
+    for tx, col in [(152, (51, 153, 255)), (160, (51, 255, 170)), (168, (170, 170, 170))]:
+        inset(md, tx - 1, 13, tx + 5, 70, (18, 20, 24))          # réservoirs (remplissage x..x+4, y14..69)
+        for y in range(20, 70, 7): md.point((tx + 4, y), fill=(60, 64, 72))
+        md.rectangle([tx, 72, tx + 4, 74], fill=col)            # pastille couleur (entrée/sortie/queues)
+    slot(md, 44, 34, IN_TINT)
+    for x, y in [(116, 34), (134, 34), (134, 14)]:
+        slot(md, x, y, OUT_TINT)
+    arrow(md, 66, 36, (24, 27, 32), (16, 18, 21))               # flèche vide (le GUI dessine la pleine par-dessus)
     player_inv(md, 84)
+    sprites(m)
     m.save(os.path.join(RES, "textures/gui/machine.png"))
+
+    # ---- Réacteur : fond 176×186 ----------------------------------------------
+    r = Image.new("RGBA", (256, 256), (0, 0, 0, 0))
+    rd = ImageDraw.Draw(r)
+    panel(rd, 176, 186)
+    title_band(rd, 176)
+    inset(rd, 6, 17, 169, 44, (30, 34, 40))                     # baie combustible
+    hazard(rd, 8, 19, 167, 20)
+    for i in range(8):
+        slot(rd, 16 + 18 * i, 24, IN_TINT)
+    inset(rd, 6, 70, 169, 94, (14, 24, 18))                     # écran de télémétrie
+    for y in range(72, 93, 2): rd.line([8, y, 167, y], fill=(18, 30, 22))   # scanlines
+    inset(rd, 7, 95, 168, 99, (18, 20, 24))                     # jauge de chaleur (remplissage x8..167, y96..98)
+    player_inv(rd, 104)
+    sprites(r)
+    r.save(os.path.join(RES, "textures/gui/reactor_controller.png"))
 
 def gen_armor_textures():
     """Couches d'armure NRBC (64×32) : placeholder jaune."""
