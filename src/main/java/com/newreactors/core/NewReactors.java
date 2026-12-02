@@ -55,11 +55,12 @@ public class NewReactors {
         ModReactors.register();
         GameRegistry.registerWorldGenerator(new ModWorldGen(), 0);
         NetworkRegistry.INSTANCE.registerGuiHandler(this, new com.newreactors.gui.GuiHandler());
+        // 1.10.2 : les modèles d'items doivent être déclarés en preInit, avant le baking
+        proxy.registerItemModels();
     }
 
     @EventHandler
     public void init(FMLInitializationEvent event) {
-        proxy.registerItemModels();
         com.newreactors.recipe.ModRecipes.register();
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new com.newreactors.rad.RadiationHandler());
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new com.newreactors.rad.ContaminationZones());

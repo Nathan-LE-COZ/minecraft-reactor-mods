@@ -368,11 +368,6 @@ def gen_assets():
         "tooltip.newreactors.purity": "Pureté : %s %%",
         "tooltip.newreactors.burnup": "Burnup : %s GWj/t",
     })
-    write(os.path.join(RES, "lang/en_us.lang"),
-          "\n".join(f"{k}={v}" for k, v in sorted(en.items())) + "\n")
-    write(os.path.join(RES, "lang/fr_fr.lang"),
-          "\n".join(f"{k}={v}" for k, v in sorted(fr.items())) + "\n")
-
     # Seaux de fluide (créés par init/ModFluidBlocks.java)
     for f_ in FLUIDS:
         name, en_n, fr_n, color = f_[0], f_[1], f_[2], f_[3]
@@ -380,6 +375,15 @@ def gen_assets():
         fr[f"item.{MODID}.{name}_bucket.name"] = f"Seau {fr_n}"
         write(os.path.join(RES, f"models/item/{name}_bucket.json"), json.dumps(
             {"parent": "item/generated", "textures": {"layer0": f"{MODID}:items/{name}_bucket"}}, indent=2))
+    # Fichiers lang écrits après les seaux, sinon leurs noms manquent
+    # 1.10.2 : noms de fichiers lang en casse mixte (en_US, fr_FR) ; minuscules seulement à partir de 1.11
+    en["itemGroup.newreactors"] = "New Reactors"
+    fr["itemGroup.newreactors"] = "Nouveaux réacteurs"
+    write(os.path.join(RES, "lang/en_US.lang"),
+          "\n".join(f"{k}={v}" for k, v in sorted(en.items())) + "\n")
+    write(os.path.join(RES, "lang/fr_FR.lang"),
+          "\n".join(f"{k}={v}" for k, v in sorted(fr.items())) + "\n")
+
     # Modèles items / blocs
     for name, *_ in ITEMS:
         write(os.path.join(RES, f"models/item/{name}.json"), json.dumps(
