@@ -1,8 +1,12 @@
 # Charte GUI — New Reactors
 
-Langage visuel commun à toutes les machines, inspiré de *Reactor Info* (jauges graduées à icône, écran de valeurs,
-statut explicite) et décliné dans le thème acier sombre du mod. Maquettes : `docs/gui/mockups/` (générées par
-`tools/gui_mockup.py`, police système indicative ; en jeu, police Minecraft).
+Langage visuel commun à toutes les machines et au réacteur, inspiré de *Reactor Info* (jauges graduées à icône,
+écran de valeurs, statut explicite) et décliné dans le thème acier sombre du mod.
+
+**Implémenté.** Source unique : `tools/gui_layouts.py` → `gen_content.py` génère les fonds
+(`textures/gui/machine_<id>.png`, `reactor_controller.png`), la feuille `gui_sprites.png` et
+`gui/GuiLayouts.java`. Maquettes : `docs/gui/mockups/` (`tools/gui_mockup.py`, mêmes fonds et sprites,
+police système indicative ; en jeu, police Minecraft). **Non testé en jeu.**
 
 ## 1. Règles communes
 
@@ -75,7 +79,7 @@ Maquette : `docs/gui/mockups/purex.png`.
 |---|---|---|
 | En-tête | bande de danger, « Usine PUREX », LED d'état | 5,4 → 170,16 |
 | Process | slot assemblage refroidi (entrée bleue) → flèche + % → 3 sorties en colonne : U retraité (orange), PuO₂ (orange), déchets vitrifiés (violet + coin hachuré) | entrée 22,41 ; flèche 45,42 ; sorties 76,23 / 76,41 / 76,59 ; % centré sous la flèche y 60 |
-| Écran | État · TBP/cycle (100 mB) · Cycle restant (s) | 5,82 → 103,117 |
+| Écran | État · TBP/cycle (1 000 mB, `ChemEngine.TBP_PER_PUREX_MB`) · Cycle restant | 5,82 → 103,117 |
 | Rack | Énergie + Solvant TBP (2 colonnes centrées) | 106,19 → 170,117 |
 | Contrôles | `E : <face>` (puce bleue), `S : <face>` (puce orange) | 5,120 (49×14) ; 56,120 (49×14) |
 | Inventaire | 3 rangées + barre rapide | haut 140 ; barre 198 |
@@ -112,29 +116,54 @@ Variantes de la zone process (slots 18 px, flèche 24×16) :
 
 Les slots inutilisés du conteneur sont placés hors écran (x, y = −2000), pour garder 4 slots fixes côté serveur.
 
-### 3.2 Table des machines
+### 3.2 Table des machines (implémentée)
 
-| Machine | Jauges (après énergie) | Écran (lignes 2–3) |
+| Machine | Jauges (après énergie) | Écran ligne 2 |
 |---|---|---|
-| Concasseur | — | Énergie %, Cycle |
-| Lixiviation | H₂SO₄ | Acide/cycle, Cycle |
-| Conversion | entrée (HF ou UF₆), sortie UF₆ | Mode (fluoration/reconversion), Cycle |
-| Centrifugeuse | UF₆ naturel, UF₆ enrichi, queues | Enrichissement sortie %, Cycle |
-| Frittage | UF₆ appauvri (MOX) | Mode (UO₂/MOX), Cycle |
-| Piscine | — | Burnup assemblage, Cycle (min) |
-| PUREX | TBP | TBP/cycle, Cycle |
-| Distillateur | entrée A, entrée B, sortie | Recette, Cycle |
-| Mélangeur | entrée A, entrée B, sortie | Recette, Cycle |
-| Réacteur (à aligner ensuite) | chaleur, eau, vapeur, bore | k_eff, MWth, °C, bar… (écran étendu) |
+| Concasseur | — | Énergie % |
+| Lixiviation | entrée (H₂SO₄) | Acide/cycle (100 mB) |
+| Conversion | entrée (HF ou UF₆), sortie (UF₆) | HF/cycle (400 mB) |
+| Centrifugeuse | UF₆ naturel, UF₆ enrichi, queues | U-235 max du palier |
+| Frittage | entrée (UF₆ appauvri, MOX) | Énergie % |
+| Piscine | — | Burnup de l'assemblage (GWj/t) |
+| PUREX | TBP | TBP/cycle (1 000 mB) |
+| Distillateur / Mélangeur | entrée A, entrée B, sortie | Énergie % |
+
+Ligne 1 = État (Arrêt / Actif / Attente / Bloqué, `MachineStatus`), ligne 3 = temps restant du cycle.
+La couleur des jauges de fluide suit le fluide réel (id Forge synchronisé, couleurs de `FLUIDS` dans gen_content).
 
 ### 3.3 Méthode de génération
 
-Source unique = la table `LAYOUTS` (aujourd'hui dans `tools/gui_mockup.py`) :
+1. **Données** : `tools/gui_layouts.py` (`LAYOUTS` : slots, flèche, jauges, ligne 2 ; palette ; primitives).
+2. **Génération** : `python3 tools/gen_content.py` → fonds par machine, réacteur, `gui_sprites.png`, `GuiLayouts.java`.
+3. **Java** : `ContainerMachine` place les slots d'après `GuiLayouts.machine(id)` (slots inutilisés à −2000),
+   `GuiMachine` / `GuiReactor` dessinent le dynamique (flèche, jauges teintées + graduations, LED, textes),
+   `FlatButton` / `FlatToggle` pour les contrôles, `GuiDraw` pour le commun.
+4. **Synchro** : `PROP_STATUS`, `PROP_REMAINING`, ids des fluides des 3 réservoirs (machines) ;
+   eau, vapeur et capacité vapeur (réacteur).
+5. **Nouvelle machine** : une entrée dans `LAYOUTS`, relancer le générateur. `GuiLayoutsTest` vérifie zones,
+   chevauchements et rack.
 
-1. **Textures** : `gen_content.py` lit `LAYOUTS` et écrit `textures/gui/machine_<id>.png` (fond statique : panneau, zones, slots teintés, cadres de jauges vides, icônes), plus une feuille de sprites commune (`gui_sprites.png` : flèche pleine, remplissages, LED, bouton plat ×3 états, bascule).
-2. **Java** : le même script génère `GuiLayouts.java` (slots, flèche, colonnes de jauges par `MachineType`), lu par `ContainerMachine` (positions des slots) et `GuiMachine` (dessin dynamique : remplissage, %, LED, textes).
-3. **Synchro** : ajouter `PROP_STATUS` (0 arrêt, 1 actif, 2 attente, 3 bloqué) et les valeurs des lignes 2–3 de l'écran dans `ContainerMachine`.
-4. **Nouvelle machine** : une entrée dans `LAYOUTS`, puis on relance le générateur : texture, positions et maquette suivent.
+Feuille `gui_sprites.png` (256×256) : flèche pleine (0,0) 24×16 ; LED (24,0) 4×6×6 ; bascule (48,0)/(48,8) 16×8 ;
+remplissages 8×80 en y 16 : énergie (0), chaleur (8), fluide gris à teinter (16), barres (24) ; graduations (32) ;
+hachures « indisponible » (40) ; bouton plat 200×14 en y 100 / 114 / 128 (normal / survol / désactivé).
+
+## 4. Réacteur (256×240)
+
+Maquette : `docs/gui/mockups/reactor.png`.
+
+| Zone | Contenu | Coordonnées |
+|---|---|---|
+| En-tête | titre « Réacteur MKx », alerte texte (structure invalide / SCRAM), LED | 5,4 → 250,16 ; LED 241,7 |
+| Baie combustible | bande de danger, 8 slots d'entrée | 5,19 → 170,44 ; slots 16+18i, 24 |
+| Écran 2×5 | Sortie, k_eff, P th, Temp., Press. / Pureté, U-235, GWj/t, mSv/h, Bore | 5,47 → 170,117 |
+| Rack | chaleur (dégradé), barres, eau, vapeur, bore (hachuré hors MK3) | 173,19 → 250,117 |
+| Rangée A | SCRAM (puce rouge), Réarmer, −10 %, +10 % | y 120, 4 × 60 px |
+| Rangée B | faces Eau / Bore / Vapeur (puces couleur du fluide) | y 136, 3 × 80 px |
+| Bascules | Réacteur, Pompe I, Pompe II, Pressur. (MK3) | 172,155 → 250,235 |
+| Inventaire | 3 rangées + barre rapide | haut 158 ; barre 216 |
+
+LED réacteur : bloqué = structure invalide ou SCRAM ; arrêt = réacteur coupé ; actif = sortie > 0 ; attente sinon.
 
 Prompt type pour une texture IA (Pixellab), si tu veux remplacer le fond généré :
 > GUI pixel art Minecraft 176×222, panneau industriel acier sombre (#3A3F47), contour noir 1 px, biseau clair en haut à gauche, rivets aux coins. Zones en creux : process en haut à gauche (99×61), écran de télémétrie vert très sombre en dessous (99×36), rack de jauges à droite (65×99) avec cadres verticaux clairs 12×84 et graduations rouges. Inventaire joueur 9×4 en bas. Aucun texte, aucun dégradé, pixels nets.

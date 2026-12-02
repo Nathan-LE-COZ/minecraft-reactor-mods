@@ -24,13 +24,18 @@ public class ContainerReactor extends Container {
     public static final int BTN_RUN = 7, BTN_PRIMARY = 8, BTN_SECONDARY = 9, BTN_PRESSURIZER = 10;
     /** Télémétrie : entiers mis à l'échelle (k_eff ×1000, MWth ×100, °C ×10, bar ×10, pureté ×10000, % ×100, GWj/t ×100, mSv/h ×10). */
     public static final int PROP_FLAGS = 10, PROP_KEFF = 11, PROP_MWTH = 12, PROP_TEMP = 13, PROP_PRESSURE = 14,
-            PROP_PURITY = 15, PROP_ENRICH = 16, PROP_BURNUP = 17, PROP_DOSE = 18;
+            PROP_PURITY = 15, PROP_ENRICH = 16, PROP_BURNUP = 17, PROP_DOSE = 18,
+            PROP_COOLANT = 19, PROP_STEAM = 20, PROP_STEAM_CAP = 21;
 
     private final ReactorTile tile;
     private final int slotsCount;
     // valeurs côté client, lues depuis les propriétés
     private int heat100, rods100, scram, output, valid, alert;
     private int faceCoolant = -1, faceBoron = -1, faceSteam = -1, boronMb;
+    private int coolantMb, steamMb, steamCap = 1;
+    public int getCoolantMb() { return coolantMb; }
+    public int getSteamMb() { return steamMb; }
+    public int getSteamCapacity() { return Math.max(1, steamCap); }
     private int flags = -1, keff1000, mwth100, temp10, pressure10, purity10000 = -1, enrich100 = -1, burnup100 = -1, dose10;
 
     public boolean isRunning() { return (flags & ReactorTile.FLAG_RUNNING) != 0; }
@@ -60,11 +65,11 @@ public class ContainerReactor extends Container {
         }
         for (int r = 0; r < 3; r++) {
             for (int c = 0; c < 9; c++) {
-                addSlotToContainer(new Slot(playerInv, c + r * 9 + 9, 8 + c * 18, 138 + r * 18));
+                addSlotToContainer(new Slot(playerInv, c + r * 9 + 9, 8 + c * 18, GuiLayouts.R_INV_TOP + r * 18));
             }
         }
         for (int c = 0; c < 9; c++) {
-            addSlotToContainer(new Slot(playerInv, c, 8 + c * 18, 196));
+            addSlotToContainer(new Slot(playerInv, c, 8 + c * 18, GuiLayouts.R_INV_TOP + 58));
         }
     }
 
@@ -99,6 +104,9 @@ public class ContainerReactor extends Container {
             IntSync.send(l, this, PROP_PURITY, d == null ? -1 : (int) Math.round(d.getPurity() * 10000));
             IntSync.send(l, this, PROP_ENRICH, d == null ? -1 : (int) Math.round(d.getEnrichment() * 100));
             IntSync.send(l, this, PROP_BURNUP, d == null ? -1 : (int) Math.round(d.getBurnup() * 100));
+            IntSync.send(l, this, PROP_COOLANT, tile.getCoolantMb());
+            IntSync.send(l, this, PROP_STEAM, tile.getSteamMb());
+            IntSync.send(l, this, PROP_STEAM_CAP, tile.getSteamCapacity());
             IntSync.send(l, this, PROP_DOSE, (int) Math.min(Integer.MAX_VALUE, Math.round(tile.getDoseRate() * 10)));
         }
     }
@@ -125,6 +133,9 @@ public class ContainerReactor extends Container {
             case PROP_ENRICH: enrich100 = IntSync.receive(enrich100, rawId, value); break;
             case PROP_BURNUP: burnup100 = IntSync.receive(burnup100, rawId, value); break;
             case PROP_DOSE: dose10 = IntSync.receive(dose10, rawId, value); break;
+            case PROP_COOLANT: coolantMb = IntSync.receive(coolantMb, rawId, value); break;
+            case PROP_STEAM: steamMb = IntSync.receive(steamMb, rawId, value); break;
+            case PROP_STEAM_CAP: steamCap = IntSync.receive(steamCap, rawId, value); break;
             default: break;
         }
     }

@@ -362,23 +362,48 @@ def gen_assets():
         "gui.newreactors.boron": "Boron: %s mB",
         "gui.newreactors.face_in": "In: %s",
         "gui.newreactors.face_out": "Out: %s",
-        "gui.newreactors.telemetry": "Telemetry",
-        "gui.newreactors.commands": "Controls",
-        "gui.newreactors.tel.keff": "k_eff",
-        "gui.newreactors.tel.power": "Power",
-        "gui.newreactors.tel.temp": "Core T",
-        "gui.newreactors.tel.pressure": "Pressure",
-        "gui.newreactors.tel.purity": "Purity",
-        "gui.newreactors.tel.enrich": "U-235",
-        "gui.newreactors.tel.burnup": "Burnup",
-        "gui.newreactors.tel.dose": "Dose",
-        "gui.newreactors.unit.burnup": "GWd/t",
-        "gui.newreactors.on": "ON",
-        "gui.newreactors.off": "OFF",
-        "gui.newreactors.btn.run": "Reactor: %s",
-        "gui.newreactors.btn.primary": "Primary: %s",
-        "gui.newreactors.btn.secondary": "Secondary: %s",
-        "gui.newreactors.btn.pressurizer": "Pressurizer: %s",
+        "gui.newreactors.face_in_short": "In: %s",
+        "gui.newreactors.face_out_short": "Out: %s",
+        "gui.newreactors.face_in.tip": "Input face (fluids + input slot): %s",
+        "gui.newreactors.face_out.tip": "Output face (fluids + output slots): %s",
+        "gui.newreactors.state.0": "Off",
+        "gui.newreactors.state.1": "Active",
+        "gui.newreactors.state.2": "Waiting",
+        "gui.newreactors.state.3": "Blocked",
+        "gui.newreactors.scr.state": "State",
+        "gui.newreactors.scr.energy": "Energy",
+        "gui.newreactors.scr.cycle": "Cycle",
+        "gui.newreactors.scr.tbp": "TBP/cycle",
+        "gui.newreactors.scr.acid": "Acid/cycle",
+        "gui.newreactors.scr.hf": "HF/cycle",
+        "gui.newreactors.scr.enrich": "Max U-235",
+        "gui.newreactors.scr.burnup": "Burnup GWd/t",
+        "gui.newreactors.empty": "Empty",
+        "gui.newreactors.na": "Unavailable (MK3 only)",
+        "gui.newreactors.scram.tip": "Emergency shutdown: all rods inserted",
+        "gui.newreactors.reset.tip": "Re-arm after SCRAM (heat below 50 %%)",
+        "gui.newreactors.rods.tip": "Control rods -/+ 10 %%",
+        "gui.newreactors.face_coolant.tip": "Demineralized water input face: %s",
+        "gui.newreactors.face_boron.tip": "Boric acid input face: %s",
+        "gui.newreactors.face_steam.tip": "Steam output face: %s",
+        "gui.newreactors.tg.run": "Reactor",
+        "gui.newreactors.tg.primary": "Pump I",
+        "gui.newreactors.tg.secondary": "Pump II",
+        "gui.newreactors.tg.pressurizer": "Pressur.",
+        "gui.newreactors.tg.run.tip": "Off: no production, no fuel burnup",
+        "gui.newreactors.tg.primary.tip": "Off: no water cooling",
+        "gui.newreactors.tg.secondary.tip": "Off: steam is no longer sent to the turbine",
+        "gui.newreactors.tg.pressurizer.tip": "Off: water cooling halved, 70 bar",
+        "gui.newreactors.r.output": "Output",
+        "gui.newreactors.r.keff": "k_eff",
+        "gui.newreactors.r.power": "P th",
+        "gui.newreactors.r.temp": "Temp.",
+        "gui.newreactors.r.pressure": "Press.",
+        "gui.newreactors.r.purity": "Purity",
+        "gui.newreactors.r.enrich": "U-235",
+        "gui.newreactors.r.burnup": "GWd/t",
+        "gui.newreactors.r.dose": "mSv/h",
+        "gui.newreactors.r.boron": "Boron",
         "msg.newreactors.geiger": "Radiation: %s mSv/h",
         "msg.newreactors.dosimeter": "Accumulated dose: %s mSv",
         "msg.newreactors.iodine": "Iodine protection active for 20 min",
@@ -431,23 +456,48 @@ def gen_assets():
         "gui.newreactors.boron": "Bore : %s mB",
         "gui.newreactors.face_in": "Entrée : %s",
         "gui.newreactors.face_out": "Sortie : %s",
-        "gui.newreactors.telemetry": "Télémétrie",
-        "gui.newreactors.commands": "Commandes",
-        "gui.newreactors.tel.keff": "k_eff",
-        "gui.newreactors.tel.power": "Puissance",
-        "gui.newreactors.tel.temp": "T cœur",
-        "gui.newreactors.tel.pressure": "Pression",
-        "gui.newreactors.tel.purity": "Pureté",
-        "gui.newreactors.tel.enrich": "U-235",
-        "gui.newreactors.tel.burnup": "Burnup",
-        "gui.newreactors.tel.dose": "Dose",
-        "gui.newreactors.unit.burnup": "GWj/t",
-        "gui.newreactors.on": "ON",
-        "gui.newreactors.off": "OFF",
-        "gui.newreactors.btn.run": "Réacteur : %s",
-        "gui.newreactors.btn.primary": "Pompe I : %s",
-        "gui.newreactors.btn.secondary": "Pompe II : %s",
-        "gui.newreactors.btn.pressurizer": "Pressur. : %s",
+        "gui.newreactors.face_in_short": "E : %s",
+        "gui.newreactors.face_out_short": "S : %s",
+        "gui.newreactors.face_in.tip": "Face d'entrée (fluides + slot d'entrée) : %s",
+        "gui.newreactors.face_out.tip": "Face de sortie (fluides + slots de sortie) : %s",
+        "gui.newreactors.state.0": "Arrêt",
+        "gui.newreactors.state.1": "Actif",
+        "gui.newreactors.state.2": "Attente",
+        "gui.newreactors.state.3": "Bloqué",
+        "gui.newreactors.scr.state": "État",
+        "gui.newreactors.scr.energy": "Énergie",
+        "gui.newreactors.scr.cycle": "Cycle",
+        "gui.newreactors.scr.tbp": "TBP/cycle",
+        "gui.newreactors.scr.acid": "Acide/cycle",
+        "gui.newreactors.scr.hf": "HF/cycle",
+        "gui.newreactors.scr.enrich": "U-235 max",
+        "gui.newreactors.scr.burnup": "Burnup GWj/t",
+        "gui.newreactors.empty": "Vide",
+        "gui.newreactors.na": "Indisponible (MK3 uniquement)",
+        "gui.newreactors.scram.tip": "Arrêt d'urgence : toutes les barres insérées",
+        "gui.newreactors.reset.tip": "Réarmer après SCRAM (chaleur sous 50 %%)",
+        "gui.newreactors.rods.tip": "Barres de contrôle -/+ 10 %%",
+        "gui.newreactors.face_coolant.tip": "Face d'entrée eau déminéralisée : %s",
+        "gui.newreactors.face_boron.tip": "Face d'entrée acide borique : %s",
+        "gui.newreactors.face_steam.tip": "Face de sortie vapeur : %s",
+        "gui.newreactors.tg.run": "Réacteur",
+        "gui.newreactors.tg.primary": "Pompe I",
+        "gui.newreactors.tg.secondary": "Pompe II",
+        "gui.newreactors.tg.pressurizer": "Pressur.",
+        "gui.newreactors.tg.run.tip": "Arrêt : plus de production ni d'usure du combustible",
+        "gui.newreactors.tg.primary.tip": "Coupée : plus de refroidissement par l'eau",
+        "gui.newreactors.tg.secondary.tip": "Coupée : la vapeur n'est plus envoyée à la turbine",
+        "gui.newreactors.tg.pressurizer.tip": "Coupé : refroidissement par l'eau ÷2, 70 bar",
+        "gui.newreactors.r.output": "Sortie",
+        "gui.newreactors.r.keff": "k_eff",
+        "gui.newreactors.r.power": "P th",
+        "gui.newreactors.r.temp": "Temp.",
+        "gui.newreactors.r.pressure": "Press.",
+        "gui.newreactors.r.purity": "Pureté",
+        "gui.newreactors.r.enrich": "U-235",
+        "gui.newreactors.r.burnup": "GWj/t",
+        "gui.newreactors.r.dose": "mSv/h",
+        "gui.newreactors.r.boron": "Bore",
         "msg.newreactors.geiger": "Rayonnement : %s mSv/h",
         "msg.newreactors.dosimeter": "Dose cumulée : %s mSv",
         "msg.newreactors.iodine": "Protection à l'iode active pendant 20 min",
@@ -538,105 +588,24 @@ def gen_assets():
         tex(os.path.join(RES, f"textures/blocks/fluids/{name}_flow.png"), color)
 
 def gen_gui_texture():
-    """Fonds d'interface 256×256 (fond en 0,0 ; sprites à droite). Thème panneau de contrôle sombre.
-    Slot placé en (x, y) : cadre x-1..x+16 (comme vanilla). Sprites : flèche pleine (176,0) 24×16,
-    barre d'énergie pleine (176,16) 6×60, jauge de chaleur pleine (0,250) 160×3."""
-    STEEL, HI, LO, OUT = (58, 63, 71), (108, 115, 126), (28, 31, 36), (8, 9, 11)
-    INSET, INSET_HI, INSET_LO = (34, 38, 44), (74, 80, 90), (16, 18, 21)
+    """Charte GUI commune (docs/GUI_STYLE.md, tools/gui_layouts.py) : un fond par machine
+    (textures/gui/machine_<id>.png, 176×222), le réacteur (reactor_controller.png, 256×240),
+    la feuille de sprites partagée (gui_sprites.png) et GuiLayouts.java (positions pour le Java)."""
+    import sys
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import gui_layouts as G
+    gdir = os.path.join(RES, "textures/gui")
+    os.makedirs(gdir, exist_ok=True)
+    for mid, layout in G.LAYOUTS.items():
+        G.machine_background(layout).save(os.path.join(gdir, f"machine_{mid}.png"))
+    G.reactor_background().save(os.path.join(gdir, "reactor_controller.png"))
+    G.sprites().save(os.path.join(gdir, "gui_sprites.png"))
+    old = os.path.join(gdir, "machine.png")          # ancien fond commun, remplacé par machine_<id>.png
+    if os.path.exists(old):
+        os.remove(old)
+    write(os.path.join(os.path.dirname(JAVA_DIR), "gui", "GuiLayouts.java"),
+          G.java_layouts([(f[0], f[3]) for f in FLUIDS]))
 
-    def bevel(d, x0, y0, x1, y1, fill, hi, lo):
-        d.rectangle([x0, y0, x1, y1], fill=fill)
-        d.line([x0, y0, x1 - 1, y0], fill=hi); d.line([x0, y0, x0, y1 - 1], fill=hi)
-        d.line([x0 + 1, y1, x1, y1], fill=lo); d.line([x1, y0 + 1, x1, y1], fill=lo)
-
-    def panel(d, w, h):
-        d.rectangle([0, 0, w - 1, h - 1], fill=OUT)
-        bevel(d, 1, 1, w - 2, h - 2, STEEL, HI, LO)
-        for cx, cy in [(4, 4), (w - 5, 4), (4, h - 5), (w - 5, h - 5)]:   # rivets
-            d.point((cx, cy), fill=HI); d.point((cx + 1, cy + 1), fill=LO)
-
-    def inset(d, x0, y0, x1, y1, fill=INSET):
-        bevel(d, x0, y0, x1, y1, fill, INSET_LO, INSET_HI)
-
-    def hazard(d, x0, y0, x1, y1):
-        for x in range(x0, x1 + 1):
-            for y in range(y0, y1 + 1):
-                d.point((x, y), fill=(230, 180, 30) if ((x + y) // 3) % 2 == 0 else (25, 25, 25))
-
-    def slot(d, x, y, tint=None):
-        lo = INSET_LO if tint is None else tuple(c // 2 for c in tint)
-        hi = INSET_HI if tint is None else tint
-        bevel(d, x - 1, y - 1, x + 16, y + 16, (44, 48, 55), lo, hi)
-
-    def player_inv(d, top):
-        inset(d, 6, top - 3, 169, top + 77, (48, 52, 60))
-        for r in range(3):
-            for c in range(9):
-                slot(d, 8 + 18 * c, top + 18 * r)
-        for c in range(9):
-            slot(d, 8 + 18 * c, top + 58)
-
-    def title_band(d, w):
-        inset(d, 5, 3, w - 6, 15, (36, 40, 47))
-        hazard(d, 16, 5, 27, 12); hazard(d, w - 28, 5, w - 17, 12)
-
-    def arrow(d, x, y, fill, edge):
-        # flèche 24×16 : corps 16×6 + pointe triangulaire 8 px
-        d.rectangle([x, y + 5, x + 15, y + 10], fill=fill)
-        d.polygon([(x + 15, y + 1), (x + 23, y + 7), (x + 23, y + 8), (x + 15, y + 14)], fill=fill)
-        d.line([x, y + 5, x + 15, y + 5], fill=edge); d.line([x, y + 10, x + 15, y + 10], fill=edge)
-
-    def sprites(img):
-        d = ImageDraw.Draw(img)
-        arrow(d, 176, 0, (90, 220, 120), (40, 150, 70))                       # flèche pleine
-        for i in range(60):                                                   # énergie : rouge (bas) -> jaune (haut)
-            t = i / 59
-            c = (255, int(120 + 110 * t), int(20 + 40 * t))
-            d.line([176, 16 + 59 - i, 181, 16 + 59 - i], fill=c)
-            if i % 6 == 0: d.line([176, 16 + 59 - i, 181, 16 + 59 - i], fill=(200, 90, 10))
-        for i in range(160):                                                  # chaleur : vert -> jaune -> rouge
-            t = i / 159
-            c = (int(60 + 195 * min(1, t * 2)), int(200 - 170 * max(0, t * 2 - 1)), 40)
-            d.line([i, 250, i, 252], fill=c)
-
-    os.makedirs(os.path.join(RES, "textures/gui"), exist_ok=True)
-    IN_TINT, OUT_TINT = (70, 140, 220), (230, 150, 50)
-
-    # ---- Machines : fond 176×166 ---------------------------------------------
-    m = Image.new("RGBA", (256, 256), (0, 0, 0, 0))
-    md = ImageDraw.Draw(m)
-    panel(md, 176, 190)
-    title_band(md, 176)
-    inset(md, 5, 17, 149, 77)                                   # zone process
-    inset(md, 7, 13, 14, 74, (18, 20, 24))                      # cadre énergie (remplissage x8..13, y14..73)
-    for y in range(20, 74, 6): md.point((13, y), fill=(60, 64, 72))
-    for tx, col in [(152, (51, 153, 255)), (160, (51, 255, 170)), (168, (170, 170, 170))]:
-        inset(md, tx - 1, 13, tx + 5, 70, (18, 20, 24))          # réservoirs (remplissage x..x+4, y14..69)
-        for y in range(20, 70, 7): md.point((tx + 4, y), fill=(60, 64, 72))
-        md.rectangle([tx, 72, tx + 4, 74], fill=col)            # pastille couleur (entrée/sortie/queues)
-    slot(md, 44, 34, IN_TINT)
-    for x, y in [(116, 34), (134, 34), (134, 14)]:
-        slot(md, x, y, OUT_TINT)
-    arrow(md, 66, 36, (24, 27, 32), (16, 18, 21))               # flèche vide (le GUI dessine la pleine par-dessus)
-    player_inv(md, 108)
-    sprites(m)
-    m.save(os.path.join(RES, "textures/gui/machine.png"))
-
-    # ---- Réacteur : fond 176×186 ----------------------------------------------
-    r = Image.new("RGBA", (256, 256), (0, 0, 0, 0))
-    rd = ImageDraw.Draw(r)
-    panel(rd, 176, 220)
-    title_band(rd, 176)
-    inset(rd, 6, 17, 169, 44, (30, 34, 40))                     # baie combustible
-    hazard(rd, 8, 19, 167, 20)
-    for i in range(8):
-        slot(rd, 16 + 18 * i, 24, IN_TINT)
-    inset(rd, 6, 70, 169, 94, (14, 24, 18))                     # écran de télémétrie
-    for y in range(72, 93, 2): rd.line([8, y, 167, y], fill=(18, 30, 22))   # scanlines
-    inset(rd, 7, 95, 168, 99, (18, 20, 24))                     # jauge de chaleur (remplissage x8..167, y96..98)
-    player_inv(rd, 138)
-    sprites(r)
-    r.save(os.path.join(RES, "textures/gui/reactor_controller.png"))
 
 def gen_armor_textures():
     """Couches d'armure NRBC (64×32) : placeholder jaune."""
