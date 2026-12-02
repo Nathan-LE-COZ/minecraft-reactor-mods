@@ -83,7 +83,7 @@ Un assemblage hors spécification (pureté/enrichissement insuffisants pour le r
 - Blindage : transmission = 0,5^(plomb / 1,0 + béton / 2,0) (demi-couches). Raycast centre→joueur, pas 0,25 bloc. Blocs comptés : plomb (`LEAD_BLOCK`, `SHIELDING_BLOCK`) et béton baryté (`BARYTE_CONCRETE`). **Valeurs HVL à valider, non testé en jeu.**
 - Injection de bore MK3 (fluide `boric_acid`, choix validé) : réservoir 4000 mB, MK3 seulement. Facteur de puissance `1/(1 + mB/500)` (`BoronPoison`), 1 mB consommé toutes les 20 ticks en production. Affichage mB dans le GUI réacteur. **Constantes à régler en jeu. Non testé en jeu.**
 - Config de faces (par contrôleur, GUI réacteur, boutons 4–6) : eau déminéralisée (défaut toutes), bore (défaut haut), vapeur en sortie (défaut toutes). Valeur `-1` = toutes, sinon `EnumFacing.ordinal()`. Cycle : toutes → bas → haut → N → S → O → E. Persistance NBT (`faceCoolant`, `faceBoron`, `faceSteam`). Le seau passe par la capability de la face cliquée (`BucketHelper`). Thermal Dynamics / Mekanism utilisent la capability Forge standard : pas d'intégration dédiée. **Seau et tuyaux non vérifiés en jeu.**
-- MachineTile (machines fluide) : pas de config de faces (à décider).
+- Machines (`MachineTile`, toutes) : face d'entrée (fluides + insertion items slot 0) et face de sortie (extraction fluides + items slots 1–3), défaut toutes. Boutons GUI machine (ids 0–1), NBT `faceIn`/`faceOut`, ySize 190. **Non testé en jeu.**
 
 ## 4. Thermique, sécurité et accidents
 

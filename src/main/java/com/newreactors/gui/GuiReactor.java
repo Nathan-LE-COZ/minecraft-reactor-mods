@@ -50,7 +50,7 @@ public class GuiReactor extends GuiContainer {
     }
 
     /** -1 = toutes, sinon EnumFacing ordinal (0 bas, 1 haut, 2 N, 3 S, 4 O, 5 E). */
-    private static String faceName(int face) {
+    static String faceName(int face) {
         switch (face) {
             case 0: return I18n.format("gui.newreactors.face.down");
             case 1: return I18n.format("gui.newreactors.face.up");

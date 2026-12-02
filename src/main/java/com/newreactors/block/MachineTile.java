@@ -72,6 +72,32 @@ public class MachineTile extends TileEntity implements ITickable {
     public int getTankOutAmount() { return tankOut.getFluidAmount(); }
     public int getTankTailsAmount() { return tankTails.getFluidAmount(); }
 
+    // ---- Config de faces : -1 = toutes, sinon EnumFacing.ordinal() ----------
+    private int faceIn = -1;   // entrée : fluides + insertion d'items (slot 0)
+    private int faceOut = -1;  // sortie : extraction de fluides + items (slots 1..3)
+
+    public int getFaceIn() { return faceIn; }
+    public int getFaceOut() { return faceOut; }
+
+    /** 0 entrée, 1 sortie. Cycle : toutes → bas → haut → N → S → O → E → toutes. */
+    public void cycleFace(int which) {
+        if (which == 0) faceIn = nextFace(faceIn);
+        else if (which == 1) faceOut = nextFace(faceOut);
+        else return;
+        markDirty();
+    }
+
+    /** Actions GUI : 0 face d'entrée, 1 face de sortie. */
+    public void handleButton(int id) {
+        cycleFace(id);
+    }
+
+    private static int nextFace(int f) { return (f + 2) % 7 - 1; }
+
+    private static boolean faceOk(int cfg, EnumFacing f) {
+        return cfg < 0 || f == null || f.ordinal() == cfg;
+    }
+
     // ---- Accès au bloc ----------------------------------------------------
 
     private MachineBlock block() {
@@ -445,13 +471,21 @@ public class MachineTile extends TileEntity implements ITickable {
     @SuppressWarnings("unchecked")
     public <T> T getCapability(Capability<T> capability, EnumFacing facing) {
         if (capability == CapabilityEnergy.ENERGY) return (T) energy;
-        if (capability == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY) return (T) automation;
-        if (capability == CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY) return (T) fluidHandler;
+        if (capability == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY) return (T) (facing == null ? anySide : sides[facing.ordinal()]);
+        if (capability == CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY) return (T) (facing == null ? anySide : sides[facing.ordinal()]);
         return super.getCapability(capability, facing);
     }
 
-    /** Vue pour pipes/hoppers : insertion dans le slot d'entrée seulement, extraction des sorties seulement. */
-    private final IItemHandler automation = new IItemHandler() {
+    /**
+     * Vue par face (pipes/hoppers/fluides). Items : insertion slot 0 si faceIn, extraction slots 1..3 si faceOut.
+     * Fluides : entrée si faceIn (tankIn, ou tankTails pour le 2e fluide du mélangeur), sortie si faceOut
+     * (tankOut puis tankTails pour la centrifugeuse).
+     */
+    private final class SideHandler implements IItemHandler, IFluidHandler {
+        private final EnumFacing side; // null = pas de restriction
+
+        SideHandler(EnumFacing side) { this.side = side; }
+
         @Override
         public int getSlots() { return items.getSlots(); }
 
@@ -460,17 +494,14 @@ public class MachineTile extends TileEntity implements ITickable {
 
         @Override
         public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
-            return slot == 0 ? items.insertItem(slot, stack, simulate) : stack;
+            return slot == 0 && faceOk(faceIn, side) ? items.insertItem(slot, stack, simulate) : stack;
         }
 
         @Override
         public ItemStack extractItem(int slot, int amount, boolean simulate) {
-            return slot == 0 ? null : items.extractItem(slot, amount, simulate);
+            return slot != 0 && faceOk(faceOut, side) ? items.extractItem(slot, amount, simulate) : null;
         }
-    };
 
-    /** Entrée : tankIn (ou tankTails pour le 2e fluide du mélangeur). Sortie : tankOut puis tankTails (centrifugeuse). */
-    private final IFluidHandler fluidHandler = new IFluidHandler() {
         @Override
         public IFluidTankProperties[] getTankProperties() {
             return new IFluidTankProperties[] {
@@ -479,7 +510,7 @@ public class MachineTile extends TileEntity implements ITickable {
 
         @Override
         public int fill(FluidStack resource, boolean doFill) {
-            if (resource == null || resource.getFluid() == null) return 0;
+            if (resource == null || resource.getFluid() == null || !faceOk(faceIn, side)) return 0;
             MachineType type = getMachineType();
             int n = 0;
             if (acceptsIn(type, resource.getFluid())) n = mergeFill(tankIn, resource, doFill);
@@ -490,6 +521,7 @@ public class MachineTile extends TileEntity implements ITickable {
 
         @Override
         public FluidStack drain(FluidStack resource, boolean doDrain) {
+            if (!faceOk(faceOut, side)) return null;
             FluidStack d = tankOut.drain(resource, doDrain);
             if (d == null && getMachineType() == MachineType.CENTRIFUGE) {
                 d = tankTails.drain(resource, doDrain);
@@ -500,6 +532,7 @@ public class MachineTile extends TileEntity implements ITickable {
 
         @Override
         public FluidStack drain(int maxDrain, boolean doDrain) {
+            if (!faceOk(faceOut, side)) return null;
             FluidStack d = tankOut.drain(maxDrain, doDrain);
             if (d == null && getMachineType() == MachineType.CENTRIFUGE) {
                 d = tankTails.drain(maxDrain, doDrain);
@@ -507,6 +540,13 @@ public class MachineTile extends TileEntity implements ITickable {
             if (d != null && doDrain) markDirty();
             return d;
         }
+    }
+
+    private final SideHandler anySide = new SideHandler(null);
+    private final SideHandler[] sides = new SideHandler[] {
+            new SideHandler(EnumFacing.DOWN), new SideHandler(EnumFacing.UP),
+            new SideHandler(EnumFacing.NORTH), new SideHandler(EnumFacing.SOUTH),
+            new SideHandler(EnumFacing.WEST), new SideHandler(EnumFacing.EAST)
     };
 
     // ---- Persistance ------------------------------------------------------
@@ -518,6 +558,8 @@ public class MachineTile extends TileEntity implements ITickable {
         tag.setTag("tankIn", tankIn.writeToNBT(new NBTTagCompound()));
         tag.setTag("tankOut", tankOut.writeToNBT(new NBTTagCompound()));
         tag.setTag("tankTails", tankTails.writeToNBT(new NBTTagCompound()));
+        tag.setInteger("faceIn", faceIn);
+        tag.setInteger("faceOut", faceOut);
         tag.setInteger("energy", energy.getEnergyStored());
         tag.setDouble("progress", progress);
         return tag;
@@ -530,6 +572,8 @@ public class MachineTile extends TileEntity implements ITickable {
         tankIn.readFromNBT(tag.getCompoundTag("tankIn"));
         tankOut.readFromNBT(tag.getCompoundTag("tankOut"));
         tankTails.readFromNBT(tag.getCompoundTag("tankTails"));
+        if (tag.hasKey("faceIn")) faceIn = tag.getInteger("faceIn");
+        if (tag.hasKey("faceOut")) faceOut = tag.getInteger("faceOut");
         energy.setStored(tag.getInteger("energy"));
         progress = tag.getDouble("progress");
     }

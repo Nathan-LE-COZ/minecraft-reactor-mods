@@ -4,6 +4,7 @@ import com.newreactors.core.NewReactors;
 import com.newreactors.sim.chem.MachineType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
+import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.inventory.GuiContainer;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.util.ResourceLocation;
@@ -15,13 +16,36 @@ public class GuiMachine extends GuiContainer {
     private static final int TEX_SIZE = 256;
     private final ContainerMachine container;
     private final MachineType type;
+    private GuiButton btnIn, btnOut;
 
     public GuiMachine(ContainerMachine container, MachineType type) {
         super(container);
         this.container = container;
         this.type = type;
         this.xSize = 176;
-        this.ySize = 166;
+        this.ySize = 190; // ligne de faces à y 78 ; inventaire à y 108
+    }
+
+    @Override
+    public void initGui() {
+        super.initGui();
+        btnIn = new GuiButton(ContainerMachine.BTN_FACE_IN, guiLeft + 34, guiTop + 78, 62, 16, "");
+        btnOut = new GuiButton(ContainerMachine.BTN_FACE_OUT, guiLeft + 100, guiTop + 78, 62, 16, "");
+        buttonList.add(btnIn);
+        buttonList.add(btnOut);
+    }
+
+    @Override
+    public void updateScreen() {
+        super.updateScreen();
+        btnIn.displayString = I18n.format("gui.newreactors.face_in", GuiReactor.faceName(container.getFaceIn()));
+        btnOut.displayString = I18n.format("gui.newreactors.face_out", GuiReactor.faceName(container.getFaceOut()));
+    }
+
+    @Override
+    protected void actionPerformed(GuiButton button) throws java.io.IOException {
+        super.actionPerformed(button);
+        net.minecraft.client.Minecraft.getMinecraft().playerController.sendEnchantPacket(container.windowId, button.id);
     }
 
     @Override

@@ -357,6 +357,8 @@ def gen_assets():
         "gui.newreactors.face_boron": "Boron: %s",
         "gui.newreactors.face_steam": "Steam: %s",
         "gui.newreactors.boron": "Boron: %s mB",
+        "gui.newreactors.face_in": "In: %s",
+        "gui.newreactors.face_out": "Out: %s",
         "msg.newreactors.geiger": "Radiation: %s mSv/h",
         "msg.newreactors.dosimeter": "Accumulated dose: %s mSv",
         "msg.newreactors.iodine": "Iodine protection active for 20 min",
@@ -407,6 +409,8 @@ def gen_assets():
         "gui.newreactors.face_boron": "Bore : %s",
         "gui.newreactors.face_steam": "Vap : %s",
         "gui.newreactors.boron": "Bore : %s mB",
+        "gui.newreactors.face_in": "Entrée : %s",
+        "gui.newreactors.face_out": "Sortie : %s",
         "msg.newreactors.geiger": "Rayonnement : %s mSv/h",
         "msg.newreactors.dosimeter": "Dose cumulée : %s mSv",
         "msg.newreactors.iodine": "Protection à l'iode active pendant 20 min",
@@ -564,7 +568,7 @@ def gen_gui_texture():
     # ---- Machines : fond 176×166 ---------------------------------------------
     m = Image.new("RGBA", (256, 256), (0, 0, 0, 0))
     md = ImageDraw.Draw(m)
-    panel(md, 176, 166)
+    panel(md, 176, 190)
     title_band(md, 176)
     inset(md, 5, 17, 149, 77)                                   # zone process
     inset(md, 7, 13, 14, 74, (18, 20, 24))                      # cadre énergie (remplissage x8..13, y14..73)
@@ -577,7 +581,7 @@ def gen_gui_texture():
     for x, y in [(116, 34), (134, 34), (134, 14)]:
         slot(md, x, y, OUT_TINT)
     arrow(md, 66, 36, (24, 27, 32), (16, 18, 21))               # flèche vide (le GUI dessine la pleine par-dessus)
-    player_inv(md, 84)
+    player_inv(md, 108)
     sprites(m)
     m.save(os.path.join(RES, "textures/gui/machine.png"))
 
