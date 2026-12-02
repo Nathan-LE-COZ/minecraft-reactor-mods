@@ -1,0 +1,97 @@
+package com.newreactors.gui;
+
+import com.newreactors.block.MachineTile;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.entity.player.InventoryPlayer;
+import net.minecraft.inventory.Container;
+import net.minecraft.inventory.IContainerListener;
+import net.minecraft.inventory.Slot;
+import net.minecraft.item.ItemStack;
+import net.minecraftforge.items.SlotItemHandler;
+
+/** Conteneur d'une machine : slot 0 entrée, slot 1 sortie (non alimentable). Synchro par propriétés entières. */
+public class ContainerMachine extends Container {
+
+    public static final int PROP_PROGRESS = 0, PROP_ENERGY = 1, PROP_ENERGY_MAX = 2,
+            PROP_TANK_IN = 3, PROP_TANK_OUT = 4, PROP_TANK_TAILS = 5;
+
+    private final MachineTile tile;
+    private final int progress10000;
+    private int progress, energy, energyMax, tankIn, tankOut, tankTails;
+
+    public ContainerMachine(InventoryPlayer playerInv, MachineTile tile) {
+        this.tile = tile;
+        this.progress10000 = 10000;
+        addSlotToContainer(new SlotItemHandler(tile.getItemHandler(), 0, 44, 34));
+        addSlotToContainer(new SlotItemHandler(tile.getItemHandler(), 1, 116, 34) {
+            @Override
+            public boolean isItemValid(ItemStack stack) {
+                return false; // sortie : on n'insère pas à la main
+            }
+        });
+        for (int r = 0; r < 3; r++) {
+            for (int c = 0; c < 9; c++) {
+                addSlotToContainer(new Slot(playerInv, c + r * 9 + 9, 8 + c * 18, 84 + r * 18));
+            }
+        }
+        for (int c = 0; c < 9; c++) {
+            addSlotToContainer(new Slot(playerInv, c, 8 + c * 18, 142));
+        }
+    }
+
+    public MachineTile getTile() { return tile; }
+    public double getProgressFraction() { return progress / (double) progress10000; }
+    public int getEnergy() { return energy; }
+    public int getEnergyMax() { return energyMax; }
+    public int getTankIn() { return tankIn; }
+    public int getTankOut() { return tankOut; }
+    public int getTankTails() { return tankTails; }
+
+    @Override
+    public void detectAndSendChanges() {
+        super.detectAndSendChanges();
+        int p = (int) Math.round(tile.getProgressFraction() * progress10000);
+        for (IContainerListener l : listeners) {
+            l.sendProgressBarUpdate(this, PROP_PROGRESS, p);
+            l.sendProgressBarUpdate(this, PROP_ENERGY, tile.getEnergyStored());
+            l.sendProgressBarUpdate(this, PROP_ENERGY_MAX, tile.getEnergyCapacity());
+            l.sendProgressBarUpdate(this, PROP_TANK_IN, tile.getTankInAmount());
+            l.sendProgressBarUpdate(this, PROP_TANK_OUT, tile.getTankOutAmount());
+            l.sendProgressBarUpdate(this, PROP_TANK_TAILS, tile.getTankTailsAmount());
+        }
+    }
+
+    @Override
+    public void updateProgressBar(int id, int value) {
+        switch (id) {
+            case PROP_PROGRESS: progress = value; break;
+            case PROP_ENERGY: energy = value; break;
+            case PROP_ENERGY_MAX: energyMax = value; break;
+            case PROP_TANK_IN: tankIn = value; break;
+            case PROP_TANK_OUT: tankOut = value; break;
+            case PROP_TANK_TAILS: tankTails = value; break;
+            default: break;
+        }
+    }
+
+    @Override
+    public boolean canInteractWith(EntityPlayer player) {
+        return tile.getWorld() != null && tile.getWorld().getTileEntity(tile.getPos()) == tile
+                && player.getDistanceSq(tile.getPos().getX() + 0.5, tile.getPos().getY() + 0.5, tile.getPos().getZ() + 0.5) <= 64.0;
+    }
+
+    @Override
+    public ItemStack transferStackInSlot(EntityPlayer player, int index) {
+        Slot slot = inventorySlots.get(index);
+        if (slot == null || !slot.getHasStack()) return null;
+        ItemStack stack = slot.getStack();
+        ItemStack copy = stack.copy();
+        if (index < 2) {
+            if (!mergeItemStack(stack, 2, inventorySlots.size(), true)) return null;
+        } else if (!mergeItemStack(stack, 0, 1, false)) {
+            return null;
+        }
+        if (stack.stackSize == 0) slot.putStack(null); else slot.onSlotChanged();
+        return copy;
+    }
+}

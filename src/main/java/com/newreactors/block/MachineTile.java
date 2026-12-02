@@ -41,6 +41,23 @@ public class MachineTile extends TileEntity implements ITickable {
     private boolean energyConfigured;
     private double progress;
 
+    // ---- Accès pour la GUI et les tests ------------------------------------
+
+    public ItemStackHandler getItemHandler() { return items; }
+    public double getProgressFraction() {
+        MachineBlock mb = block();
+        return mb == null ? 0 : Math.min(1.0, progress / mb.getMachineType().baseTicks);
+    }
+    public MachineType getMachineType() {
+        MachineBlock mb = block();
+        return mb == null ? MachineType.CRUSHER : mb.getMachineType();
+    }
+    public int getEnergyStored() { return energy.getEnergyStored(); }
+    public int getEnergyCapacity() { return energy.getMaxEnergyStored(); }
+    public int getTankInAmount() { return tankIn.getFluidAmount(); }
+    public int getTankOutAmount() { return tankOut.getFluidAmount(); }
+    public int getTankTailsAmount() { return tankTails.getFluidAmount(); }
+
     // ---- Accès au bloc ----------------------------------------------------
 
     private MachineBlock block() {

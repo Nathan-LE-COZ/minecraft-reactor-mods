@@ -4,6 +4,11 @@ import com.newreactors.core.NewReactors;
 import com.newreactors.sim.chem.MachineType;
 import com.newreactors.sim.chem.Tier;
 import net.minecraft.block.Block;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.EnumFacing;
+import net.minecraft.util.EnumHand;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.block.ITileEntityProvider;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
@@ -29,6 +34,15 @@ public class MachineBlock extends Block implements ITileEntityProvider {
 
     public MachineType getMachineType() { return type; }
     public Tier getTier() { return tier; }
+
+    @Override
+    public boolean onBlockActivated(World world, BlockPos pos, IBlockState state, EntityPlayer player,
+                                    EnumHand hand, ItemStack heldItem, EnumFacing side, float hx, float hy, float hz) {
+        if (!world.isRemote) {
+            player.openGui(NewReactors.instance, com.newreactors.gui.GuiHandler.MACHINE, world, pos.getX(), pos.getY(), pos.getZ());
+        }
+        return true;
+    }
 
     @Override
     public boolean hasTileEntity(IBlockState state) {

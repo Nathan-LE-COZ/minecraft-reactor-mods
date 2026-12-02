@@ -273,6 +273,16 @@ def gen_assets():
         "gui.newreactors.reset": "Reset",
         "gui.newreactors.rod_minus": "-10%",
         "gui.newreactors.rod_plus": "+10%",
+        "gui.newreactors.energy": "Energy: %s / %s RF",
+        "gui.newreactors.progress": "Progress: %s %%",
+        "gui.newreactors.tank_in": "In",
+        "gui.newreactors.tank_out": "Out",
+        "gui.newreactors.tank_tails": "Tails",
+        "gui.newreactors.machine.crusher": "Crusher",
+        "gui.newreactors.machine.leacher": "Leaching Unit",
+        "gui.newreactors.machine.converter": "UF6 Conversion Unit",
+        "gui.newreactors.machine.centrifuge": "Centrifuge",
+        "gui.newreactors.machine.sinter": "Sintering Furnace",
         "tooltip.newreactors.enrichment": "Enrichment: %s %% U-235",
         "tooltip.newreactors.purity": "Purity: %s %%",
         "tooltip.newreactors.burnup": "Burnup: %s GWd/t",
@@ -288,6 +298,16 @@ def gen_assets():
         "gui.newreactors.reset": "Réarmer",
         "gui.newreactors.rod_minus": "-10%",
         "gui.newreactors.rod_plus": "+10%",
+        "gui.newreactors.energy": "Énergie : %s / %s RF",
+        "gui.newreactors.progress": "Progression : %s %%",
+        "gui.newreactors.tank_in": "Entrée",
+        "gui.newreactors.tank_out": "Sortie",
+        "gui.newreactors.tank_tails": "Queues",
+        "gui.newreactors.machine.crusher": "Concasseur",
+        "gui.newreactors.machine.leacher": "Unité de lixiviation",
+        "gui.newreactors.machine.converter": "Unité de conversion UF₆",
+        "gui.newreactors.machine.centrifuge": "Centrifugeuse",
+        "gui.newreactors.machine.sinter": "Four de frittage",
         "tooltip.newreactors.enrichment": "Enrichissement : %s %% U-235",
         "tooltip.newreactors.purity": "Pureté : %s %%",
         "tooltip.newreactors.burnup": "Burnup : %s GWj/t",
@@ -357,6 +377,22 @@ def gen_gui_texture():
         d.rectangle([x, 142, x + 17, 159], fill=(90, 90, 100, 255), outline=(20, 20, 24, 255))
     os.makedirs(os.path.join(RES, "textures/gui"), exist_ok=True)
     img.save(os.path.join(RES, "textures/gui/reactor_controller.png"))
+
+    # Machines : 2 slots (entrée à gauche, sortie à droite), zone centrale pour barres
+    m = Image.new("RGBA", (176, 166), (56, 56, 62, 255))
+    md = ImageDraw.Draw(m)
+    md.rectangle([0, 0, 175, 165], outline=(10, 10, 12, 255), width=2)
+    md.rectangle([6, 14, 169, 72], fill=(40, 40, 46, 255))
+    for x, y in [(44, 34), (116, 34)]:
+        md.rectangle([x, y, x + 17, y + 17], fill=(90, 90, 100, 255), outline=(20, 20, 24, 255))
+    for r in range(3):
+        for c in range(9):
+            x, y = 8 + 18 * c, 84 + 18 * r
+            md.rectangle([x, y, x + 17, y + 17], fill=(90, 90, 100, 255), outline=(20, 20, 24, 255))
+    for c in range(9):
+        x = 8 + 18 * c
+        md.rectangle([x, 142, x + 17, 159], fill=(90, 90, 100, 255), outline=(20, 20, 24, 255))
+    m.save(os.path.join(RES, "textures/gui/machine.png"))
 
 if __name__ == "__main__":
     gen_java()
