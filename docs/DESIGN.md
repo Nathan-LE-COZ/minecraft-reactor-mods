@@ -1,65 +1,102 @@
-# New Reactors : fonctionnement global (v1)
+# New Reactors : cahier des charges v1
 
-Statut : **brouillon**, à valider avant d'implémenter.
+Statut : **brouillon de référence**. Simulation nucléaire réaliste simplifiée, cycle du combustible complet, 3 paliers (MK1 / MK2 / MK3).
 
-## 1. Multiblock
+## 0. Contraintes plateforme (Minecraft 1.10.2)
 
-- Structure creuse rectangulaire, intérieur min 1x1x1, max 15x15x15 (ajustable en config).
-- Bloc **Casing** : enveloppe de la structure.
-- Bloc **Controller** : un seul par structure, posé sur une face du casing. Il valide la structure et porte l'UI.
-- Blocs **Glass** : vision sur l'intérieur, faces non critiques.
-- Blocs **Port** (sur le casing) :
-  - Access Port : entrée/sortie de combustible et déchets (items).
-  - Power Tap : sortie FE.
-  - Coolant Port : entrée/sortie fluide de refroidissement.
-- Validation : à chaque changement de bloc de la structure, ou au clic sur le Controller. Structure invalide = réacteur éteint.
+- Pas de DataComponents (1.20.5+) : les données par item/bloc passent par **NBT**.
+- Pas de NeoForge : cible **Forge 12.18.3.2511**.
+- Énergie : capability Forge `CapabilityEnergy.ENERGY` / `IEnergyStorage` (disponible depuis 1.10.2-12.18.1.2080). Les mods CoFH/RF anciens ne sont pas exposés nativement → compatibilité RF via adaptateur ou mod tiers à évaluer plus tard.
+- Unité : affichage **RF/t** (1 FE = 1 RF), stockage interne en FE.
 
-## 2. Cœur
+## 1. Principes généraux
 
-- L'intérieur contient des **Fuel Rods** (un rod = 1 bloc, posé à l'intérieur).
-- Chaque rod a une quantité de combustible, un taux de dégradation, et produit de la chaleur et de l'énergie.
-- **Control Rods** : blocs intérieurs, réglables de 0 % à 100 % d'insertion. Plus c'est inséré, moins le cœur produit.
-- Production par tick = somme(rods actifs) × facteur de contrôle (1 − insertion).
+- Simulation découplée : moteur (neutronique, thermique, chimie, radiations) indépendant des BlockEntities.
+- Chaque matière porte un `MaterialData` (NBT) : `purity` (0–1), `enrichment` (% U-235), `burnup` (GWj/t), `radioactivity` (mSv/h), `temperature` (°C), `pressure` (bar).
+- Toutes les valeurs physiques sont dans un fichier de config (`config/newreactors.cfg`), tuning sans recompiler.
 
-## 3. Chaleur
+## 2. Cycle du combustible
 
-- Le cœur accumule de la chaleur : `chaleur += production_chaleur − refroidissement`.
-- Refroidissement : l'eau entrant par le Coolant Port absorbe de la chaleur et ressort en vapeur (v2 : turbine).
-- Seuils :
-  - < 50 % : normal
-  - 50–80 % : alerte (message + son)
-  - 80–100 % : dégâts progressifs aux blocs
-  - 100 % : explosion, structure détruite
+### 2.1 Étapes
 
-## 4. Combustible et déchets
+| # | Machine | Entrée | Sortie |
+|---|---|---|---|
+| 1 | Concasseur + Lixiviation | Uraninite + H₂SO₄ | Yellowcake (U₃O₈) |
+| 2 | Unité de conversion (fluoration) | U₃O₈ + HF/F₂ | UF₆ (gaz) |
+| 3 | Cascade de centrifugeuses | UF₆ naturel (0,7 % U-235) | UF₆ enrichi + U appauvri (U-238) |
+| 4 | Four de frittage + presse | UF₆ enrichi → UO₂ | Pastilles UO₂ |
+| 5 | Assembleuse | Pastilles + gaines Zircaloy | Assemblage combustible |
+| 6 | Piscine de refroidissement | Assemblage usé (chaud, radioactif) | Assemblage refroidi |
+| 7 | Usine PUREX | Assemblage refroidi | U retraité + Pu-239 + déchets ultimes (~5 %) |
+| 8 | Filière MOX | U appauvri + Pu-239 | Assemblage MOX |
+| 9 | Vitrification + fûts plomb | Déchets ultimes | Fût blindé plomb |
 
-- Le combustible s'use au fil des ticks. À l'usure complète, le rod devient **déchet**.
-- Les déchets restent dans le rod, extraits par Access Port (ou automatiquement si la config l'active).
-- Un rod avec trop de déchets perd en rendement.
+### 2.2 Paliers des machines
 
-## 5. Énergie
+Chaque machine de transformation existe en MK1 / MK2 / MK3.
 
-- Production en FE/tick, sortie via Power Tap.
-- Pas de stockage interne au réacteur : l'énergie part directement sur le réseau connecté au tap.
+| Caractéristique | MK1 | MK2 | MK3 |
+|---|---|---|---|
+| Pureté chimique | ~85–90 % (poisons neutroniques) | ~98 % | 99,99 % |
+| Enrichissement max | ~2 % U-235 | 3–5 % (REB) | jusqu'à 20 % HALEU |
+| Pertes matière | élevées | moyennes | quasi nulles |
+| PUREX / MOX | non | oui | optimal |
 
-## 6. Interface (Controller)
+Un assemblage hors spécification (pureté/enrichissement insuffisants pour le réacteur cible) est refusé à l'insertion.
 
-- Bouton on/off (refusé si structure invalide ou chaleur > 80 %).
-- Slider d'insertion des control rods.
-- Jauges : chaleur, production FE/tick, niveau de combustible.
-- Affichage de l'état de la structure (valide / erreur + position du bloc fautif).
+## 3. Réacteurs
 
-## 7. Configuration
+### 3.1 MK1 — Graphite-eau expérimental
 
-Fichier `config/newreactors.cfg` :
-- Taille max du multiblock
-- Production par rod et chaleur par tick
-- Seuils de chaleur
-- Consommation d'eau
+- Multiblock 15×15×15 max (intérieur).
+- Blocs : Casing blindé, Controller, Fuel Rods, Control Rods, modérateur graphite, Cheminée basique.
+- Combustible faiblement enrichi. Rendement modeste. Produit du Pu-239 pour la filière MOX.
 
-## Hors v1 (plus tard)
+### 3.2 MK2 — Réacteur à eau bouillante (REB / BWR)
 
-- Turbine vapeur → FE (boucle eau/vapeur complète)
-- Redstone et ComputerCraft
-- Plusieurs types de combustible
-- Effets visuels et sons avancés
+- Cycle direct : l'eau bout dans la cuve, la vapeur traverse le cœur.
+- Blocs : Séparateur/sécheur de vapeur (haut de cuve), Turbine MK2, Condenseur, Tour aéroréfrigérante.
+- Vapeur radioactive : turbine et condenseur doivent être entourés de blindage (sinon radiations au joueur et aux machines voisines).
+- Gabarit propre incluant auxiliaires externes.
+
+### 3.3 MK3 — Réacteur pressurisé européen (EPR)
+
+- Cycle indirect à 3 circuits :
+  1. Primaire : eau haute pression (ne bout pas), régulée par Pressuriseur, vers les Générateurs de Vapeur.
+  2. Secondaire : vapeur propre → Turbine multi-étages MK3 → Condenseur.
+  3. Tertiaire : refroidissement par Tour aéroréfrigérante ou prise d'eau externe.
+- Salle des machines hors radioactivité.
+- Double enceinte de confinement, injection de bore (en plus des barres de contrôle).
+- Core Catcher sous la cuve : retient le corium sans détruire la base.
+
+## 4. Thermique, sécurité et accidents
+
+| Seuil de chaleur | Effet |
+|---|---|
+| 50 % | Alerte. Baisse du rendement neutronique |
+| 80 % | Endommagement des gaines → fuite radioactive dans le primaire. Risque de surpression (vapeur ou H₂) si non évacuée |
+| 100 % | Fusion du cœur (**corium**). MK1/MK2 : percement de la cuve, contamination massive, explosion vapeur/H₂. MK3 : Core Catcher retient le corium si refroidissement d'urgence actif |
+
+- **SCRAM** : insertion immédiate de toutes les control rods.
+- Déchets : assemblages usés sortent chauds et radioactifs → **piscine obligatoire** avant PUREX ou stockage plomb. Extraction auto via pipes/hoppers sur Access Port, mais l'objet sort chaud.
+
+## 5. Chaîne électrique
+
+- Cuve (ou GV) → Turbine (RPM, pression) → Alternateur → Transformateur / sous-station → réseau.
+- Pas de Power Tap sur la cuve.
+- Sortie : énergie injectée dans le réseau via capability Forge (FE), affichée en RF/t.
+
+## 6. Interface et instrumentation
+
+- Commandes : On/Off, SCRAM, control rods 0–100 %, pompes primaire/secondaire, pressuriseur et bore (MK3).
+- Télémétrie : k_eff / flux neutronique, puissance thermique (MWth), températures (°C), pressions (bar), pureté, enrichissement (% U-235 ou MOX), burnup (GWj/t), radioactivité (mSv/h), production nette (RF/t).
+
+## 7. Hors v1
+
+- Modes multijoueur avancés, ComputerCraft, compat RF tierce, sons/visuels avancés, réacteurs MK4+.
+
+## 8. Limites de simplification (assumées)
+
+- Neutronique : modèle à 0 dimension par cœur (pas de Monte-Carlo), coefficients de réactivité configurables.
+- Chimie : réactions simplifiées (rendements et pertes par palier), pas de bilan molaire complet.
+- Radiations : propagation par distance et blindage (plomb, béton), pas de transport de particules.
