@@ -36,7 +36,8 @@ BLOCKS = [
 # Machines de conversion : 4 types × 3 paliers (enregistrées par init/ModMachines.java)
 MACHINE_TYPES = [("crusher", "Crusher", "Concasseur"), ("leacher", "Leacher", "Unité de lixiviation"),
                  ("converter", "Converter", "Unité de conversion UF6"), ("centrifuge", "Centrifuge", "Centrifugeuse"),
-                 ("sinter", "Sinter", "Four de frittage")]
+                 ("sinter", "Sinter", "Four de frittage"),
+                 ("pool", "Pool", "Piscine de refroidissement"), ("purex", "PUREX", "Usine PUREX")]
 MACHINE_TIERS = [("mk1", "MK1", (120, 90, 60)), ("mk2", "MK2", (110, 110, 130)), ("mk3", "MK3", (150, 150, 170))]
 for _tid, _ten, _fr in MACHINE_TYPES:
     for _pid, _pname, _pcol in MACHINE_TIERS:
@@ -283,6 +284,8 @@ def gen_assets():
         "gui.newreactors.machine.converter": "UF6 Conversion Unit",
         "gui.newreactors.machine.centrifuge": "Centrifuge",
         "gui.newreactors.machine.sinter": "Sintering Furnace",
+        "gui.newreactors.machine.pool": "Cooling Pool",
+        "gui.newreactors.machine.purex": "PUREX Plant",
         "tooltip.newreactors.enrichment": "Enrichment: %s %% U-235",
         "tooltip.newreactors.purity": "Purity: %s %%",
         "tooltip.newreactors.burnup": "Burnup: %s GWd/t",
@@ -308,6 +311,8 @@ def gen_assets():
         "gui.newreactors.machine.converter": "Unité de conversion UF₆",
         "gui.newreactors.machine.centrifuge": "Centrifugeuse",
         "gui.newreactors.machine.sinter": "Four de frittage",
+        "gui.newreactors.machine.pool": "Piscine de refroidissement",
+        "gui.newreactors.machine.purex": "Usine PUREX",
         "tooltip.newreactors.enrichment": "Enrichissement : %s %% U-235",
         "tooltip.newreactors.purity": "Pureté : %s %%",
         "tooltip.newreactors.burnup": "Burnup : %s GWj/t",
@@ -383,7 +388,7 @@ def gen_gui_texture():
     md = ImageDraw.Draw(m)
     md.rectangle([0, 0, 175, 165], outline=(10, 10, 12, 255), width=2)
     md.rectangle([6, 14, 169, 72], fill=(40, 40, 46, 255))
-    for x, y in [(44, 34), (116, 34)]:
+    for x, y in [(44, 34), (116, 34), (134, 34), (134, 14)]:
         md.rectangle([x, y, x + 17, y + 17], fill=(90, 90, 100, 255), outline=(20, 20, 24, 255))
     for r in range(3):
         for c in range(9):

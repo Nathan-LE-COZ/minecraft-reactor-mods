@@ -23,12 +23,10 @@ public class ContainerMachine extends Container {
         this.tile = tile;
         this.progress10000 = 10000;
         addSlotToContainer(new SlotItemHandler(tile.getItemHandler(), 0, 44, 34));
-        addSlotToContainer(new SlotItemHandler(tile.getItemHandler(), 1, 116, 34) {
-            @Override
-            public boolean isItemValid(ItemStack stack) {
-                return false; // sortie : on n'insère pas à la main
-            }
-        });
+        // sorties 1..3 : on n'insère pas à la main
+        addSlotToContainer(outputSlot(tile, 1, 116, 34));
+        addSlotToContainer(outputSlot(tile, 2, 134, 34));
+        addSlotToContainer(outputSlot(tile, 3, 134, 14));
         for (int r = 0; r < 3; r++) {
             for (int c = 0; c < 9; c++) {
                 addSlotToContainer(new Slot(playerInv, c + r * 9 + 9, 8 + c * 18, 84 + r * 18));
@@ -37,6 +35,15 @@ public class ContainerMachine extends Container {
         for (int c = 0; c < 9; c++) {
             addSlotToContainer(new Slot(playerInv, c, 8 + c * 18, 142));
         }
+    }
+
+    private static SlotItemHandler outputSlot(MachineTile tile, int index, int x, int y) {
+        return new SlotItemHandler(tile.getItemHandler(), index, x, y) {
+            @Override
+            public boolean isItemValid(ItemStack stack) {
+                return false;
+            }
+        };
     }
 
     public MachineTile getTile() { return tile; }
@@ -86,8 +93,8 @@ public class ContainerMachine extends Container {
         if (slot == null || !slot.getHasStack()) return null;
         ItemStack stack = slot.getStack();
         ItemStack copy = stack.copy();
-        if (index < 2) {
-            if (!mergeItemStack(stack, 2, inventorySlots.size(), true)) return null;
+        if (index < 4) {
+            if (!mergeItemStack(stack, 4, inventorySlots.size(), true)) return null;
         } else if (!mergeItemStack(stack, 0, 1, false)) {
             return null;
         }

@@ -32,7 +32,8 @@ public class MachineTile extends TileEntity implements ITickable {
     private static final int TANK_CAPACITY = 10000;
     private static final int ENERGY_CAPACITY_TICKS = 200; // buffer = 200 ticks de consommation
 
-    private final ItemStackHandler items = new ItemStackHandler(2);
+    /** Slot 0 = entrée ; slots 1..3 = sorties (PUREX utilise les trois). */
+    private final ItemStackHandler items = new ItemStackHandler(4);
     private final FluidTank tankIn = new FluidTank(TANK_CAPACITY);
     private final FluidTank tankOut = new FluidTank(TANK_CAPACITY);
     private final FluidTank tankTails = new FluidTank(TANK_CAPACITY);
@@ -114,6 +115,17 @@ public class MachineTile extends TileEntity implements ITickable {
                         && hasFluid(tankIn, ModFluids.HYDROFLUORIC_ACID, ChemEngine.HF_PER_YELLOWCAKE_MB)
                         && tankOut.fillInternal(new FluidStack(ModFluids.UF6_NATURAL, ChemEngine.outputCount(ChemEngine.UF6_PER_YELLOWCAKE_MB, tier)), false) > 0;
             }
+            case COOLING_POOL:
+                return isStack(items.getStackInSlot(0), ModItems.SPENT_FUEL_HOT)
+                        && canInsertSlot(1, new ItemStack(ModItems.SPENT_FUEL_COOLED));
+            case PUREX: {
+                int[] r = ChemEngine.purexSplit(tier);
+                return isStack(items.getStackInSlot(0), ModItems.SPENT_FUEL_COOLED)
+                        && hasFluid(tankIn, ModFluids.TBP_SOLVENT, ChemEngine.TBP_PER_PUREX_MB)
+                        && canInsertSlot(1, new ItemStack(ModItems.REPROCESSED_URANIUM_INGOT, r[0]))
+                        && canInsertSlot(2, new ItemStack(ModItems.PLUTONIUM239_INGOT, r[1]))
+                        && canInsertSlot(3, new ItemStack(ModItems.VITRIFIED_WASTE, r[2]));
+            }
             case SINTER:
                 return hasFluid(tankIn, ModFluids.UF6_ENRICHED, ChemEngine.UF6_PER_SINTER_BATCH_MB)
                         && canInsertOut(new ItemStack(ModItems.UO2_PELLET, ChemEngine.outputCount(ChemEngine.PELLETS_PER_SINTER_BATCH, tier)));
@@ -147,6 +159,24 @@ public class MachineTile extends TileEntity implements ITickable {
                 MaterialData d = ChemEngine.applyTier(MaterialNBT.get(items.extractItem(0, 1, false)), tier);
                 tankIn.drainInternal(ChemEngine.HF_PER_YELLOWCAKE_MB, true);
                 tankOut.fillInternal(fluid(ModFluids.UF6_NATURAL, ChemEngine.outputCount(ChemEngine.UF6_PER_YELLOWCAKE_MB, tier), d), true);
+                break;
+            }
+            case COOLING_POOL: {
+                MaterialData d = MaterialNBT.get(items.extractItem(0, 1, false));
+                ItemStack cooled = new ItemStack(ModItems.SPENT_FUEL_COOLED);
+                MaterialNBT.set(cooled, d);
+                items.insertItem(1, cooled, false);
+                break;
+            }
+            case PUREX: {
+                MaterialData d = MaterialNBT.get(items.extractItem(0, 1, false));
+                tankIn.drainInternal(ChemEngine.TBP_PER_PUREX_MB, true);
+                int[] r = ChemEngine.purexSplit(tier);
+                items.insertItem(1, new ItemStack(ModItems.REPROCESSED_URANIUM_INGOT, r[0]), false);
+                ItemStack pu = new ItemStack(ModItems.PLUTONIUM239_INGOT, r[1]);
+                MaterialNBT.set(pu, d);
+                items.insertItem(2, pu, false);
+                items.insertItem(3, new ItemStack(ModItems.VITRIFIED_WASTE, r[2]), false);
                 break;
             }
             case SINTER: {
@@ -193,7 +223,11 @@ public class MachineTile extends TileEntity implements ITickable {
     }
 
     private boolean canInsertOut(ItemStack stack) {
-        ItemStack rest = items.insertItem(1, stack, true);
+        return canInsertSlot(1, stack);
+    }
+
+    private boolean canInsertSlot(int slot, ItemStack stack) {
+        ItemStack rest = items.insertItem(slot, stack, true);
         return rest == null || rest.stackSize == 0;
     }
 

@@ -86,6 +86,19 @@ public final class ChemEngine {
         return applyTier(feed, tier);
     }
 
+    /** Solvant TBP consommé par assemblage retraité (mB). */
+    public static final int TBP_PER_PUREX_MB = 1000;
+
+    /**
+     * Répartition PUREX par assemblage refroidi (unités d'items, arrondies).
+     * Ordre : {uranium retraité, plutonium-239, déchets vitrifiés}.
+     * Ratio cible 94 / 1 / 5 : le plutonium et les déchets sont plancher à 1 pour rester visibles.
+     */
+    public static int[] purexSplit(Tier tier) {
+        int uranium = outputCount(8, tier);
+        return new int[] {uranium, 1, 1};
+    }
+
     /** Nombre d'items produits à partir de {@code base}, après pertes du palier (minimum 1). */
     public static int outputCount(int base, Tier tier) {
         return Math.max(1, (int) Math.round(base * yieldFactor(tier)));

@@ -77,4 +77,14 @@ public class ChemEngineTest {
         assertEquals(Tier.MK2.purity, pellet.getPurity(), 1e-9);
         assertEquals(2, ChemEngine.outputCount(ChemEngine.PELLETS_PER_SINTER_BATCH, Tier.MK3));
     }
+
+    @Test
+    public void purexSplitProducesUraniumPlutoniumAndWaste() {
+        for (Tier t : Tier.values()) {
+            int[] r = ChemEngine.purexSplit(t);
+            assertEquals(3, r.length);
+            assertTrue(r[0] > r[1] && r[0] > r[2]); // uranium majoritaire
+            assertTrue(r[1] >= 1 && r[2] >= 1);
+        }
+    }
 }

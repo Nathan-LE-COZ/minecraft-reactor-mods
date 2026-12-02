@@ -6,7 +6,9 @@ public enum MachineType {
     LEACHER("leacher", 200),
     CONVERTER("converter", 200),
     CENTRIFUGE("centrifuge", 400),
-    SINTER("sinter", 300);
+    SINTER("sinter", 300),
+    COOLING_POOL("pool", 6000),
+    PUREX("purex", 600);
 
     public final String id;
     public final int baseTicks;
