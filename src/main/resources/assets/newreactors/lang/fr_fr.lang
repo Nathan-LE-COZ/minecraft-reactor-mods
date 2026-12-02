@@ -120,6 +120,7 @@ tile.newreactors.sinter_mk1.name=Four de frittage MK1
 tile.newreactors.sinter_mk2.name=Four de frittage MK2
 tile.newreactors.sinter_mk3.name=Four de frittage MK3
 tile.newreactors.sulfur_ore.name=Minerai de soufre
+tile.newreactors.turbine_mk1.name=Turbine MK1
 tile.newreactors.uranium_ore.name=Minerai d'uraninite
 tile.newreactors.zircon_ore.name=Minerai de zircon
 tooltip.newreactors.burnup=Burnup : %s GWj/t

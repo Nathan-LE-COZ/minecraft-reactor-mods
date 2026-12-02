@@ -88,6 +88,11 @@ public final class ModRecipes {
         GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(ModItems.BEARING_HIGH_SPEED),
                 "SCS", "CGC", "SCS",
                 'S', "ingotSteel", 'C', ore("ingotCopper", "ingotIron"), 'G', "dustGraphite"));
+        // Turbine MK1 : arbre + roulement au centre, acier et acier haute pression autour
+        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(ModReactors.TURBINE_MK1),
+                "SBS", "HTH", "SBS",
+                'S', "ingotSteel", 'B', ModItems.BEARING_HIGH_SPEED,
+                'H', "ingotHighPressureSteel", 'T', ModItems.TURBINE_SHAFT));
         GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(ModItems.CONTROL_ROD_HEAD),
                 "SBS", "SPS", "SBS",
                 'S', "ingotSteel", 'B', "dustBoronCarbide", 'P', Blocks.STICKY_PISTON));

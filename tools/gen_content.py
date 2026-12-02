@@ -46,6 +46,7 @@ for _tid, _ten, _fr in MACHINE_TYPES:
 # Réacteur MK1 : casing + contrôleur (enregistrés par init/ModReactors.java)
 BLOCKS.append(("reactor_casing", "Reactor Casing", "Casing de réacteur", (90, 90, 100), 5.0, 2, "reactor", None))
 BLOCKS.append(("reactor_controller_mk1", "Reactor Controller MK1", "Contrôleur de réacteur MK1", (70, 70, 85), 5.0, 2, "reactor", None))
+BLOCKS.append(("turbine_mk1", "Turbine MK1", "Turbine MK1", (150, 150, 170), 5.0, 2, "reactor", None))
 
 # ---------------------------------------------------------------------------
 # Items basiques (name, en, fr, color, oredict or None)

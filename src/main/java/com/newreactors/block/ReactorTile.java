@@ -3,6 +3,9 @@ package com.newreactors.block;
 import com.newreactors.init.ModFluids;
 import com.newreactors.init.ModItems;
 import com.newreactors.sim.reactor.ReactorThermal;
+import com.newreactors.sim.reactor.SteamCycle;
+import net.minecraft.util.EnumFacing;
+import net.minecraftforge.fluids.capability.IFluidHandler;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.FluidTank;
 import net.minecraftforge.fluids.capability.CapabilityFluidHandler;
@@ -23,7 +26,6 @@ import net.minecraft.util.ITickable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.energy.CapabilityEnergy;
 import net.minecraftforge.items.CapabilityItemHandler;
 import net.minecraftforge.items.ItemStackHandler;
 
@@ -50,7 +52,8 @@ public class ReactorTile extends TileEntity implements ITickable {
             return super.insertItem(slot, stack, simulate);
         }
     };
-    private final ProducerEnergy output = new ProducerEnergy();
+    /** Vapeur propre produite (poussée vers les voisins : turbine). */
+    private final FluidTank steam = new FluidTank(10000);
     private final ReactorThermal thermal = new ReactorThermal();
     private final FluidTank coolant = new FluidTank(10000);
     private boolean valid;
@@ -82,7 +85,7 @@ public class ReactorTile extends TileEntity implements ITickable {
         ItemStack active = fuel.getStackInSlot(0);
         boolean hasFuel = valid && active != null && active.getItem() instanceof FuelItem;
         if (!hasFuel) {
-            output.setRate(0);
+            lastOutput = 0;
             thermal.step(0, cooled); // le cœur continue de refroidir
             return;
         }
@@ -93,7 +96,7 @@ public class ReactorTile extends TileEntity implements ITickable {
             ItemStack spent = new ItemStack(ModItems.SPENT_FUEL_HOT);
             MaterialNBT.set(spent, d);
             fuel.setStackInSlot(0, spent);
-            output.setRate(0);
+            lastOutput = 0;
             markDirty();
             return;
         }
@@ -102,7 +105,8 @@ public class ReactorTile extends TileEntity implements ITickable {
         double wear = d.getBurnup() / MaterialData.MAX_BURNUP;
         int raw = ReactorPhysics.outputRf(interiorVolume, quality, wear);
         lastOutput = thermal.step(raw, cooled);
-        output.setRate(lastOutput);
+        steam.fillInternal(new FluidStack(ModFluids.CLEAN_STEAM, SteamCycle.steamForRf(lastOutput)), true);
+        pushSteam(w);
 
         if (thermal.alert() == ReactorThermal.Alert.MELTDOWN) {
             meltdown(w);
@@ -117,7 +121,7 @@ public class ReactorTile extends TileEntity implements ITickable {
     /** Fusion du cœur : explosion et disparition du contrôleur (corium géré plus tard). */
     private void meltdown(World w) {
         BlockPos p = getPos();
-        output.setRate(0);
+        lastOutput = 0;
         valid = false;
         w.createExplosion(null, p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, 8.0f, true);
         w.setBlockToAir(p);
@@ -181,6 +185,23 @@ public class ReactorTile extends TileEntity implements ITickable {
 
     public boolean isValid() { return valid; }
     public int getLastOutput() { return lastOutput; }
+
+    /** Pousse la vapeur vers les voisins qui acceptent du fluide (turbine). */
+    private void pushSteam(World w) {
+        FluidStack s = steam.getFluid();
+        if (s == null || s.amount <= 0) return;
+        for (EnumFacing f : EnumFacing.values()) {
+            TileEntity te = w.getTileEntity(getPos().offset(f));
+            if (te == null || te instanceof ReactorTile) continue;
+            if (!te.hasCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, f.getOpposite())) continue;
+            IFluidHandler h = te.getCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, f.getOpposite());
+            if (h == null) continue;
+            int filled = h.fill(new FluidStack(s.getFluid(), steam.getFluidAmount()), true);
+            if (filled > 0) steam.drainInternal(filled, true);
+            s = steam.getFluid();
+            if (s == null || s.amount <= 0) return;
+        }
+    }
     public ItemStackHandler getFuelHandler() { return fuel; }
 
     /** Actions de la GUI : 0 SCRAM, 1 réarmer, 2 barres −10 %, 3 barres +10 %. */
@@ -201,8 +222,7 @@ public class ReactorTile extends TileEntity implements ITickable {
 
     @Override
     public boolean hasCapability(Capability<?> capability, EnumFacing facing) {
-        return capability == CapabilityEnergy.ENERGY
-                || capability == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY
+        return capability == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY
                 || capability == CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY
                 || super.hasCapability(capability, facing);
     }
@@ -210,7 +230,6 @@ public class ReactorTile extends TileEntity implements ITickable {
     @Override
     @SuppressWarnings("unchecked")
     public <T> T getCapability(Capability<T> capability, EnumFacing facing) {
-        if (capability == CapabilityEnergy.ENERGY) return (T) output;
         if (capability == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY) return (T) fuel;
         if (capability == CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY) return (T) coolantHandler;
         return super.getCapability(capability, facing);
@@ -247,6 +266,7 @@ public class ReactorTile extends TileEntity implements ITickable {
         super.writeToNBT(tag);
         tag.setTag("fuel", fuel.serializeNBT());
         tag.setTag("coolant", coolant.writeToNBT(new NBTTagCompound()));
+        tag.setTag("steam", steam.writeToNBT(new NBTTagCompound()));
         tag.setDouble("heat", thermal.getHeat());
         tag.setDouble("rods", thermal.getRodInsertion());
         tag.setBoolean("scram", thermal.isScrammed());
@@ -258,6 +278,7 @@ public class ReactorTile extends TileEntity implements ITickable {
         super.readFromNBT(tag);
         fuel.deserializeNBT(tag.getCompoundTag("fuel"));
         coolant.readFromNBT(tag.getCompoundTag("coolant"));
+        steam.readFromNBT(tag.getCompoundTag("steam"));
         thermal.setRodInsertion(tag.getDouble("rods"));
         if (tag.getBoolean("scram")) thermal.scram();
     }

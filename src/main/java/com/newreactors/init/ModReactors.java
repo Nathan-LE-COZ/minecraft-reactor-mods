@@ -14,6 +14,7 @@ public final class ModReactors {
 
     public static Block CASING;
     public static ReactorControllerBlock CONTROLLER_MK1;
+    public static com.newreactors.block.TurbineBlock TURBINE_MK1;
 
     private ModReactors() {}
 
@@ -29,5 +30,11 @@ public final class ModReactors {
         CONTROLLER_MK1.setRegistryName(NewReactors.MODID, "reactor_controller_mk1");
         GameRegistry.register(CONTROLLER_MK1);
         GameRegistry.register(new NRItemBlock(CONTROLLER_MK1).setRegistryName(NewReactors.MODID, "reactor_controller_mk1"));
+
+        GameRegistry.registerTileEntity(com.newreactors.block.TurbineTile.class, NewReactors.MODID + ":turbine");
+        TURBINE_MK1 = new com.newreactors.block.TurbineBlock("turbine_mk1");
+        TURBINE_MK1.setRegistryName(NewReactors.MODID, "turbine_mk1");
+        GameRegistry.register(TURBINE_MK1);
+        GameRegistry.register(new NRItemBlock(TURBINE_MK1).setRegistryName(NewReactors.MODID, "turbine_mk1"));
     }
 }
