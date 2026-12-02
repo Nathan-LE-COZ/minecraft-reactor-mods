@@ -127,8 +127,12 @@ public class MachineTile extends TileEntity implements ITickable {
                         && canInsertSlot(3, new ItemStack(ModItems.VITRIFIED_WASTE, r[2]));
             }
             case SINTER:
-                return hasFluid(tankIn, ModFluids.UF6_ENRICHED, ChemEngine.UF6_PER_SINTER_BATCH_MB)
-                        && canInsertOut(new ItemStack(ModItems.UO2_PELLET, ChemEngine.outputCount(ChemEngine.PELLETS_PER_SINTER_BATCH, tier)));
+                if (hasFluid(tankIn, ModFluids.UF6_ENRICHED, ChemEngine.UF6_PER_SINTER_BATCH_MB)) {
+                    return canInsertSlot(1, new ItemStack(ModItems.UO2_PELLET, ChemEngine.outputCount(ChemEngine.PELLETS_PER_SINTER_BATCH, tier)));
+                }
+                return hasFluid(tankIn, ModFluids.UF6_DEPLETED, ChemEngine.UF6_PER_SINTER_BATCH_MB)
+                        && isStack(items.getStackInSlot(0), ModItems.PLUTONIUM239_INGOT)
+                        && canInsertSlot(1, new ItemStack(ModItems.MOX_PELLET, ChemEngine.outputCount(ChemEngine.PELLETS_PER_SINTER_BATCH, tier)));
             case CENTRIFUGE:
                 return hasFluid(tankIn, ModFluids.UF6_NATURAL, ChemEngine.CENTRIFUGE_BATCH_MB)
                         && hasSpace(tankOut, centrifugeProductMb(tier))
@@ -181,8 +185,14 @@ public class MachineTile extends TileEntity implements ITickable {
             }
             case SINTER: {
                 MaterialData feed = MaterialNBT.read(tankIn.getFluid() == null ? null : tankIn.getFluid().tag);
+                boolean mox = tankIn.getFluid() != null && tankIn.getFluid().getFluid() == ModFluids.UF6_DEPLETED;
                 tankIn.drainInternal(ChemEngine.UF6_PER_SINTER_BATCH_MB, true);
-                ItemStack pellets = new ItemStack(ModItems.UO2_PELLET, ChemEngine.outputCount(ChemEngine.PELLETS_PER_SINTER_BATCH, tier));
+                if (mox) {
+                    // MOX : uranium appauvri + plutonium-239 (1 lingot consommé)
+                    items.extractItem(0, 1, false);
+                }
+                ItemStack pellets = new ItemStack(mox ? ModItems.MOX_PELLET : ModItems.UO2_PELLET,
+                        ChemEngine.outputCount(ChemEngine.PELLETS_PER_SINTER_BATCH, tier));
                 MaterialNBT.set(pellets, ChemEngine.pelletProduct(feed, tier));
                 items.insertItem(1, pellets, false);
                 break;
