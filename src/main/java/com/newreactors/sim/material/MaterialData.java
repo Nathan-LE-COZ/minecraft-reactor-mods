@@ -46,6 +46,20 @@ public final class MaterialData {
                 radioactivity, temperature, pressure);
     }
 
+    /** Mélange de deux lots (ex. deux arrivées d'UF6) : moyenne pondérée par les quantités. */
+    public static MaterialData mix(MaterialData a, double qa, MaterialData b, double qb) {
+        double t = qa + qb;
+        if (t <= 0) return a;
+        double wa = qa / t, wb = qb / t;
+        return new MaterialData(
+                a.purity * wa + b.purity * wb,
+                a.enrichment * wa + b.enrichment * wb,
+                a.burnup * wa + b.burnup * wb,
+                a.radioactivity * wa + b.radioactivity * wb,
+                a.temperature * wa + b.temperature * wb,
+                a.pressure * wa + b.pressure * wb);
+    }
+
     /** Vrai quand l'assemblage a atteint son burnup maximal. */
     public boolean isDepleted() {
         return burnup >= MAX_BURNUP;

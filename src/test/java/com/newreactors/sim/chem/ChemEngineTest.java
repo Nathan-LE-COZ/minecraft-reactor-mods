@@ -87,4 +87,12 @@ public class ChemEngineTest {
             assertTrue(r[1] >= 1 && r[2] >= 1);
         }
     }
+
+    @Test
+    public void moxPelletHasPlutoniumEquivalentEnrichment() {
+        MaterialData tails = new MaterialData(0.9, 0.2, 0, 0, 20, 1);
+        MaterialData mox = ChemEngine.moxPelletProduct(tails, Tier.MK2);
+        assertEquals(ChemEngine.MOX_EQUIVALENT_ENRICHMENT, mox.getEnrichment(), 1e-9);
+        assertEquals(0.0, mox.getBurnup(), 1e-9);
+    }
 }

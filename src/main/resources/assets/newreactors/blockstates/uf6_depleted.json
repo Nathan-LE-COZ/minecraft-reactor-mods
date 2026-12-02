@@ -1,6 +1,11 @@
 {
   "forge_marker": 1,
-  "defaults": {
-    "model": "newreactors:uf6_depleted"
+  "variants": {
+    "fluid": {
+      "model": "forge:fluid",
+      "custom": {
+        "fluid": "uf6_depleted"
+      }
+    }
   }
 }

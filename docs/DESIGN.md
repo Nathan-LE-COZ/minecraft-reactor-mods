@@ -24,12 +24,17 @@ Statut : **brouillon de référence**. Simulation nucléaire réaliste simplifi�
 | 1 | Concasseur + Lixiviation | Uraninite + H₂SO₄ | Yellowcake (U₃O₈) |
 | 2 | Unité de conversion (fluoration) | U₃O₈ + HF/F₂ | UF₆ (gaz) |
 | 3 | Cascade de centrifugeuses | UF₆ naturel (0,7 % U-235) | UF₆ enrichi + U appauvri (U-238) |
-| 4 | Four de frittage + presse | UF₆ enrichi → UO₂ | Pastilles UO₂ |
-| 5 | Assembleuse | Pastilles + gaines Zircaloy | Assemblage combustible |
-| 6 | Piscine de refroidissement | Assemblage usé (chaud, radioactif) | Assemblage refroidi |
-| 7 | Usine PUREX | Assemblage refroidi | U retraité + Pu-239 + déchets ultimes (~5 %) |
-| 8 | Filière MOX | U appauvri + Pu-239 | Assemblage MOX |
-| 9 | Vitrification + fûts plomb | Déchets ultimes | Fût blindé plomb |
+| 4a | Unité de conversion (reconversion) | UF₆ enrichi | Poudre UO₂ (données matière conservées) |
+| 4b | Unité de conversion (reconversion) | UF₆ appauvri (queues) | Lingot d'uranium appauvri |
+| 5 | Four de frittage | Poudre UO₂ | Pastilles UO₂ |
+| 6 | Établi (assemblage) | 6 pastilles + tube Zircaloy + 2 acier | Assemblage combustible |
+| 7 | Piscine de refroidissement | Assemblage usé (chaud, radioactif) | Assemblage refroidi |
+| 8 | Usine PUREX | Assemblage refroidi + solvant TBP | U retraité + poudre PuO₂ + déchets vitrifiés |
+| 9 | Four de frittage (MOX) | Poudre PuO₂ + UF₆ appauvri (matrice) | Pastilles MOX (~4,5 % U-235 équivalent) |
+| 10 | Fûts | Déchets vitrifiés + fût (plomb, acier, U appauvri) | Fût scellé |
+
+- Un lot de fluide de même type arrivant dans un réservoir déjà occupé est mélangé (moyenne pondérée des données matière).
+- U appauvri : blindage des fûts de transport (usage réel). Pas de plutonium métal : le cycle civil produit du PuO₂.
 
 ### 2.2 Paliers des machines
 
@@ -48,7 +53,7 @@ Un assemblage hors spécification (pureté/enrichissement insuffisants pour le r
 
 ### 3.1 MK1 — Graphite-eau expérimental
 
-- Multiblock 15×15×15 max (intérieur).
+- Multiblock 9×9×9 max (intérieur, 729 blocs). Gabarits par palier : MK1 9, MK2 15, MK3 30 blocs par axe.
 - Blocs : Casing blindé, Controller, Fuel Rods, Control Rods, modérateur graphite, Cheminée basique.
 - Combustible faiblement enrichi. Rendement modeste. Produit du Pu-239 pour la filière MOX.
 
@@ -57,7 +62,7 @@ Un assemblage hors spécification (pureté/enrichissement insuffisants pour le r
 - Cycle direct : l'eau bout dans la cuve, la vapeur traverse le cœur.
 - Blocs : Séparateur/sécheur de vapeur (haut de cuve), Turbine MK2, Condenseur, Tour aéroréfrigérante.
 - Vapeur radioactive : turbine et condenseur doivent être entourés de blindage (sinon radiations au joueur et aux machines voisines).
-- Gabarit propre incluant auxiliaires externes.
+- Gabarit intérieur 15×15×15 max (3 375 blocs). Gabarit propre incluant auxiliaires externes.
 
 ### 3.3 MK3 — Réacteur pressurisé européen (EPR)
 
@@ -67,6 +72,7 @@ Un assemblage hors spécification (pureté/enrichissement insuffisants pour le r
   3. Tertiaire : refroidissement par Tour aéroréfrigérante ou prise d'eau externe.
 - Salle des machines hors radioactivité.
 - Double enceinte de confinement, injection de bore (en plus des barres de contrôle).
+- Gabarit intérieur 30×30×30 max (27 000 blocs).
 - Core Catcher sous la cuve : retient le corium sans détruire la base.
 
 ## 4. Thermique, sécurité et accidents
@@ -75,14 +81,15 @@ Un assemblage hors spécification (pureté/enrichissement insuffisants pour le r
 |---|---|
 | 50 % | Alerte. Baisse du rendement neutronique |
 | 80 % | Endommagement des gaines → fuite radioactive dans le primaire. Risque de surpression (vapeur ou H₂) si non évacuée |
-| 100 % | Fusion du cœur (**corium**). MK1/MK2 : percement de la cuve, contamination massive, explosion vapeur/H₂. MK3 : Core Catcher retient le corium si refroidissement d'urgence actif |
+| 100 % | Fusion du cœur (**corium**). MK1/MK2 : explosion, 4 items corium au sol, zone de contamination (rayon 24 blocs, 300 mSv/h au centre décroissant, 30 min). MK3 : Core Catcher retient le corium, pas d'explosion ni de zone |
 
 - **SCRAM** : insertion immédiate de toutes les control rods.
 - Déchets : assemblages usés sortent chauds et radioactifs → **piscine obligatoire** avant PUREX ou stockage plomb. Extraction auto via pipes/hoppers sur Access Port, mais l'objet sort chaud.
 
 ## 5. Chaîne électrique
 
-- Cuve (ou GV) → Turbine (RPM, pression) → Alternateur → Transformateur / sous-station → réseau.
+- Cuve (ou GV) → Turbine → Alternateur → Sous-station → réseau. **Chaîne obligatoire** : la turbine ne pousse que vers un alternateur, l'alternateur que vers une sous-station, et seule la sous-station alimente câbles et machines.
+- Un alternateur n'accepte l'énergie que d'une turbine, une sous-station que d'un alternateur (les câbles s'y connectent mais ne peuvent rien y injecter).
 - Pas de Power Tap sur la cuve.
 - Sortie : énergie injectée dans le réseau via capability Forge (FE), affichée en RF/t.
 
@@ -105,8 +112,8 @@ Un assemblage hors spécification (pureté/enrichissement insuffisants pour le r
 
 ### 9.1 Puissance de sortie
 - Pas de buffer interne : le réacteur transforme la chaleur en électricité et la sort directement sur le réseau (capability FE, RF/t affiché).
-- MK1 : **100 à 2000 RF/t**, selon taille, qualité et usure du combustible.
-- Formule de travail (à confirmer en jeu) : `RF/t = taille × qualité combustible × facteur palier × (1 − usure)`.
+- MK1 : **100 à 2000 RF/t**, selon volume (vs 729 max), qualité et usure du combustible.
+- Formule implémentée : `RF/t = minRf + (maxRf − minRf) × clamp(volume / volume_max_palier × qualité × (1 − usure))`.
 - MK2 : **500 à 10 000 RF/t**
 - MK3 : **10 000 RF/t à 10 000 000 RF/t** (max 10 M, endgame)
 
@@ -118,9 +125,15 @@ Un assemblage hors spécification (pureté/enrichissement insuffisants pour le r
   - MK3 : **30 à 60 min**
 
 ### 9.3 Crafts
-- Cible : **tous les mods 1.10.2** (Draconic Evolution, Ender IO, RFTools, Mekanism, IndustrialCraft, etc.), en plus de nos items.
-- Items précis et versions : à lister avant de figer les recettes.
+- Décision : **recettes uniquement avec les items du mod** (+ OreDict vanilla : redstone, fer, obsidienne, verre).
+- Minerais du mod : uranium, zircon, fluorite, soufre, bore, plomb, cuivre, nickel, étain, chrome, argent, ilménite (titane), baryte.
+- Drops : uranium → uraninite brute, zircon → zircon brut, plomb → plomb brut, fluorite/soufre/baryte 2–4 poudres, bore 1–3 poudres (Fortune). Cuivre, nickel, étain, chrome, argent, ilménite : le bloc, à fondre. Toucher de soie : le bloc se fond vers le même produit.
+- Alliages : acier (fer + graphite), acier allié (acier + Cr + Ni), acier HP, Zircaloy (Zr + Sn + Cr), Inconel (Ni + Cr + acier HP), électrum (or + argent).
+- Machines : une recette complète par palier, de plus en plus exigeante. MK1 = carter acier + commande redstone ; MK2 = acier HP/allié + moteur (enroulement cuivre) + isolant céramique ; MK3 = Inconel/titane + moteur à bobine électrum + isolant. Composant propre au type : piston (concasseur), chaudron (lixiviation), nickel (conversion, résiste à l'HF), roulement (centrifugeuse), four (frittage), béton baryté (piscine), verre (PUREX), alambic (distillateur), arbre (mélangeur).
+- Turbines : pales acier (MK1), acier allié (MK2), titane (MK3).
+- Réacteurs : contrôleur MK1 = casing + tête de barre ; MK2 ajoute acier allié ; MK3 ajoute Inconel et HP acier.
+- Masque NRBC : cartouches HEPA (particules) et iode. Clé d'ingénieur : accroupi + clic droit = démontage d'un bloc du mod avec son contenu.
 
 ## 10. Questions ouvertes
-- Plages RF/t MK2 et MK3.
-- Liste exacte des items/versions des mods à utiliser en ingrédients.
+- Textures : placeholders, vraies textures à fournir (MCP IA ou token, à confirmer par Nathan).
+- Validation en jeu : génération, chaîne machines, GUI, SCRAM, chaîne vapeur → turbine → alternateur → sous-station, recettes.

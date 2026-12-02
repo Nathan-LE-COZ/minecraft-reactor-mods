@@ -29,8 +29,10 @@ public final class ModFluids {
         DEMINERALIZED_WATER = new NRFluid("demineralized_water", false, 1).register();
         CLEAN_STEAM = new NRFluid("clean_steam", true, -1).register();
         CONTAMINATED_STEAM = new NRFluid("contaminated_steam", true, -1).register();
+        ALL = new Fluid[] {UF6_NATURAL, UF6_ENRICHED, UF6_DEPLETED, SULFURIC_ACID, HYDROFLUORIC_ACID, TBP_SOLVENT, BORIC_ACID, DEMINERALIZED_WATER, CLEAN_STEAM, CONTAMINATED_STEAM};
     }
 
-    public static final Fluid[] ALL = {UF6_NATURAL, UF6_ENRICHED, UF6_DEPLETED, SULFURIC_ACID, HYDROFLUORIC_ACID, TBP_SOLVENT, BORIC_ACID, DEMINERALIZED_WATER, CLEAN_STEAM, CONTAMINATED_STEAM};
-    public static int count() { return 10; }
+    /** Rempli dans register() : un tableau initialisé à la déclaration capturerait null. */
+    public static Fluid[] ALL;
+    public static int count() { return ALL.length; }
 }

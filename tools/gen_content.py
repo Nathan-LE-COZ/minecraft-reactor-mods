@@ -25,6 +25,13 @@ BLOCKS = [
     ("zircon_ore",    "Zircon Ore",      "Minerai de zircon",   (150, 150, 170), 3.0, 2, "ore", "oreZircon"),
     ("fluorite_ore",  "Fluorite Ore",    "Minerai de fluorite", (80, 160, 200),  3.0, 2, "ore", "oreFluorite"),
     ("sulfur_ore",    "Sulfur Ore",      "Minerai de soufre",   (220, 200, 40),  3.0, 2, "ore", "oreSulfur"),
+    ("nickel_ore",    "Nickel Ore",      "Minerai de nickel",   (140, 140, 120), 3.0, 2, "ore", "oreNickel"),
+    ("tin_ore",       "Tin Ore",         "Minerai d'étain",     (190, 190, 200), 3.0, 1, "ore", "oreTin"),
+    ("chromium_ore",  "Chromium Ore",    "Minerai de chrome",   (120, 150, 170), 3.0, 2, "ore", "oreChromium"),
+    ("silver_ore",    "Silver Ore",      "Minerai d'argent",    (200, 205, 215), 3.0, 2, "ore", "oreSilver"),
+    ("titanium_ore",  "Ilmenite Ore",    "Minerai d'ilménite (titane)", (70, 60, 70), 3.0, 2, "ore", "oreTitanium"),
+    ("baryte_ore",    "Baryte Ore",      "Minerai de baryte",   (225, 215, 200), 3.0, 1, "ore", "oreBaryte"),
+    ("copper_ore",    "Copper Ore",      "Minerai de cuivre",   (200, 110, 60),  3.0, 1, "ore", "oreCopper"),
     ("boron_ore",     "Borax Ore",       "Minerai de bore (borax)", (230, 230, 240), 3.0, 2, "ore", "oreBoron"),
     ("lead_ore",      "Lead Ore",        "Minerai de plomb",    (90, 80, 100),   3.0, 1, "ore", "oreLead"),
     ("lead_block",    "Lead Block",      "Bloc de plomb",       (80, 84, 96),    5.0, 1, "block", "blockLead"),
@@ -63,6 +70,7 @@ BLOCKS.append(("substation", "Substation", "Sous-station électrique", (190, 120
 # ---------------------------------------------------------------------------
 # Outils et équipement spéciaux (constructeur Java à utiliser à la place de NRItem)
 SPECIAL_ITEMS = {
+    "reactor_wrench": 'new com.newreactors.core.WrenchItem("reactor_wrench")',
     "geiger_counter": 'new com.newreactors.rad.RadiationTool("geiger_counter", com.newreactors.rad.RadiationTool.Kind.GEIGER)',
     "dosimeter": 'new com.newreactors.rad.RadiationTool("dosimeter", com.newreactors.rad.RadiationTool.Kind.DOSIMETER)',
     "potassium_iodide": 'new com.newreactors.rad.RadiationTool("potassium_iodide", com.newreactors.rad.RadiationTool.Kind.IODINE)',
@@ -82,6 +90,7 @@ ITEMS = [
     ("raw_lead",            "Raw Lead",                 "Plomb brut",                 (90, 80, 100),  "rawLead"),
     ("fluorite_dust",       "Fluorite Dust",            "Poudre de fluorite",         (80, 160, 200), "dustFluorite"),
     ("sulfur_dust",         "Sulfur Dust",              "Poudre de soufre",           (230, 210, 50), "dustSulfur"),
+    ("baryte_dust",         "Baryte Dust",              "Poudre de baryte (BaSO₄)",   (225, 215, 200), "dustBaryte"),
     ("boron_dust",          "Boron Dust",               "Poudre de bore",             (230, 230, 240), "dustBoron"),
     ("graphite",            "Graphite",                 "Graphite",                   (40, 40, 42),   "dustGraphite"),
     ("crushed_uraninite",   "Crushed Uraninite",        "Uraninite concassée",        (70, 140, 60),  "crushedUraninite"),
@@ -93,6 +102,7 @@ ITEMS = [
     ("pu239_oxide_powder",  "Plutonium Oxide Powder",   "Poudre d'oxyde de plutonium", (150, 60, 160), "dustPlutoniumOxide"),
     ("boron_carbide_powder","Boron Carbide Powder",     "Poudre de carbure de bore (B₄C)", (30, 30, 35), "dustBoronCarbide"),
     ("vitrified_waste",     "Vitrified Fission Waste",  "Déchets de fission vitrifiés", (40, 90, 40), "wasteVitrified"),
+    ("corium",              "Corium",                   "Corium",                     (255, 120, 30), "corium"),
     # Lingots & alliages
     ("zirconium_ingot",     "Zirconium Ingot",          "Lingot de zirconium",        (170, 170, 190), "ingotZirconium"),
     ("zircaloy_ingot",      "Zircaloy Ingot",           "Lingot de Zircaloy",         (160, 165, 180), "ingotZircaloy"),
@@ -104,10 +114,14 @@ ITEMS = [
     ("inconel_ingot",       "Inconel Ingot",            "Lingot d'Inconel",           (170, 120, 90), "ingotInconel"),
     ("electrum_ingot",      "Electrum Ingot",           "Lingot d'électrum",          (230, 200, 110), "ingotElectrum"),
     ("boron_ingot",         "Boron Ingot",              "Lingot de bore",             (200, 200, 210), "ingotBoron"),
+    ("copper_ingot",        "Copper Ingot",             "Lingot de cuivre",           (200, 110, 60), "ingotCopper"),
+    ("silver_ingot",        "Silver Ingot",             "Lingot d'argent",            (210, 215, 225), "ingotSilver"),
+    ("nickel_ingot",        "Nickel Ingot",             "Lingot de nickel",           (180, 180, 160), "ingotNickel"),
+    ("tin_ingot",           "Tin Ingot",                "Lingot d'étain",             (200, 200, 210), "ingotTin"),
+    ("chromium_ingot",      "Chromium Ingot",           "Lingot de chrome",           (150, 170, 190), "ingotChromium"),
     ("lead_ingot",          "Lead Ingot",               "Lingot de plomb",            (80, 84, 96),   "ingotLead"),
     ("depleted_uranium_ingot", "Depleted Uranium Ingot","Lingot d'uranium appauvri",  (60, 80, 60),   "ingotDepletedUranium"),
     ("reprocessed_uranium_ingot", "Reprocessed Uranium Ingot", "Uranium de retraitement", (70, 110, 70), "ingotReprocessedUranium"),
-    ("plutonium239_ingot",  "Plutonium-239 Ingot",      "Lingot de plutonium-239",    (150, 60, 170), "ingotPlutonium239"),
     # Assemblages combustibles & déchets
     ("uo2_fuel_assembly",   "UO2 Fuel Assembly",        "Assemblage combustible UO₂", (70, 70, 80),   "fuelUO2"),
     ("mox_fuel_assembly",   "MOX Fuel Assembly",        "Assemblage combustible MOX", (100, 60, 60),  "fuelMOX"),
@@ -159,12 +173,30 @@ FLUIDS = [
 # ---------------------------------------------------------------------------
 # Worldgen : (block_name, veins_per_chunk, vein_size, min_y, max_y)
 # ---------------------------------------------------------------------------
+# Minerais qui lâchent un produit brut (sinon le bloc lui-même, à fondre) : nom -> (item, min, max)
+ORE_DROPS = {
+    "uranium_ore":  ("raw_uraninite", 1, 1),
+    "zircon_ore":   ("raw_zircon", 1, 1),
+    "lead_ore":     ("raw_lead", 1, 1),
+    "fluorite_ore": ("fluorite_dust", 2, 4),
+    "sulfur_ore":   ("sulfur_dust", 2, 4),
+    "boron_ore":    ("boron_dust", 1, 3),
+    "baryte_ore":   ("baryte_dust", 2, 4),
+}
+
 WORLDGEN = {
     "uranium_ore":  (4, 6, 5, 40),
     "zircon_ore":   (6, 8, 0, 64),
     "fluorite_ore": (6, 9, 5, 60),
     "sulfur_ore":   (5, 8, 0, 50),
     "boron_ore":    (4, 7, 10, 60),
+    "copper_ore":   (6, 8, 0, 64),
+    "nickel_ore":   (5, 8, 0, 50),
+    "tin_ore":      (6, 8, 0, 64),
+    "chromium_ore": (5, 8, 0, 50),
+    "silver_ore":   (4, 8, 0, 40),
+    "titanium_ore": (4, 6, 0, 48),
+    "baryte_ore":   (5, 8, 10, 64),
     "lead_ore":     (8, 8, 0, 60),
 }
 
@@ -213,6 +245,7 @@ def gen_java():
     lines = [HEADER, f"package {JAVA_PKG};\n",
              "import com.newreactors.core.NRBlock;",
              "import com.newreactors.core.NRItemBlock;",
+             "import com.newreactors.core.NROre;",
              "import net.minecraft.block.Block;",
              "import net.minecraft.block.material.Material;",
              "import net.minecraftforge.fml.common.registry.GameRegistry;",
@@ -223,7 +256,12 @@ def gen_java():
         lines.append(f"    public static Block {jname(b[0])};")
     lines.append("\n    public static void register() {")
     for name, en, fr, color, hard, lvl, kind, od in NR_BLOCKS:
-        lines.append(f"        {jname(name)} = register(new NRBlock(Material.ROCK, \"{name}\", {hard}f, {lvl}), \"{name}\");")
+        if name in ORE_DROPS:
+            item, lo, hi = ORE_DROPS[name]
+            ctor = f"new NROre(\"{name}\", {hard}f, {lvl}, \"{MODID}:{item}\", {lo}, {hi})"
+        else:
+            ctor = f"new NRBlock(Material.ROCK, \"{name}\", {hard}f, {lvl})"
+        lines.append(f"        {jname(name)} = register({ctor}, \"{name}\");")
         if od:
             lines.append(f"        OreDictionary.registerOre(\"{od}\", {jname(name)});")
     lines.append("    }\n")
@@ -246,9 +284,11 @@ def gen_java():
     lines.append("\n    public static void register() {")
     for name, en, fr, color, gas, dens in FLUIDS:
         lines.append(f"        {jname(name)} = new NRFluid(\"{name}\", {str(gas).lower()}, {dens}).register();")
+    lines.append("        ALL = new Fluid[] {" + ", ".join(jname(f[0]) for f in FLUIDS) + "};")
     lines.append("    }\n")
-    lines.append("    public static final Fluid[] ALL = {" + ", ".join(jname(f[0]) for f in FLUIDS) + "};")
-    lines.append(f"    public static int count() {{ return {len(FLUIDS)}; }}\n}}")
+    lines.append("    /** Rempli dans register() : un tableau initialisé à la déclaration capturerait null. */")
+    lines.append("    public static Fluid[] ALL;")
+    lines.append("    public static int count() { return ALL.length; }\n}")
     write(os.path.join(JAVA_DIR, "ModFluids.java"), "\n".join(lines) + "\n")
 
     # Worldgen
@@ -270,9 +310,9 @@ def gen_java():
         lines.append(f"        {{ int[] p = com.newreactors.core.NRConfig.oreParams(\"{name}\");")
         lines.append(
             f"        for (int i = 0; i < p[0]; i++) {{\n"
-            f"            int x = chunkX * 16 + random.nextInt(16);\n"
+            f"            int x = chunkX * 16 + 8 + random.nextInt(16); // +8 : évite de charger les chunks voisins\n"
             f"            int y = p[2] + random.nextInt(Math.max(1, p[3] - p[2]));\n"
-            f"            int z = chunkZ * 16 + random.nextInt(16);\n"
+            f"            int z = chunkZ * 16 + 8 + random.nextInt(16);\n"
             f"            new WorldGenMinable(ModBlocks.{jname(name)}.getDefaultState(), p[1]).generate(world, random, new BlockPos(x, y, z));\n"
             f"        }} }}")
     lines.append("    }\n}")
@@ -355,11 +395,6 @@ def gen_assets():
         "tooltip.newreactors.purity": "Pureté : %s %%",
         "tooltip.newreactors.burnup": "Burnup : %s GWj/t",
     })
-    write(os.path.join(RES, "lang/en_us.lang"),
-          "\n".join(f"{k}={v}" for k, v in sorted(en.items())) + "\n")
-    write(os.path.join(RES, "lang/fr_fr.lang"),
-          "\n".join(f"{k}={v}" for k, v in sorted(fr.items())) + "\n")
-
     # Seaux de fluide (créés par init/ModFluidBlocks.java)
     for f_ in FLUIDS:
         name, en_n, fr_n, color = f_[0], f_[1], f_[2], f_[3]
@@ -367,6 +402,15 @@ def gen_assets():
         fr[f"item.{MODID}.{name}_bucket.name"] = f"Seau {fr_n}"
         write(os.path.join(RES, f"models/item/{name}_bucket.json"), json.dumps(
             {"parent": "item/generated", "textures": {"layer0": f"{MODID}:items/{name}_bucket"}}, indent=2))
+    # Fichiers lang écrits après les seaux, sinon leurs noms manquent
+    # 1.10.2 : noms de fichiers lang en casse mixte (en_US, fr_FR) ; minuscules seulement à partir de 1.11
+    en["itemGroup.newreactors"] = "New Reactors"
+    fr["itemGroup.newreactors"] = "Nouveaux réacteurs"
+    write(os.path.join(RES, "lang/en_US.lang"),
+          "\n".join(f"{k}={v}" for k, v in sorted(en.items())) + "\n")
+    write(os.path.join(RES, "lang/fr_FR.lang"),
+          "\n".join(f"{k}={v}" for k, v in sorted(fr.items())) + "\n")
+
     # Modèles items / blocs
     for name, *_ in ITEMS:
         write(os.path.join(RES, f"models/item/{name}.json"), json.dumps(
@@ -382,10 +426,13 @@ def gen_assets():
     for f_ in FLUIDS:
         name = f_[0]
         write(os.path.join(RES, f"blockstates/{name}.json"), json.dumps(
-            {"forge_marker": 1, "defaults": {"model": f"{MODID}:{name}"}}, indent=2))
+            {"forge_marker": 1, "variants": {"fluid": {"model": "forge:fluid", "custom": {"fluid": name}}}}, indent=2))
 
     # Textures placeholder (à remplacer par de vrais assets)
     def tex(path, color, speckle=False, size=16):
+        # Ne jamais écraser une texture existante (les vraies textures sont faites à part, ex. Texel)
+        if os.path.exists(path):
+            return
         img = Image.new("RGBA", (size, size), (*color, 255))
         d = ImageDraw.Draw(img)
         d.rectangle([0, 0, size - 1, size - 1], outline=(0, 0, 0, 255))
@@ -410,39 +457,37 @@ def gen_assets():
         tex(os.path.join(RES, f"textures/blocks/fluids/{name}_flow.png"), color)
 
 def gen_gui_texture():
-    """Fond de l'interface du réacteur (176×166, zones slots/inventaire)."""
-    img = Image.new("RGBA", (176, 166), (56, 56, 62, 255))
-    d = ImageDraw.Draw(img)
-    d.rectangle([0, 0, 175, 165], outline=(10, 10, 12, 255), width=2)
-    d.rectangle([6, 14, 169, 45], fill=(40, 40, 46, 255))          # bandeau assemblages
-    for i in range(8):                                             # 8 slots combustible
-        x = 16 + 18 * i
-        d.rectangle([x, 24, x + 17, 41], fill=(90, 90, 100, 255), outline=(20, 20, 24, 255))
-    d.rectangle([6, 76, 169, 124], fill=(40, 40, 46, 255))         # zone de contrôle
-    for r in range(3):                                             # inventaire joueur
+    """Fonds d'interface. Cadre de slot = x-1..x+16 (comme vanilla) pour un slot placé en (x, y)."""
+    def slot(d, x, y):
+        d.rectangle([x - 1, y - 1, x + 16, y + 16], fill=(90, 90, 100, 255), outline=(20, 20, 24, 255))
+
+    def player_inv(d, top):
+        for r in range(3):
+            for c in range(9):
+                slot(d, 8 + 18 * c, top + 18 * r)
         for c in range(9):
-            x, y = 8 + 18 * c, 84 + 18 * r
-            d.rectangle([x, y, x + 17, y + 17], fill=(90, 90, 100, 255), outline=(20, 20, 24, 255))
-    for c in range(9):                                             # barre d'action
-        x = 8 + 18 * c
-        d.rectangle([x, 142, x + 17, 159], fill=(90, 90, 100, 255), outline=(20, 20, 24, 255))
+            slot(d, 8 + 18 * c, top + 58)
+
+    # Réacteur : 176x186 = bandeau combustible, zone de contrôle (boutons + textes), inventaire à y 104
+    img = Image.new("RGBA", (176, 186), (56, 56, 62, 255))
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 0, 175, 185], outline=(10, 10, 12, 255), width=2)
+    d.rectangle([6, 16, 169, 44], fill=(40, 40, 46, 255))          # bandeau assemblages
+    for i in range(8):
+        slot(d, 16 + 18 * i, 24)
+    d.rectangle([6, 46, 169, 96], fill=(40, 40, 46, 255))          # zone de contrôle
+    player_inv(d, 104)
     os.makedirs(os.path.join(RES, "textures/gui"), exist_ok=True)
     img.save(os.path.join(RES, "textures/gui/reactor_controller.png"))
 
-    # Machines : 2 slots (entrée à gauche, sortie à droite), zone centrale pour barres
+    # Machines : 176x166, entrée (44,34), sorties (116,34) (134,34) (134,14), inventaire à y 84
     m = Image.new("RGBA", (176, 166), (56, 56, 62, 255))
     md = ImageDraw.Draw(m)
     md.rectangle([0, 0, 175, 165], outline=(10, 10, 12, 255), width=2)
-    md.rectangle([6, 14, 169, 72], fill=(40, 40, 46, 255))
+    md.rectangle([6, 12, 174, 74], fill=(40, 40, 46, 255))
     for x, y in [(44, 34), (116, 34), (134, 34), (134, 14)]:
-        md.rectangle([x, y, x + 17, y + 17], fill=(90, 90, 100, 255), outline=(20, 20, 24, 255))
-    for r in range(3):
-        for c in range(9):
-            x, y = 8 + 18 * c, 84 + 18 * r
-            md.rectangle([x, y, x + 17, y + 17], fill=(90, 90, 100, 255), outline=(20, 20, 24, 255))
-    for c in range(9):
-        x = 8 + 18 * c
-        md.rectangle([x, 142, x + 17, 159], fill=(90, 90, 100, 255), outline=(20, 20, 24, 255))
+        slot(md, x, y)
+    player_inv(md, 84)
     m.save(os.path.join(RES, "textures/gui/machine.png"))
 
 def gen_armor_textures():

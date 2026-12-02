@@ -66,14 +66,14 @@ public class PowerTile extends TileEntity implements ITickable {
         for (EnumFacing f : EnumFacing.values()) {
             if (remaining <= 0) break;
             TileEntity te = w.getTileEntity(getPos().offset(f));
-            if (te == null) continue;
-            if (te.getBlockType() instanceof PowerBlock) {
-                // alternateur -> sous-station seulement ; pas de retour
-                if (role != PowerBlock.Role.ALTERNATOR || ((PowerBlock) te.getBlockType()).getRole() != PowerBlock.Role.SUBSTATION) {
-                    continue;
-                }
+            if (te == null || te instanceof TurbineTile) continue;
+            boolean toPower = te.getBlockType() instanceof PowerBlock;
+            if (role == PowerBlock.Role.ALTERNATOR) {
+                // alternateur -> sous-station uniquement
+                if (!toPower || ((PowerBlock) te.getBlockType()).getRole() != PowerBlock.Role.SUBSTATION) continue;
+            } else if (toPower) {
+                continue; // sous-station -> réseau (câbles, machines), jamais vers un autre bloc de la chaîne
             }
-            if (te instanceof TurbineTile) continue;
             if (!te.hasCapability(CapabilityEnergy.ENERGY, f.getOpposite())) continue;
             IEnergyStorage target = te.getCapability(CapabilityEnergy.ENERGY, f.getOpposite());
             if (target != null) remaining -= target.receiveEnergy(remaining, false);
@@ -86,6 +86,27 @@ public class PowerTile extends TileEntity implements ITickable {
         return b instanceof PowerBlock ? (PowerBlock) b : null;
     }
 
+    /** Face sans entrée : les câbles s'y connectent (pour recevoir), mais ne peuvent rien y injecter. */
+    private final IEnergyStorage closed = new IEnergyStorage() {
+        @Override public int receiveEnergy(int maxReceive, boolean simulate) { return 0; }
+        @Override public int extractEnergy(int maxExtract, boolean simulate) { return 0; }
+        @Override public int getEnergyStored() { return 0; }
+        @Override public int getMaxEnergyStored() { return 0; }
+        @Override public boolean canExtract() { return false; }
+        @Override public boolean canReceive() { return false; }
+    };
+
+    /** Entrée autorisée seulement depuis le maillon précédent : turbine pour l'alternateur, alternateur pour la sous-station. */
+    private boolean acceptsFrom(EnumFacing facing) {
+        if (facing == null || getWorld() == null) return true;
+        PowerBlock self = block();
+        if (self == null) return false;
+        TileEntity n = getWorld().getTileEntity(getPos().offset(facing));
+        if (self.getRole() == PowerBlock.Role.ALTERNATOR) return n instanceof TurbineTile;
+        return n != null && n.getBlockType() instanceof PowerBlock
+                && ((PowerBlock) n.getBlockType()).getRole() == PowerBlock.Role.ALTERNATOR;
+    }
+
     @Override
     public boolean hasCapability(Capability<?> capability, EnumFacing facing) {
         return capability == CapabilityEnergy.ENERGY || super.hasCapability(capability, facing);
@@ -94,7 +115,7 @@ public class PowerTile extends TileEntity implements ITickable {
     @Override
     @SuppressWarnings("unchecked")
     public <T> T getCapability(Capability<T> capability, EnumFacing facing) {
-        if (capability == CapabilityEnergy.ENERGY) return (T) input;
+        if (capability == CapabilityEnergy.ENERGY) return (T) (acceptsFrom(facing) ? input : closed);
         return super.getCapability(capability, facing);
     }
 }

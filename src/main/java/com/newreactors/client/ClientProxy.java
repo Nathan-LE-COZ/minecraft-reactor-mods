@@ -15,5 +15,16 @@ public class ClientProxy extends CommonProxy {
                         new ModelResourceLocation(item.getRegistryName(), "inventory"));
             }
         }
+        // Blocs fluides : tous les niveaux (LEVEL 0..15) pointent vers la variante "fluid" (modèle forge:fluid)
+        for (final net.minecraftforge.fluids.Fluid fluid : com.newreactors.init.ModFluids.ALL) {
+            if (fluid.getBlock() == null) continue;
+            final ModelResourceLocation loc = new ModelResourceLocation(NewReactors.MODID + ":" + fluid.getName(), "fluid");
+            ModelLoader.setCustomStateMapper(fluid.getBlock(), new net.minecraft.client.renderer.block.statemap.StateMapperBase() {
+                @Override
+                protected ModelResourceLocation getModelResourceLocation(net.minecraft.block.state.IBlockState state) {
+                    return loc;
+                }
+            });
+        }
     }
 }

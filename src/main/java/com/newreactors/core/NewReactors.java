@@ -47,7 +47,6 @@ public class NewReactors {
     public void preInit(FMLPreInitializationEvent event) {
         logger = LogManager.getLogger(MODID);
         NRConfig.load(event.getModConfigurationDirectory());
-        com.newreactors.sim.reactor.StructureRules.setEffectiveDim(NRConfig.reactorMaxInteriorDim);
         ModFluids.register();
         com.newreactors.init.ModFluidBlocks.register();
         ModBlocks.register();
@@ -56,13 +55,20 @@ public class NewReactors {
         ModReactors.register();
         GameRegistry.registerWorldGenerator(new ModWorldGen(), 0);
         NetworkRegistry.INSTANCE.registerGuiHandler(this, new com.newreactors.gui.GuiHandler());
+        // 1.10.2 : les modèles d'items doivent être déclarés en preInit, avant le baking
+        proxy.registerItemModels();
+    }
+
+    @EventHandler
+    public void serverStopping(net.minecraftforge.fml.common.event.FMLServerStoppingEvent event) {
+        com.newreactors.rad.ContaminationZones.clear();
     }
 
     @EventHandler
     public void init(FMLInitializationEvent event) {
-        proxy.registerItemModels();
         com.newreactors.recipe.ModRecipes.register();
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new com.newreactors.rad.RadiationHandler());
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new com.newreactors.rad.ContaminationZones());
         logger.info("New Reactors : {} items, {} blocs, {} fluides chargés", ModItems.count(), ModBlocks.count(), ModFluids.count());
     }
 }

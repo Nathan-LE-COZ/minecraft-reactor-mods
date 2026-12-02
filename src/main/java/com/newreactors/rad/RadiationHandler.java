@@ -33,7 +33,7 @@ public class RadiationHandler {
         boolean iodine = iodineLeft > 0;
         data.setInteger(IODINE_KEY, Math.max(0, iodineLeft - PERIOD));
 
-        double rate = inventoryRate(p);
+        double rate = totalRate(p);
         double dose = data.getDouble(DOSE_KEY)
                 + RadiationModel.exposure(rate, wearingHazmat(p), iodine, PERIOD / 20.0)
                 - RadiationModel.RECOVERY_PER_MINUTE * PERIOD / 1200.0;
@@ -59,6 +59,11 @@ public class RadiationHandler {
         return data(p).getDouble(DOSE_KEY);
     }
 
+    /** Débit total reçu : inventaire + zones de contamination (mSv/h). Utilisé aussi par le compteur Geiger. */
+    public static double totalRate(EntityPlayer p) {
+        return inventoryRate(p) + ContaminationZones.rateAt(p.worldObj.provider.getDimension(), p.posX, p.posY, p.posZ);
+    }
+
     /** Somme des débits des stacks distincts de l'inventaire (mSv/h). */
     public static double inventoryRate(EntityPlayer p) {
         double sum = 0;
@@ -74,14 +79,15 @@ public class RadiationHandler {
         Item i = s.getItem();
         MaterialData m = MaterialNBT.get(s);
         if (i == ModItems.VITRIFIED_WASTE) return 200.0;
-        if (i == ModItems.PLUTONIUM239_INGOT) return 50.0;
+        if (i == ModItems.CORIUM) return 150.0;
+        if (i == ModItems.PU239_OXIDE_POWDER) return 50.0;
         if (i == ModItems.SPENT_FUEL_HOT) return 5.0 * RadiationModel.fuelRate(m.getBurnup(), m.getEnrichment());
         if (i == ModItems.SPENT_FUEL_COOLED) return RadiationModel.fuelRate(m.getBurnup(), m.getEnrichment());
         if (i == ModItems.UO2_FUEL_ASSEMBLY || i == ModItems.MOX_FUEL_ASSEMBLY) {
             return 0.2 * RadiationModel.fuelRate(m.getBurnup(), m.getEnrichment());
         }
         if (i == ModItems.REPROCESSED_URANIUM_INGOT || i == ModItems.DEPLETED_URANIUM_INGOT) return 2.0;
-        if (i == ModItems.UO2_PELLET || i == ModItems.MOX_PELLET) return 0.5;
+        if (i == ModItems.UO2_PELLET || i == ModItems.MOX_PELLET || i == ModItems.UO2_POWDER) return 0.5;
         return 0;
     }
 

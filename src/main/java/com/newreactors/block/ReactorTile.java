@@ -15,7 +15,10 @@ import net.minecraftforge.fluids.capability.IFluidTankProperties;
 import com.newreactors.init.ModReactors;
 import com.newreactors.core.FuelItem;
 import com.newreactors.material.MaterialNBT;
+import com.newreactors.rad.ContaminationZones;
 import com.newreactors.sim.material.MaterialData;
+import com.newreactors.sim.rad.ContaminationModel;
+import net.minecraft.inventory.InventoryHelper;
 import com.newreactors.sim.reactor.ReactorPhysics;
 import com.newreactors.sim.reactor.StructureRules;
 import net.minecraft.block.state.IBlockState;
@@ -51,6 +54,11 @@ public class ReactorTile extends TileEntity implements ITickable {
                 return stack; // seuls les assemblages sont acceptés
             }
             return super.insertItem(slot, stack, simulate);
+        }
+
+        @Override
+        protected void onContentsChanged(int slot) {
+            markDirty(); // sauvegarde aussi les échanges faits par pipes/hoppers
         }
     };
     /** Vapeur propre produite (poussée vers les voisins : turbine). */
@@ -90,9 +98,10 @@ public class ReactorTile extends TileEntity implements ITickable {
             thermalTiered = true;
         }
 
-        ItemStack active = fuel.getStackInSlot(0);
-        boolean hasFuel = valid && active != null && active.getItem() instanceof FuelItem;
-        if (!hasFuel) {
+        // Assemblage actif = premier assemblage neuf (UO2/MOX) ; les usés restent dans leur slot (extraction par pipes)
+        int slot = activeSlot();
+        ItemStack active = slot < 0 ? null : fuel.getStackInSlot(slot);
+        if (!valid || active == null) {
             lastOutput = 0;
             thermal.step(0, cooled); // le cœur continue de refroidir
             return;
@@ -100,10 +109,10 @@ public class ReactorTile extends TileEntity implements ITickable {
 
         MaterialData d = MaterialNBT.get(active);
         if (d.isDepleted()) {
-            // assemblage épuisé : sortie chaude vers la piscine
+            // assemblage épuisé : remplacé sur place par un assemblage usé chaud (vers la piscine)
             ItemStack spent = new ItemStack(ModItems.SPENT_FUEL_HOT);
             MaterialNBT.set(spent, d);
-            fuel.setStackInSlot(0, spent);
+            fuel.setStackInSlot(slot, spent);
             lastOutput = 0;
             markDirty();
             return;
@@ -132,7 +141,6 @@ public class ReactorTile extends TileEntity implements ITickable {
         markDirty();
     }
 
-    /** Fusion du cœur : explosion et disparition du contrôleur (corium géré plus tard). */
     /** Palier du contrôleur (MK1 par défaut). */
     private ReactorTier tier() {
         if (getWorld() == null) return ReactorTier.MK1;
@@ -140,12 +148,42 @@ public class ReactorTile extends TileEntity implements ITickable {
         return b instanceof ReactorControllerBlock ? ((ReactorControllerBlock) b).getTier() : ReactorTier.MK1;
     }
 
+    /** Premier slot contenant un assemblage neuf (UO2 ou MOX), -1 si aucun. */
+    private int activeSlot() {
+        for (int i = 0; i < fuel.getSlots(); i++) {
+            ItemStack s = fuel.getStackInSlot(i);
+            if (s != null && (s.getItem() == ModItems.UO2_FUEL_ASSEMBLY || s.getItem() == ModItems.MOX_FUEL_ASSEMBLY)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    /** Contenu à lâcher quand le contrôleur est cassé. */
+    public void dropContents(World w, BlockPos p) {
+        for (int i = 0; i < fuel.getSlots(); i++) {
+            ItemStack s = fuel.getStackInSlot(i);
+            if (s != null) {
+                InventoryHelper.spawnItemStack(w, p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, s);
+                fuel.setStackInSlot(i, null);
+            }
+        }
+    }
+
     private void meltdown(World w) {
         BlockPos p = getPos();
         lastOutput = 0;
         valid = false;
+        // le combustible fond : il devient corium, rien n'est lâché à la casse du contrôleur
+        for (int i = 0; i < fuel.getSlots(); i++) fuel.setStackInSlot(i, null);
         w.createExplosion(null, p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, 8.0f, true);
         w.setBlockToAir(p);
+        // corium libéré au sol + zone de contamination autour du point de fusion
+        for (int i = 0; i < ContaminationModel.CORIUM_PER_MELTDOWN; i++) {
+            InventoryHelper.spawnItemStack(w, p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5,
+                    new ItemStack(ModItems.CORIUM));
+        }
+        ContaminationZones.add(w.provider.getDimension(), p);
     }
 
     // ---- Validation du gabarit -------------------------------------------
@@ -163,6 +201,7 @@ public class ReactorTile extends TileEntity implements ITickable {
             }
         }
 
+        ReactorTier t = tier();
         Set<BlockPos> interior = new HashSet<>();
         Deque<BlockPos> queue = new ArrayDeque<>();
         for (EnumFacing f : EnumFacing.values()) {
@@ -178,12 +217,12 @@ public class ReactorTile extends TileEntity implements ITickable {
         while (!queue.isEmpty()) {
             BlockPos p = queue.poll();
             if (!interior.add(p)) continue;
-            if (!StructureRules.isValidVolume(interior.size())) return false;
+            if (!StructureRules.isValidVolume(t, interior.size())) return false;
 
             minX = Math.min(minX, p.getX()); maxX = Math.max(maxX, p.getX());
             minY = Math.min(minY, p.getY()); maxY = Math.max(maxY, p.getY());
             minZ = Math.min(minZ, p.getZ()); maxZ = Math.max(maxZ, p.getZ());
-            if (!StructureRules.isWithinLimits(maxX - minX + 1, maxY - minY + 1, maxZ - minZ + 1)) return false;
+            if (!StructureRules.isWithinLimits(t, maxX - minX + 1, maxY - minY + 1, maxZ - minZ + 1)) return false;
 
             for (EnumFacing f : EnumFacing.values()) {
                 BlockPos n = p.offset(f);
@@ -196,7 +235,7 @@ public class ReactorTile extends TileEntity implements ITickable {
         }
 
         interiorVolume = interior.size();
-        return StructureRules.isValidVolume(interiorVolume);
+        return StructureRules.isValidVolume(t, interiorVolume);
     }
 
     private static boolean isCasing(World w, BlockPos p) {
@@ -260,7 +299,7 @@ public class ReactorTile extends TileEntity implements ITickable {
     private final IFluidHandler coolantHandler = new IFluidHandler() {
         @Override
         public IFluidTankProperties[] getTankProperties() {
-            return new IFluidTankProperties[0];
+            return coolant.getTankProperties();
         }
 
         @Override
@@ -302,6 +341,7 @@ public class ReactorTile extends TileEntity implements ITickable {
         coolant.readFromNBT(tag.getCompoundTag("coolant"));
         steam.readFromNBT(tag.getCompoundTag("steam"));
         contained = tag.getBoolean("contained");
+        thermal.setHeat(tag.getDouble("heat"));
         thermal.setRodInsertion(tag.getDouble("rods"));
         if (tag.getBoolean("scram")) thermal.scram();
     }
