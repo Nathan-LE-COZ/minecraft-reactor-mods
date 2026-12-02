@@ -1,0 +1,205 @@
+{
+  "title": "Manuel de l'ingénieur",
+  "intro": "Guide de New Reactors : du minerai d'uranium au réseau électrique. Clique un chapitre.",
+  "chapters": [
+    {
+      "id": "start",
+      "title": "Démarrage",
+      "icon": "newreactors:engineer_manual",
+      "entries": [
+        {"h": "Le principe"},
+        {"text": "Tu extrais de l'uranium, tu l'enrichis, tu fabriques du combustible, tu le brûles dans un réacteur. La chaleur fait de la vapeur, la vapeur fait tourner une turbine, la turbine entraîne un alternateur, et la sous-station envoie le courant sur le réseau."},
+        {"h": "Progression"},
+        {"table": [["Étape", "Où"], ["1. Minerais, alliages", "Minerais"], ["2. Eau, acides", "Chimie"], ["3. UF₆, enrichissement", "Combustible"], ["4. Assemblage", "Combustible"], ["5. Réacteur MK1", "Réacteur"], ["6. Turbine et réseau", "Électricité"], ["7. Combustible usé", "Déchets"]]},
+        {"h": "À savoir avant de commencer"},
+        {"text": "• Les machines consomment du RF (= FE). Au début, il faut une source d'énergie d'un autre mod (générateur, panneaux…).\n• Fluides : clic droit avec un seau plein = remplit l'entrée ; seau vide = récupère 1000 mB de la sortie (données matière conservées). Pour automatiser : tuyaux d'un autre mod (Thermal Dynamics, Mekanism, Ender IO…).\n• Automatisation : on insère dans l'entrée, on extrait les sorties, de n'importe quelle face."},
+        {"h": "Outils"},
+        {"items": ["newreactors:engineer_manual", "newreactors:reactor_wrench", "newreactors:geiger_counter", "newreactors:dosimeter"]},
+        {"text": "Clé d'ingénieur : accroupi + clic droit sur un bloc du mod = démontage avec son contenu. Toutes les recettes sont dans le dernier chapitre, et avec JEI : R (recette) / U (usages) sur un item."}
+      ]
+    },
+    {
+      "id": "ores",
+      "title": "Minerais et métallurgie",
+      "icon": "newreactors:uranium_ore",
+      "entries": [
+        {"h": "Minerais (couches Y)"},
+        {"table": [["Minerai", "Y min", "Y max"], ["Uraninite", "5", "40"], ["Zircon", "0", "64"], ["Fluorite", "5", "60"], ["Soufre", "0", "50"], ["Bore (borax)", "10", "60"], ["Plomb", "0", "60"], ["Cuivre", "0", "64"], ["Nickel", "0", "50"], ["Étain", "0", "64"], ["Chrome", "0", "50"], ["Argent", "0", "40"], ["Ilménite (titane)", "0", "48"], ["Baryte", "10", "64"]]},
+        {"text": "Couches modifiables dans config/newreactors.cfg."},
+        {"h": "Drops"},
+        {"text": "Uraninite → uraninite brute ; zircon → zircon brut ; plomb → plomb brut. Fluorite, soufre, baryte : 2 à 4 poudres ; bore : 1 à 3 (Fortune marche). Cuivre, nickel, étain, chrome, argent, ilménite : le bloc, à fondre. Au toucher de soie, le bloc se fond vers le même produit."},
+        {"items": ["newreactors:raw_uraninite", "newreactors:raw_zircon", "newreactors:raw_lead", "newreactors:fluorite_dust", "newreactors:sulfur_dust", "newreactors:boron_dust", "newreactors:baryte_dust"]},
+        {"h": "Alliages"},
+        {"text": "Acier = fer + graphite (charbon fondu). Acier allié = acier + chrome + nickel. Zircaloy = zirconium + étain + chrome (gaines). Inconel = nickel + chrome + acier HP. Électrum = or + argent."},
+        {"recipe": "newreactors:steel_ingot"},
+        {"recipe": "newreactors:alloy_steel_ingot"},
+        {"recipe": "newreactors:zircaloy_ingot"},
+        {"recipe": "newreactors:high_pressure_steel_ingot"},
+        {"recipe": "newreactors:inconel_ingot"},
+        {"recipe": "newreactors:electrum_ingot"}
+      ]
+    },
+    {
+      "id": "chemistry",
+      "title": "Chimie : eau et acides",
+      "icon": "newreactors:mixer_mk1",
+      "entries": [
+        {"text": "Distillateur et mélangeur chimique : fluide dans le réservoir d'entrée, poudre dans le slot, le produit sort dans le réservoir de sortie. Rendement : 850 mB (MK1), 950 (MK2), 999 (MK3) pour 1000 mB."},
+        {"h": "Eau déminéralisée"},
+        {"process": {"in": ["minecraft:water_bucket|1000 mB"], "machine": "newreactors:distiller_mk1", "out": ["newreactors:demineralized_water_bucket|1000 mB"], "note": "Sert au mélangeur et refroidit le réacteur."}},
+        {"h": "Acide sulfurique (H₂SO₄)"},
+        {"process": {"in": ["newreactors:demineralized_water_bucket|1000 mB", "newreactors:sulfur_dust"], "machine": "newreactors:mixer_mk1", "out": ["newreactors:sulfuric_acid_bucket|1000 mB"]}},
+        {"h": "Acide fluorhydrique (HF)"},
+        {"process": {"in": ["newreactors:sulfuric_acid_bucket|1000 mB", "newreactors:fluorite_dust"], "machine": "newreactors:mixer_mk1", "out": ["newreactors:hydrofluoric_acid_bucket|1000 mB"]}},
+        {"h": "Acide borique"},
+        {"process": {"in": ["newreactors:demineralized_water_bucket|1000 mB", "newreactors:boron_dust"], "machine": "newreactors:mixer_mk1", "out": ["newreactors:boric_acid_bucket|1000 mB"]}},
+        {"h": "Solvant TBP (PUREX)"},
+        {"process": {"in": ["newreactors:sulfuric_acid_bucket|500 mB", "newreactors:demineralized_water_bucket|500 mB", "newreactors:graphite"], "machine": "newreactors:mixer_mk1", "out": ["newreactors:tbp_solvent_bucket|1000 mB"], "note": "L'eau va dans le 2e réservoir d'entrée."}}
+      ]
+    },
+    {
+      "id": "fuel",
+      "title": "Cycle du combustible",
+      "icon": "newreactors:uo2_fuel_assembly",
+      "entries": [
+        {"h": "1. Concassage"},
+        {"process": {"in": ["newreactors:raw_uraninite"], "machine": "newreactors:crusher_mk1", "out": ["newreactors:crushed_uraninite*2"]}},
+        {"h": "2. Lixiviation"},
+        {"process": {"in": ["newreactors:crushed_uraninite", "newreactors:sulfuric_acid_bucket|100 mB"], "machine": "newreactors:leacher_mk1", "out": ["newreactors:yellowcake"]}},
+        {"h": "3. Fluoration"},
+        {"process": {"in": ["newreactors:yellowcake", "newreactors:hydrofluoric_acid_bucket|400 mB"], "machine": "newreactors:converter_mk1", "out": ["newreactors:uf6_natural_bucket|850-999"]}},
+        {"h": "4. Enrichissement"},
+        {"process": {"in": ["newreactors:uf6_natural_bucket|1000 mB"], "machine": "newreactors:centrifuge_mk1", "out": ["newreactors:uf6_enriched_bucket|enrichi", "newreactors:uf6_depleted_bucket|queues"]}},
+        {"table": [["Centrifugeuse", "MK1", "MK2", "MK3"], ["U-235 max", "2 %", "5 %", "20 %"], ["Enrichi (mB)", "236", "99", "25"], ["Queues (mB)", "614", "851", "974"]]},
+        {"text": "Plus c'est enrichi, moins il en sort : c'est le bilan matière réel d'une cascade."},
+        {"h": "5. Reconversion"},
+        {"process": {"in": ["newreactors:uf6_enriched_bucket|200 mB"], "machine": "newreactors:converter_mk1", "out": ["newreactors:uo2_powder"]}},
+        {"process": {"in": ["newreactors:uf6_depleted_bucket|200 mB"], "machine": "newreactors:converter_mk1", "out": ["newreactors:depleted_uranium_ingot"], "note": "Même unité de conversion : elle fait l'aller (fluoration) et le retour."}},
+        {"h": "6. Frittage"},
+        {"process": {"in": ["newreactors:uo2_powder"], "machine": "newreactors:sinter_mk1", "out": ["newreactors:uo2_pellet*2"]}},
+        {"h": "7. Assemblage (établi)"},
+        {"recipe": "newreactors:zircaloy_tube"},
+        {"recipe": "newreactors:uo2_fuel_assembly"},
+        {"text": "L'assemblage garde la pureté et l'enrichissement des pastilles (visibles dans l'infobulle). Plus ils sont hauts, plus le réacteur produit."},
+        {"h": "Combustible MOX"},
+        {"process": {"in": ["newreactors:pu239_oxide_powder", "newreactors:uf6_depleted_bucket|200 mB"], "machine": "newreactors:sinter_mk1", "out": ["newreactors:mox_pellet*2"], "note": "PuO₂ issu du retraitement PUREX, matrice en uranium appauvri. ~4,5 % U-235 équivalent."}},
+        {"recipe": "newreactors:mox_fuel_assembly"}
+      ]
+    },
+    {
+      "id": "machines",
+      "title": "Machines et paliers",
+      "icon": "newreactors:centrifuge_mk2",
+      "entries": [
+        {"text": "Chaque machine existe en MK1, MK2 et MK3, chacune avec sa propre recette, de plus en plus exigeante."},
+        {"table": [["Palier", "MK1", "MK2", "MK3"], ["Pureté max", "88 %", "98 %", "99,99 %"], ["Pertes", "15 %", "5 %", "0,1 %"], ["Vitesse", "×1", "×1,6", "×2,5"], ["Conso RF/t", "100", "400", "1250"]]},
+        {"h": "Durée d'un cycle (MK1)"},
+        {"table": [["Machine", "Durée"], ["Concasseur", "5 s"], ["Lixiviation", "10 s"], ["Conversion", "10 s"], ["Centrifugeuse", "20 s"], ["Frittage", "15 s"], ["Piscine", "5 min"], ["PUREX", "30 s"], ["Distillateur", "10 s"], ["Mélangeur", "10 s"]]},
+        {"text": "MK2 : durée ÷ 1,6. MK3 : durée ÷ 2,5. La machine stocke 200 ticks de consommation ; sans énergie, elle s'arrête."},
+        {"h": "Interface"},
+        {"text": "Survole les jauges pour lire l'énergie et le contenu des réservoirs. Slot de gauche = entrée, slots de droite = sorties."},
+        {"h": "Recettes MK1"},
+        {"recipe": "newreactors:crusher_mk1"},
+        {"recipe": "newreactors:centrifuge_mk1"},
+        {"text": "Les autres machines et paliers : chapitre « Toutes les recettes »."}
+      ]
+    },
+    {
+      "id": "reactor",
+      "title": "Réacteur",
+      "icon": "newreactors:reactor_controller_mk1",
+      "entries": [
+        {"h": "Structure"},
+        {"text": "Une boîte creuse en Casing de réacteur, fermée sur toutes ses faces. Le contrôleur remplace un bloc de la coque. L'intérieur est vide (air) ; son volume fixe la puissance."},
+        {"table": [["Palier", "Intérieur max", "Volume"], ["MK1", "9×9×9", "729"], ["MK2", "15×15×15", "3375"], ["MK3", "30×30×30", "27000"]]},
+        {"text": "Le GUI affiche « Structure : OK » si la coque est valide (vérifiée chaque seconde)."},
+        {"items": ["newreactors:reactor_casing", "newreactors:reactor_controller_mk1", "newreactors:reactor_controller_mk2", "newreactors:reactor_controller_mk3", "newreactors:core_catcher"]},
+        {"h": "Puissance"},
+        {"table": [["Palier", "Min RF/t", "Max RF/t"], ["MK1", "100", "2 000"], ["MK2", "500", "10 000"], ["MK3", "10 000", "10 M"]]},
+        {"text": "RF/t = min + (max − min) × volume / volume max × qualité × (1 − usure). Qualité = pureté et enrichissement de l'assemblage."},
+        {"h": "Combustible"},
+        {"text": "8 slots. Le premier assemblage neuf brûle, les autres attendent. Épuisé, il devient un assemblage usé (chaud) dans le même slot : extrais-le (pipes ou à la main) vers la piscine."},
+        {"h": "Refroidissement"},
+        {"text": "Eau déminéralisée par tuyau ou seau dans le contrôleur : 1 mB/t consommé en continu. Sans eau à pleine puissance, la fusion arrive en ~2 minutes."},
+        {"h": "Commandes"},
+        {"text": "• SCRAM : barres insérées à fond, production coupée. Un signal redstone sur le contrôleur déclenche aussi le SCRAM.\n• Réarmer : possible sous 50 % de chaleur, barres remises à 0 %.\n• -10 % / +10 % : insertion des barres (100 % = arrêt)."},
+        {"h": "Seuils de chaleur"},
+        {"table": [["Chaleur", "Effet"], ["50 %", "Alerte"], ["80 %", "Gaines abîmées, sortie ÷ 2"], ["100 %", "Fusion du cœur"]]},
+        {"h": "Fusion"},
+        {"text": "MK1/MK2 : explosion, contrôleur détruit, 4 corium au sol et zone contaminée (rayon 24 blocs, 300 mSv/h au centre, 30 min). MK3 avec un Récupérateur de corium juste sous le contrôleur : fusion contenue, pas d'explosion ni de zone."},
+        {"link": "power", "text": "Suite : sortir le courant"}
+      ]
+    },
+    {
+      "id": "power",
+      "title": "Électricité",
+      "icon": "newreactors:turbine_mk1",
+      "entries": [
+        {"h": "Chaîne obligatoire"},
+        {"items": ["newreactors:reactor_controller_mk1", "newreactors:turbine_mk1", "newreactors:alternator_copper", "newreactors:substation"]},
+        {"text": "Contrôleur → turbine → alternateur → sous-station → câbles. Chaque bloc touche le suivant. Le contrôleur pousse sa vapeur propre dans tout réservoir voisin (turbine collée ou tuyau)."},
+        {"text": "La turbine ne donne son énergie qu'à un alternateur ; l'alternateur qu'à une sous-station ; seule la sous-station alimente câbles et machines."},
+        {"h": "Turbines"},
+        {"table": [["Turbine", "Vapeur max", "RF/t max"], ["MK1", "1 000 mB/t", "2 000"], ["MK2", "10 000 mB/t", "20 000"], ["MK3", "5 M mB/t", "10 M"]]},
+        {"text": "1 mB de vapeur = 2 RF. Choisis la turbine au niveau du réacteur."},
+        {"h": "Condenseur et tour aéroréfrigérante"},
+        {"items": ["newreactors:condenser", "newreactors:cooling_tower"]},
+        {"text": "Colle un condenseur à la turbine : il condense la vapeur détendue. Sans condenseur, une turbine MK2 ou MK3 ne rend que 50 % (la MK1 n'est pas pénalisée)."},
+        {"text": "Le condenseur doit être refroidi : blocs de tour aéroréfrigérante collés entre eux et au condenseur (100 000 mB/t par bloc, 64 blocs max), ou sources d'eau collées au condenseur (2 000 mB/t chacune)."},
+        {"text": "Il rend 1 mB d'eau déminéralisée pour 1 000 mB de vapeur, poussée vers le réacteur collé ou un tuyau. Un MK1 à pleine puissance boucle sur lui-même."},
+        {"table": [["Turbine", "Refroidissement nécessaire"], ["MK1", "1 source d'eau"], ["MK2", "5 sources ou 1 bloc de tour"], ["MK3", "50 blocs de tour"]]},
+        {"recipe": "newreactors:condenser"},
+        {"recipe": "newreactors:cooling_tower"},
+        {"h": "Rendements"},
+        {"table": [["Élément", "Rendement"], ["Bobine cuivre", "90 %"], ["Bobine électrum", "95 %"], ["Supraconducteur", "99 %"], ["Sous-station", "98 %"]]},
+        {"recipe": "newreactors:turbine_mk1"},
+        {"recipe": "newreactors:alternator_copper"},
+        {"recipe": "newreactors:substation"}
+      ]
+    },
+    {
+      "id": "safety",
+      "title": "Radioprotection",
+      "icon": "newreactors:hazmat_helmet",
+      "entries": [
+        {"h": "Dose"},
+        {"text": "Les items radioactifs de ton inventaire et les zones contaminées te donnent une dose (mSv). Elle redescend de 0,5 mSv/min quand tu n'es plus exposé."},
+        {"table": [["Dose", "Effet"], ["250 mSv", "Nausées"], ["1 000 mSv", "Wither"]]},
+        {"h": "Débits (mSv/h)"},
+        {"table": [["Item", "Débit"], ["Déchets vitrifiés", "200"], ["Corium", "150"], ["Poudre PuO₂", "50"], ["Usé chaud", "5 × refroidi"], ["Usé refroidi", "selon burnup"], ["Lingots U (DU, retraité)", "2"], ["Pastilles, poudre UO₂", "0,5"]]},
+        {"h": "Protection"},
+        {"items": ["newreactors:hazmat_helmet", "newreactors:hazmat_chestplate", "newreactors:hazmat_leggings", "newreactors:hazmat_boots", "newreactors:potassium_iodide"]},
+        {"text": "Tenue NRBC complète (4 pièces) : dose × 0,1. Iodure de potassium : dose × 0,5 pendant 20 min. Les deux se cumulent."},
+        {"h": "Mesure"},
+        {"text": "Compteur Geiger : débit actuel (inventaire + zone). Dosimètre : ta dose cumulée."},
+        {"recipe": "newreactors:hazmat_helmet"},
+        {"recipe": "newreactors:geiger_counter"}
+      ]
+    },
+    {
+      "id": "waste",
+      "title": "Combustible usé et déchets",
+      "icon": "newreactors:spent_fuel_hot",
+      "entries": [
+        {"h": "1. Piscine de refroidissement"},
+        {"process": {"in": ["newreactors:spent_fuel_hot"], "machine": "newreactors:pool_mk1", "out": ["newreactors:spent_fuel_cooled"], "note": "5 min en MK1. Obligatoire avant le retraitement."}},
+        {"h": "2. Retraitement PUREX"},
+        {"process": {"in": ["newreactors:spent_fuel_cooled", "newreactors:tbp_solvent_bucket|1000 mB"], "machine": "newreactors:purex_mk1", "out": ["newreactors:reprocessed_uranium_ingot*7", "newreactors:pu239_oxide_powder", "newreactors:vitrified_waste"]}},
+        {"text": "MK2/MK3 : 8 lingots d'uranium retraité. Le PuO₂ part en MOX (chapitre Combustible)."},
+        {"h": "3. Stockage"},
+        {"recipe": "newreactors:lead_cask_empty"},
+        {"recipe": "newreactors:lead_cask_sealed"},
+        {"text": "Les déchets vitrifiés (200 mSv/h) se scellent en fût de plomb. Fût scellé : plus de rayonnement."},
+        {"link": "fuel", "text": "Retour : cycle du combustible"}
+      ]
+    },
+    {
+      "id": "recipes",
+      "title": "Toutes les recettes",
+      "icon": "minecraft:crafting_table",
+      "entries": [
+        {"allRecipes": true}
+      ]
+    }
+  ]
+}

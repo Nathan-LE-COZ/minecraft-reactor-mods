@@ -2,6 +2,7 @@ package com.newreactors.block;
 
 import com.newreactors.init.ModFluids;
 import com.newreactors.init.ModItems;
+import com.newreactors.sim.reactor.BoronPoison;
 import com.newreactors.sim.reactor.ReactorThermal;
 import com.newreactors.sim.reactor.ReactorTier;
 import com.newreactors.sim.reactor.SteamCycle;
@@ -20,6 +21,8 @@ import com.newreactors.sim.material.MaterialData;
 import com.newreactors.sim.rad.ContaminationModel;
 import net.minecraft.inventory.InventoryHelper;
 import com.newreactors.sim.reactor.ReactorPhysics;
+import com.newreactors.sim.reactor.ReactorTelemetry;
+import com.newreactors.rad.RadiationHandler;
 import com.newreactors.sim.reactor.StructureRules;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.item.ItemStack;
@@ -53,6 +56,9 @@ public class ReactorTile extends TileEntity implements ITickable {
             if (stack == null || !(stack.getItem() instanceof FuelItem)) {
                 return stack; // seuls les assemblages sont acceptés
             }
+            if (!inSpec(stack)) {
+                return stack; // hors spécification pour ce palier : refusé à l'insertion
+            }
             return super.insertItem(slot, stack, simulate);
         }
 
@@ -65,6 +71,9 @@ public class ReactorTile extends TileEntity implements ITickable {
     private final FluidTank steam = new FluidTank(10000);
     private final ReactorThermal thermal = new ReactorThermal();
     private final FluidTank coolant = new FluidTank(10000);
+    /** Acide borique (poison neutronique) : MK3 uniquement, injecté par pipes/pompe. */
+    private final FluidTank boron = new FluidTank(4000);
+    private int boronTicks;
     private boolean valid;
     private boolean contained;
     private boolean thermalTiered;
@@ -86,12 +95,13 @@ public class ReactorTile extends TileEntity implements ITickable {
             thermal.scram();
         }
 
-        // Eau déminéralisée : consommée à chaque tick de refroidissement
-        boolean cooled = coolant.getFluidAmount() >= ReactorThermal.COOLANT_MB_PER_TICK
+        // Eau déminéralisée : consommée à chaque tick de refroidissement, si la pompe primaire tourne
+        boolean water = primaryPump && coolant.getFluidAmount() >= ReactorThermal.COOLANT_MB_PER_TICK
                 && coolant.getFluid().getFluid() == ModFluids.DEMINERALIZED_WATER;
-        if (cooled) {
+        if (water) {
             coolant.drainInternal(ReactorThermal.COOLANT_MB_PER_TICK, true);
         }
+        double cooled = water ? ReactorTelemetry.coolantFactor(tier(), primaryPump, pressurizerOn) : 0.0;
         if (!thermalTiered) {
             thermal.setMaxRf(tier().maxRf);
             steam.setCapacity(tier().maxRf / 2 + 1);
@@ -101,7 +111,7 @@ public class ReactorTile extends TileEntity implements ITickable {
         // Assemblage actif = premier assemblage neuf (UO2/MOX) ; les usés restent dans leur slot (extraction par pipes)
         int slot = activeSlot();
         ItemStack active = slot < 0 ? null : fuel.getStackInSlot(slot);
-        if (!valid || active == null) {
+        if (!valid || active == null || !running) {
             lastOutput = 0;
             thermal.step(0, cooled); // le cœur continue de refroidir
             return;
@@ -121,10 +131,15 @@ public class ReactorTile extends TileEntity implements ITickable {
         double quality = ReactorPhysics.quality(d);
         double wear = d.getBurnup() / MaterialData.MAX_BURNUP;
         int raw = ReactorPhysics.outputRf(tier(), interiorVolume, quality, wear);
+        raw = (int) Math.round(raw * BoronPoison.factor(boron.getFluidAmount()));
+        if (raw > 0 && ++boronTicks >= BoronPoison.CONSUMPTION_PERIOD_TICKS) {
+            boronTicks = 0;
+            boron.drainInternal(1, true);
+        }
         if (contained) { lastOutput = 0; thermal.step(0, cooled); markDirty(); return; }
         lastOutput = thermal.step(raw, cooled);
         steam.fillInternal(new FluidStack(ModFluids.CLEAN_STEAM, SteamCycle.steamForRf(lastOutput)), true);
-        pushSteam(w);
+        if (secondaryPump) pushSteam(w);
 
         if (thermal.alert() == ReactorThermal.Alert.MELTDOWN) {
             if (tier().hasCoreCatcher() && w.getBlockState(getPos().down()).getBlock() == ModReactors.CORE_CATCHER) {
@@ -142,17 +157,28 @@ public class ReactorTile extends TileEntity implements ITickable {
     }
 
     /** Palier du contrôleur (MK1 par défaut). */
+    public ReactorTier getTier() {
+        return tier();
+    }
+
     private ReactorTier tier() {
         if (getWorld() == null) return ReactorTier.MK1;
         net.minecraft.block.Block b = getWorld().getBlockState(getPos()).getBlock();
         return b instanceof ReactorControllerBlock ? ((ReactorControllerBlock) b).getTier() : ReactorTier.MK1;
     }
 
-    /** Premier slot contenant un assemblage neuf (UO2 ou MOX), -1 si aucun. */
+    /** Assemblage conforme au palier de ce contrôleur (pureté et enrichissement). */
+    private boolean inSpec(ItemStack stack) {
+        ReactorTier t = tier();
+        return MaterialNBT.get(stack).meetsSpec(t.minPurity, t.maxEnrichment);
+    }
+
+    /** Premier slot contenant un assemblage neuf (UO2 ou MOX) conforme au palier, -1 si aucun. */
     private int activeSlot() {
         for (int i = 0; i < fuel.getSlots(); i++) {
             ItemStack s = fuel.getStackInSlot(i);
-            if (s != null && (s.getItem() == ModItems.UO2_FUEL_ASSEMBLY || s.getItem() == ModItems.MOX_FUEL_ASSEMBLY)) {
+            if (s != null && (s.getItem() == ModItems.UO2_FUEL_ASSEMBLY || s.getItem() == ModItems.MOX_FUEL_ASSEMBLY)
+                    && inSpec(s)) {
                 return i;
             }
         }
@@ -194,14 +220,18 @@ public class ReactorTile extends TileEntity implements ITickable {
      */
     private boolean validateStructure(World w) {
         BlockPos c = getPos();
+        ReactorTier t = tier();
         for (EnumFacing f : EnumFacing.values()) {
             BlockPos n = c.offset(f);
-            if (!w.isAirBlock(n) && !isCasing(w, n)) {
+            if (!w.isAirBlock(n) && !isShell(w, n, t)) {
                 return false;
             }
         }
+        // MK2 : séparateur de vapeur ; MK3 : pressuriseur, posé au-dessus de la cuve
+        if (!t.topAuxiliaryId().isEmpty() && !isAuxiliary(w, c.up(), t)) {
+            return false;
+        }
 
-        ReactorTier t = tier();
         Set<BlockPos> interior = new HashSet<>();
         Deque<BlockPos> queue = new ArrayDeque<>();
         for (EnumFacing f : EnumFacing.values()) {
@@ -228,7 +258,7 @@ public class ReactorTile extends TileEntity implements ITickable {
                 BlockPos n = p.offset(f);
                 if (w.isAirBlock(n)) {
                     if (!interior.contains(n)) queue.add(n);
-                } else if (!n.equals(c) && !isCasing(w, n)) {
+                } else if (!n.equals(c) && !isShell(w, n, t)) {
                     return false; // trou dans la coque
                 }
             }
@@ -243,6 +273,17 @@ public class ReactorTile extends TileEntity implements ITickable {
         return s.getBlock() == ModReactors.CASING;
     }
 
+    /** Bloc de coque : casing, ou équipement au-dessus de la cuve propre au palier. */
+    private static boolean isShell(World w, BlockPos p, ReactorTier t) {
+        return isCasing(w, p) || isAuxiliary(w, p, t);
+    }
+
+    private static boolean isAuxiliary(World w, BlockPos p, ReactorTier t) {
+        if (t.topAuxiliaryId().isEmpty()) return false;
+        net.minecraft.block.Block b = w.getBlockState(p).getBlock();
+        return t == ReactorTier.MK2 ? b == ModReactors.STEAM_SEPARATOR : b == ModReactors.PRESSURIZER;
+    }
+
     public boolean isValid() { return valid; }
     public int getLastOutput() { return lastOutput; }
 
@@ -251,6 +292,7 @@ public class ReactorTile extends TileEntity implements ITickable {
         FluidStack s = steam.getFluid();
         if (s == null || s.amount <= 0) return;
         for (EnumFacing f : EnumFacing.values()) {
+            if (!faceOk(faceSteam, f)) continue;
             TileEntity te = w.getTileEntity(getPos().offset(f));
             if (te == null || te instanceof ReactorTile) continue;
             if (!te.hasCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, f.getOpposite())) continue;
@@ -264,18 +306,96 @@ public class ReactorTile extends TileEntity implements ITickable {
     }
     public ItemStackHandler getFuelHandler() { return fuel; }
 
-    /** Actions de la GUI : 0 SCRAM, 1 réarmer, 2 barres −10 %, 3 barres +10 %. */
+    /**
+     * Actions de la GUI : 0 SCRAM, 1 réarmer, 2 barres −10 %, 3 barres +10 %, 4–6 faces,
+     * 7 marche/arrêt, 8 pompe primaire, 9 pompe secondaire, 10 pressuriseur (MK3).
+     */
     public void handleButton(int id) {
         switch (id) {
             case 0: thermal.scram(); break;
             case 1: thermal.resetScram(); break;
             case 2: if (!thermal.isScrammed()) thermal.setRodInsertion(thermal.getRodInsertion() - 0.1); break;
             case 3: if (!thermal.isScrammed()) thermal.setRodInsertion(thermal.getRodInsertion() + 0.1); break;
-            default: break;
+            case 4: case 5: case 6: cycleFace(id - 4); return;
+            case 7: running = !running; break;
+            case 8: primaryPump = !primaryPump; break;
+            case 9: secondaryPump = !secondaryPump; break;
+            case 10: if (tier() == ReactorTier.MK3) pressurizerOn = !pressurizerOn; break;
+            default: return;
         }
         markDirty();
     }
+
+    // ---- Commandes : marche, pompes, pressuriseur --------------------------
+    private boolean running = true;
+    private boolean primaryPump = true;
+    private boolean secondaryPump = true;
+    private boolean pressurizerOn = true;
+
+    public static final int FLAG_RUNNING = 1, FLAG_PRIMARY = 2, FLAG_SECONDARY = 4, FLAG_PRESSURIZER = 8;
+
+    /** Bits FLAG_* pour la synchro GUI. */
+    public int getControlFlags() {
+        return (running ? FLAG_RUNNING : 0) | (primaryPump ? FLAG_PRIMARY : 0)
+                | (secondaryPump ? FLAG_SECONDARY : 0) | (pressurizerOn ? FLAG_PRESSURIZER : 0);
+    }
+
+    // ---- Télémétrie (côté serveur, envoyée par ContainerReactor) -----------
+
+    /** Données de l'assemblage actif, null si aucun. */
+    public MaterialData getActiveFuelData() {
+        int slot = activeSlot();
+        return slot < 0 ? null : MaterialNBT.get(fuel.getStackInSlot(slot));
+    }
+
+    public double getKEff() {
+        MaterialData d = getActiveFuelData();
+        if (!valid || d == null) return 0.0;
+        return ReactorTelemetry.kEff(true, ReactorPhysics.quality(d), d.getBurnup() / MaterialData.MAX_BURNUP,
+                thermal.getRodInsertion(), BoronPoison.factor(boron.getFluidAmount()), running && !thermal.isScrammed());
+    }
+
+    public double getThermalMw() { return ReactorTelemetry.thermalMw(lastOutput); }
+    public double getCoreTemperature() { return ReactorTelemetry.coreTemperature(thermal.getHeat()); }
+    public double getPressure() { return ReactorTelemetry.pressure(tier(), thermal.getHeat(), pressurizerOn); }
+
+    /** Débit de dose de l'inventaire du contrôleur (mSv/h, sans blindage). */
+    public double getDoseRate() {
+        double sum = 0;
+        for (int i = 0; i < fuel.getSlots(); i++) sum += RadiationHandler.itemRate(fuel.getStackInSlot(i));
+        return sum;
+    }
     public ReactorThermal getThermal() { return thermal; }
+
+    // ---- Config de faces : -1 = toutes, sinon EnumFacing.ordinal() ----------
+    private int faceCoolant = -1;
+    private int faceBoron = EnumFacing.UP.ordinal();
+    private int faceSteam = -1;
+
+    public int getFaceCoolant() { return faceCoolant; }
+    public int getFaceBoron() { return faceBoron; }
+    public int getFaceSteam() { return faceSteam; }
+    public int getBoronMb() { return boron.getFluidAmount(); }
+
+    /** 0 eau, 1 bore, 2 vapeur. Cycle : toutes → bas → haut → N → S → O → E → toutes. */
+    public void cycleFace(int which) {
+        switch (which) {
+            case 0: faceCoolant = nextFace(faceCoolant); break;
+            case 1: faceBoron = nextFace(faceBoron); break;
+            case 2: faceSteam = nextFace(faceSteam); break;
+            default: return;
+        }
+        markDirty();
+    }
+
+    private static int nextFace(int f) { return (f + 2) % 7 - 1; }
+
+    private static boolean faceOk(int cfg, EnumFacing f) {
+        return cfg < 0 || f == null || f.ordinal() == cfg;
+    }
+
+    private boolean acceptsCoolant(EnumFacing side) { return faceOk(faceCoolant, side); }
+    private boolean acceptsBoron(EnumFacing side) { return tier() == ReactorTier.MK3 && faceOk(faceBoron, side); }
     public int getInteriorVolume() { return interiorVolume; }
 
     // ---- Capabilities -----------------------------------------------------
@@ -291,32 +411,50 @@ public class ReactorTile extends TileEntity implements ITickable {
     @SuppressWarnings("unchecked")
     public <T> T getCapability(Capability<T> capability, EnumFacing facing) {
         if (capability == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY) return (T) fuel;
-        if (capability == CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY) return (T) coolantHandler;
+        if (capability == CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY) {
+            if (facing == null) return (T) anySideHandler;
+            return (T) sideHandlers[facing.ordinal()];
+        }
         return super.getCapability(capability, facing);
     }
 
-    /** Entrée d'eau déminéralisée uniquement. */
-    private final IFluidHandler coolantHandler = new IFluidHandler() {
+    /**
+     * Entrée par face : eau déminéralisée (faceCoolant) et acide borique MK3 (faceBoron).
+     * Pas d'extraction. Accepte seulement les tanks autorisés sur la face.
+     */
+    private final class SideFluidHandler implements IFluidHandler {
+        private final EnumFacing side; // null = pas de restriction
+
+        SideFluidHandler(EnumFacing side) { this.side = side; }
+
         @Override
         public IFluidTankProperties[] getTankProperties() {
-            return coolant.getTankProperties();
+            java.util.List<IFluidTankProperties> list = new java.util.ArrayList<>();
+            if (acceptsCoolant(side)) list.addAll(java.util.Arrays.asList(coolant.getTankProperties()));
+            if (acceptsBoron(side)) list.addAll(java.util.Arrays.asList(boron.getTankProperties()));
+            return list.toArray(new IFluidTankProperties[0]);
         }
 
         @Override
         public int fill(FluidStack resource, boolean doFill) {
-            if (resource == null || resource.getFluid() != ModFluids.DEMINERALIZED_WATER) return 0;
-            return coolant.fill(resource, doFill);
+            if (resource == null) return 0;
+            if (resource.getFluid() == ModFluids.DEMINERALIZED_WATER && acceptsCoolant(side)) return coolant.fill(resource, doFill);
+            if (resource.getFluid() == ModFluids.BORIC_ACID && acceptsBoron(side)) return boron.fill(resource, doFill);
+            return 0;
         }
 
         @Override
-        public FluidStack drain(FluidStack resource, boolean doDrain) {
-            return null; // pas d'extraction
-        }
+        public FluidStack drain(FluidStack resource, boolean doDrain) { return null; }
 
         @Override
-        public FluidStack drain(int maxDrain, boolean doDrain) {
-            return null;
-        }
+        public FluidStack drain(int maxDrain, boolean doDrain) { return null; }
+    }
+
+    private final SideFluidHandler anySideHandler = new SideFluidHandler(null);
+    private final SideFluidHandler[] sideHandlers = new SideFluidHandler[] {
+            new SideFluidHandler(EnumFacing.DOWN), new SideFluidHandler(EnumFacing.UP),
+            new SideFluidHandler(EnumFacing.NORTH), new SideFluidHandler(EnumFacing.SOUTH),
+            new SideFluidHandler(EnumFacing.WEST), new SideFluidHandler(EnumFacing.EAST)
     };
 
     // ---- Persistance (les assemblages sont dans l'inventaire) --------------
@@ -327,7 +465,15 @@ public class ReactorTile extends TileEntity implements ITickable {
         tag.setTag("fuel", fuel.serializeNBT());
         tag.setTag("coolant", coolant.writeToNBT(new NBTTagCompound()));
         tag.setTag("steam", steam.writeToNBT(new NBTTagCompound()));
+        tag.setTag("boron", boron.writeToNBT(new NBTTagCompound()));
         tag.setBoolean("contained", contained);
+        tag.setInteger("faceCoolant", faceCoolant);
+        tag.setInteger("faceBoron", faceBoron);
+        tag.setInteger("faceSteam", faceSteam);
+        tag.setBoolean("running", running);
+        tag.setBoolean("primaryPump", primaryPump);
+        tag.setBoolean("secondaryPump", secondaryPump);
+        tag.setBoolean("pressurizer", pressurizerOn);
         tag.setDouble("heat", thermal.getHeat());
         tag.setDouble("rods", thermal.getRodInsertion());
         tag.setBoolean("scram", thermal.isScrammed());
@@ -340,7 +486,16 @@ public class ReactorTile extends TileEntity implements ITickable {
         fuel.deserializeNBT(tag.getCompoundTag("fuel"));
         coolant.readFromNBT(tag.getCompoundTag("coolant"));
         steam.readFromNBT(tag.getCompoundTag("steam"));
+        boron.readFromNBT(tag.getCompoundTag("boron"));
         contained = tag.getBoolean("contained");
+        if (tag.hasKey("faceCoolant")) faceCoolant = tag.getInteger("faceCoolant");
+        if (tag.hasKey("faceBoron")) faceBoron = tag.getInteger("faceBoron");
+        if (tag.hasKey("faceSteam")) faceSteam = tag.getInteger("faceSteam");
+        // anciens mondes : clés absentes → tout en marche
+        running = !tag.hasKey("running") || tag.getBoolean("running");
+        primaryPump = !tag.hasKey("primaryPump") || tag.getBoolean("primaryPump");
+        secondaryPump = !tag.hasKey("secondaryPump") || tag.getBoolean("secondaryPump");
+        pressurizerOn = !tag.hasKey("pressurizer") || tag.getBoolean("pressurizer");
         thermal.setHeat(tag.getDouble("heat"));
         thermal.setRodInsertion(tag.getDouble("rods"));
         if (tag.getBoolean("scram")) thermal.scram();

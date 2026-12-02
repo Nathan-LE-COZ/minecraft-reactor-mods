@@ -57,9 +57,18 @@ public final class ReactorThermal {
      * @return sortie réelle en RF/t pour ce tick
      */
     public int step(int rawRf, boolean coolant) {
+        return step(rawRf, coolant ? 1.0 : 0.0);
+    }
+
+    /**
+     * Avance d'un tick avec un refroidissement par l'eau partiel.
+     * @param coolantFactor 0 = pas d'eau (ou pompe coupée), 1 = refroidissement complet
+     */
+    public int step(int rawRf, double coolantFactor) {
         int out = scrammed ? 0 : (int) Math.round(rawRf * (1.0 - rodInsertion) * efficiency());
         double gain = GAIN_PER_TICK_AT_MAX * (double) out / maxRf;
-        double cooling = PASSIVE_COOLING_PER_TICK + (coolant ? COOLANT_COOLING_PER_TICK : 0.0);
+        double cf = Math.max(0.0, Math.min(1.0, coolantFactor));
+        double cooling = PASSIVE_COOLING_PER_TICK + COOLANT_COOLING_PER_TICK * cf;
         heat = clamp(heat + gain - cooling, 0, MELTDOWN_HEAT);
         return out;
     }

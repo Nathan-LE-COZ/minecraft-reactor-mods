@@ -1,7 +1,7 @@
 package com.newreactors.block;
 
 import com.newreactors.init.ModFluids;
-import com.newreactors.sim.reactor.SteamCycle;
+import com.newreactors.sim.reactor.CondenserModel;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
@@ -18,12 +18,13 @@ import net.minecraftforge.fluids.capability.IFluidHandler;
 import net.minecraftforge.fluids.capability.IFluidTankProperties;
 
 /**
- * Turbine MK1 : vapeur propre -> RF. Débit max 1000 mB/t. Le RF est poussé vers les voisins énergie.
+ * Turbine : vapeur propre -> RF, vapeur détendue -> condenseurs adjacents (MK2/MK3 : 50 % sans condenseur). Débit max 1000 mB/t. Le RF est poussé vers les voisins énergie.
  */
 public class TurbineTile extends TileEntity implements ITickable {
 
     private final FluidTank steam = new FluidTank(10000);
     private int lastRf;
+    private int lastCondensed;
     private boolean sized;
 
     private com.newreactors.sim.reactor.TurbineTier tier() {
@@ -47,7 +48,15 @@ public class TurbineTile extends TileEntity implements ITickable {
             mb = Math.min(tier().maxSteamPerTick, available.amount);
             steam.drainInternal(mb, true);
         }
-        lastRf = SteamCycle.rfForSteam(mb);
+        // vapeur détendue vers les condenseurs collés ; MK2/MK3 sans condensation : rendement réduit
+        int condensed = 0;
+        for (EnumFacing f : EnumFacing.values()) {
+            if (condensed >= mb) break;
+            TileEntity te = w.getTileEntity(getPos().offset(f));
+            if (te instanceof CondenserTile) condensed += ((CondenserTile) te).accept(mb - condensed);
+        }
+        lastCondensed = condensed;
+        lastRf = CondenserModel.turbineRf(tier(), mb, condensed);
         pushEnergy(w, lastRf);
         markDirty();
     }
@@ -69,6 +78,7 @@ public class TurbineTile extends TileEntity implements ITickable {
     }
 
     public int getLastRf() { return lastRf; }
+    public int getLastCondensed() { return lastCondensed; }
     public FluidTank getSteamTank() { return steam; }
 
     @Override

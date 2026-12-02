@@ -101,6 +101,23 @@ public final class ModRecipes {
                 "KZK", "BCB", "KZK",
                 'K', ModBlocks.BARYTE_CONCRETE, 'Z', "ingotZirconium", 'B', "dustBoronCarbide",
                 'C', new ItemStack(ModReactors.CASING)));
+        // Séparateur de vapeur (MK2) : acier HP + acier allié sur casing
+        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(ModReactors.STEAM_SEPARATOR),
+                "AHA", "HCH", "AHA",
+                'A', "ingotAlloySteel", 'H', "ingotHighPressureSteel", 'C', new ItemStack(ModReactors.CASING)));
+        // Condenseur : faisceau de tubes cuivre dans une calandre acier
+        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(ModReactors.CONDENSER),
+                "SCS", "C C", "SCS",
+                'S', "ingotSteel", 'C', "ingotCopper"));
+        // Tour aéroréfrigérante ×4 : coque béton (baryté) + armature acier
+        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(ModReactors.COOLING_TOWER, 4),
+                "KSK", "K K", "KSK",
+                'K', ModBlocks.BARYTE_CONCRETE, 'S', "ingotSteel"));
+        // Pressuriseur (MK3) : Inconel + titane + acier HP sur casing
+        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(ModReactors.PRESSURIZER),
+                "IXI", "HCH", "IXI",
+                'I', "ingotInconel", 'X', "ingotTitanium", 'H', "ingotHighPressureSteel",
+                'C', new ItemStack(ModReactors.CASING)));
     }
 
     /** Chaîne électrique : bobines, enroulement, isolant, alternateurs et sous-station. */
@@ -261,6 +278,9 @@ public final class ModRecipes {
         // Clé d'ingénieur (démontage des blocs du mod)
         GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(ModItems.REACTOR_WRENCH),
                 "S S", " S ", " S ", 'S', "ingotSteel"));
+        // Manuel de l'ingénieur : livre + charbon (dispo dès le début, aussi offert à la 1re connexion)
+        GameRegistry.addRecipe(new ShapelessOreRecipe(new ItemStack(ModItems.ENGINEER_MANUAL),
+                Items.BOOK, new ItemStack(Items.COAL, 1, net.minecraftforge.oredict.OreDictionary.WILDCARD_VALUE)));
         GameRegistry.addRecipe(new ShapelessOreRecipe(new ItemStack(ModItems.POTASSIUM_IODIDE, 4),
                 Blocks.WATERLILY, Blocks.WATERLILY, Items.SUGAR, Items.PAPER));
     }

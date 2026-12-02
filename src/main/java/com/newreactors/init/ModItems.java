@@ -66,6 +66,7 @@ public final class ModItems {
     public static Item GEIGER_COUNTER;
     public static Item DOSIMETER;
     public static Item REACTOR_WRENCH;
+    public static Item ENGINEER_MANUAL;
     public static Item POTASSIUM_IODIDE;
     public static Item HAZMAT_HELMET;
     public static Item HAZMAT_CHESTPLATE;
@@ -169,6 +170,7 @@ public final class ModItems {
         GEIGER_COUNTER = register(new com.newreactors.rad.RadiationTool("geiger_counter", com.newreactors.rad.RadiationTool.Kind.GEIGER), "geiger_counter");
         DOSIMETER = register(new com.newreactors.rad.RadiationTool("dosimeter", com.newreactors.rad.RadiationTool.Kind.DOSIMETER), "dosimeter");
         REACTOR_WRENCH = register(new com.newreactors.core.WrenchItem("reactor_wrench"), "reactor_wrench");
+        ENGINEER_MANUAL = register(new com.newreactors.core.ManualItem("engineer_manual"), "engineer_manual");
         POTASSIUM_IODIDE = register(new com.newreactors.rad.RadiationTool("potassium_iodide", com.newreactors.rad.RadiationTool.Kind.IODINE), "potassium_iodide");
         HAZMAT_HELMET = register(new com.newreactors.rad.HazmatArmor("hazmat_helmet", net.minecraft.inventory.EntityEquipmentSlot.HEAD), "hazmat_helmet");
         HAZMAT_CHESTPLATE = register(new com.newreactors.rad.HazmatArmor("hazmat_chestplate", net.minecraft.inventory.EntityEquipmentSlot.CHEST), "hazmat_chestplate");
@@ -176,7 +178,7 @@ public final class ModItems {
         HAZMAT_BOOTS = register(new com.newreactors.rad.HazmatArmor("hazmat_boots", net.minecraft.inventory.EntityEquipmentSlot.FEET), "hazmat_boots");
     }
 
-    public static int count() { return 62; }
+    public static int count() { return 63; }
 
     private static Item register(Item item, String name) {
         GameRegistry.register(item.setRegistryName("newreactors", name));

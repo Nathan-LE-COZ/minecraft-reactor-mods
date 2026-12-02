@@ -75,6 +75,19 @@ Un assemblage hors spécification (pureté/enrichissement insuffisants pour le r
 - Gabarit intérieur 30×30×30 max (27 000 blocs).
 - Core Catcher sous la cuve : retient le corium sans détruire la base.
 
+### 3.4 Implémentation (état courant)
+
+- Équipement au-dessus de la cuve (`controller.up()`) : séparateur de vapeur (MK2), pressuriseur (MK3). Absent ou mauvais bloc = multiblock invalide.
+- Recettes : séparateur `AHA/HCH/AHA` (acier allié, acier HP, casing) ; pressuriseur `IXI/HCH/IXI` (Inconel, titane, acier HP, casing). **Provisoires**, à valider.
+- Refus hors spec à l'insertion (`ReactorTile.insertItem`) : seuils `ReactorTier.minPurity` / `maxEnrichment` (MK1 0,85 / 2,0 ; MK2 0,98 / 5,0 ; MK3 0,9999 / 20,0). **Seuils déduits de §2.2, à valider.**
+- Blindage : transmission = 0,5^(plomb / 1,0 + béton / 2,0) (demi-couches). Raycast centre→joueur, pas 0,25 bloc. Blocs comptés : plomb (`LEAD_BLOCK`, `SHIELDING_BLOCK`) et béton baryté (`BARYTE_CONCRETE`). **Valeurs HVL à valider, non testé en jeu.**
+- Injection de bore MK3 (fluide `boric_acid`, choix validé) : réservoir 4000 mB, MK3 seulement. Facteur de puissance `1/(1 + mB/500)` (`BoronPoison`), 1 mB consommé toutes les 20 ticks en production. Affichage mB dans le GUI réacteur. **Constantes à régler en jeu. Non testé en jeu.**
+- Config de faces (par contrôleur, GUI réacteur, boutons 4–6) : eau déminéralisée (défaut toutes), bore (défaut haut), vapeur en sortie (défaut toutes). Valeur `-1` = toutes, sinon `EnumFacing.ordinal()`. Cycle : toutes → bas → haut → N → S → O → E. Persistance NBT (`faceCoolant`, `faceBoron`, `faceSteam`). Le seau passe par la capability de la face cliquée (`BucketHelper`). Thermal Dynamics / Mekanism utilisent la capability Forge standard : pas d'intégration dédiée. **Seau et tuyaux non vérifiés en jeu.**
+- Télémétrie et commandes (panneau latéral du GUI réacteur, `ReactorTelemetry`, xSize 296) : k_eff (0 sans combustible, 0,90 barres insérées/arrêt, jusqu'à 1,02), puissance thermique (RF/t × 4,5e-4 MWth : MK3 max ≈ 4 500 MWth), température cœur (20 °C + 28 °C par % de chaleur, 2 820 °C à 100 %), pression primaire (1 bar à froid, nominale MK1 65 / MK2 70 / MK3 155 bar à 50 % de chaleur, double à 100 %), pureté / U-235 / burnup de l'assemblage actif, dose de l'inventaire du contrôleur (`RadiationHandler.itemRate`, sans blindage). **Valeurs indicatives, sauf la pression qui suit le pressuriseur.**
+- Commandes (boutons 7–10, NBT `running`, `primaryPump`, `secondaryPump`, `pressurizer`, défaut tout en marche) : arrêt = plus de production ni de burnup ; pompe primaire coupée = plus d'eau consommée ni de refroidissement par l'eau ; pompe secondaire coupée = la vapeur n'est plus poussée vers la turbine ; pressuriseur MK3 coupé = refroidissement par l'eau ×0,5 et pression ramenée à 70 bar (le primaire bout). **Non testé en jeu.**
+- Condenseur et tour aéroréfrigérante (`CondenserTile`, `CondenserModel`) : la turbine envoie sa vapeur détendue aux condenseurs collés (appel direct `accept`, pas de capability). Capacité = blocs de tour connectés × 100 000 mB/t (64 max) + sources d'eau adjacentes × 2 000 mB/t, budget remis à zéro à chaque tick monde. Condensat : 1 mB d'eau déminéralisée pour 1 000 mB de vapeur (MK1 pleine puissance = 1 mB/t = consommation du réacteur), réservoir 16 000 mB, poussé aux voisins (sauf turbines et condenseurs), extraction possible. Turbine MK2/MK3 : vapeur non condensée à 50 % ; MK1 non pénalisée. Recettes `SCS/C C/SCS` (acier, cuivre) et `KSK/K K/KSK` ×4 (béton baryté, acier). Textures placeholder. **Non testé en jeu ; prise d'eau = sources vanilla seulement.**
+- Machines (`MachineTile`, toutes) : face d'entrée (fluides + insertion items slot 0) et face de sortie (extraction fluides + items slots 1–3), défaut toutes. Boutons GUI machine (ids 0–1), NBT `faceIn`/`faceOut`, ySize 190. **Non testé en jeu.**
+
 ## 4. Thermique, sécurité et accidents
 
 | Seuil de chaleur | Effet |
@@ -134,6 +147,13 @@ Un assemblage hors spécification (pureté/enrichissement insuffisants pour le r
 - Réacteurs : contrôleur MK1 = casing + tête de barre ; MK2 ajoute acier allié ; MK3 ajoute Inconel et HP acier.
 - Masque NRBC : cartouches HEPA (particules) et iode. Clé d'ingénieur : accroupi + clic droit = démontage d'un bloc du mod avec son contenu.
 
-## 10. Questions ouvertes
+## 10. Manuel de l'ingénieur (livre in-game)
+
+- Item `engineer_manual` : offert à la 1re connexion (config `giveManualOnFirstJoin`), recette livre + charbon.
+- Contenu : `assets/newreactors/manual/<langue>.json` (fr_FR, en_US ; surchargeable par resource pack).
+- Entrées JSON : `h` (titre), `text`, `table`, `items`, `process` (entrées → machine → sorties, étiquettes mB), `recipe`, `link`, `pagebreak`, `allRecipes`.
+- Recettes lues dans le CraftingManager/FurnaceRecipes : jamais désynchronisées de ModRecipes. Clic sur un item = sa recette ; clic droit / Retour arrière = page précédente ; molette / flèches = pages.
+
+## 11. Questions ouvertes
 - Textures : placeholders, vraies textures à fournir (MCP IA ou token, à confirmer par Nathan).
 - Validation en jeu : génération, chaîne machines, GUI, SCRAM, chaîne vapeur → turbine → alternateur → sous-station, recettes.

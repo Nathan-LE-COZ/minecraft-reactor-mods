@@ -27,4 +27,9 @@ public class ClientProxy extends CommonProxy {
             });
         }
     }
+
+    @Override
+    public void openManual() {
+        net.minecraft.client.Minecraft.getMinecraft().displayGuiScreen(new com.newreactors.client.manual.GuiManual());
+    }
 }

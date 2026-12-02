@@ -12,6 +12,9 @@ public final class NRConfig {
     private static Configuration cfg;
     private static final Map<String, int[]> ORES = new HashMap<>();
 
+    /** Manuel offert à la première connexion. */
+    public static boolean giveManualOnFirstJoin = true;
+
     private NRConfig() {}
 
     public static void load(File dir) {
@@ -30,6 +33,8 @@ public final class NRConfig {
         ore("titanium_ore", 4, 6, 0, 48);
         ore("baryte_ore", 5, 8, 10, 64);
         ore("lead_ore", 8, 8, 0, 60);
+        giveManualOnFirstJoin = cfg.getBoolean("giveManualOnFirstJoin", "general", true,
+                "Donne le Manuel de l'ingénieur à la première connexion");
         if (cfg.hasChanged()) cfg.save();
     }
 

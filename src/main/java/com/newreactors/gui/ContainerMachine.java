@@ -13,11 +13,13 @@ import net.minecraftforge.items.SlotItemHandler;
 public class ContainerMachine extends Container {
 
     public static final int PROP_PROGRESS = 0, PROP_ENERGY = 1, PROP_ENERGY_MAX = 2,
-            PROP_TANK_IN = 3, PROP_TANK_OUT = 4, PROP_TANK_TAILS = 5;
+            PROP_TANK_IN = 3, PROP_TANK_OUT = 4, PROP_TANK_TAILS = 5,
+            PROP_FACE_IN = 6, PROP_FACE_OUT = 7;
+    public static final int BTN_FACE_IN = 0, BTN_FACE_OUT = 1;
 
     private final MachineTile tile;
     private final int progress10000;
-    private int progress, energy, energyMax, tankIn, tankOut, tankTails;
+    private int progress, energy, energyMax, tankIn, tankOut, tankTails, faceIn = -1, faceOut = -1;
 
     public ContainerMachine(InventoryPlayer playerInv, MachineTile tile) {
         this.tile = tile;
@@ -29,11 +31,11 @@ public class ContainerMachine extends Container {
         addSlotToContainer(outputSlot(tile, 3, 134, 14));
         for (int r = 0; r < 3; r++) {
             for (int c = 0; c < 9; c++) {
-                addSlotToContainer(new Slot(playerInv, c + r * 9 + 9, 8 + c * 18, 84 + r * 18));
+                addSlotToContainer(new Slot(playerInv, c + r * 9 + 9, 8 + c * 18, 108 + r * 18));
             }
         }
         for (int c = 0; c < 9; c++) {
-            addSlotToContainer(new Slot(playerInv, c, 8 + c * 18, 142));
+            addSlotToContainer(new Slot(playerInv, c, 8 + c * 18, 166));
         }
     }
 
@@ -53,6 +55,8 @@ public class ContainerMachine extends Container {
     public int getTankIn() { return tankIn; }
     public int getTankOut() { return tankOut; }
     public int getTankTails() { return tankTails; }
+    public int getFaceIn() { return faceIn; }
+    public int getFaceOut() { return faceOut; }
 
     @Override
     public void detectAndSendChanges() {
@@ -65,6 +69,8 @@ public class ContainerMachine extends Container {
             IntSync.send(l, this, PROP_TANK_IN, tile.getTankInAmount());
             IntSync.send(l, this, PROP_TANK_OUT, tile.getTankOutAmount());
             IntSync.send(l, this, PROP_TANK_TAILS, tile.getTankTailsAmount());
+            IntSync.send(l, this, PROP_FACE_IN, tile.getFaceIn());
+            IntSync.send(l, this, PROP_FACE_OUT, tile.getFaceOut());
         }
     }
 
@@ -77,8 +83,16 @@ public class ContainerMachine extends Container {
             case PROP_TANK_IN: tankIn = IntSync.receive(tankIn, rawId, value); break;
             case PROP_TANK_OUT: tankOut = IntSync.receive(tankOut, rawId, value); break;
             case PROP_TANK_TAILS: tankTails = IntSync.receive(tankTails, rawId, value); break;
+            case PROP_FACE_IN: faceIn = IntSync.receive(faceIn, rawId, value); break;
+            case PROP_FACE_OUT: faceOut = IntSync.receive(faceOut, rawId, value); break;
             default: break;
         }
+    }
+
+    @Override
+    public boolean enchantItem(EntityPlayer playerIn, int id) {
+        if (id == BTN_FACE_IN || id == BTN_FACE_OUT) { tile.handleButton(id); return true; }
+        return false;
     }
 
     @Override

@@ -4,6 +4,7 @@ import com.newreactors.core.NewReactors;
 import com.newreactors.sim.chem.MachineType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
+import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.inventory.GuiContainer;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.util.ResourceLocation;
@@ -11,32 +12,57 @@ import net.minecraft.util.ResourceLocation;
 public class GuiMachine extends GuiContainer {
 
     private static final ResourceLocation TEX = new ResourceLocation(NewReactors.MODID, "textures/gui/machine.png");
+    /** Texture 256×256 : fond en (0,0), sprites à droite (voir tools/gen_content.py). */
+    private static final int TEX_SIZE = 256;
     private final ContainerMachine container;
     private final MachineType type;
+    private GuiButton btnIn, btnOut;
 
     public GuiMachine(ContainerMachine container, MachineType type) {
         super(container);
         this.container = container;
         this.type = type;
         this.xSize = 176;
-        this.ySize = 166;
+        this.ySize = 190; // ligne de faces à y 78 ; inventaire à y 108
+    }
+
+    @Override
+    public void initGui() {
+        super.initGui();
+        btnIn = new GuiButton(ContainerMachine.BTN_FACE_IN, guiLeft + 34, guiTop + 78, 62, 16, "");
+        btnOut = new GuiButton(ContainerMachine.BTN_FACE_OUT, guiLeft + 100, guiTop + 78, 62, 16, "");
+        buttonList.add(btnIn);
+        buttonList.add(btnOut);
+    }
+
+    @Override
+    public void updateScreen() {
+        super.updateScreen();
+        btnIn.displayString = I18n.format("gui.newreactors.face_in", GuiReactor.faceName(container.getFaceIn()));
+        btnOut.displayString = I18n.format("gui.newreactors.face_out", GuiReactor.faceName(container.getFaceOut()));
+    }
+
+    @Override
+    protected void actionPerformed(GuiButton button) throws java.io.IOException {
+        super.actionPerformed(button);
+        net.minecraft.client.Minecraft.getMinecraft().playerController.sendEnchantPacket(container.windowId, button.id);
     }
 
     @Override
     protected void drawGuiContainerBackgroundLayer(float partialTicks, int mouseX, int mouseY) {
         Minecraft.getMinecraft().getTextureManager().bindTexture(TEX);
         // texture au format exact du fond (pas 256x256) : UV en pixels de l'image
-        drawModalRectWithCustomSizedTexture(guiLeft, guiTop, 0, 0, xSize, ySize, xSize, ySize);
+        drawModalRectWithCustomSizedTexture(guiLeft, guiTop, 0, 0, xSize, ySize, TEX_SIZE, TEX_SIZE);
 
         int x = guiLeft, y = guiTop;
-        // Progression : flèche horizontale entre les deux slots
-        int w = (int) (22 * container.getProgressFraction());
-        Gui.drawRect(x + 66, y + 40, x + 66 + w, y + 46, 0xFF55FF55);
+        // Progression : flèche pleine (sprite 176,0) découpée selon l'avancement
+        int w = (int) (24 * container.getProgressFraction());
+        if (w > 0) drawModalRectWithCustomSizedTexture(x + 66, y + 36, 176, 0, w, 16, TEX_SIZE, TEX_SIZE);
 
-        // Énergie : barre verticale à gauche
+        // Énergie : barre verticale à gauche (sprite 176,16, rempli par le bas)
         int maxE = Math.max(1, container.getEnergyMax());
         int eh = (int) (60L * container.getEnergy() / maxE);
-        Gui.drawRect(x + 8, y + 74 - eh, x + 14, y + 74, 0xFFFFAA00);
+        if (eh > 0) drawModalRectWithCustomSizedTexture(x + 8, y + 74 - eh, 176, 16 + 60 - eh, 6, eh, TEX_SIZE, TEX_SIZE);
 
         // Réservoirs : entrée, sortie, queues (barres de 60 px pour 10 000 mB)
         drawTank(x + 152, y + 14, container.getTankIn(), 0xFF3399FF);
@@ -47,7 +73,7 @@ public class GuiMachine extends GuiContainer {
     private void drawTank(int x, int y, int amount, int color) {
         int h = (int) (56L * amount / 10000L);
         Gui.drawRect(x, y + 56 - h, x + 5, y + 56, color);
-        Gui.drawRect(x - 1, y - 1, x + 6, y, 0xFF000000);
+        if (h > 1) Gui.drawRect(x, y + 56 - h, x + 5, y + 57 - h, 0x60FFFFFF); // ménisque
     }
 
     @Override
