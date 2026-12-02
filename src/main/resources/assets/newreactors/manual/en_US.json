@@ -146,6 +146,7 @@
         {"items": ["newreactors:condenser", "newreactors:cooling_tower"]},
         {"text": "Put a condenser against the turbine: it condenses the exhaust steam. Without a condenser, an MK2 or MK3 turbine only gives 50 % (MK1 has no penalty)."},
         {"text": "The condenser needs cooling: cooling tower blocks touching each other and the condenser (100,000 mB/t per block, 64 blocks max), or water source blocks touching the condenser (2,000 mB/t each)."},
+        {"text": "Piped water: the condenser accepts plain water (pipe or adjacent tank, pulled automatically; 8,000 mB internal tank). 1 mB of water condenses 100 mB of steam and is consumed: 10 mB/t for an MK1, 100 mB/t for an MK2. Adds to towers and sources."},
         {"text": "It returns 1 mB of demineralized water per 1,000 mB of steam, pushed into an adjacent reactor or pipe. An MK1 at full power loops on itself."},
         {"table": [["Turbine", "Cooling needed"], ["MK1", "1 water source"], ["MK2", "5 sources or 1 tower block"], ["MK3", "50 tower blocks"]]},
         {"recipe": "newreactors:condenser"},

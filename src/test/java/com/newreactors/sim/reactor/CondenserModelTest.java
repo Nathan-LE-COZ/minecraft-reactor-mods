@@ -49,4 +49,16 @@ public class CondenserModelTest {
         assertEquals(15000, CondenserModel.turbineRf(TurbineTier.MK3, 10000, 5000));
         assertEquals(2000, CondenserModel.turbineRf(TurbineTier.MK3, 1000, 99999)); // condensé borné au débit
     }
+
+    @Test
+    public void eauDeRefroidissementParTuyau() {
+        assertEquals(10, CondenserModel.coolingWaterNeeded(1000, 8000)); // MK1 pleine puissance : 10 mB/t
+        assertEquals(1, CondenserModel.coolingWaterNeeded(1, 8000));     // arrondi au-dessus
+        assertEquals(5, CondenserModel.coolingWaterNeeded(10000, 5));    // borné au stock
+        assertEquals(0, CondenserModel.coolingWaterNeeded(1000, 0));
+        assertEquals(0, CondenserModel.coolingWaterNeeded(0, 8000));
+        // une source d'eau = 20 mB/t d'eau amenée
+        assertEquals(CondenserModel.WATER_SOURCE_MB / CondenserModel.COOLING_WATER_RATIO,
+                CondenserModel.coolingWaterNeeded(CondenserModel.WATER_SOURCE_MB, 8000));
+    }
 }

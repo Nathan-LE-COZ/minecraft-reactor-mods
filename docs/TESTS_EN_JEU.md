@@ -1,0 +1,87 @@
+# Tests en jeu — New Reactors
+
+Ordre conseillé : une étape à la fois. Une étape KO → on corrige avant de passer à la suivante.
+Pour chaque bug : étape, ce qui était attendu, ce qui s'est passé, capture, extrait de `logs/latest.log`.
+
+## 0. Préparation
+
+- Instance **Forge 1.10.2-12.18.3.2511**, Java 8. Jar : `build/libs/` → dossier `mods/`
+  (ou `./gradlew runClient` depuis le repo).
+- Recommandé : JEI 1.10.2 (recettes), un mod de tuyaux/réservoirs fluides et de câbles FE pour les étapes 6–7.
+- Monde **créatif**, triche activée, sauvegarde de secours avant l'étape 9.
+
+## 1. Chargement
+
+- [ ] Le jeu démarre sans crash ; aucune ligne `ERROR` liée à `newreactors` dans `latest.log`
+- [ ] Onglets créatifs du mod présents, aucun nom brut (`tile.newreactors.xxx.name`) en FR et en EN
+- [ ] Textures placeholders affichées partout (pas de damier violet/noir), blocs **et** items en main
+- [ ] Manuel de l'ingénieur donné à la 1re connexion ; pages, liens, recettes cliquables, retour arrière
+
+## 2. Monde et minerais
+
+- [ ] Nouveau monde : les 13 minerais apparaissent (mode spectateur / F3)
+- [ ] Drops : uranium → uraninite brute, fluorite/soufre/baryte 2–4, bore 1–3 ; Fortune augmente ; Toucher de soie → bloc
+- [ ] Fours : bloc de minerai et minerai brut → bon lingot
+
+## 3. Recettes
+
+- [ ] Alliages : acier, acier allié, acier HP, Zircaloy, Inconel, électrum
+- [ ] Une machine de chaque type en MK1 ; MK2/MK3 de 2 types au moins
+- [ ] Réacteurs MK1–3, turbines, alternateurs, sous-station, condenseur, tour, séparateur, pressuriseur
+- [ ] Recettes du manuel = recettes réelles
+
+## 4. Machines (une par une, MK1)
+
+Pour chaque machine (concasseur → lixiviation → conversion → centrifugeuse → frittage → piscine → PUREX → distillateur → mélangeur) :
+
+- [ ] GUI : slots alignés sur le fond, flèche, jauges, LED, titre lisible, textes dans l'écran
+- [ ] Shift-clic inventaire ↔ machine ; centrifugeuse : aucun slot cliquable
+- [ ] Sans énergie : LED orange « Attente » ; avec énergie + entrée : verte « Actif », flèche qui avance, temps restant
+- [ ] Sortie pleine : LED rouge « Bloqué »
+- [ ] Jauges fluide : bonne couleur, tooltip quantité/capacité
+- [ ] Boutons faces E/S : cycle, tooltip, conservés après sortie/retour dans le monde
+- [ ] Données matière (pureté, U-235) conservées d'une machine à l'autre jusqu'à l'assemblage
+
+## 5. Réacteur MK1
+
+- [ ] Gabarit invalide : GUI « Structure : INVALIDE », LED rouge
+- [ ] Gabarit valide : insertion d'un assemblage conforme ; hors spec refusé
+- [ ] Eau déminéralisée → vapeur ; jauges chaleur, barres, eau, vapeur ; écran 2×5 lisible (police MC)
+- [ ] ±10 % barres : la sortie et k_eff varient ; SCRAM → arrêt ; Réarmer
+- [ ] Bascules Réacteur / Pompe I / Pompe II : effet + conservées après reload
+- [ ] Faces eau / vapeur ; bore et pressuriseur grisés (MK1)
+
+## 6. Chaîne électrique
+
+- [ ] Réacteur → turbine MK1 → alternateur → sous-station → câble → machine alimentée
+- [ ] Un maillon manquant = pas d'énergie (turbine → câble direct refusé)
+- [ ] Rendements alternateurs (cuivre / électrum / supra) cohérents
+
+## 7. Condenseur et tour
+
+- [ ] Turbine MK2 sans condenseur : ~50 % de RF ; avec condenseur refroidi : 100 %
+- [ ] Refroidissement par sources d'eau collées, par tour (blocs connectés), par **eau en tuyau** et par réservoir collé (aspiré)
+- [ ] L'eau déminéralisée produite repart vers le réacteur (boucle MK1)
+
+## 8. MK2 / MK3
+
+- [ ] MK2 : séparateur de vapeur au-dessus du contrôleur obligatoire
+- [ ] MK3 : pressuriseur obligatoire ; bascule pressuriseur ; injection de bore (jauge, effet sur la puissance)
+- [ ] Gros gabarits (15 / 30) : pas de lag notable à la validation
+
+## 9. Accidents (monde de test)
+
+- [ ] Montée en chaleur : alertes 50 % / 80 %
+- [ ] 100 % MK1/MK2 : explosion, corium ×4, zone contaminée
+- [ ] 100 % MK3 avec core catcher : corium retenu, pas d'explosion
+
+## 10. Radioprotection
+
+- [ ] Dosimètre / Geiger : dose près du réacteur, des assemblages usés, du corium
+- [ ] Blindage plomb / béton baryté : la dose baisse
+- [ ] Tenue hazmat, filtres HEPA / iode, iodure de potassium
+
+## 11. Serveur dédié
+
+- [ ] Le serveur démarre (aucune classe client chargée côté serveur)
+- [ ] GUI synchronisés (valeurs, boutons) avec 2 joueurs

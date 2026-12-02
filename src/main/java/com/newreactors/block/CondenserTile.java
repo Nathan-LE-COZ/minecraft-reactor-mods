@@ -13,6 +13,7 @@ import net.minecraft.util.ITickable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraftforge.common.capabilities.Capability;
+import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.FluidTank;
 import net.minecraftforge.fluids.capability.CapabilityFluidHandler;
@@ -27,13 +28,18 @@ import java.util.Set;
 /**
  * Condenseur : reçoit la vapeur détendue des turbines adjacentes (appel direct, pas de capability)
  * dans la limite de sa capacité de refroidissement, et rend de l'eau déminéralisée aux voisins (réacteur, tuyaux).
- * Refroidissement : blocs de tour aéroréfrigérante connectés + sources d'eau adjacentes (prise d'eau).
+ * Refroidissement : blocs de tour aéroréfrigérante connectés + sources d'eau adjacentes (prise d'eau)
+ * + eau vanilla amenée par tuyau ou aspirée dans un réservoir collé (consommée, cf. CondenserModel).
  */
 public class CondenserTile extends TileEntity implements ITickable {
 
     private static final int SCAN_EVERY_TICKS = 20;
+    /** Eau aspirée par tick dans chaque réservoir voisin, au plus. */
+    private static final int PULL_PER_TICK = 1_000;
 
     private final FluidTank water = new FluidTank(16_000);
+    /** Eau de refroidissement (vanilla), entrée par tuyau ou aspirée. */
+    private final FluidTank cooling = new FluidTank(8_000);
     private int towers, sources, scanCooldown;
     /** Tick monde du budget courant ; le budget repart à la capacité à chaque nouveau tick. */
     private long budgetTick = -1;
@@ -50,6 +56,7 @@ public class CondenserTile extends TileEntity implements ITickable {
             scan(w);
         }
         pushWater(w);
+        pullCooling(w);
     }
 
     /**
@@ -65,8 +72,16 @@ public class CondenserTile extends TileEntity implements ITickable {
             budget = CondenserModel.capacity(towers, sources);
         }
         int take = (int) Math.min(mb, budget);
-        if (take <= 0) return 0;
         budget -= take;
+        if (take < mb) {
+            // complément par l'eau de refroidissement amenée par tuyau
+            int used = CondenserModel.coolingWaterNeeded(mb - take, cooling.getFluidAmount());
+            if (used > 0) {
+                cooling.drainInternal(used, true);
+                take = (int) Math.min(mb, take + (long) used * CondenserModel.COOLING_WATER_RATIO);
+            }
+        }
+        if (take <= 0) return 0;
         long[] r = CondenserModel.condensate(remainder, take);
         remainder = r[1];
         if (r[0] > 0) {
@@ -118,10 +133,26 @@ public class CondenserTile extends TileEntity implements ITickable {
         }
     }
 
+    /** Aspire l'eau vanilla des réservoirs voisins (hors turbines, condenseurs) tant que le réservoir n'est pas plein. */
+    private void pullCooling(World w) {
+        for (EnumFacing f : EnumFacing.values()) {
+            int room = cooling.getCapacity() - cooling.getFluidAmount();
+            if (room <= 0) return;
+            TileEntity te = w.getTileEntity(getPos().offset(f));
+            if (te == null || te instanceof TurbineTile || te instanceof CondenserTile) continue;
+            if (!te.hasCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, f.getOpposite())) continue;
+            IFluidHandler h = te.getCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, f.getOpposite());
+            if (h == null) continue;
+            FluidStack got = h.drain(new FluidStack(FluidRegistry.WATER, Math.min(room, PULL_PER_TICK)), true);
+            if (got != null && got.amount > 0) cooling.fillInternal(got, true);
+        }
+    }
+
     public int getTowers() { return towers; }
     public int getSources() { return sources; }
     public long getCapacity() { return CondenserModel.capacity(towers, sources); }
     public FluidTank getWaterTank() { return water; }
+    public FluidTank getCoolingTank() { return cooling; }
 
     @Override
     public boolean hasCapability(Capability<?> capability, EnumFacing facing) {
@@ -135,13 +166,18 @@ public class CondenserTile extends TileEntity implements ITickable {
         return super.getCapability(capability, facing);
     }
 
-    /** Sortie seule : l'eau condensée peut être pompée, rien ne peut être injecté. */
+    /** Entrée : eau vanilla de refroidissement. Sortie : eau déminéralisée condensée. */
     private final IFluidHandler waterHandler = new IFluidHandler() {
         @Override
-        public IFluidTankProperties[] getTankProperties() { return water.getTankProperties(); }
+        public IFluidTankProperties[] getTankProperties() {
+            return new IFluidTankProperties[] {water.getTankProperties()[0], cooling.getTankProperties()[0]};
+        }
 
         @Override
-        public int fill(FluidStack resource, boolean doFill) { return 0; }
+        public int fill(FluidStack resource, boolean doFill) {
+            if (resource == null || resource.getFluid() != FluidRegistry.WATER) return 0;
+            return cooling.fillInternal(resource, doFill);
+        }
 
         @Override
         public FluidStack drain(FluidStack resource, boolean doDrain) {
@@ -157,6 +193,7 @@ public class CondenserTile extends TileEntity implements ITickable {
     public NBTTagCompound writeToNBT(NBTTagCompound tag) {
         super.writeToNBT(tag);
         tag.setTag("water", water.writeToNBT(new NBTTagCompound()));
+        tag.setTag("cooling", cooling.writeToNBT(new NBTTagCompound()));
         tag.setLong("remainder", remainder);
         return tag;
     }
@@ -165,6 +202,7 @@ public class CondenserTile extends TileEntity implements ITickable {
     public void readFromNBT(NBTTagCompound tag) {
         super.readFromNBT(tag);
         water.readFromNBT(tag.getCompoundTag("water"));
+        cooling.readFromNBT(tag.getCompoundTag("cooling"));
         remainder = tag.getLong("remainder");
     }
 }
