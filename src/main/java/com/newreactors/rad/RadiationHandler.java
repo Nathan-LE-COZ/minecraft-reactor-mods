@@ -61,7 +61,7 @@ public class RadiationHandler {
 
     /** Débit total reçu : inventaire + zones de contamination (mSv/h). Utilisé aussi par le compteur Geiger. */
     public static double totalRate(EntityPlayer p) {
-        return inventoryRate(p) + ContaminationZones.rateAt(p.worldObj.provider.getDimension(), p.posX, p.posY, p.posZ);
+        return inventoryRate(p) + ContaminationZones.rateAt(p.worldObj, p.worldObj.provider.getDimension(), p.posX, p.posY, p.posZ);
     }
 
     /** Somme des débits des stacks distincts de l'inventaire (mSv/h). */

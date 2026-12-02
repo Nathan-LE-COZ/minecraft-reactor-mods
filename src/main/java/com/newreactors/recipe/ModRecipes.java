@@ -101,6 +101,15 @@ public final class ModRecipes {
                 "KZK", "BCB", "KZK",
                 'K', ModBlocks.BARYTE_CONCRETE, 'Z', "ingotZirconium", 'B', "dustBoronCarbide",
                 'C', new ItemStack(ModReactors.CASING)));
+        // Séparateur de vapeur (MK2) : acier HP + acier allié sur casing
+        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(ModReactors.STEAM_SEPARATOR),
+                "AHA", "HCH", "AHA",
+                'A', "ingotAlloySteel", 'H', "ingotHighPressureSteel", 'C', new ItemStack(ModReactors.CASING)));
+        // Pressuriseur (MK3) : Inconel + titane + acier HP sur casing
+        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(ModReactors.PRESSURIZER),
+                "IXI", "HCH", "IXI",
+                'I', "ingotInconel", 'X', "ingotTitanium", 'H', "ingotHighPressureSteel",
+                'C', new ItemStack(ModReactors.CASING)));
     }
 
     /** Chaîne électrique : bobines, enroulement, isolant, alternateurs et sous-station. */

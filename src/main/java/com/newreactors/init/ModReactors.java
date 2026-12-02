@@ -17,6 +17,10 @@ public final class ModReactors {
     public static com.newreactors.block.TurbineBlock TURBINE_MK1, TURBINE_MK2, TURBINE_MK3;
     public static ReactorControllerBlock CONTROLLER_MK2, CONTROLLER_MK3;
     public static Block CORE_CATCHER;
+    /** Séparateur de vapeur : au-dessus de la cuve, obligatoire pour un réacteur MK2. */
+    public static Block STEAM_SEPARATOR;
+    /** Pressuriseur : au-dessus de la cuve, obligatoire pour un réacteur MK3. */
+    public static Block PRESSURIZER;
     public static com.newreactors.block.PowerBlock ALTERNATOR_COPPER, ALTERNATOR_ELECTRUM, ALTERNATOR_SUPERCONDUCTOR, SUBSTATION;
 
     private ModReactors() {}
@@ -37,6 +41,16 @@ public final class ModReactors {
         CORE_CATCHER.setRegistryName(NewReactors.MODID, "core_catcher");
         GameRegistry.register(CORE_CATCHER);
         GameRegistry.register(new NRItemBlock(CORE_CATCHER).setRegistryName(NewReactors.MODID, "core_catcher"));
+
+        STEAM_SEPARATOR = new NRBlock(Material.IRON, "steam_separator", 5.0f, 2);
+        STEAM_SEPARATOR.setRegistryName(NewReactors.MODID, "steam_separator");
+        GameRegistry.register(STEAM_SEPARATOR);
+        GameRegistry.register(new NRItemBlock(STEAM_SEPARATOR).setRegistryName(NewReactors.MODID, "steam_separator"));
+
+        PRESSURIZER = new NRBlock(Material.IRON, "pressurizer", 5.0f, 2);
+        PRESSURIZER.setRegistryName(NewReactors.MODID, "pressurizer");
+        GameRegistry.register(PRESSURIZER);
+        GameRegistry.register(new NRItemBlock(PRESSURIZER).setRegistryName(NewReactors.MODID, "pressurizer"));
 
         GameRegistry.registerTileEntity(com.newreactors.block.TurbineTile.class, NewReactors.MODID + ":turbine");
         TURBINE_MK1 = new com.newreactors.block.TurbineBlock("turbine_mk1", com.newreactors.sim.reactor.TurbineTier.MK1);

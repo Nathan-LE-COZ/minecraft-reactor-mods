@@ -53,6 +53,9 @@ public class ReactorTile extends TileEntity implements ITickable {
             if (stack == null || !(stack.getItem() instanceof FuelItem)) {
                 return stack; // seuls les assemblages sont acceptés
             }
+            if (!inSpec(stack)) {
+                return stack; // hors spécification pour ce palier : refusé à l'insertion
+            }
             return super.insertItem(slot, stack, simulate);
         }
 
@@ -152,11 +155,18 @@ public class ReactorTile extends TileEntity implements ITickable {
         return b instanceof ReactorControllerBlock ? ((ReactorControllerBlock) b).getTier() : ReactorTier.MK1;
     }
 
-    /** Premier slot contenant un assemblage neuf (UO2 ou MOX), -1 si aucun. */
+    /** Assemblage conforme au palier de ce contrôleur (pureté et enrichissement). */
+    private boolean inSpec(ItemStack stack) {
+        ReactorTier t = tier();
+        return MaterialNBT.get(stack).meetsSpec(t.minPurity, t.maxEnrichment);
+    }
+
+    /** Premier slot contenant un assemblage neuf (UO2 ou MOX) conforme au palier, -1 si aucun. */
     private int activeSlot() {
         for (int i = 0; i < fuel.getSlots(); i++) {
             ItemStack s = fuel.getStackInSlot(i);
-            if (s != null && (s.getItem() == ModItems.UO2_FUEL_ASSEMBLY || s.getItem() == ModItems.MOX_FUEL_ASSEMBLY)) {
+            if (s != null && (s.getItem() == ModItems.UO2_FUEL_ASSEMBLY || s.getItem() == ModItems.MOX_FUEL_ASSEMBLY)
+                    && inSpec(s)) {
                 return i;
             }
         }
@@ -198,14 +208,18 @@ public class ReactorTile extends TileEntity implements ITickable {
      */
     private boolean validateStructure(World w) {
         BlockPos c = getPos();
+        ReactorTier t = tier();
         for (EnumFacing f : EnumFacing.values()) {
             BlockPos n = c.offset(f);
-            if (!w.isAirBlock(n) && !isCasing(w, n)) {
+            if (!w.isAirBlock(n) && !isShell(w, n, t)) {
                 return false;
             }
         }
+        // MK2 : séparateur de vapeur ; MK3 : pressuriseur, posé au-dessus de la cuve
+        if (!t.topAuxiliaryId().isEmpty() && !isAuxiliary(w, c.up(), t)) {
+            return false;
+        }
 
-        ReactorTier t = tier();
         Set<BlockPos> interior = new HashSet<>();
         Deque<BlockPos> queue = new ArrayDeque<>();
         for (EnumFacing f : EnumFacing.values()) {
@@ -232,7 +246,7 @@ public class ReactorTile extends TileEntity implements ITickable {
                 BlockPos n = p.offset(f);
                 if (w.isAirBlock(n)) {
                     if (!interior.contains(n)) queue.add(n);
-                } else if (!n.equals(c) && !isCasing(w, n)) {
+                } else if (!n.equals(c) && !isShell(w, n, t)) {
                     return false; // trou dans la coque
                 }
             }
@@ -245,6 +259,17 @@ public class ReactorTile extends TileEntity implements ITickable {
     private static boolean isCasing(World w, BlockPos p) {
         IBlockState s = w.getBlockState(p);
         return s.getBlock() == ModReactors.CASING;
+    }
+
+    /** Bloc de coque : casing, ou équipement au-dessus de la cuve propre au palier. */
+    private static boolean isShell(World w, BlockPos p, ReactorTier t) {
+        return isCasing(w, p) || isAuxiliary(w, p, t);
+    }
+
+    private static boolean isAuxiliary(World w, BlockPos p, ReactorTier t) {
+        if (t.topAuxiliaryId().isEmpty()) return false;
+        net.minecraft.block.Block b = w.getBlockState(p).getBlock();
+        return t == ReactorTier.MK2 ? b == ModReactors.STEAM_SEPARATOR : b == ModReactors.PRESSURIZER;
     }
 
     public boolean isValid() { return valid; }

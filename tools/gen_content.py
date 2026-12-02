@@ -60,6 +60,8 @@ BLOCKS.append(("turbine_mk3", "Turbine MK3", "Turbine MK3", (190, 190, 210), 5.0
 BLOCKS.append(("reactor_controller_mk2", "Reactor Controller MK2", "Contrôleur de réacteur MK2", (80, 80, 100), 5.0, 2, "reactor", None))
 BLOCKS.append(("reactor_controller_mk3", "Reactor Controller MK3", "Contrôleur de réacteur MK3", (90, 90, 120), 5.0, 2, "reactor", None))
 BLOCKS.append(("core_catcher", "Core Catcher", "Récupérateur de corium", (60, 60, 70), 8.0, 2, "reactor", None))
+BLOCKS.append(("steam_separator", "Steam Separator", "Séparateur de vapeur (MK2)", (100, 130, 160), 5.0, 2, "reactor", None))
+BLOCKS.append(("pressurizer", "Pressurizer", "Pressuriseur (MK3)", (110, 100, 140), 5.0, 2, "reactor", None))
 BLOCKS.append(("alternator_copper", "Alternator (Copper Coil)", "Alternateur (bobine cuivre)", (200, 110, 60), 4.0, 2, "reactor", None))
 BLOCKS.append(("alternator_electrum", "Alternator (Electrum Coil)", "Alternateur (bobine électrum)", (230, 200, 110), 4.0, 2, "reactor", None))
 BLOCKS.append(("alternator_superconductor", "Alternator (Superconductor Coil)", "Alternateur (bobine supraconductrice)", (120, 200, 230), 4.0, 2, "reactor", None))
