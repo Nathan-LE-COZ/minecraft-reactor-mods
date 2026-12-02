@@ -31,7 +31,7 @@ inspiré de Big Reactors / Extreme Reactors, avec une physique simplifiée mais 
 - [x] Sécurité : SCRAM, surchauffe, corium, contamination
 - [x] GUI machines + réacteur (charte `docs/GUI_STYLE.md`)
 - [ ] **Validation en jeu** (rien n'est encore testé en jeu)
-- [ ] Textures définitives (placeholders actuellement)
+- [x] Textures 16×16 intégrées (à valider en jeu)
 - [ ] Équilibrage après tests
 
 ## Build
