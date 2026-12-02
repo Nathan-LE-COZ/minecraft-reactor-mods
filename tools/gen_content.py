@@ -37,7 +37,8 @@ BLOCKS = [
 MACHINE_TYPES = [("crusher", "Crusher", "Concasseur"), ("leacher", "Leacher", "Unité de lixiviation"),
                  ("converter", "Converter", "Unité de conversion UF6"), ("centrifuge", "Centrifuge", "Centrifugeuse"),
                  ("sinter", "Sinter", "Four de frittage"),
-                 ("pool", "Pool", "Piscine de refroidissement"), ("purex", "PUREX", "Usine PUREX")]
+                 ("pool", "Pool", "Piscine de refroidissement"), ("purex", "PUREX", "Usine PUREX"),
+                 ("distiller", "Distiller", "Distillateur"), ("mixer", "Mixer", "Mélangeur chimique")]
 MACHINE_TIERS = [("mk1", "MK1", (120, 90, 60)), ("mk2", "MK2", (110, 110, 130)), ("mk3", "MK3", (150, 150, 170))]
 for _tid, _ten, _fr in MACHINE_TYPES:
     for _pid, _pname, _pcol in MACHINE_TIERS:
@@ -306,6 +307,8 @@ def gen_assets():
         "gui.newreactors.machine.sinter": "Sintering Furnace",
         "gui.newreactors.machine.pool": "Cooling Pool",
         "gui.newreactors.machine.purex": "PUREX Plant",
+        "gui.newreactors.machine.distiller": "Distiller",
+        "gui.newreactors.machine.mixer": "Chemical Mixer",
         "tooltip.newreactors.enrichment": "Enrichment: %s %% U-235",
         "tooltip.newreactors.purity": "Purity: %s %%",
         "tooltip.newreactors.burnup": "Burnup: %s GWd/t",
@@ -336,6 +339,8 @@ def gen_assets():
         "gui.newreactors.machine.sinter": "Four de frittage",
         "gui.newreactors.machine.pool": "Piscine de refroidissement",
         "gui.newreactors.machine.purex": "Usine PUREX",
+        "gui.newreactors.machine.distiller": "Distillateur",
+        "gui.newreactors.machine.mixer": "Mélangeur chimique",
         "tooltip.newreactors.enrichment": "Enrichissement : %s %% U-235",
         "tooltip.newreactors.purity": "Pureté : %s %%",
         "tooltip.newreactors.burnup": "Burnup : %s GWj/t",

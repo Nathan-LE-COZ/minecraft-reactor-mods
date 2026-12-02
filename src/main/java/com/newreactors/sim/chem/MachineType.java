@@ -8,7 +8,9 @@ public enum MachineType {
     CENTRIFUGE("centrifuge", 400),
     SINTER("sinter", 300),
     COOLING_POOL("pool", 6000),
-    PUREX("purex", 600);
+    PUREX("purex", 600),
+    DISTILLER("distiller", 200),
+    MIXER("mixer", 200);
 
     public final String id;
     public final int baseTicks;

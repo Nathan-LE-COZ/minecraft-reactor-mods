@@ -5,6 +5,8 @@ import com.newreactors.init.ModItems;
 import com.newreactors.material.MaterialNBT;
 import com.newreactors.sim.chem.ChemEngine;
 import com.newreactors.sim.chem.MachineType;
+import com.newreactors.sim.chem.MixRecipe;
+import net.minecraftforge.fluids.FluidRegistry;
 import com.newreactors.sim.chem.Tier;
 import com.newreactors.sim.material.MaterialData;
 import net.minecraft.item.ItemStack;
@@ -115,6 +117,9 @@ public class MachineTile extends TileEntity implements ITickable {
                         && hasFluid(tankIn, ModFluids.HYDROFLUORIC_ACID, ChemEngine.HF_PER_YELLOWCAKE_MB)
                         && tankOut.fillInternal(new FluidStack(ModFluids.UF6_NATURAL, ChemEngine.outputCount(ChemEngine.UF6_PER_YELLOWCAKE_MB, tier)), false) > 0;
             }
+            case DISTILLER:
+            case MIXER:
+                return currentMix(type, tier) != null;
             case COOLING_POOL:
                 return isStack(items.getStackInSlot(0), ModItems.SPENT_FUEL_HOT)
                         && canInsertSlot(1, new ItemStack(ModItems.SPENT_FUEL_COOLED));
@@ -165,6 +170,16 @@ public class MachineTile extends TileEntity implements ITickable {
                 tankOut.fillInternal(fluid(ModFluids.UF6_NATURAL, ChemEngine.outputCount(ChemEngine.UF6_PER_YELLOWCAKE_MB, tier), d), true);
                 break;
             }
+            case DISTILLER:
+            case MIXER: {
+                MixRecipe r = currentMix(type, tier);
+                if (r == null) break;
+                tankIn.drainInternal(r.mbA, true);
+                if (r.fluidB != null) tankTails.drainInternal(r.mbB, true);
+                if (r.itemIn != null) items.extractItem(0, 1, false);
+                tankOut.fillInternal(new FluidStack(FluidRegistry.getFluid(r.fluidOut), mixOutput(r, tier)), true);
+                break;
+            }
             case COOLING_POOL: {
                 MaterialData d = MaterialNBT.get(items.extractItem(0, 1, false));
                 ItemStack cooled = new ItemStack(ModItems.SPENT_FUEL_COOLED);
@@ -207,6 +222,44 @@ public class MachineTile extends TileEntity implements ITickable {
             default:
                 break;
         }
+    }
+
+    // ---- Recettes chimiques (distillateur, mélangeur) ------------------------
+
+    /** Quantité produite : mbOut × rendement du palier. */
+    private static int mixOutput(MixRecipe r, Tier tier) {
+        return (int) Math.round(r.mbOut * ChemEngine.yieldFactor(tier));
+    }
+
+    /**
+     * Première recette exécutable : item d'entrée présent (si requis), fluide A dans tankIn,
+     * fluide B dans tankTails (mélangeur), place dans tankOut.
+     */
+    private MixRecipe currentMix(MachineType type, Tier tier) {
+        for (MixRecipe r : MixRecipe.forMachine(type)) {
+            if (r.itemIn != null && !isItemNamed(items.getStackInSlot(0), r.itemIn)) continue;
+            if (!hasFluidNamed(tankIn, r.fluidA, r.mbA)) continue;
+            if (r.fluidB != null && !hasFluidNamed(tankTails, r.fluidB, r.mbB)) continue;
+            if (!canFillFluid(tankOut, r.fluidOut, mixOutput(r, tier))) continue;
+            return r;
+        }
+        return null;
+    }
+
+    private static boolean isItemNamed(ItemStack stack, String name) {
+        return stack != null && stack.stackSize >= 1 && stack.getItem().getRegistryName() != null
+                && stack.getItem().getRegistryName().getResourcePath().equals(name);
+    }
+
+    private static boolean hasFluidNamed(FluidTank tank, String name, int amount) {
+        FluidStack s = tank.getFluid();
+        return s != null && s.getFluid().getName().equals(name) && s.amount >= amount;
+    }
+
+    private static boolean canFillFluid(FluidTank tank, String name, int amount) {
+        FluidStack s = tank.getFluid();
+        if (s != null && !s.getFluid().getName().equals(name)) return false;
+        return tank.getCapacity() - tank.getFluidAmount() >= amount;
     }
 
     // ---- Helpers ----------------------------------------------------------
@@ -276,19 +329,29 @@ public class MachineTile extends TileEntity implements ITickable {
 
         @Override
         public int fill(FluidStack resource, boolean doFill) {
-            return tankIn.fill(resource, doFill);
+            int n = tankIn.fill(resource, doFill);
+            if (n == 0 && getMachineType() == MachineType.MIXER) {
+                return tankTails.fill(resource, doFill); // 2e entrée du mélangeur
+            }
+            return n;
         }
 
         @Override
         public FluidStack drain(FluidStack resource, boolean doDrain) {
             FluidStack d = tankOut.drain(resource, doDrain);
-            return d != null ? d : tankTails.drain(resource, doDrain);
+            if (d == null && getMachineType() == MachineType.CENTRIFUGE) {
+                d = tankTails.drain(resource, doDrain);
+            }
+            return d;
         }
 
         @Override
         public FluidStack drain(int maxDrain, boolean doDrain) {
             FluidStack d = tankOut.drain(maxDrain, doDrain);
-            return d != null ? d : tankTails.drain(maxDrain, doDrain);
+            if (d == null && getMachineType() == MachineType.CENTRIFUGE) {
+                d = tankTails.drain(maxDrain, doDrain);
+            }
+            return d;
         }
     };
 
