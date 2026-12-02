@@ -48,7 +48,7 @@ Un assemblage hors spécification (pureté/enrichissement insuffisants pour le r
 
 ### 3.1 MK1 — Graphite-eau expérimental
 
-- Multiblock 15×15×15 max (intérieur).
+- Multiblock 9×9×9 max (intérieur, 729 blocs). Gabarits par palier : MK1 9, MK2 15, MK3 30 blocs par axe.
 - Blocs : Casing blindé, Controller, Fuel Rods, Control Rods, modérateur graphite, Cheminée basique.
 - Combustible faiblement enrichi. Rendement modeste. Produit du Pu-239 pour la filière MOX.
 
@@ -57,7 +57,7 @@ Un assemblage hors spécification (pureté/enrichissement insuffisants pour le r
 - Cycle direct : l'eau bout dans la cuve, la vapeur traverse le cœur.
 - Blocs : Séparateur/sécheur de vapeur (haut de cuve), Turbine MK2, Condenseur, Tour aéroréfrigérante.
 - Vapeur radioactive : turbine et condenseur doivent être entourés de blindage (sinon radiations au joueur et aux machines voisines).
-- Gabarit propre incluant auxiliaires externes.
+- Gabarit intérieur 15×15×15 max (3 375 blocs). Gabarit propre incluant auxiliaires externes.
 
 ### 3.3 MK3 — Réacteur pressurisé européen (EPR)
 
@@ -67,6 +67,7 @@ Un assemblage hors spécification (pureté/enrichissement insuffisants pour le r
   3. Tertiaire : refroidissement par Tour aéroréfrigérante ou prise d'eau externe.
 - Salle des machines hors radioactivité.
 - Double enceinte de confinement, injection de bore (en plus des barres de contrôle).
+- Gabarit intérieur 30×30×30 max (27 000 blocs).
 - Core Catcher sous la cuve : retient le corium sans détruire la base.
 
 ## 4. Thermique, sécurité et accidents
@@ -75,7 +76,7 @@ Un assemblage hors spécification (pureté/enrichissement insuffisants pour le r
 |---|---|
 | 50 % | Alerte. Baisse du rendement neutronique |
 | 80 % | Endommagement des gaines → fuite radioactive dans le primaire. Risque de surpression (vapeur ou H₂) si non évacuée |
-| 100 % | Fusion du cœur (**corium**). MK1/MK2 : percement de la cuve, contamination massive, explosion vapeur/H₂. MK3 : Core Catcher retient le corium si refroidissement d'urgence actif |
+| 100 % | Fusion du cœur (**corium**). MK1/MK2 : explosion, 4 items corium au sol, zone de contamination (rayon 24 blocs, 300 mSv/h au centre décroissant, 30 min). MK3 : Core Catcher retient le corium, pas d'explosion ni de zone |
 
 - **SCRAM** : insertion immédiate de toutes les control rods.
 - Déchets : assemblages usés sortent chauds et radioactifs → **piscine obligatoire** avant PUREX ou stockage plomb. Extraction auto via pipes/hoppers sur Access Port, mais l'objet sort chaud.
@@ -105,8 +106,8 @@ Un assemblage hors spécification (pureté/enrichissement insuffisants pour le r
 
 ### 9.1 Puissance de sortie
 - Pas de buffer interne : le réacteur transforme la chaleur en électricité et la sort directement sur le réseau (capability FE, RF/t affiché).
-- MK1 : **100 à 2000 RF/t**, selon taille, qualité et usure du combustible.
-- Formule de travail (à confirmer en jeu) : `RF/t = taille × qualité combustible × facteur palier × (1 − usure)`.
+- MK1 : **100 à 2000 RF/t**, selon volume (vs 729 max), qualité et usure du combustible.
+- Formule implémentée : `RF/t = minRf + (maxRf − minRf) × clamp(volume / volume_max_palier × qualité × (1 − usure))`.
 - MK2 : **500 à 10 000 RF/t**
 - MK3 : **10 000 RF/t à 10 000 000 RF/t** (max 10 M, endgame)
 
@@ -118,9 +119,10 @@ Un assemblage hors spécification (pureté/enrichissement insuffisants pour le r
   - MK3 : **30 à 60 min**
 
 ### 9.3 Crafts
-- Cible : **tous les mods 1.10.2** (Draconic Evolution, Ender IO, RFTools, Mekanism, IndustrialCraft, etc.), en plus de nos items.
-- Items précis et versions : à lister avant de figer les recettes.
+- Décision : **recettes uniquement avec les items du mod** (+ OreDict vanilla : redstone, fer, obsidienne, verre).
+- Minerais et lingots du mod : uranium, zircon, fluorite, soufre, bore, plomb, cuivre, nickel, étain, chrome.
+- Complexité par palier : MK1 le plus simple (casing + tête de barre), MK2 ajoute acier allié, MK3 ajoute Inconel et HP acier.
 
 ## 10. Questions ouvertes
-- Plages RF/t MK2 et MK3.
-- Liste exacte des items/versions des mods à utiliser en ingrédients.
+- Textures : placeholders, vraies textures à fournir (MCP IA ou token, à confirmer par Nathan).
+- Validation en jeu : génération, chaîne machines, GUI, SCRAM, chaîne vapeur → turbine → alternateur → sous-station, recettes.

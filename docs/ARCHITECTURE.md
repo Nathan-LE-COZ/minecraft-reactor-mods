@@ -28,7 +28,7 @@ Règle : le moteur n'importe jamais `net.minecraft.*`. Il reçoit des `float`/`d
 | `com.newreactors.sim.rad` | Radiations, blindage |
 | `com.newreactors.sim.power` | Turbine, alternateur, transformateur |
 | `com.newreactors.block` | Blocs, BlockEntities (Controller, machines, Casing, ports) |
-| `com.newreactors.multiblock` | Validation des gabarits MK1/MK2/MK3 |
+| `com.newreactors.multiblock` | Validation des gabarits MK1/MK2/MK3 (dimensions par palier, dans `sim.reactor.StructureRules`) |
 | `com.newreactors.energy` | Capability Forge `IEnergyStorage`, pont RF |
 | `com.newreactors.gui` | Containers, écrans, sync client/serveur |
 
@@ -64,7 +64,7 @@ Sérialisation via `writeToNBT` / `readFromNBT` sur chaque entité concernée.
 - Tests JUnit du moteur chimie
 
 ### Jalon 2 — Réacteur MK1 + chaîne vapeur MK1
-- Multiblock MK1 (15×15×15), Controller, Fuel Rods, Control Rods
+- Multiblock MK1 (9×9×9), Controller, Fuel Rods, Control Rods
 - Thermique, seuils 50/80/100 %
 - Turbine MK1 → Alternateur MK1 → Transformateur (capability energy)
 - GUI complète du Controller
