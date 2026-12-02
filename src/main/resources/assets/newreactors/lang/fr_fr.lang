@@ -152,3 +152,5 @@ tile.newreactors.zircon_ore.name=Minerai de zircon
 tooltip.newreactors.burnup=Burnup : %s GWj/t
 tooltip.newreactors.enrichment=Enrichissement : %s %% U-235
 tooltip.newreactors.purity=Pureté : %s %%
+
+itemGroup.newreactors=Nouveaux réacteurs
