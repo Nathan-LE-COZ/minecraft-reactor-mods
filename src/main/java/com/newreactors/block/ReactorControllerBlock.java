@@ -16,14 +16,19 @@ import net.minecraft.world.World;
 /** Contrôleur du réacteur MK1 : valide le multiblock et fournit la sortie électrique. */
 public class ReactorControllerBlock extends Block implements ITileEntityProvider {
 
-    public ReactorControllerBlock(String name) {
+    private final com.newreactors.sim.reactor.ReactorTier tier;
+
+    public ReactorControllerBlock(String name, com.newreactors.sim.reactor.ReactorTier tier) {
         super(Material.IRON);
+        this.tier = tier;
         setUnlocalizedName("newreactors." + name);
         setHardness(5.0f);
         setResistance(30.0f);
         setHarvestLevel("pickaxe", 2);
         setCreativeTab(NewReactors.TAB);
     }
+
+    public com.newreactors.sim.reactor.ReactorTier getTier() { return tier; }
 
     @Override
     public boolean onBlockActivated(World world, BlockPos pos, IBlockState state, EntityPlayer player,

@@ -37,9 +37,24 @@ public final class ReactorPhysics {
      * @param wear    usure de l'assemblage (0 = neuf, 1 = épuisé)
      */
     public static int outputRf(int volume, double quality, double wear) {
+        return outputRf(ReactorTier.MK1, volume, quality, wear);
+    }
+
+    /** Sortie par palier : minRf à maxRf, pondérée par taille, qualité et usure. */
+    public static int outputRf(ReactorTier tier, int volume, double quality, double wear) {
         double size = clamp01(volume / FULL_SIZE_VOLUME);
         double factor = clamp01(size * clamp01(quality) * (1.0 - clamp01(wear)));
-        return (int) Math.round(MK1_MIN_RF + (MK1_MAX_RF - MK1_MIN_RF) * factor);
+        return (int) Math.round(tier.minRf + (tier.maxRf - tier.minRf) * factor);
+    }
+
+    /** Durée d'un assemblage par palier (minutes). */
+    public static double durationMinutes(ReactorTier tier, double purity) {
+        double p = clamp01(purity);
+        return tier.maxDurationMin - (tier.maxDurationMin - tier.minDurationMin) * p;
+    }
+
+    public static double durationTicks(ReactorTier tier, double purity) {
+        return durationMinutes(tier, purity) * TICKS_PER_MINUTE;
     }
 
     /** Durée d'un assemblage en minutes : pureté 1.0 → 5 min, pureté 0 → 20 min. */

@@ -31,8 +31,18 @@ public final class ReactorThermal {
     private double heat;
     private double rodInsertion;   // 0..1
     private boolean scrammed;
+    /** Sortie max du palier (RF/t) : sert à normaliser le gain de chaleur. */
+    private double maxRf = ReactorPhysics.MK1_MAX_RF;
 
     public ReactorThermal() {}
+
+    public void setMaxRf(double maxRf) {
+        this.maxRf = Math.max(1.0, maxRf);
+    }
+
+    public double getMaxRf() {
+        return maxRf;
+    }
 
     public ReactorThermal(double heat, double rodInsertion, boolean scrammed) {
         this.heat = clamp(heat, 0, MELTDOWN_HEAT);
@@ -48,7 +58,7 @@ public final class ReactorThermal {
      */
     public int step(int rawRf, boolean coolant) {
         int out = scrammed ? 0 : (int) Math.round(rawRf * (1.0 - rodInsertion) * efficiency());
-        double gain = GAIN_PER_TICK_AT_MAX * (double) out / ReactorPhysics.MK1_MAX_RF;
+        double gain = GAIN_PER_TICK_AT_MAX * (double) out / maxRf;
         double cooling = PASSIVE_COOLING_PER_TICK + (coolant ? COOLANT_COOLING_PER_TICK : 0.0);
         heat = clamp(heat + gain - cooling, 0, MELTDOWN_HEAT);
         return out;
@@ -87,6 +97,12 @@ public final class ReactorThermal {
     }
 
     public double getHeat() { return heat; }
+
+    /** Fusion contenue (Core Catcher) : chaleur gardée au maximum, sortie coupée, pas d'explosion. */
+    public void contain() {
+        this.heat = MELTDOWN_HEAT;
+        scram();
+    }
     public double getRodInsertion() { return rodInsertion; }
     public boolean isScrammed() { return scrammed; }
 

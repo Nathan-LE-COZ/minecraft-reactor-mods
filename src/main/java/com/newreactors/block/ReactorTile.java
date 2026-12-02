@@ -3,6 +3,7 @@ package com.newreactors.block;
 import com.newreactors.init.ModFluids;
 import com.newreactors.init.ModItems;
 import com.newreactors.sim.reactor.ReactorThermal;
+import com.newreactors.sim.reactor.ReactorTier;
 import com.newreactors.sim.reactor.SteamCycle;
 import net.minecraft.util.EnumFacing;
 import net.minecraftforge.fluids.capability.IFluidHandler;
@@ -57,6 +58,8 @@ public class ReactorTile extends TileEntity implements ITickable {
     private final ReactorThermal thermal = new ReactorThermal();
     private final FluidTank coolant = new FluidTank(10000);
     private boolean valid;
+    private boolean contained;
+    private boolean thermalTiered;
     private int interiorVolume;
     private int cooldown;
     private int lastOutput;
@@ -81,6 +84,11 @@ public class ReactorTile extends TileEntity implements ITickable {
         if (cooled) {
             coolant.drainInternal(ReactorThermal.COOLANT_MB_PER_TICK, true);
         }
+        if (!thermalTiered) {
+            thermal.setMaxRf(tier().maxRf);
+            steam.setCapacity(tier().maxRf / 2 + 1);
+            thermalTiered = true;
+        }
 
         ItemStack active = fuel.getStackInSlot(0);
         boolean hasFuel = valid && active != null && active.getItem() instanceof FuelItem;
@@ -103,22 +111,35 @@ public class ReactorTile extends TileEntity implements ITickable {
 
         double quality = ReactorPhysics.quality(d);
         double wear = d.getBurnup() / MaterialData.MAX_BURNUP;
-        int raw = ReactorPhysics.outputRf(interiorVolume, quality, wear);
+        int raw = ReactorPhysics.outputRf(tier(), interiorVolume, quality, wear);
+        if (contained) { lastOutput = 0; thermal.step(0, cooled); markDirty(); return; }
         lastOutput = thermal.step(raw, cooled);
         steam.fillInternal(new FluidStack(ModFluids.CLEAN_STEAM, SteamCycle.steamForRf(lastOutput)), true);
         pushSteam(w);
 
         if (thermal.alert() == ReactorThermal.Alert.MELTDOWN) {
-            meltdown(w);
-            return;
+            if (tier().hasCoreCatcher() && w.getBlockState(getPos().down()).getBlock() == ModReactors.CORE_CATCHER) {
+                thermal.contain(); // corium retenu par le Core Catcher
+                contained = true;
+            } else {
+                meltdown(w);
+                return;
+            }
         }
 
-        double burnPerTick = MaterialData.MAX_BURNUP / ReactorPhysics.durationTicks(d.getPurity());
+        double burnPerTick = MaterialData.MAX_BURNUP / ReactorPhysics.durationTicks(tier(), d.getPurity());
         MaterialNBT.set(active, d.irradiate(burnPerTick));
         markDirty();
     }
 
     /** Fusion du cœur : explosion et disparition du contrôleur (corium géré plus tard). */
+    /** Palier du contrôleur (MK1 par défaut). */
+    private ReactorTier tier() {
+        if (getWorld() == null) return ReactorTier.MK1;
+        net.minecraft.block.Block b = getWorld().getBlockState(getPos()).getBlock();
+        return b instanceof ReactorControllerBlock ? ((ReactorControllerBlock) b).getTier() : ReactorTier.MK1;
+    }
+
     private void meltdown(World w) {
         BlockPos p = getPos();
         lastOutput = 0;
@@ -267,6 +288,7 @@ public class ReactorTile extends TileEntity implements ITickable {
         tag.setTag("fuel", fuel.serializeNBT());
         tag.setTag("coolant", coolant.writeToNBT(new NBTTagCompound()));
         tag.setTag("steam", steam.writeToNBT(new NBTTagCompound()));
+        tag.setBoolean("contained", contained);
         tag.setDouble("heat", thermal.getHeat());
         tag.setDouble("rods", thermal.getRodInsertion());
         tag.setBoolean("scram", thermal.isScrammed());
@@ -279,6 +301,7 @@ public class ReactorTile extends TileEntity implements ITickable {
         fuel.deserializeNBT(tag.getCompoundTag("fuel"));
         coolant.readFromNBT(tag.getCompoundTag("coolant"));
         steam.readFromNBT(tag.getCompoundTag("steam"));
+        contained = tag.getBoolean("contained");
         thermal.setRodInsertion(tag.getDouble("rods"));
         if (tag.getBoolean("scram")) thermal.scram();
     }

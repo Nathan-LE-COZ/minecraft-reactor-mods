@@ -22,21 +22,29 @@ import net.minecraftforge.fluids.capability.IFluidTankProperties;
  */
 public class TurbineTile extends TileEntity implements ITickable {
 
-    public static final int MAX_STEAM_PER_TICK = 1000;
-    private static final int TANK = 10000;
-
-    private final FluidTank steam = new FluidTank(TANK);
+    private final FluidTank steam = new FluidTank(10000);
     private int lastRf;
+    private boolean sized;
+
+    private com.newreactors.sim.reactor.TurbineTier tier() {
+        if (getWorld() == null) return com.newreactors.sim.reactor.TurbineTier.MK1;
+        net.minecraft.block.Block b = getWorld().getBlockState(getPos()).getBlock();
+        return b instanceof TurbineBlock ? ((TurbineBlock) b).getTier() : com.newreactors.sim.reactor.TurbineTier.MK1;
+    }
 
     @Override
     public void update() {
         World w = getWorld();
         if (w == null || w.isRemote) return;
+        if (!sized) {
+            steam.setCapacity(tier().tankCapacity);
+            sized = true;
+        }
 
         FluidStack available = steam.getFluid();
         int mb = 0;
         if (available != null && available.getFluid() == ModFluids.CLEAN_STEAM) {
-            mb = Math.min(MAX_STEAM_PER_TICK, available.amount);
+            mb = Math.min(tier().maxSteamPerTick, available.amount);
             steam.drainInternal(mb, true);
         }
         lastRf = SteamCycle.rfForSteam(mb);

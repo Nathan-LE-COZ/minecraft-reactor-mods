@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "normal": {
+      "model": "newreactors:turbine_mk2"
+    }
+  }
+}

@@ -17,7 +17,7 @@ import net.minecraftforge.energy.IEnergyStorage;
 public class PowerTile extends TileEntity implements ITickable {
 
     /** Débit max traité par tick (RF/t). */
-    public static final int MAX_THROUGHPUT = 5_000_000;
+    public static final int MAX_THROUGHPUT = 20_000_000;
 
     private int pending;
 
