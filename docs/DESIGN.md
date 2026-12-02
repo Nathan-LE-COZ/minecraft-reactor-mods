@@ -107,7 +107,8 @@ Un assemblage hors spécification (pureté/enrichissement insuffisants pour le r
 - Pas de buffer interne : le réacteur transforme la chaleur en électricité et la sort directement sur le réseau (capability FE, RF/t affiché).
 - MK1 : **100 à 2000 RF/t**, selon taille, qualité et usure du combustible.
 - Formule de travail (à confirmer en jeu) : `RF/t = taille × qualité combustible × facteur palier × (1 − usure)`.
-- MK2 et MK3 : plages **à définir**. MK3 au maximum : 100 k, 1 M ou 10 M RF/t (à trancher).
+- MK2 : **500 à 10 000 RF/t**
+- MK3 : **10 000 RF/t à 10 000 000 RF/t** (max 10 M, endgame)
 
 ### 9.2 Durée d'un assemblage
 - Dépend de la pureté, de la taille du réacteur et de la puissance demandée.
@@ -122,6 +123,4 @@ Un assemblage hors spécification (pureté/enrichissement insuffisants pour le r
 
 ## 10. Questions ouvertes
 - Plages RF/t MK2 et MK3.
-- Puissance max MK3 (100 k / 1 M / 10 M RF/t).
-- Plages RF/t MK2 et MK3 (MK1 : 100 à 2000 RF/t validé).
 - Liste exacte des items/versions des mods à utiliser en ingrédients.
