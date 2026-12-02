@@ -261,6 +261,9 @@ public final class ModRecipes {
         // Clé d'ingénieur (démontage des blocs du mod)
         GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(ModItems.REACTOR_WRENCH),
                 "S S", " S ", " S ", 'S', "ingotSteel"));
+        // Manuel de l'ingénieur : livre + charbon (dispo dès le début, aussi offert à la 1re connexion)
+        GameRegistry.addRecipe(new ShapelessOreRecipe(new ItemStack(ModItems.ENGINEER_MANUAL),
+                Items.BOOK, new ItemStack(Items.COAL, 1, net.minecraftforge.oredict.OreDictionary.WILDCARD_VALUE)));
         GameRegistry.addRecipe(new ShapelessOreRecipe(new ItemStack(ModItems.POTASSIUM_IODIDE, 4),
                 Blocks.WATERLILY, Blocks.WATERLILY, Items.SUGAR, Items.PAPER));
     }

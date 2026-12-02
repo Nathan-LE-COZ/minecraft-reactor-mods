@@ -71,6 +71,7 @@ BLOCKS.append(("substation", "Substation", "Sous-station électrique", (190, 120
 # Outils et équipement spéciaux (constructeur Java à utiliser à la place de NRItem)
 SPECIAL_ITEMS = {
     "reactor_wrench": 'new com.newreactors.core.WrenchItem("reactor_wrench")',
+    "engineer_manual": 'new com.newreactors.core.ManualItem("engineer_manual")',
     "geiger_counter": 'new com.newreactors.rad.RadiationTool("geiger_counter", com.newreactors.rad.RadiationTool.Kind.GEIGER)',
     "dosimeter": 'new com.newreactors.rad.RadiationTool("dosimeter", com.newreactors.rad.RadiationTool.Kind.DOSIMETER)',
     "potassium_iodide": 'new com.newreactors.rad.RadiationTool("potassium_iodide", com.newreactors.rad.RadiationTool.Kind.IODINE)',
@@ -147,6 +148,7 @@ ITEMS = [
     ("geiger_counter",      "Geiger Counter",           "Compteur Geiger",            (60, 60, 60),   None),
     ("dosimeter",           "Dosimeter",                "Dosimètre",                  (40, 80, 40),   None),
     ("reactor_wrench",      "Reactor Wrench",           "Clé d'ingénieur",            (200, 170, 60), None),
+    ("engineer_manual",     "Engineer's Manual",        "Manuel de l'ingénieur",      (30, 80, 130),  None),
     ("potassium_iodide",    "Potassium Iodide Tablets", "Comprimés d'iodure de potassium", (240, 240, 240), None),
     ("hazmat_helmet",       "NRBC Helmet",              "Casque NRBC",                (230, 200, 40), None),
     ("hazmat_chestplate",   "NRBC Chestplate",          "Plastron NRBC",              (230, 200, 40), None),
@@ -362,6 +364,13 @@ def gen_assets():
         "tooltip.newreactors.enrichment": "Enrichment: %s %% U-235",
         "tooltip.newreactors.purity": "Purity: %s %%",
         "tooltip.newreactors.burnup": "Burnup: %s GWd/t",
+        "gui.newreactors.manual.contents": "Contents",
+        "gui.newreactors.manual.crafting": "Crafting",
+        "gui.newreactors.manual.smelting": "Furnace",
+        "gui.newreactors.manual.norecipe": "No recipe (machine product or drop)",
+        "gui.newreactors.manual.hint": "Click an item to see its recipe. Backspace: back",
+        "gui.newreactors.manual.missing": "Manual file not found",
+        "msg.newreactors.manual_given": "You received the Engineer's Manual.",
     })
     fr.update({
         "gui.newreactors.reactor": "Réacteur MK1",
@@ -394,6 +403,13 @@ def gen_assets():
         "tooltip.newreactors.enrichment": "Enrichissement : %s %% U-235",
         "tooltip.newreactors.purity": "Pureté : %s %%",
         "tooltip.newreactors.burnup": "Burnup : %s GWj/t",
+        "gui.newreactors.manual.contents": "Sommaire",
+        "gui.newreactors.manual.crafting": "Établi",
+        "gui.newreactors.manual.smelting": "Four",
+        "gui.newreactors.manual.norecipe": "Pas de recette (produit de machine ou drop)",
+        "gui.newreactors.manual.hint": "Clic sur un item : sa recette. Retour arrière : page précédente",
+        "gui.newreactors.manual.missing": "Fichier du manuel introuvable",
+        "msg.newreactors.manual_given": "Tu as reçu le Manuel de l'ingénieur.",
     })
     # Seaux de fluide (créés par init/ModFluidBlocks.java)
     for f_ in FLUIDS:

@@ -134,6 +134,13 @@ Un assemblage hors spécification (pureté/enrichissement insuffisants pour le r
 - Réacteurs : contrôleur MK1 = casing + tête de barre ; MK2 ajoute acier allié ; MK3 ajoute Inconel et HP acier.
 - Masque NRBC : cartouches HEPA (particules) et iode. Clé d'ingénieur : accroupi + clic droit = démontage d'un bloc du mod avec son contenu.
 
-## 10. Questions ouvertes
+## 10. Manuel de l'ingénieur (livre in-game)
+
+- Item `engineer_manual` : offert à la 1re connexion (config `giveManualOnFirstJoin`), recette livre + charbon.
+- Contenu : `assets/newreactors/manual/<langue>.json` (fr_FR, en_US ; surchargeable par resource pack).
+- Entrées JSON : `h` (titre), `text`, `table`, `items`, `process` (entrées → machine → sorties, étiquettes mB), `recipe`, `link`, `pagebreak`, `allRecipes`.
+- Recettes lues dans le CraftingManager/FurnaceRecipes : jamais désynchronisées de ModRecipes. Clic sur un item = sa recette ; clic droit / Retour arrière = page précédente ; molette / flèches = pages.
+
+## 11. Questions ouvertes
 - Textures : placeholders, vraies textures à fournir (MCP IA ou token, à confirmer par Nathan).
 - Validation en jeu : génération, chaîne machines, GUI, SCRAM, chaîne vapeur → turbine → alternateur → sous-station, recettes.
