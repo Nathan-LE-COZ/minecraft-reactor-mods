@@ -1,0 +1,6 @@
+{
+  "parent": "item/generated",
+  "textures": {
+    "layer0": "newreactors:items/contaminated_steam_bucket"
+  }
+}

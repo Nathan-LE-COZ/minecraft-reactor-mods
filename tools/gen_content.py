@@ -237,6 +237,7 @@ def gen_java():
     for name, en, fr, color, gas, dens in FLUIDS:
         lines.append(f"        {jname(name)} = new NRFluid(\"{name}\", {str(gas).lower()}, {dens}).register();")
     lines.append("    }\n")
+    lines.append("    public static final Fluid[] ALL = {" + ", ".join(jname(f[0]) for f in FLUIDS) + "};")
     lines.append(f"    public static int count() {{ return {len(FLUIDS)}; }}\n}}")
     write(os.path.join(JAVA_DIR, "ModFluids.java"), "\n".join(lines) + "\n")
 
@@ -344,6 +345,13 @@ def gen_assets():
     write(os.path.join(RES, "lang/fr_fr.lang"),
           "\n".join(f"{k}={v}" for k, v in sorted(fr.items())) + "\n")
 
+    # Seaux de fluide (créés par init/ModFluidBlocks.java)
+    for f_ in FLUIDS:
+        name, en_n, fr_n, color = f_[0], f_[1], f_[2], f_[3]
+        en[f"item.{MODID}.{name}_bucket.name"] = f"{en_n} Bucket"
+        fr[f"item.{MODID}.{name}_bucket.name"] = f"Seau {fr_n}"
+        write(os.path.join(RES, f"models/item/{name}_bucket.json"), json.dumps(
+            {"parent": "item/generated", "textures": {"layer0": f"{MODID}:items/{name}_bucket"}}, indent=2))
     # Modèles items / blocs
     for name, *_ in ITEMS:
         write(os.path.join(RES, f"models/item/{name}.json"), json.dumps(
@@ -382,6 +390,7 @@ def gen_assets():
         tex(os.path.join(RES, f"textures/blocks/{name}.png"), color, speckle=(b[6] == "ore"))
     for f_ in FLUIDS:
         name, color = f_[0], f_[3]
+        tex(os.path.join(RES, f"textures/items/{name}_bucket.png"), color)
         tex(os.path.join(RES, f"textures/blocks/fluids/{name}_still.png"), color)
         tex(os.path.join(RES, f"textures/blocks/fluids/{name}_flow.png"), color)
 

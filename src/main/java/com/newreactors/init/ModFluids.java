@@ -31,5 +31,6 @@ public final class ModFluids {
         CONTAMINATED_STEAM = new NRFluid("contaminated_steam", true, -1).register();
     }
 
+    public static final Fluid[] ALL = {UF6_NATURAL, UF6_ENRICHED, UF6_DEPLETED, SULFURIC_ACID, HYDROFLUORIC_ACID, TBP_SOLVENT, BORIC_ACID, DEMINERALIZED_WATER, CLEAN_STEAM, CONTAMINATED_STEAM};
     public static int count() { return 10; }
 }
