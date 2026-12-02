@@ -1,0 +1,96 @@
+package com.newreactors.sim.reactor;
+
+/**
+ * Thermique et sécurité du réacteur MK1 (pur Java).
+ *
+ * Chaleur en % (0..100). Gain = sortie effective × facteur ; refroidissement passif + eau déminéralisée.
+ * Seuils : 50 % alerte, 80 % dégâts combustible (sortie × DAMAGED_EFFICIENCY), 100 % fusion.
+ * Barres de contrôle : 0 = retirées (pleine sortie), 1 = insérées (sortie nulle).
+ * SCRAM : insère toutes les barres et coupe la sortie jusqu'à réarmement.
+ */
+public final class ReactorThermal {
+
+    public enum Alert { NORMAL, WARNING, DAMAGE, MELTDOWN }
+
+    public static final double WARNING_HEAT = 50.0;
+    public static final double DAMAGE_HEAT = 80.0;
+    public static final double MELTDOWN_HEAT = 100.0;
+    /** Gain de chaleur (%/tick) à la puissance max MK1 sans refroidissement. */
+    public static final double GAIN_PER_TICK_AT_MAX = 0.05;
+    /** Refroidissement passif (%/tick). */
+    public static final double PASSIVE_COOLING_PER_TICK = 0.01;
+    /** Refroidissement ajouté par l'eau déminéralisée (%/tick). */
+    public static final double COOLANT_COOLING_PER_TICK = 0.04;
+    /** Eau déminéralisée consommée par tick actif (mB). */
+    public static final int COOLANT_MB_PER_TICK = 1;
+    /** Rendement de la sortie quand le combustible est endommagé (80 %+). */
+    public static final double DAMAGED_EFFICIENCY = 0.5;
+    /** Chaleur sous laquelle le SCRAM peut être réarmé. */
+    public static final double RESET_BELOW_HEAT = 50.0;
+
+    private double heat;
+    private double rodInsertion;   // 0..1
+    private boolean scrammed;
+
+    public ReactorThermal() {}
+
+    public ReactorThermal(double heat, double rodInsertion, boolean scrammed) {
+        this.heat = clamp(heat, 0, MELTDOWN_HEAT);
+        this.rodInsertion = clamp(rodInsertion, 0, 1);
+        this.scrammed = scrammed;
+    }
+
+    /**
+     * Avance d'un tick.
+     * @param rawRf   sortie calculée par ReactorPhysics (RF/t), avant barres/SCRAM/dégâts
+     * @param coolant vrai si de l'eau déminéralisée circule
+     * @return sortie réelle en RF/t pour ce tick
+     */
+    public int step(int rawRf, boolean coolant) {
+        int out = scrammed ? 0 : (int) Math.round(rawRf * (1.0 - rodInsertion) * efficiency());
+        double gain = GAIN_PER_TICK_AT_MAX * (double) out / ReactorPhysics.MK1_MAX_RF;
+        double cooling = PASSIVE_COOLING_PER_TICK + (coolant ? COOLANT_COOLING_PER_TICK : 0.0);
+        heat = clamp(heat + gain - cooling, 0, MELTDOWN_HEAT);
+        return out;
+    }
+
+    /** Rendement selon l'état du combustible. */
+    public double efficiency() {
+        return heat >= DAMAGE_HEAT ? DAMAGED_EFFICIENCY : 1.0;
+    }
+
+    public Alert alert() {
+        if (heat >= MELTDOWN_HEAT) return Alert.MELTDOWN;
+        if (heat >= DAMAGE_HEAT) return Alert.DAMAGE;
+        if (heat >= WARNING_HEAT) return Alert.WARNING;
+        return Alert.NORMAL;
+    }
+
+    public void setRodInsertion(double insertion) {
+        this.rodInsertion = clamp(insertion, 0, 1);
+    }
+
+    /** Arrêt d'urgence : barres insérées à fond, sortie coupée. */
+    public void scram() {
+        this.scrammed = true;
+        this.rodInsertion = 1.0;
+    }
+
+    /** Réarme le SCRAM si la chaleur est redescendue sous le seuil. Renvoie vrai si réarmé. */
+    public boolean resetScram() {
+        if (heat < RESET_BELOW_HEAT) {
+            scrammed = false;
+            rodInsertion = 0.0;
+            return true;
+        }
+        return false;
+    }
+
+    public double getHeat() { return heat; }
+    public double getRodInsertion() { return rodInsertion; }
+    public boolean isScrammed() { return scrammed; }
+
+    private static double clamp(double v, double min, double max) {
+        return Math.max(min, Math.min(max, v));
+    }
+}

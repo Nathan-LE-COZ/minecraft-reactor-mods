@@ -1,0 +1,72 @@
+package com.newreactors.sim.reactor;
+
+import org.junit.Test;
+
+import static org.junit.Assert.*;
+
+public class ReactorThermalTest {
+
+    private static final int MAX = ReactorPhysics.MK1_MAX_RF;
+
+    @Test
+    public void noCoolantAtFullPowerMeltsDownAfterAbout3333Ticks() {
+        ReactorThermal t = new ReactorThermal();
+        int ticks = 0;
+        while (t.alert() != ReactorThermal.Alert.MELTDOWN && ticks < 10000) {
+            t.step(MAX, false);
+            ticks++;
+        }
+        assertEquals(ReactorThermal.Alert.MELTDOWN, t.alert());
+        // 0→80 % : gain 0.05 − 0.01 = 0.04 %/tick → 2000 ticks
+        // 80→100 % : sortie ÷2 → gain 0.025 − 0.01 = 0.015 %/tick → 1333 ticks
+        assertEquals(3333, ticks, 5);
+    }
+
+    @Test
+    public void coolantBalancesFullPowerAndHeatStaysStable() {
+        ReactorThermal t = new ReactorThermal();
+        for (int i = 0; i < 20000; i++) {
+            t.step(MAX, true);
+        }
+        assertEquals(ReactorThermal.Alert.NORMAL, t.alert());
+        assertTrue(t.getHeat() < 1.0);
+    }
+
+    @Test
+    public void controlRodsReduceOutput() {
+        ReactorThermal t = new ReactorThermal(0, 0.5, false);
+        assertEquals(MAX / 2, t.step(MAX, true), 1);
+    }
+
+    @Test
+    public void scramCutsOutputAndHeatDecays() {
+        ReactorThermal t = new ReactorThermal(70, 0, false);
+        t.scram();
+        assertEquals(0, t.step(MAX, false));
+        double before = t.getHeat();
+        for (int i = 0; i < 100; i++) t.step(MAX, false);
+        assertTrue(t.getHeat() < before);
+        assertTrue(t.isScrammed());
+    }
+
+    @Test
+    public void resetScramOnlyBelowThreshold() {
+        ReactorThermal hot = new ReactorThermal(60, 0, true);
+        assertFalse(hot.resetScram());
+        assertTrue(hot.isScrammed());
+        ReactorThermal cool = new ReactorThermal(10, 0.3, true);
+        assertTrue(cool.resetScram());
+        assertFalse(cool.isScrammed());
+        assertEquals(0.0, cool.getRodInsertion(), 0.0);
+    }
+
+    @Test
+    public void alertThresholdsAndDamageHalvesOutput() {
+        assertEquals(ReactorThermal.Alert.NORMAL, new ReactorThermal(49.9, 0, false).alert());
+        assertEquals(ReactorThermal.Alert.WARNING, new ReactorThermal(50, 0, false).alert());
+        assertEquals(ReactorThermal.Alert.DAMAGE, new ReactorThermal(80, 0, false).alert());
+        assertEquals(ReactorThermal.Alert.MELTDOWN, new ReactorThermal(100, 0, false).alert());
+        ReactorThermal damaged = new ReactorThermal(85, 0, false);
+        assertEquals(MAX / 2, damaged.step(MAX, true), 1);
+    }
+}
