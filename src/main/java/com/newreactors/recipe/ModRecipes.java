@@ -1,0 +1,105 @@
+package com.newreactors.recipe;
+
+import com.newreactors.init.ModBlocks;
+import com.newreactors.init.ModItems;
+import com.newreactors.init.ModReactors;
+import net.minecraft.init.Blocks;
+import net.minecraft.init.Items;
+import net.minecraft.item.ItemStack;
+import net.minecraftforge.fml.common.registry.GameRegistry;
+import net.minecraftforge.oredict.ShapedOreRecipe;
+import net.minecraftforge.oredict.ShapelessOreRecipe;
+
+import static com.newreactors.recipe.RecipeUtil.ore;
+
+/**
+ * Recettes du mod. Les items d'autres mods passent par RecipeUtil (fallback vanilla/OreDict).
+ * Les recettes fluides (distillation, mélange, centrifugation...) ne sont pas des crafts : elles
+ * relèvent des machines (non encore implémentées).
+ */
+public final class ModRecipes {
+
+    private ModRecipes() {}
+
+    public static void register() {
+        registerSmelting();
+        registerAlloys();
+        registerFuel();
+        registerStructure();
+        registerTools();
+    }
+
+    private static void registerSmelting() {
+        GameRegistry.addSmelting(ModItems.RAW_ZIRCON, new ItemStack(ModItems.ZIRCONIUM_INGOT), 0.5f);
+        GameRegistry.addSmelting(ModItems.RAW_LEAD, new ItemStack(ModItems.LEAD_INGOT), 0.5f);
+        GameRegistry.addSmelting(Items.COAL, new ItemStack(ModItems.GRAPHITE), 0.1f);
+    }
+
+    private static void registerAlloys() {
+        GameRegistry.addRecipe(new ShapelessOreRecipe(new ItemStack(ModItems.STEEL_INGOT), "ingotIron", "dustGraphite"));
+        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(ModItems.HIGH_PRESSURE_STEEL_INGOT),
+                "SGS", "ZES", "SGS",
+                'S', "ingotSteel", 'G', "dustGraphite", 'Z', "ingotZirconium",
+                'E', ore("ingotElectricalSteel", "ingotSteel")));
+        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(ModItems.ZIRCALOY_INGOT, 4),
+                "ZTZ", "ZGZ",
+                'Z', "ingotZirconium", 'T', ore("ingotTin", "ingotCopper"), 'G', "dustGraphite"));
+        GameRegistry.addRecipe(new ShapelessOreRecipe(new ItemStack(ModItems.BORON_CARBIDE_POWDER, 2),
+                "dustBoron", "dustBoron", "dustGraphite", "dustGraphite"));
+        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(ModItems.INCONEL_INGOT, 2),
+                "HNH", "CHC",
+                'H', "ingotHighPressureSteel", 'N', ore("ingotNickel", "ingotEnergeticAlloy"),
+                'C', ore("ingotCopper", "ingotIron")));
+    }
+
+    private static void registerFuel() {
+        // Tube de Zircaloy vide : 6 lingots en 2 colonnes
+        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(ModItems.ZIRCALOY_TUBE),
+                "Z Z", "Z Z", "Z Z", 'Z', "ingotZircaloy"));
+        // Assemblages : tube + 6 pastilles + 2 lingots d'acier, données matière copiées
+        GameRegistry.addRecipe(new FuelAssemblyRecipe(new ItemStack(ModItems.UO2_FUEL_ASSEMBLY),
+                "tubeZircaloy", "pelletUO2", "pelletUO2", "pelletUO2", "pelletUO2", "pelletUO2", "pelletUO2",
+                "ingotSteel", "ingotSteel"));
+        GameRegistry.addRecipe(new FuelAssemblyRecipe(new ItemStack(ModItems.MOX_FUEL_ASSEMBLY),
+                "tubeZircaloy", "pelletMOX", "pelletMOX", "pelletMOX", "pelletMOX", "pelletMOX", "pelletMOX",
+                "ingotSteel", "ingotSteel"));
+    }
+
+    private static void registerStructure() {
+        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(ModReactors.CASING, 4),
+                "SGS", "LSL", "SGS",
+                'S', "ingotSteel", 'G', "dustGraphite", 'L', "ingotLead"));
+        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(ModBlocks.SHIELDING_BLOCK, 4),
+                "LRL", "RSR", "LRL",
+                'L', ore("plateDenseLead", "ingotLead"),
+                'R', ore("blockReinforcedStone", Blocks.OBSIDIAN),
+                'S', "ingotSteel"));
+        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(ModItems.TURBINE_SHAFT),
+                "H", "H", "H", 'H', "ingotHighPressureSteel"));
+        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(ModItems.BEARING_HIGH_SPEED),
+                "SCS", "CGC", "SCS",
+                'S', "ingotSteel", 'C', ore("ingotCopper", "ingotIron"), 'G', "dustGraphite"));
+        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(ModItems.CONTROL_ROD_HEAD),
+                "SBS", "SPS", "SBS",
+                'S', "ingotSteel", 'B', "dustBoronCarbide", 'P', Blocks.STICKY_PISTON));
+        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(ModItems.LEAD_CASK_EMPTY),
+                "LSL", "L L", "LSL",
+                'L', ore("plateDenseLead", "ingotLead"), 'S', "ingotSteel"));
+        GameRegistry.addRecipe(new ShapelessOreRecipe(new ItemStack(ModItems.LEAD_CASK_SEALED),
+                ModItems.LEAD_CASK_EMPTY, ModItems.VITRIFIED_WASTE, "ingotLead"));
+    }
+
+    private static void registerTools() {
+        GameRegistry.addRecipe(new ShapelessOreRecipe(new ItemStack(ModItems.GEIGER_COUNTER),
+                "ingotLead", "ingotLead", "ingotLead", "ingotLead",
+                ore("ingotCopper", "ingotIron"), ore("ingotCopper", "ingotIron"),
+                ore("circuitBasic", "dustRedstone"), Blocks.GLASS_PANE, "dustRedstone"));
+        GameRegistry.addRecipe(new ShapelessOreRecipe(new ItemStack(ModItems.DOSIMETER),
+                "ingotSteel", "ingotSteel", "ingotSteel", "ingotSteel", "gemQuartz", "dustRedstone"));
+        GameRegistry.addRecipe(new ShapelessOreRecipe(new ItemStack(ModItems.FILTER_HEPA),
+                "dustGraphite", "dustGraphite", "dustGraphite", "dustGraphite",
+                Items.PAPER, Items.PAPER, Items.PAPER, Blocks.IRON_BARS, Blocks.IRON_BARS));
+        GameRegistry.addRecipe(new ShapelessOreRecipe(new ItemStack(ModItems.POTASSIUM_IODIDE, 4),
+                Blocks.WATERLILY, Blocks.WATERLILY, Items.SUGAR, Items.PAPER));
+    }
+}

@@ -57,6 +57,7 @@ public class NewReactors {
     @EventHandler
     public void init(FMLInitializationEvent event) {
         proxy.registerItemModels();
+        com.newreactors.recipe.ModRecipes.register();
         logger.info("New Reactors : {} items, {} blocs, {} fluides chargés", ModItems.count(), ModBlocks.count(), ModFluids.count());
     }
 }
