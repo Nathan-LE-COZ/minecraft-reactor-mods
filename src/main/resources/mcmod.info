@@ -1,0 +1,12 @@
+[
+  {
+    "modid": "newreactors",
+    "name": "New Reactors",
+    "description": "Réacteurs multiblocs inspirés de Big Reactors / Extreme Reactors.",
+    "version": "${version}",
+    "mcversion": "${mcversion}",
+    "authorList": ["Nathan"],
+    "credits": "Inspiré de Big Reactors et Extreme Reactors",
+    "dependencies": []
+  }
+]
