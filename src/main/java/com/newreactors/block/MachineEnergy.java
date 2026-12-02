@@ -8,6 +8,13 @@ public class MachineEnergy extends EnergyStorage {
         super(capacity, maxReceive, 0);
     }
 
+    /** Applique la capacité et le débit d'entrée propres au palier (RF/t × 200 ticks de buffer). */
+    public void configure(int newCapacity, int newMaxReceive) {
+        this.capacity = newCapacity;
+        this.maxReceive = newMaxReceive;
+        this.energy = Math.min(this.energy, newCapacity);
+    }
+
     /** Définit directement le stock (chargement NBT). */
     public void setStored(int value) {
         energy = Math.max(0, Math.min(capacity, value));

@@ -36,7 +36,9 @@ public class MachineTile extends TileEntity implements ITickable {
     private final FluidTank tankIn = new FluidTank(TANK_CAPACITY);
     private final FluidTank tankOut = new FluidTank(TANK_CAPACITY);
     private final FluidTank tankTails = new FluidTank(TANK_CAPACITY);
-    private final MachineEnergy energy = new MachineEnergy(400 * ENERGY_CAPACITY_TICKS, 800);
+    /** Capacité initiale au maximum (MK3) ; ajustée au palier réel au premier tick. */
+    private final MachineEnergy energy = new MachineEnergy(Tier.MK3.rfPerTick * ENERGY_CAPACITY_TICKS, Tier.MK3.rfPerTick * 2);
+    private boolean energyConfigured;
     private double progress;
 
     // ---- Accès au bloc ----------------------------------------------------
@@ -57,6 +59,10 @@ public class MachineTile extends TileEntity implements ITickable {
         MachineType type = mb.getMachineType();
         Tier tier = mb.getTier();
 
+        if (!energyConfigured) {
+            energy.configure(tier.rfPerTick * ENERGY_CAPACITY_TICKS, tier.rfPerTick * 2);
+            energyConfigured = true;
+        }
         if (!canRun(type, tier)) {
             progress = 0;
             return;
