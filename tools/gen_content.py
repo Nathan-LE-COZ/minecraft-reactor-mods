@@ -1,0 +1,295 @@
+#!/usr/bin/env python3
+"""Génère le contenu enregistré (items, blocs, fluides, OreDict, worldgen,
+modèles JSON, textures placeholder, fichiers lang) pour New Reactors.
+
+Source unique de vérité : les tableaux ci-dessous. Relancer après modification :
+    python3 tools/gen_content.py
+"""
+import json
+import os
+import random
+from PIL import Image, ImageDraw
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+MODID = "newreactors"
+JAVA_PKG = "com.newreactors.init"
+JAVA_DIR = os.path.join(ROOT, "src/main/java/com/newreactors/init")
+RES = os.path.join(ROOT, "src/main/resources/assets", MODID)
+
+# ---------------------------------------------------------------------------
+# Blocs (name, en, fr, color, hardness, harvest_level, kind)
+#   kind: "ore" (worldgen + OreDict), "block" (bloc simple)
+# ---------------------------------------------------------------------------
+BLOCKS = [
+    ("uranium_ore",   "Uraninite Ore",   "Minerai d'uraninite", (60, 110, 40),  3.0, 2, "ore", "oreUranium"),
+    ("zircon_ore",    "Zircon Ore",      "Minerai de zircon",   (150, 150, 170), 3.0, 2, "ore", "oreZircon"),
+    ("fluorite_ore",  "Fluorite Ore",    "Minerai de fluorite", (80, 160, 200),  3.0, 2, "ore", "oreFluorite"),
+    ("sulfur_ore",    "Sulfur Ore",      "Minerai de soufre",   (220, 200, 40),  3.0, 2, "ore", "oreSulfur"),
+    ("boron_ore",     "Borax Ore",       "Minerai de bore (borax)", (230, 230, 240), 3.0, 2, "ore", "oreBoron"),
+    ("lead_ore",      "Lead Ore",        "Minerai de plomb",    (90, 80, 100),   3.0, 1, "ore", "oreLead"),
+    ("lead_block",    "Lead Block",      "Bloc de plomb",       (80, 84, 96),    5.0, 1, "block", "blockLead"),
+    ("shielding_block", "Radiation Shielding Block", "Bloc blindé au plomb", (120, 124, 140), 6.0, 1, "block", None),
+    ("baryte_concrete", "Baryte Concrete", "Béton baryté",       (150, 140, 120), 4.0, 0, "block", None),
+    ("graphite_block", "Graphite Block", "Bloc de graphite",     (40, 40, 42),    1.5, 0, "block", "blockGraphite"),
+]
+
+# ---------------------------------------------------------------------------
+# Items basiques (name, en, fr, color, oredict or None)
+# ---------------------------------------------------------------------------
+ITEMS = [
+    # Minerais bruts & poudres
+    ("raw_uraninite",       "Raw Uraninite",            "Uraninite brute",            (60, 120, 50),  "rawUraninite"),
+    ("raw_zircon",          "Raw Zircon",               "Zircon brut",                (150, 150, 170), "rawZircon"),
+    ("raw_lead",            "Raw Lead",                 "Plomb brut",                 (90, 80, 100),  "rawLead"),
+    ("fluorite_dust",       "Fluorite Dust",            "Poudre de fluorite",         (80, 160, 200), "dustFluorite"),
+    ("sulfur_dust",         "Sulfur Dust",              "Poudre de soufre",           (230, 210, 50), "dustSulfur"),
+    ("boron_dust",          "Boron Dust",               "Poudre de bore",             (230, 230, 240), "dustBoron"),
+    ("graphite",            "Graphite",                 "Graphite",                   (40, 40, 42),   "dustGraphite"),
+    ("crushed_uraninite",   "Crushed Uraninite",        "Uraninite concassée",        (70, 140, 60),  "crushedUraninite"),
+    # Intermédiaires du cycle
+    ("yellowcake",          "Yellowcake (U3O8)",        "Yellowcake (U₃O₈)",          (230, 200, 60), "dustYellowcake"),
+    ("uo2_powder",          "Uranium Dioxide Powder",   "Poudre de dioxyde d'uranium (UO₂)", (60, 60, 60), "dustUO2"),
+    ("uo2_pellet",          "UO2 Pellet",               "Pastille UO₂",               (50, 50, 55),   "pelletUO2"),
+    ("mox_pellet",          "MOX Pellet",               "Pastille MOX",               (90, 60, 60),   "pelletMOX"),
+    ("pu239_oxide_powder",  "Plutonium Oxide Powder",   "Poudre d'oxyde de plutonium", (150, 60, 160), "dustPlutoniumOxide"),
+    ("boron_carbide_powder","Boron Carbide Powder",     "Poudre de carbure de bore (B₄C)", (30, 30, 35), "dustBoronCarbide"),
+    ("vitrified_waste",     "Vitrified Fission Waste",  "Déchets de fission vitrifiés", (40, 90, 40), "wasteVitrified"),
+    # Lingots & alliages
+    ("zirconium_ingot",     "Zirconium Ingot",          "Lingot de zirconium",        (170, 170, 190), "ingotZirconium"),
+    ("zircaloy_ingot",      "Zircaloy Ingot",           "Lingot de Zircaloy",         (160, 165, 180), "ingotZircaloy"),
+    ("zircaloy_tube",       "Zircaloy Tube (empty)",    "Tube de Zircaloy vide",      (180, 185, 200), "tubeZircaloy"),
+    ("steel_ingot",         "Steel Ingot",              "Lingot d'acier",             (140, 140, 150), "ingotSteel"),
+    ("high_pressure_steel_ingot", "High Pressure Steel Ingot", "Lingot d'acier haute pression", (110, 115, 130), "ingotHighPressureSteel"),
+    ("alloy_steel_ingot",   "Alloy Steel Ingot",        "Lingot d'acier allié",       (120, 120, 140), "ingotAlloySteel"),
+    ("titanium_ingot",      "Titanium Ingot",           "Lingot de titane",           (190, 190, 200), "ingotTitanium"),
+    ("inconel_ingot",       "Inconel Ingot",            "Lingot d'Inconel",           (170, 120, 90), "ingotInconel"),
+    ("electrum_ingot",      "Electrum Ingot",           "Lingot d'électrum",          (230, 200, 110), "ingotElectrum"),
+    ("boron_ingot",         "Boron Ingot",              "Lingot de bore",             (200, 200, 210), "ingotBoron"),
+    ("lead_ingot",          "Lead Ingot",               "Lingot de plomb",            (80, 84, 96),   "ingotLead"),
+    ("depleted_uranium_ingot", "Depleted Uranium Ingot","Lingot d'uranium appauvri",  (60, 80, 60),   "ingotDepletedUranium"),
+    ("reprocessed_uranium_ingot", "Reprocessed Uranium Ingot", "Uranium de retraitement", (70, 110, 70), "ingotReprocessedUranium"),
+    ("plutonium239_ingot",  "Plutonium-239 Ingot",      "Lingot de plutonium-239",    (150, 60, 170), "ingotPlutonium239"),
+    # Assemblages combustibles & déchets
+    ("uo2_fuel_assembly",   "UO2 Fuel Assembly",        "Assemblage combustible UO₂", (70, 70, 80),   "fuelUO2"),
+    ("mox_fuel_assembly",   "MOX Fuel Assembly",        "Assemblage combustible MOX", (100, 60, 60),  "fuelMOX"),
+    ("spent_fuel_hot",      "Spent Fuel Assembly (hot)","Assemblage usé (chaud)",     (200, 90, 40),  "spentFuelHot"),
+    ("spent_fuel_cooled",   "Spent Fuel Assembly (cooled)","Assemblage usé (refroidi)", (120, 120, 60), "spentFuelCooled"),
+    ("lead_cask_empty",     "Lead Waste Cask (empty)",  "Fût en plomb (vide)",        (90, 96, 110),  None),
+    ("lead_cask_sealed",    "Lead Waste Cask (sealed)", "Fût en plomb (scellé)",      (60, 64, 76),   None),
+    # Pièces mécaniques & électriques
+    ("control_rod_head",    "Control Rod Head (B4C)",   "Tête de barre de contrôle (B₄C)", (30, 30, 35), None),
+    ("turbine_shaft",       "Turbine Shaft",            "Arbre de turbine",           (150, 150, 160), None),
+    ("bearing_high_speed",  "High-Speed Bearing",       "Roulement haute vitesse",    (170, 170, 180), None),
+    ("turbine_blade_mk1",   "Turbine Blade MK1",        "Pale de turbine MK1",        (160, 160, 170), None),
+    ("turbine_blade_mk2",   "Turbine Blade MK2",        "Pale de turbine MK2",        (180, 180, 190), None),
+    ("turbine_blade_mk3",   "Turbine Blade MK3",        "Pale de turbine MK3",        (200, 200, 210), None),
+    ("alternator_coil_copper", "Copper Alternator Coil","Bobine d'alternateur (cuivre)", (200, 110, 60), None),
+    ("alternator_coil_electrum", "Electrum Alternator Coil", "Bobine d'alternateur (électrum)", (230, 200, 110), None),
+    ("alternator_coil_superconductor", "Superconductor Alternator Coil", "Bobine d'alternateur (supraconductrice)", (120, 200, 230), None),
+    ("transformer_winding", "Transformer Winding",      "Enroulement de transformateur", (190, 120, 60), None),
+    ("ceramic_insulator",   "Ceramic Insulator",        "Isolateur céramique",        (235, 235, 230), None),
+    ("filter_hepa",         "HEPA Filter Cartridge",    "Cartouche filtrante HEPA",   (220, 220, 240), None),
+    ("filter_iodine",       "Iodine Filter Cartridge",  "Cartouche filtrante à l'iode", (200, 170, 220), None),
+    # Outils & équipements joueur
+    ("geiger_counter",      "Geiger Counter",           "Compteur Geiger",            (60, 60, 60),   None),
+    ("dosimeter",           "Dosimeter",                "Dosimètre",                  (40, 80, 40),   None),
+    ("reactor_wrench",      "Reactor Wrench",           "Clé d'ingénieur",            (200, 170, 60), None),
+    ("potassium_iodide",    "Potassium Iodide Tablets", "Comprimés d'iodure de potassium", (240, 240, 240), None),
+    ("hazmat_helmet",       "NRBC Helmet",              "Casque NRBC",                (230, 200, 40), None),
+    ("hazmat_chestplate",   "NRBC Chestplate",          "Plastron NRBC",              (230, 200, 40), None),
+    ("hazmat_leggings",     "NRBC Leggings",            "Jambières NRBC",             (230, 200, 40), None),
+    ("hazmat_boots",        "NRBC Boots",               "Bottes NRBC",                (230, 200, 40), None),
+]
+
+# ---------------------------------------------------------------------------
+# Fluides / gaz (name, en, fr, color, gaseous, density)
+# ---------------------------------------------------------------------------
+FLUIDS = [
+    ("uf6_natural",         "Uranium Hexafluoride (natural)", "UF₆ naturel (0,7 % U-235)", (200, 230, 120), True,  -1),
+    ("uf6_enriched",        "Uranium Hexafluoride (enriched)", "UF₆ enrichi",             (180, 220, 90),  True,  -1),
+    ("uf6_depleted",        "Uranium Hexafluoride (depleted)", "UF₆ appauvri",            (160, 200, 110), True,  -1),
+    ("sulfuric_acid",       "Sulfuric Acid",            "Acide sulfurique (H₂SO₄)",    (230, 210, 60),  False,  1),
+    ("hydrofluoric_acid",   "Hydrofluoric Acid",        "Acide fluorhydrique (HF)",     (160, 230, 230), True,  -1),
+    ("tbp_solvent",         "TBP Solvent",              "Solvant TBP (PUREX)",          (200, 180, 120), False,  1),
+    ("boric_acid",          "Boric Acid",               "Acide borique liquide",        (230, 240, 250), False,  1),
+    ("demineralized_water", "Demineralized Water",      "Eau déminéralisée",            (60, 120, 230),  False,  1),
+    ("clean_steam",         "Clean Steam",              "Vapeur propre",                (230, 240, 250), True,  -1),
+    ("contaminated_steam",  "Contaminated Steam",       "Vapeur contaminée (radioactive)", (180, 230, 120), True, -1),
+]
+
+# ---------------------------------------------------------------------------
+# Worldgen : (block_name, veins_per_chunk, vein_size, min_y, max_y)
+# ---------------------------------------------------------------------------
+WORLDGEN = {
+    "uranium_ore":  (4, 6, 5, 40),
+    "zircon_ore":   (6, 8, 0, 64),
+    "fluorite_ore": (6, 9, 5, 60),
+    "sulfur_ore":   (5, 8, 0, 50),
+    "boron_ore":    (4, 7, 10, 60),
+    "lead_ore":     (8, 8, 0, 60),
+}
+
+# ---------------------------------------------------------------------------
+# Génération Java
+# ---------------------------------------------------------------------------
+HEADER = "// GÉNÉRÉ par tools/gen_content.py — ne pas éditer à la main.\n"
+
+def jname(s):
+    return s.upper()
+
+def write(path, text):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(text)
+
+def gen_java():
+    # Items
+    lines = [HEADER, f"package {JAVA_PKG};\n",
+             "import com.newreactors.core.NRItem;",
+             "import net.minecraft.item.Item;",
+             "import net.minecraftforge.fml.common.registry.GameRegistry;",
+             "import net.minecraftforge.oredict.OreDictionary;\n",
+             "public final class ModItems {"]
+    for name, *_ in ITEMS:
+        lines.append(f"    public static Item {jname(name)};")
+    lines.append("\n    public static void register() {")
+    for name, en, fr, color, od in ITEMS:
+        lines.append(f"        {jname(name)} = register(new NRItem(\"{name}\"), \"{name}\");")
+        if od:
+            lines.append(f"        OreDictionary.registerOre(\"{od}\", {jname(name)});")
+    lines.append("    }\n")
+    lines.append(f"    public static int count() {{ return {len(ITEMS)}; }}\n")
+    lines.append("    private static Item register(Item item, String name) {\n"
+                 "        GameRegistry.register(item.setRegistryName(\"%s\", name));\n"
+                 "        return item;\n    }\n}" % MODID)
+    write(os.path.join(JAVA_DIR, "ModItems.java"), "\n".join(lines) + "\n")
+
+    # Blocs
+    lines = [HEADER, f"package {JAVA_PKG};\n",
+             "import com.newreactors.core.NRBlock;",
+             "import com.newreactors.core.NRItemBlock;",
+             "import net.minecraft.block.Block;",
+             "import net.minecraft.block.material.Material;",
+             "import net.minecraftforge.fml.common.registry.GameRegistry;",
+             "import net.minecraftforge.oredict.OreDictionary;\n",
+             "public final class ModBlocks {"]
+    for b in BLOCKS:
+        lines.append(f"    public static Block {jname(b[0])};")
+    lines.append("\n    public static void register() {")
+    for name, en, fr, color, hard, lvl, kind, od in BLOCKS:
+        lines.append(f"        {jname(name)} = register(new NRBlock(Material.ROCK, \"{name}\", {hard}f, {lvl}), \"{name}\");")
+        if od:
+            lines.append(f"        OreDictionary.registerOre(\"{od}\", {jname(name)});")
+    lines.append("    }\n")
+    lines.append(f"    public static int count() {{ return {len(BLOCKS)}; }}\n")
+    lines.append("    private static Block register(Block block, String name) {\n"
+                 "        block.setRegistryName(\"%s\", name);\n"
+                 "        GameRegistry.register(block);\n"
+                 "        GameRegistry.register(new NRItemBlock(block).setRegistryName(\"%s\", name));\n"
+                 "        return block;\n    }\n}" % (MODID, MODID))
+    write(os.path.join(JAVA_DIR, "ModBlocks.java"), "\n".join(lines) + "\n")
+
+    # Fluides
+    lines = [HEADER, f"package {JAVA_PKG};\n",
+             "import com.newreactors.core.NRFluid;",
+             "import net.minecraftforge.fluids.Fluid;",
+             "import net.minecraftforge.fluids.FluidRegistry;\n",
+             "public final class ModFluids {"]
+    for name, *_ in FLUIDS:
+        lines.append(f"    public static Fluid {jname(name)};")
+    lines.append("\n    public static void register() {")
+    for name, en, fr, color, gas, dens in FLUIDS:
+        lines.append(f"        {jname(name)} = new NRFluid(\"{name}\", {str(gas).lower()}, {dens}).register();")
+    lines.append("    }\n")
+    lines.append(f"    public static int count() {{ return {len(FLUIDS)}; }}\n}}")
+    write(os.path.join(JAVA_DIR, "ModFluids.java"), "\n".join(lines) + "\n")
+
+    # Worldgen
+    lines = [HEADER, f"package {JAVA_PKG};\n",
+             "import com.newreactors.init.ModBlocks;",
+             "import net.minecraft.util.math.BlockPos;",
+             "import net.minecraft.world.World;",
+             "import net.minecraft.world.chunk.IChunkGenerator;",
+             "import net.minecraft.world.chunk.IChunkProvider;",
+                          "import net.minecraft.world.gen.feature.WorldGenMinable;",
+             "import net.minecraftforge.fml.common.IWorldGenerator;",
+             "import java.util.Random;\n",
+             "public final class ModWorldGen implements IWorldGenerator {",
+             "    @Override",
+             "    public void generate(Random random, int chunkX, int chunkZ, World world, IChunkGenerator chunkGenerator, IChunkProvider chunkProvider) {",
+             "        // Dimension overworld uniquement",
+             "        if (world.provider.getDimension() != 0) return;"]
+    for name, (count, size, miny, maxy) in WORLDGEN.items():
+        lines.append(
+            f"        for (int i = 0; i < {count}; i++) {{\n"
+            f"            int x = chunkX * 16 + random.nextInt(16);\n"
+            f"            int y = {miny} + random.nextInt({maxy - miny});\n"
+            f"            int z = chunkZ * 16 + random.nextInt(16);\n"
+            f"            new WorldGenMinable(ModBlocks.{jname(name)}.getDefaultState(), {size}).generate(world, random, new BlockPos(x, y, z));\n"
+            f"        }}")
+    lines.append("    }\n}")
+    write(os.path.join(JAVA_DIR, "ModWorldGen.java"), "\n".join(lines) + "\n")
+
+def gen_assets():
+    # Lang
+    en = {}
+    fr = {}
+    for name, en_n, fr_n, *_ in ITEMS:
+        en[f"item.{MODID}.{name}.name"] = en_n
+        fr[f"item.{MODID}.{name}.name"] = fr_n
+    for b in BLOCKS:
+        en[f"tile.{MODID}.{b[0]}.name"] = b[1]
+        fr[f"tile.{MODID}.{b[0]}.name"] = b[2]
+    for f_ in FLUIDS:
+        en[f"fluid.{f_[0]}"] = f_[1]
+        fr[f"fluid.{f_[0]}"] = f_[2]
+    write(os.path.join(RES, "lang/en_us.lang"),
+          "\n".join(f"{k}={v}" for k, v in sorted(en.items())) + "\n")
+    write(os.path.join(RES, "lang/fr_fr.lang"),
+          "\n".join(f"{k}={v}" for k, v in sorted(fr.items())) + "\n")
+
+    # Modèles items / blocs
+    for name, *_ in ITEMS:
+        write(os.path.join(RES, f"models/item/{name}.json"), json.dumps(
+            {"parent": "item/generated", "textures": {"layer0": f"{MODID}:items/{name}"}}, indent=2))
+    for b in BLOCKS:
+        name = b[0]
+        write(os.path.join(RES, f"models/block/{name}.json"), json.dumps(
+            {"parent": "block/cube_all", "textures": {"all": f"{MODID}:blocks/{name}"}}, indent=2))
+        write(os.path.join(RES, f"models/item/{name}.json"), json.dumps(
+            {"parent": f"{MODID}:block/{name}"}, indent=2))
+        write(os.path.join(RES, f"blockstates/{name}.json"), json.dumps(
+            {"variants": {"normal": {"model": f"{MODID}:{name}"}}}, indent=2))
+    for f_ in FLUIDS:
+        name = f_[0]
+        write(os.path.join(RES, f"blockstates/{name}.json"), json.dumps(
+            {"forge_marker": 1, "defaults": {"model": f"{MODID}:{name}"}}, indent=2))
+
+    # Textures placeholder (à remplacer par de vrais assets)
+    def tex(path, color, speckle=False, size=16):
+        img = Image.new("RGBA", (size, size), (*color, 255))
+        d = ImageDraw.Draw(img)
+        d.rectangle([0, 0, size - 1, size - 1], outline=(0, 0, 0, 255))
+        if speckle:
+            rnd = random.Random(path)
+            for _ in range(12):
+                x, y = rnd.randrange(size), rnd.randrange(size)
+                d.point((x, y), fill=(255, 255, 255, 255))
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        img.save(path)
+
+    for name, *rest in ITEMS:
+        color = rest[2]
+        tex(os.path.join(RES, f"textures/items/{name}.png"), color)
+    for b in BLOCKS:
+        name, color = b[0], b[3]
+        tex(os.path.join(RES, f"textures/blocks/{name}.png"), color, speckle=(b[6] == "ore"))
+    for f_ in FLUIDS:
+        name, color = f_[0], f_[3]
+        tex(os.path.join(RES, f"textures/blocks/fluids/{name}_still.png"), color)
+        tex(os.path.join(RES, f"textures/blocks/fluids/{name}_flow.png"), color)
+
+if __name__ == "__main__":
+    gen_java()
+    gen_assets()
+    print(f"OK : {len(ITEMS)} items, {len(BLOCKS)} blocs, {len(FLUIDS)} fluides, {len(WORLDGEN)} worldgen")

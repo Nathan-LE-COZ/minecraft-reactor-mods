@@ -1,0 +1,56 @@
+package com.newreactors.core;
+
+import com.newreactors.init.ModBlocks;
+import com.newreactors.init.ModFluids;
+import com.newreactors.init.ModItems;
+import com.newreactors.init.ModWorldGen;
+import net.minecraft.creativetab.CreativeTabs;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.common.Mod.EventHandler;
+import net.minecraftforge.fml.common.Mod.Instance;
+import net.minecraftforge.fml.common.SidedProxy;
+import net.minecraftforge.fml.common.event.FMLInitializationEvent;
+import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
+import net.minecraftforge.fml.common.registry.GameRegistry;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
+@Mod(modid = NewReactors.MODID, name = NewReactors.NAME, version = NewReactors.VERSION, acceptedMinecraftVersions = "[1.10.2]")
+public class NewReactors {
+
+    public static final String MODID = "newreactors";
+    public static final String NAME = "New Reactors";
+    public static final String VERSION = "0.1.0";
+
+    public static Logger logger;
+
+    @Instance(MODID)
+    public static NewReactors instance;
+
+    @SidedProxy(clientSide = "com.newreactors.client.ClientProxy", serverSide = "com.newreactors.core.CommonProxy")
+    public static CommonProxy proxy;
+
+    public static final CreativeTabs TAB = new CreativeTabs(MODID) {
+        @Override
+        public Item getTabIconItem() {
+            return ModItems.YELLOWCAKE != null ? ModItems.YELLOWCAKE : Item.getItemFromBlock(ModBlocks.URANIUM_ORE);
+        }
+    };
+
+    @EventHandler
+    public void preInit(FMLPreInitializationEvent event) {
+        logger = LogManager.getLogger(MODID);
+        ModFluids.register();
+        ModBlocks.register();
+        ModItems.register();
+        GameRegistry.registerWorldGenerator(new ModWorldGen(), 0);
+    }
+
+    @EventHandler
+    public void init(FMLInitializationEvent event) {
+        proxy.registerItemModels();
+        logger.info("New Reactors : {} items, {} blocs, {} fluides chargés", ModItems.count(), ModBlocks.count(), ModFluids.count());
+    }
+}

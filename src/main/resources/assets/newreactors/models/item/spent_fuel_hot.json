@@ -1,0 +1,6 @@
+{
+  "parent": "item/generated",
+  "textures": {
+    "layer0": "newreactors:items/spent_fuel_hot"
+  }
+}

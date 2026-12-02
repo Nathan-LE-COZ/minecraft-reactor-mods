@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "normal": {
+      "model": "newreactors:shielding_block"
+    }
+  }
+}
