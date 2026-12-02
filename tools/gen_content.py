@@ -28,6 +28,9 @@ BLOCKS = [
     ("nickel_ore",    "Nickel Ore",      "Minerai de nickel",   (140, 140, 120), 3.0, 2, "ore", "oreNickel"),
     ("tin_ore",       "Tin Ore",         "Minerai d'étain",     (190, 190, 200), 3.0, 1, "ore", "oreTin"),
     ("chromium_ore",  "Chromium Ore",    "Minerai de chrome",   (120, 150, 170), 3.0, 2, "ore", "oreChromium"),
+    ("silver_ore",    "Silver Ore",      "Minerai d'argent",    (200, 205, 215), 3.0, 2, "ore", "oreSilver"),
+    ("titanium_ore",  "Ilmenite Ore",    "Minerai d'ilménite (titane)", (70, 60, 70), 3.0, 2, "ore", "oreTitanium"),
+    ("baryte_ore",    "Baryte Ore",      "Minerai de baryte",   (225, 215, 200), 3.0, 1, "ore", "oreBaryte"),
     ("copper_ore",    "Copper Ore",      "Minerai de cuivre",   (200, 110, 60),  3.0, 1, "ore", "oreCopper"),
     ("boron_ore",     "Borax Ore",       "Minerai de bore (borax)", (230, 230, 240), 3.0, 2, "ore", "oreBoron"),
     ("lead_ore",      "Lead Ore",        "Minerai de plomb",    (90, 80, 100),   3.0, 1, "ore", "oreLead"),
@@ -67,6 +70,7 @@ BLOCKS.append(("substation", "Substation", "Sous-station électrique", (190, 120
 # ---------------------------------------------------------------------------
 # Outils et équipement spéciaux (constructeur Java à utiliser à la place de NRItem)
 SPECIAL_ITEMS = {
+    "reactor_wrench": 'new com.newreactors.core.WrenchItem("reactor_wrench")',
     "geiger_counter": 'new com.newreactors.rad.RadiationTool("geiger_counter", com.newreactors.rad.RadiationTool.Kind.GEIGER)',
     "dosimeter": 'new com.newreactors.rad.RadiationTool("dosimeter", com.newreactors.rad.RadiationTool.Kind.DOSIMETER)',
     "potassium_iodide": 'new com.newreactors.rad.RadiationTool("potassium_iodide", com.newreactors.rad.RadiationTool.Kind.IODINE)',
@@ -86,6 +90,7 @@ ITEMS = [
     ("raw_lead",            "Raw Lead",                 "Plomb brut",                 (90, 80, 100),  "rawLead"),
     ("fluorite_dust",       "Fluorite Dust",            "Poudre de fluorite",         (80, 160, 200), "dustFluorite"),
     ("sulfur_dust",         "Sulfur Dust",              "Poudre de soufre",           (230, 210, 50), "dustSulfur"),
+    ("baryte_dust",         "Baryte Dust",              "Poudre de baryte (BaSO₄)",   (225, 215, 200), "dustBaryte"),
     ("boron_dust",          "Boron Dust",               "Poudre de bore",             (230, 230, 240), "dustBoron"),
     ("graphite",            "Graphite",                 "Graphite",                   (40, 40, 42),   "dustGraphite"),
     ("crushed_uraninite",   "Crushed Uraninite",        "Uraninite concassée",        (70, 140, 60),  "crushedUraninite"),
@@ -110,13 +115,13 @@ ITEMS = [
     ("electrum_ingot",      "Electrum Ingot",           "Lingot d'électrum",          (230, 200, 110), "ingotElectrum"),
     ("boron_ingot",         "Boron Ingot",              "Lingot de bore",             (200, 200, 210), "ingotBoron"),
     ("copper_ingot",        "Copper Ingot",             "Lingot de cuivre",           (200, 110, 60), "ingotCopper"),
+    ("silver_ingot",        "Silver Ingot",             "Lingot d'argent",            (210, 215, 225), "ingotSilver"),
     ("nickel_ingot",        "Nickel Ingot",             "Lingot de nickel",           (180, 180, 160), "ingotNickel"),
     ("tin_ingot",           "Tin Ingot",                "Lingot d'étain",             (200, 200, 210), "ingotTin"),
     ("chromium_ingot",      "Chromium Ingot",           "Lingot de chrome",           (150, 170, 190), "ingotChromium"),
     ("lead_ingot",          "Lead Ingot",               "Lingot de plomb",            (80, 84, 96),   "ingotLead"),
     ("depleted_uranium_ingot", "Depleted Uranium Ingot","Lingot d'uranium appauvri",  (60, 80, 60),   "ingotDepletedUranium"),
     ("reprocessed_uranium_ingot", "Reprocessed Uranium Ingot", "Uranium de retraitement", (70, 110, 70), "ingotReprocessedUranium"),
-    ("plutonium239_ingot",  "Plutonium-239 Ingot",      "Lingot de plutonium-239",    (150, 60, 170), "ingotPlutonium239"),
     # Assemblages combustibles & déchets
     ("uo2_fuel_assembly",   "UO2 Fuel Assembly",        "Assemblage combustible UO₂", (70, 70, 80),   "fuelUO2"),
     ("mox_fuel_assembly",   "MOX Fuel Assembly",        "Assemblage combustible MOX", (100, 60, 60),  "fuelMOX"),
@@ -176,6 +181,7 @@ ORE_DROPS = {
     "fluorite_ore": ("fluorite_dust", 2, 4),
     "sulfur_ore":   ("sulfur_dust", 2, 4),
     "boron_ore":    ("boron_dust", 1, 3),
+    "baryte_ore":   ("baryte_dust", 2, 4),
 }
 
 WORLDGEN = {
@@ -188,6 +194,9 @@ WORLDGEN = {
     "nickel_ore":   (5, 8, 0, 50),
     "tin_ore":      (6, 8, 0, 64),
     "chromium_ore": (5, 8, 0, 50),
+    "silver_ore":   (4, 8, 0, 40),
+    "titanium_ore": (4, 6, 0, 48),
+    "baryte_ore":   (5, 8, 10, 64),
     "lead_ore":     (8, 8, 0, 60),
 }
 
@@ -421,6 +430,9 @@ def gen_assets():
 
     # Textures placeholder (à remplacer par de vrais assets)
     def tex(path, color, speckle=False, size=16):
+        # Ne jamais écraser une texture existante (les vraies textures sont faites à part, ex. Texel)
+        if os.path.exists(path):
+            return
         img = Image.new("RGBA", (size, size), (*color, 255))
         d = ImageDraw.Draw(img)
         d.rectangle([0, 0, size - 1, size - 1], outline=(0, 0, 0, 255))

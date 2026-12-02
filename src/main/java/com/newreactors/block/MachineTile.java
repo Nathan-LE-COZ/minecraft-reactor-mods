@@ -137,6 +137,21 @@ public class MachineTile extends TileEntity implements ITickable {
         return out;
     }
 
+    /** Reconversion : UF6 enrichi -> poudre UO2 (données matière conservées), UF6 appauvri -> lingot d'U appauvri. */
+    private ItemStack reconversionOut(Tier tier) {
+        FluidStack in = tankIn.getFluid();
+        if (in == null) return null;
+        if (in.getFluid() == ModFluids.UF6_ENRICHED) {
+            ItemStack powder = new ItemStack(ModItems.UO2_POWDER, ChemEngine.outputCount(1, tier));
+            MaterialNBT.set(powder, MaterialNBT.read(in.tag));
+            return powder;
+        }
+        if (in.getFluid() == ModFluids.UF6_DEPLETED) {
+            return new ItemStack(ModItems.DEPLETED_URANIUM_INGOT, ChemEngine.outputCount(1, tier));
+        }
+        return null;
+    }
+
     private FluidStack converterOut(Tier tier) {
         return fluid(ModFluids.UF6_NATURAL, ChemEngine.outputCount(ChemEngine.UF6_PER_YELLOWCAKE_MB, tier),
                 ChemEngine.applyTier(MaterialNBT.get(items.getStackInSlot(0)), tier));
@@ -149,16 +164,19 @@ public class MachineTile extends TileEntity implements ITickable {
     }
 
     private ItemStack purexPu(Tier tier) {
-        ItemStack pu = new ItemStack(ModItems.PLUTONIUM239_INGOT, ChemEngine.purexSplit(tier)[1]);
+        ItemStack pu = new ItemStack(ModItems.PU239_OXIDE_POWDER, ChemEngine.purexSplit(tier)[1]);
         MaterialNBT.set(pu, MaterialNBT.get(items.getStackInSlot(0)));
         return pu;
     }
 
+    /** Frittage : poudre UO2 -> pastilles UO2 ; MOX : poudre PuO2 + UF6 appauvri -> pastilles MOX. */
     private ItemStack sinterOut(Tier tier, boolean mox) {
-        MaterialData feed = MaterialNBT.read(tankIn.getFluid() == null ? null : tankIn.getFluid().tag);
+        MaterialData feed = mox
+                ? MaterialNBT.read(tankIn.getFluid() == null ? null : tankIn.getFluid().tag)
+                : MaterialNBT.get(items.getStackInSlot(0));
         ItemStack pellets = new ItemStack(mox ? ModItems.MOX_PELLET : ModItems.UO2_PELLET,
                 ChemEngine.outputCount(ChemEngine.PELLETS_PER_SINTER_BATCH, tier));
-        MaterialNBT.set(pellets, ChemEngine.pelletProduct(feed, tier));
+        MaterialNBT.set(pellets, mox ? ChemEngine.moxPelletProduct(feed, tier) : ChemEngine.pelletProduct(feed, tier));
         return pellets;
     }
 
@@ -184,10 +202,13 @@ public class MachineTile extends TileEntity implements ITickable {
                         && hasFluid(tankIn, ModFluids.SULFURIC_ACID, ChemEngine.ACID_PER_CRUSHED_MB)
                         && canInsertSlot(1, leacherOut(tier));
             case CONVERTER: {
-                if (!isStack(items.getStackInSlot(0), ModItems.YELLOWCAKE)
-                        || !hasFluid(tankIn, ModFluids.HYDROFLUORIC_ACID, ChemEngine.HF_PER_YELLOWCAKE_MB)) return false;
-                FluidStack out = converterOut(tier);
-                return mergeFill(tankOut, out, false) == out.amount;
+                if (isStack(items.getStackInSlot(0), ModItems.YELLOWCAKE)
+                        && hasFluid(tankIn, ModFluids.HYDROFLUORIC_ACID, ChemEngine.HF_PER_YELLOWCAKE_MB)) {
+                    FluidStack out = converterOut(tier);
+                    return mergeFill(tankOut, out, false) == out.amount; // conversion yellowcake -> UF6
+                }
+                return tankIn.getFluidAmount() >= ChemEngine.UF6_PER_RECONVERSION_MB
+                        && reconversionOut(tier) != null && canInsertSlot(1, reconversionOut(tier)); // reconversion
             }
             case DISTILLER:
             case MIXER:
@@ -204,11 +225,11 @@ public class MachineTile extends TileEntity implements ITickable {
                         && canInsertSlot(3, new ItemStack(ModItems.VITRIFIED_WASTE, r[2]));
             }
             case SINTER:
-                if (hasFluid(tankIn, ModFluids.UF6_ENRICHED, ChemEngine.UF6_PER_SINTER_BATCH_MB)) {
+                if (isStack(items.getStackInSlot(0), ModItems.UO2_POWDER)) {
                     return canInsertSlot(1, sinterOut(tier, false));
                 }
                 return hasFluid(tankIn, ModFluids.UF6_DEPLETED, ChemEngine.UF6_PER_SINTER_BATCH_MB)
-                        && isStack(items.getStackInSlot(0), ModItems.PLUTONIUM239_INGOT)
+                        && isStack(items.getStackInSlot(0), ModItems.PU239_OXIDE_POWDER)
                         && canInsertSlot(1, sinterOut(tier, true));
             case CENTRIFUGE: {
                 if (!hasFluid(tankIn, ModFluids.UF6_NATURAL, ChemEngine.CENTRIFUGE_BATCH_MB)) return false;
@@ -237,10 +258,17 @@ public class MachineTile extends TileEntity implements ITickable {
                 break;
             }
             case CONVERTER: {
-                FluidStack out = converterOut(tier);
-                items.extractItem(0, 1, false);
-                tankIn.drainInternal(ChemEngine.HF_PER_YELLOWCAKE_MB, true);
-                mergeFill(tankOut, out, true);
+                if (isStack(items.getStackInSlot(0), ModItems.YELLOWCAKE)
+                        && hasFluid(tankIn, ModFluids.HYDROFLUORIC_ACID, ChemEngine.HF_PER_YELLOWCAKE_MB)) {
+                    FluidStack out = converterOut(tier);
+                    items.extractItem(0, 1, false);
+                    tankIn.drainInternal(ChemEngine.HF_PER_YELLOWCAKE_MB, true);
+                    mergeFill(tankOut, out, true);
+                } else {
+                    ItemStack out = reconversionOut(tier);
+                    tankIn.drainInternal(ChemEngine.UF6_PER_RECONVERSION_MB, true);
+                    if (out != null) items.insertItem(1, out, false);
+                }
                 break;
             }
             case DISTILLER:
@@ -270,10 +298,10 @@ public class MachineTile extends TileEntity implements ITickable {
                 break;
             }
             case SINTER: {
-                boolean mox = tankIn.getFluid() != null && tankIn.getFluid().getFluid() == ModFluids.UF6_DEPLETED;
+                boolean mox = !isStack(items.getStackInSlot(0), ModItems.UO2_POWDER);
                 ItemStack pellets = sinterOut(tier, mox);
-                tankIn.drainInternal(ChemEngine.UF6_PER_SINTER_BATCH_MB, true);
-                if (mox) items.extractItem(0, 1, false); // MOX : 1 lingot de Pu-239 consommé
+                items.extractItem(0, 1, false); // 1 poudre UO2, ou 1 poudre PuO2 pour le MOX
+                if (mox) tankIn.drainInternal(ChemEngine.UF6_PER_SINTER_BATCH_MB, true);
                 items.insertItem(1, pellets, false);
                 break;
             }
@@ -335,9 +363,9 @@ public class MachineTile extends TileEntity implements ITickable {
         String n = f.getName();
         switch (type) {
             case LEACHER: return f == ModFluids.SULFURIC_ACID;
-            case CONVERTER: return f == ModFluids.HYDROFLUORIC_ACID;
+            case CONVERTER: return f == ModFluids.HYDROFLUORIC_ACID || f == ModFluids.UF6_ENRICHED || f == ModFluids.UF6_DEPLETED;
             case CENTRIFUGE: return f == ModFluids.UF6_NATURAL;
-            case SINTER: return f == ModFluids.UF6_ENRICHED || f == ModFluids.UF6_DEPLETED;
+            case SINTER: return f == ModFluids.UF6_DEPLETED; // MOX uniquement ; l'UO2 arrive en poudre
             case PUREX: return f == ModFluids.TBP_SOLVENT;
             case DISTILLER:
             case MIXER:

@@ -52,13 +52,14 @@ public class TurbineTile extends TileEntity implements ITickable {
         markDirty();
     }
 
-    /** Pousse le RF vers les voisins qui acceptent l'énergie. */
+    /** Pousse le RF vers les alternateurs voisins uniquement (chaîne turbine -> alternateur -> sous-station). */
     private void pushEnergy(World w, int rf) {
         int remaining = rf;
         for (EnumFacing f : EnumFacing.values()) {
             if (remaining <= 0) break;
             TileEntity te = w.getTileEntity(getPos().offset(f));
-            if (te == null || te instanceof TurbineTile) continue;
+            if (!(te instanceof PowerTile) || !(te.getBlockType() instanceof PowerBlock)
+                    || ((PowerBlock) te.getBlockType()).getRole() != PowerBlock.Role.ALTERNATOR) continue;
             if (!te.hasCapability(CapabilityEnergy.ENERGY, f.getOpposite())) continue;
             IEnergyStorage target = te.getCapability(CapabilityEnergy.ENERGY, f.getOpposite());
             if (target != null) {

@@ -26,6 +26,9 @@ public final class NRConfig {
         ore("nickel_ore", 5, 8, 0, 50);
         ore("tin_ore", 6, 8, 0, 64);
         ore("chromium_ore", 5, 8, 0, 50);
+        ore("silver_ore", 4, 8, 0, 40);
+        ore("titanium_ore", 4, 6, 0, 48);
+        ore("baryte_ore", 5, 8, 10, 64);
         ore("lead_ore", 8, 8, 0, 60);
         if (cfg.hasChanged()) cfg.save();
     }

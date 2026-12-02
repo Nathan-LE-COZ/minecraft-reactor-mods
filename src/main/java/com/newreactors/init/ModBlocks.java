@@ -18,6 +18,9 @@ public final class ModBlocks {
     public static Block NICKEL_ORE;
     public static Block TIN_ORE;
     public static Block CHROMIUM_ORE;
+    public static Block SILVER_ORE;
+    public static Block TITANIUM_ORE;
+    public static Block BARYTE_ORE;
     public static Block COPPER_ORE;
     public static Block BORON_ORE;
     public static Block LEAD_ORE;
@@ -41,6 +44,12 @@ public final class ModBlocks {
         OreDictionary.registerOre("oreTin", TIN_ORE);
         CHROMIUM_ORE = register(new NRBlock(Material.ROCK, "chromium_ore", 3.0f, 2), "chromium_ore");
         OreDictionary.registerOre("oreChromium", CHROMIUM_ORE);
+        SILVER_ORE = register(new NRBlock(Material.ROCK, "silver_ore", 3.0f, 2), "silver_ore");
+        OreDictionary.registerOre("oreSilver", SILVER_ORE);
+        TITANIUM_ORE = register(new NRBlock(Material.ROCK, "titanium_ore", 3.0f, 2), "titanium_ore");
+        OreDictionary.registerOre("oreTitanium", TITANIUM_ORE);
+        BARYTE_ORE = register(new NROre("baryte_ore", 3.0f, 1, "newreactors:baryte_dust", 2, 4), "baryte_ore");
+        OreDictionary.registerOre("oreBaryte", BARYTE_ORE);
         COPPER_ORE = register(new NRBlock(Material.ROCK, "copper_ore", 3.0f, 1), "copper_ore");
         OreDictionary.registerOre("oreCopper", COPPER_ORE);
         BORON_ORE = register(new NROre("boron_ore", 3.0f, 2, "newreactors:boron_dust", 1, 3), "boron_ore");
@@ -55,7 +64,7 @@ public final class ModBlocks {
         OreDictionary.registerOre("blockGraphite", GRAPHITE_BLOCK);
     }
 
-    public static int count() { return 14; }
+    public static int count() { return 17; }
 
     private static Block register(Block block, String name) {
         block.setRegistryName("newreactors", name);

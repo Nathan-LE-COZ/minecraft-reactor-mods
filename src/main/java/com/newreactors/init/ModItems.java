@@ -14,6 +14,7 @@ public final class ModItems {
     public static Item RAW_LEAD;
     public static Item FLUORITE_DUST;
     public static Item SULFUR_DUST;
+    public static Item BARYTE_DUST;
     public static Item BORON_DUST;
     public static Item GRAPHITE;
     public static Item CRUSHED_URANINITE;
@@ -36,13 +37,13 @@ public final class ModItems {
     public static Item ELECTRUM_INGOT;
     public static Item BORON_INGOT;
     public static Item COPPER_INGOT;
+    public static Item SILVER_INGOT;
     public static Item NICKEL_INGOT;
     public static Item TIN_INGOT;
     public static Item CHROMIUM_INGOT;
     public static Item LEAD_INGOT;
     public static Item DEPLETED_URANIUM_INGOT;
     public static Item REPROCESSED_URANIUM_INGOT;
-    public static Item PLUTONIUM239_INGOT;
     public static Item UO2_FUEL_ASSEMBLY;
     public static Item MOX_FUEL_ASSEMBLY;
     public static Item SPENT_FUEL_HOT;
@@ -82,6 +83,8 @@ public final class ModItems {
         OreDictionary.registerOre("dustFluorite", FLUORITE_DUST);
         SULFUR_DUST = register(new NRItem("sulfur_dust"), "sulfur_dust");
         OreDictionary.registerOre("dustSulfur", SULFUR_DUST);
+        BARYTE_DUST = register(new NRItem("baryte_dust"), "baryte_dust");
+        OreDictionary.registerOre("dustBaryte", BARYTE_DUST);
         BORON_DUST = register(new NRItem("boron_dust"), "boron_dust");
         OreDictionary.registerOre("dustBoron", BORON_DUST);
         GRAPHITE = register(new NRItem("graphite"), "graphite");
@@ -126,6 +129,8 @@ public final class ModItems {
         OreDictionary.registerOre("ingotBoron", BORON_INGOT);
         COPPER_INGOT = register(new NRItem("copper_ingot"), "copper_ingot");
         OreDictionary.registerOre("ingotCopper", COPPER_INGOT);
+        SILVER_INGOT = register(new NRItem("silver_ingot"), "silver_ingot");
+        OreDictionary.registerOre("ingotSilver", SILVER_INGOT);
         NICKEL_INGOT = register(new NRItem("nickel_ingot"), "nickel_ingot");
         OreDictionary.registerOre("ingotNickel", NICKEL_INGOT);
         TIN_INGOT = register(new NRItem("tin_ingot"), "tin_ingot");
@@ -138,8 +143,6 @@ public final class ModItems {
         OreDictionary.registerOre("ingotDepletedUranium", DEPLETED_URANIUM_INGOT);
         REPROCESSED_URANIUM_INGOT = register(new NRItem("reprocessed_uranium_ingot"), "reprocessed_uranium_ingot");
         OreDictionary.registerOre("ingotReprocessedUranium", REPROCESSED_URANIUM_INGOT);
-        PLUTONIUM239_INGOT = register(new NRItem("plutonium239_ingot"), "plutonium239_ingot");
-        OreDictionary.registerOre("ingotPlutonium239", PLUTONIUM239_INGOT);
         UO2_FUEL_ASSEMBLY = register(new FuelItem("uo2_fuel_assembly"), "uo2_fuel_assembly");
         OreDictionary.registerOre("fuelUO2", UO2_FUEL_ASSEMBLY);
         MOX_FUEL_ASSEMBLY = register(new FuelItem("mox_fuel_assembly"), "mox_fuel_assembly");
@@ -165,7 +168,7 @@ public final class ModItems {
         FILTER_IODINE = register(new NRItem("filter_iodine"), "filter_iodine");
         GEIGER_COUNTER = register(new com.newreactors.rad.RadiationTool("geiger_counter", com.newreactors.rad.RadiationTool.Kind.GEIGER), "geiger_counter");
         DOSIMETER = register(new com.newreactors.rad.RadiationTool("dosimeter", com.newreactors.rad.RadiationTool.Kind.DOSIMETER), "dosimeter");
-        REACTOR_WRENCH = register(new NRItem("reactor_wrench"), "reactor_wrench");
+        REACTOR_WRENCH = register(new com.newreactors.core.WrenchItem("reactor_wrench"), "reactor_wrench");
         POTASSIUM_IODIDE = register(new com.newreactors.rad.RadiationTool("potassium_iodide", com.newreactors.rad.RadiationTool.Kind.IODINE), "potassium_iodide");
         HAZMAT_HELMET = register(new com.newreactors.rad.HazmatArmor("hazmat_helmet", net.minecraft.inventory.EntityEquipmentSlot.HEAD), "hazmat_helmet");
         HAZMAT_CHESTPLATE = register(new com.newreactors.rad.HazmatArmor("hazmat_chestplate", net.minecraft.inventory.EntityEquipmentSlot.CHEST), "hazmat_chestplate");
@@ -173,7 +176,7 @@ public final class ModItems {
         HAZMAT_BOOTS = register(new com.newreactors.rad.HazmatArmor("hazmat_boots", net.minecraft.inventory.EntityEquipmentSlot.FEET), "hazmat_boots");
     }
 
-    public static int count() { return 61; }
+    public static int count() { return 62; }
 
     private static Item register(Item item, String name) {
         GameRegistry.register(item.setRegistryName("newreactors", name));

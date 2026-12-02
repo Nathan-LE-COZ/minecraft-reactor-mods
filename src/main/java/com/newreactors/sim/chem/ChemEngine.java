@@ -76,9 +76,11 @@ public final class ChemEngine {
                 base.getRadioactivity(), base.getTemperature(), base.getPressure());
     }
 
-    /** UF6 enrichi consommé par lot de frittage (mB). */
+    /** UF6 appauvri consommé par lot de frittage MOX (mB) : matrice uranium du MOX. */
     public static final int UF6_PER_SINTER_BATCH_MB = 200;
-    /** Pastilles UO2 produites par lot (avant pertes). */
+    /** Reconversion (unité de conversion) : UF6 par poudre UO2 ou par lingot d'uranium appauvri. */
+    public static final int UF6_PER_RECONVERSION_MB = 200;
+    /** Pastilles produites par lot (1 poudre UO2 ou 1 poudre PuO2), avant pertes. */
     public static final int PELLETS_PER_SINTER_BATCH = 2;
 
     /** Matière d'une pastille frittée : enrichissement conservé, pureté plafonnée par le palier. */
@@ -86,12 +88,25 @@ public final class ChemEngine {
         return applyTier(feed, tier);
     }
 
+    /**
+     * Teneur fissile équivalente du MOX (% U-235 équivalent). Un MOX REP contient ~7-8 % de Pu,
+     * soit environ 4,5 % d'U-235 équivalent. La matrice (uranium appauvri) donne la pureté.
+     */
+    public static final double MOX_EQUIVALENT_ENRICHMENT = 4.5;
+
+    /** Pastille MOX : pureté de la matrice appauvrie plafonnée par le palier, teneur fissile du Pu. */
+    public static MaterialData moxPelletProduct(MaterialData depletedMatrix, Tier tier) {
+        MaterialData base = applyTier(depletedMatrix, tier);
+        return new MaterialData(base.getPurity(), MOX_EQUIVALENT_ENRICHMENT, 0.0,
+                base.getRadioactivity(), base.getTemperature(), base.getPressure());
+    }
+
     /** Solvant TBP consommé par assemblage retraité (mB). */
     public static final int TBP_PER_PUREX_MB = 1000;
 
     /**
      * Répartition PUREX par assemblage refroidi (unités d'items, arrondies).
-     * Ordre : {uranium retraité, plutonium-239, déchets vitrifiés}.
+     * Ordre : {uranium retraité, oxyde de plutonium (PuO2), déchets vitrifiés}.
      * Ratio cible 94 / 1 / 5 : le plutonium et les déchets sont plancher à 1 pour rester visibles.
      */
     public static int[] purexSplit(Tier tier) {

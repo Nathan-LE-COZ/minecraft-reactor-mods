@@ -24,12 +24,17 @@ Statut : **brouillon de référence**. Simulation nucléaire réaliste simplifi�
 | 1 | Concasseur + Lixiviation | Uraninite + H₂SO₄ | Yellowcake (U₃O₈) |
 | 2 | Unité de conversion (fluoration) | U₃O₈ + HF/F₂ | UF₆ (gaz) |
 | 3 | Cascade de centrifugeuses | UF₆ naturel (0,7 % U-235) | UF₆ enrichi + U appauvri (U-238) |
-| 4 | Four de frittage + presse | UF₆ enrichi → UO₂ | Pastilles UO₂ |
-| 5 | Assembleuse | Pastilles + gaines Zircaloy | Assemblage combustible |
-| 6 | Piscine de refroidissement | Assemblage usé (chaud, radioactif) | Assemblage refroidi |
-| 7 | Usine PUREX | Assemblage refroidi | U retraité + Pu-239 + déchets ultimes (~5 %) |
-| 8 | Filière MOX | U appauvri + Pu-239 | Assemblage MOX |
-| 9 | Vitrification + fûts plomb | Déchets ultimes | Fût blindé plomb |
+| 4a | Unité de conversion (reconversion) | UF₆ enrichi | Poudre UO₂ (données matière conservées) |
+| 4b | Unité de conversion (reconversion) | UF₆ appauvri (queues) | Lingot d'uranium appauvri |
+| 5 | Four de frittage | Poudre UO₂ | Pastilles UO₂ |
+| 6 | Établi (assemblage) | 6 pastilles + tube Zircaloy + 2 acier | Assemblage combustible |
+| 7 | Piscine de refroidissement | Assemblage usé (chaud, radioactif) | Assemblage refroidi |
+| 8 | Usine PUREX | Assemblage refroidi + solvant TBP | U retraité + poudre PuO₂ + déchets vitrifiés |
+| 9 | Four de frittage (MOX) | Poudre PuO₂ + UF₆ appauvri (matrice) | Pastilles MOX (~4,5 % U-235 équivalent) |
+| 10 | Fûts | Déchets vitrifiés + fût (plomb, acier, U appauvri) | Fût scellé |
+
+- Un lot de fluide de même type arrivant dans un réservoir déjà occupé est mélangé (moyenne pondérée des données matière).
+- U appauvri : blindage des fûts de transport (usage réel). Pas de plutonium métal : le cycle civil produit du PuO₂.
 
 ### 2.2 Paliers des machines
 
@@ -83,7 +88,8 @@ Un assemblage hors spécification (pureté/enrichissement insuffisants pour le r
 
 ## 5. Chaîne électrique
 
-- Cuve (ou GV) → Turbine (RPM, pression) → Alternateur → Transformateur / sous-station → réseau.
+- Cuve (ou GV) → Turbine → Alternateur → Sous-station → réseau. **Chaîne obligatoire** : la turbine ne pousse que vers un alternateur, l'alternateur que vers une sous-station, et seule la sous-station alimente câbles et machines.
+- Un alternateur n'accepte l'énergie que d'une turbine, une sous-station que d'un alternateur (les câbles s'y connectent mais ne peuvent rien y injecter).
 - Pas de Power Tap sur la cuve.
 - Sortie : énergie injectée dans le réseau via capability Forge (FE), affichée en RF/t.
 
@@ -120,9 +126,13 @@ Un assemblage hors spécification (pureté/enrichissement insuffisants pour le r
 
 ### 9.3 Crafts
 - Décision : **recettes uniquement avec les items du mod** (+ OreDict vanilla : redstone, fer, obsidienne, verre).
-- Minerais et lingots du mod : uranium, zircon, fluorite, soufre, bore, plomb, cuivre, nickel, étain, chrome.
-- Drops : uranium → uraninite brute, zircon → zircon brut, plomb → plomb brut, fluorite/soufre 2–4 poudres, bore 1–3 poudres (Fortune). Cuivre, nickel, étain, chrome : le bloc, à fondre. Toucher de soie : le bloc se fond vers le même produit.
-- Complexité par palier : MK1 le plus simple (casing + tête de barre), MK2 ajoute acier allié, MK3 ajoute Inconel et HP acier.
+- Minerais du mod : uranium, zircon, fluorite, soufre, bore, plomb, cuivre, nickel, étain, chrome, argent, ilménite (titane), baryte.
+- Drops : uranium → uraninite brute, zircon → zircon brut, plomb → plomb brut, fluorite/soufre/baryte 2–4 poudres, bore 1–3 poudres (Fortune). Cuivre, nickel, étain, chrome, argent, ilménite : le bloc, à fondre. Toucher de soie : le bloc se fond vers le même produit.
+- Alliages : acier (fer + graphite), acier allié (acier + Cr + Ni), acier HP, Zircaloy (Zr + Sn + Cr), Inconel (Ni + Cr + acier HP), électrum (or + argent).
+- Machines : une recette complète par palier, de plus en plus exigeante. MK1 = carter acier + commande redstone ; MK2 = acier HP/allié + moteur (enroulement cuivre) + isolant céramique ; MK3 = Inconel/titane + moteur à bobine électrum + isolant. Composant propre au type : piston (concasseur), chaudron (lixiviation), nickel (conversion, résiste à l'HF), roulement (centrifugeuse), four (frittage), béton baryté (piscine), verre (PUREX), alambic (distillateur), arbre (mélangeur).
+- Turbines : pales acier (MK1), acier allié (MK2), titane (MK3).
+- Réacteurs : contrôleur MK1 = casing + tête de barre ; MK2 ajoute acier allié ; MK3 ajoute Inconel et HP acier.
+- Masque NRBC : cartouches HEPA (particules) et iode. Clé d'ingénieur : accroupi + clic droit = démontage d'un bloc du mod avec son contenu.
 
 ## 10. Questions ouvertes
 - Textures : placeholders, vraies textures à fournir (MCP IA ou token, à confirmer par Nathan).
