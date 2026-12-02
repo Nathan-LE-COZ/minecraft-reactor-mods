@@ -98,6 +98,11 @@ public final class ReactorThermal {
 
     public double getHeat() { return heat; }
 
+    /** Restaure la chaleur (chargement NBT). */
+    public void setHeat(double heat) {
+        this.heat = clamp(heat, 0, MELTDOWN_HEAT);
+    }
+
     /** Fusion contenue (Core Catcher) : chaleur gardée au maximum, sortie coupée, pas d'explosion. */
     public void contain() {
         this.heat = MELTDOWN_HEAT;

@@ -4,6 +4,7 @@ package com.newreactors.init;
 
 import com.newreactors.core.NRBlock;
 import com.newreactors.core.NRItemBlock;
+import com.newreactors.core.NROre;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraftforge.fml.common.registry.GameRegistry;
@@ -26,13 +27,13 @@ public final class ModBlocks {
     public static Block GRAPHITE_BLOCK;
 
     public static void register() {
-        URANIUM_ORE = register(new NRBlock(Material.ROCK, "uranium_ore", 3.0f, 2), "uranium_ore");
+        URANIUM_ORE = register(new NROre("uranium_ore", 3.0f, 2, "newreactors:raw_uraninite", 1, 1), "uranium_ore");
         OreDictionary.registerOre("oreUranium", URANIUM_ORE);
-        ZIRCON_ORE = register(new NRBlock(Material.ROCK, "zircon_ore", 3.0f, 2), "zircon_ore");
+        ZIRCON_ORE = register(new NROre("zircon_ore", 3.0f, 2, "newreactors:raw_zircon", 1, 1), "zircon_ore");
         OreDictionary.registerOre("oreZircon", ZIRCON_ORE);
-        FLUORITE_ORE = register(new NRBlock(Material.ROCK, "fluorite_ore", 3.0f, 2), "fluorite_ore");
+        FLUORITE_ORE = register(new NROre("fluorite_ore", 3.0f, 2, "newreactors:fluorite_dust", 2, 4), "fluorite_ore");
         OreDictionary.registerOre("oreFluorite", FLUORITE_ORE);
-        SULFUR_ORE = register(new NRBlock(Material.ROCK, "sulfur_ore", 3.0f, 2), "sulfur_ore");
+        SULFUR_ORE = register(new NROre("sulfur_ore", 3.0f, 2, "newreactors:sulfur_dust", 2, 4), "sulfur_ore");
         OreDictionary.registerOre("oreSulfur", SULFUR_ORE);
         NICKEL_ORE = register(new NRBlock(Material.ROCK, "nickel_ore", 3.0f, 2), "nickel_ore");
         OreDictionary.registerOre("oreNickel", NICKEL_ORE);
@@ -42,9 +43,9 @@ public final class ModBlocks {
         OreDictionary.registerOre("oreChromium", CHROMIUM_ORE);
         COPPER_ORE = register(new NRBlock(Material.ROCK, "copper_ore", 3.0f, 1), "copper_ore");
         OreDictionary.registerOre("oreCopper", COPPER_ORE);
-        BORON_ORE = register(new NRBlock(Material.ROCK, "boron_ore", 3.0f, 2), "boron_ore");
+        BORON_ORE = register(new NROre("boron_ore", 3.0f, 2, "newreactors:boron_dust", 1, 3), "boron_ore");
         OreDictionary.registerOre("oreBoron", BORON_ORE);
-        LEAD_ORE = register(new NRBlock(Material.ROCK, "lead_ore", 3.0f, 1), "lead_ore");
+        LEAD_ORE = register(new NROre("lead_ore", 3.0f, 1, "newreactors:raw_lead", 1, 1), "lead_ore");
         OreDictionary.registerOre("oreLead", LEAD_ORE);
         LEAD_BLOCK = register(new NRBlock(Material.ROCK, "lead_block", 5.0f, 1), "lead_block");
         OreDictionary.registerOre("blockLead", LEAD_BLOCK);

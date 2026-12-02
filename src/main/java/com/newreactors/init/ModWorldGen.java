@@ -18,72 +18,72 @@ public final class ModWorldGen implements IWorldGenerator {
         if (world.provider.getDimension() != 0) return;
         { int[] p = com.newreactors.core.NRConfig.oreParams("uranium_ore");
         for (int i = 0; i < p[0]; i++) {
-            int x = chunkX * 16 + random.nextInt(16);
+            int x = chunkX * 16 + 8 + random.nextInt(16); // +8 : évite de charger les chunks voisins
             int y = p[2] + random.nextInt(Math.max(1, p[3] - p[2]));
-            int z = chunkZ * 16 + random.nextInt(16);
+            int z = chunkZ * 16 + 8 + random.nextInt(16);
             new WorldGenMinable(ModBlocks.URANIUM_ORE.getDefaultState(), p[1]).generate(world, random, new BlockPos(x, y, z));
         } }
         { int[] p = com.newreactors.core.NRConfig.oreParams("zircon_ore");
         for (int i = 0; i < p[0]; i++) {
-            int x = chunkX * 16 + random.nextInt(16);
+            int x = chunkX * 16 + 8 + random.nextInt(16); // +8 : évite de charger les chunks voisins
             int y = p[2] + random.nextInt(Math.max(1, p[3] - p[2]));
-            int z = chunkZ * 16 + random.nextInt(16);
+            int z = chunkZ * 16 + 8 + random.nextInt(16);
             new WorldGenMinable(ModBlocks.ZIRCON_ORE.getDefaultState(), p[1]).generate(world, random, new BlockPos(x, y, z));
         } }
         { int[] p = com.newreactors.core.NRConfig.oreParams("fluorite_ore");
         for (int i = 0; i < p[0]; i++) {
-            int x = chunkX * 16 + random.nextInt(16);
+            int x = chunkX * 16 + 8 + random.nextInt(16); // +8 : évite de charger les chunks voisins
             int y = p[2] + random.nextInt(Math.max(1, p[3] - p[2]));
-            int z = chunkZ * 16 + random.nextInt(16);
+            int z = chunkZ * 16 + 8 + random.nextInt(16);
             new WorldGenMinable(ModBlocks.FLUORITE_ORE.getDefaultState(), p[1]).generate(world, random, new BlockPos(x, y, z));
         } }
         { int[] p = com.newreactors.core.NRConfig.oreParams("sulfur_ore");
         for (int i = 0; i < p[0]; i++) {
-            int x = chunkX * 16 + random.nextInt(16);
+            int x = chunkX * 16 + 8 + random.nextInt(16); // +8 : évite de charger les chunks voisins
             int y = p[2] + random.nextInt(Math.max(1, p[3] - p[2]));
-            int z = chunkZ * 16 + random.nextInt(16);
+            int z = chunkZ * 16 + 8 + random.nextInt(16);
             new WorldGenMinable(ModBlocks.SULFUR_ORE.getDefaultState(), p[1]).generate(world, random, new BlockPos(x, y, z));
         } }
         { int[] p = com.newreactors.core.NRConfig.oreParams("boron_ore");
         for (int i = 0; i < p[0]; i++) {
-            int x = chunkX * 16 + random.nextInt(16);
+            int x = chunkX * 16 + 8 + random.nextInt(16); // +8 : évite de charger les chunks voisins
             int y = p[2] + random.nextInt(Math.max(1, p[3] - p[2]));
-            int z = chunkZ * 16 + random.nextInt(16);
+            int z = chunkZ * 16 + 8 + random.nextInt(16);
             new WorldGenMinable(ModBlocks.BORON_ORE.getDefaultState(), p[1]).generate(world, random, new BlockPos(x, y, z));
         } }
         { int[] p = com.newreactors.core.NRConfig.oreParams("copper_ore");
         for (int i = 0; i < p[0]; i++) {
-            int x = chunkX * 16 + random.nextInt(16);
+            int x = chunkX * 16 + 8 + random.nextInt(16); // +8 : évite de charger les chunks voisins
             int y = p[2] + random.nextInt(Math.max(1, p[3] - p[2]));
-            int z = chunkZ * 16 + random.nextInt(16);
+            int z = chunkZ * 16 + 8 + random.nextInt(16);
             new WorldGenMinable(ModBlocks.COPPER_ORE.getDefaultState(), p[1]).generate(world, random, new BlockPos(x, y, z));
         } }
         { int[] p = com.newreactors.core.NRConfig.oreParams("nickel_ore");
         for (int i = 0; i < p[0]; i++) {
-            int x = chunkX * 16 + random.nextInt(16);
+            int x = chunkX * 16 + 8 + random.nextInt(16); // +8 : évite de charger les chunks voisins
             int y = p[2] + random.nextInt(Math.max(1, p[3] - p[2]));
-            int z = chunkZ * 16 + random.nextInt(16);
+            int z = chunkZ * 16 + 8 + random.nextInt(16);
             new WorldGenMinable(ModBlocks.NICKEL_ORE.getDefaultState(), p[1]).generate(world, random, new BlockPos(x, y, z));
         } }
         { int[] p = com.newreactors.core.NRConfig.oreParams("tin_ore");
         for (int i = 0; i < p[0]; i++) {
-            int x = chunkX * 16 + random.nextInt(16);
+            int x = chunkX * 16 + 8 + random.nextInt(16); // +8 : évite de charger les chunks voisins
             int y = p[2] + random.nextInt(Math.max(1, p[3] - p[2]));
-            int z = chunkZ * 16 + random.nextInt(16);
+            int z = chunkZ * 16 + 8 + random.nextInt(16);
             new WorldGenMinable(ModBlocks.TIN_ORE.getDefaultState(), p[1]).generate(world, random, new BlockPos(x, y, z));
         } }
         { int[] p = com.newreactors.core.NRConfig.oreParams("chromium_ore");
         for (int i = 0; i < p[0]; i++) {
-            int x = chunkX * 16 + random.nextInt(16);
+            int x = chunkX * 16 + 8 + random.nextInt(16); // +8 : évite de charger les chunks voisins
             int y = p[2] + random.nextInt(Math.max(1, p[3] - p[2]));
-            int z = chunkZ * 16 + random.nextInt(16);
+            int z = chunkZ * 16 + 8 + random.nextInt(16);
             new WorldGenMinable(ModBlocks.CHROMIUM_ORE.getDefaultState(), p[1]).generate(world, random, new BlockPos(x, y, z));
         } }
         { int[] p = com.newreactors.core.NRConfig.oreParams("lead_ore");
         for (int i = 0; i < p[0]; i++) {
-            int x = chunkX * 16 + random.nextInt(16);
+            int x = chunkX * 16 + 8 + random.nextInt(16); // +8 : évite de charger les chunks voisins
             int y = p[2] + random.nextInt(Math.max(1, p[3] - p[2]));
-            int z = chunkZ * 16 + random.nextInt(16);
+            int z = chunkZ * 16 + 8 + random.nextInt(16);
             new WorldGenMinable(ModBlocks.LEAD_ORE.getDefaultState(), p[1]).generate(world, random, new BlockPos(x, y, z));
         } }
     }

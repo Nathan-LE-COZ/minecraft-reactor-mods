@@ -19,17 +19,18 @@ public class GuiReactor extends GuiContainer {
         super(container);
         this.container = container;
         this.xSize = 176;
-        this.ySize = 166;
+        this.ySize = 186; // zone de contrôle entre combustible et inventaire
     }
 
     @Override
     public void initGui() {
         super.initGui();
         int x = guiLeft, y = guiTop;
-        buttonList.add(new GuiButton(ContainerReactor.BTN_SCRAM, x + 16, y + 52, 70, 20, I18n.format("gui.newreactors.scram")));
-        buttonList.add(new GuiButton(ContainerReactor.BTN_RESET, x + 90, y + 52, 70, 20, I18n.format("gui.newreactors.reset")));
-        buttonList.add(new GuiButton(ContainerReactor.BTN_RODS_DOWN, x + 16, y + 80, 70, 20, I18n.format("gui.newreactors.rod_minus")));
-        buttonList.add(new GuiButton(ContainerReactor.BTN_RODS_UP, x + 90, y + 80, 70, 20, I18n.format("gui.newreactors.rod_plus")));
+        // une rangée de 4 boutons sous les slots combustible (y 48..68), textes en dessous (y 72..90)
+        buttonList.add(new GuiButton(ContainerReactor.BTN_SCRAM, x + 8, y + 48, 40, 20, I18n.format("gui.newreactors.scram")));
+        buttonList.add(new GuiButton(ContainerReactor.BTN_RESET, x + 50, y + 48, 44, 20, I18n.format("gui.newreactors.reset")));
+        buttonList.add(new GuiButton(ContainerReactor.BTN_RODS_DOWN, x + 96, y + 48, 36, 20, I18n.format("gui.newreactors.rod_minus")));
+        buttonList.add(new GuiButton(ContainerReactor.BTN_RODS_UP, x + 134, y + 48, 34, 20, I18n.format("gui.newreactors.rod_plus")));
     }
 
     @Override
@@ -42,7 +43,8 @@ public class GuiReactor extends GuiContainer {
     @Override
     protected void drawGuiContainerBackgroundLayer(float partialTicks, int mouseX, int mouseY) {
         Minecraft.getMinecraft().getTextureManager().bindTexture(TEX);
-        drawTexturedModalRect(guiLeft, guiTop, 0, 0, xSize, ySize);
+        // texture au format exact du fond (pas 256x256) : UV en pixels de l'image
+        drawModalRectWithCustomSizedTexture(guiLeft, guiTop, 0, 0, xSize, ySize, xSize, ySize);
     }
 
     @Override
@@ -51,11 +53,11 @@ public class GuiReactor extends GuiContainer {
         fontRendererObj.drawString(title, xSize / 2 - fontRendererObj.getStringWidth(title) / 2, 6, 0xFFFFFF);
 
         int heatColor = heatColor(ReactorThermal.Alert.values()[container.getAlertOrdinal()]);
-        fontRendererObj.drawString(I18n.format("gui.newreactors.heat", String.format("%.1f", container.getHeatPercent100() / 100.0)), 16, 110, heatColor);
-        fontRendererObj.drawString(I18n.format("gui.newreactors.rods", String.format("%.0f", container.getRodsPercent100() / 1.0)), 16, 120, 0xFFFFFF);
-        fontRendererObj.drawString(I18n.format("gui.newreactors.output", container.getOutput()), 90, 110, 0xFFFFFF);
+        fontRendererObj.drawString(I18n.format("gui.newreactors.heat", String.format("%.1f", container.getHeatPercent100() / 100.0)), 8, 74, heatColor);
+        fontRendererObj.drawString(I18n.format("gui.newreactors.rods", String.format("%.0f", container.getRodsPercent100() / 1.0)), 8, 85, 0xFFFFFF);
+        fontRendererObj.drawString(I18n.format("gui.newreactors.output", container.getOutput()), 90, 74, 0xFFFFFF);
         String status = I18n.format(container.isValid() ? "gui.newreactors.status.valid" : "gui.newreactors.status.invalid");
-        fontRendererObj.drawString(status, 90, 120, container.isValid() ? 0x55FF55 : 0xFF5555);
+        fontRendererObj.drawString(status, 90, 85, container.isValid() ? 0x55FF55 : 0xFF5555);
     }
 
     private static int heatColor(ReactorThermal.Alert alert) {

@@ -32,11 +32,11 @@ public class ContainerReactor extends Container {
         }
         for (int r = 0; r < 3; r++) {
             for (int c = 0; c < 9; c++) {
-                addSlotToContainer(new Slot(playerInv, c + r * 9 + 9, 8 + c * 18, 84 + r * 18));
+                addSlotToContainer(new Slot(playerInv, c + r * 9 + 9, 8 + c * 18, 104 + r * 18));
             }
         }
         for (int c = 0; c < 9; c++) {
-            addSlotToContainer(new Slot(playerInv, c, 8 + c * 18, 142));
+            addSlotToContainer(new Slot(playerInv, c, 8 + c * 18, 162));
         }
     }
 
@@ -52,24 +52,24 @@ public class ContainerReactor extends Container {
     public void detectAndSendChanges() {
         super.detectAndSendChanges();
         for (IContainerListener l : listeners) {
-            l.sendProgressBarUpdate(this, PROP_HEAT, (int) Math.round(tile.getThermal().getHeat() * 100));
-            l.sendProgressBarUpdate(this, PROP_RODS, (int) Math.round(tile.getThermal().getRodInsertion() * 100));
-            l.sendProgressBarUpdate(this, PROP_SCRAM, tile.getThermal().isScrammed() ? 1 : 0);
-            l.sendProgressBarUpdate(this, PROP_OUTPUT, tile.getLastOutput());
-            l.sendProgressBarUpdate(this, PROP_VALID, tile.isValid() ? 1 : 0);
-            l.sendProgressBarUpdate(this, PROP_ALERT, tile.getThermal().alert().ordinal());
+            IntSync.send(l, this, PROP_HEAT, (int) Math.round(tile.getThermal().getHeat() * 100));
+            IntSync.send(l, this, PROP_RODS, (int) Math.round(tile.getThermal().getRodInsertion() * 100));
+            IntSync.send(l, this, PROP_SCRAM, tile.getThermal().isScrammed() ? 1 : 0);
+            IntSync.send(l, this, PROP_OUTPUT, tile.getLastOutput()); // MK3 : jusqu'à 10 M RF/t
+            IntSync.send(l, this, PROP_VALID, tile.isValid() ? 1 : 0);
+            IntSync.send(l, this, PROP_ALERT, tile.getThermal().alert().ordinal());
         }
     }
 
     @Override
-    public void updateProgressBar(int id, int value) {
-        switch (id) {
-            case PROP_HEAT: heat100 = value; break;
-            case PROP_RODS: rods100 = value; break;
-            case PROP_SCRAM: scram = value; break;
-            case PROP_OUTPUT: output = value; break;
-            case PROP_VALID: valid = value; break;
-            case PROP_ALERT: alert = value; break;
+    public void updateProgressBar(int rawId, int value) {
+        switch (rawId / 2) {
+            case PROP_HEAT: heat100 = IntSync.receive(heat100, rawId, value); break;
+            case PROP_RODS: rods100 = IntSync.receive(rods100, rawId, value); break;
+            case PROP_SCRAM: scram = IntSync.receive(scram, rawId, value); break;
+            case PROP_OUTPUT: output = IntSync.receive(output, rawId, value); break;
+            case PROP_VALID: valid = IntSync.receive(valid, rawId, value); break;
+            case PROP_ALERT: alert = IntSync.receive(alert, rawId, value); break;
             default: break;
         }
     }

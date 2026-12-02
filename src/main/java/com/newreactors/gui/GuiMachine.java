@@ -25,7 +25,8 @@ public class GuiMachine extends GuiContainer {
     @Override
     protected void drawGuiContainerBackgroundLayer(float partialTicks, int mouseX, int mouseY) {
         Minecraft.getMinecraft().getTextureManager().bindTexture(TEX);
-        drawTexturedModalRect(guiLeft, guiTop, 0, 0, xSize, ySize);
+        // texture au format exact du fond (pas 256x256) : UV en pixels de l'image
+        drawModalRectWithCustomSizedTexture(guiLeft, guiTop, 0, 0, xSize, ySize, xSize, ySize);
 
         int x = guiLeft, y = guiTop;
         // Progression : flèche horizontale entre les deux slots
@@ -53,10 +54,23 @@ public class GuiMachine extends GuiContainer {
     protected void drawGuiContainerForegroundLayer(int mouseX, int mouseY) {
         String title = I18n.format("gui.newreactors.machine." + type.id);
         fontRendererObj.drawString(title, xSize / 2 - fontRendererObj.getStringWidth(title) / 2, 6, 0xFFFFFF);
-        fontRendererObj.drawString(I18n.format("gui.newreactors.progress", String.format("%.0f", container.getProgressFraction() * 100)), 8, 20, 0xFFFFFF);
-        fontRendererObj.drawString(I18n.format("gui.newreactors.energy", container.getEnergy(), container.getEnergyMax()), 8, 76 + 4, 0xFFFFFF);
-        fontRendererObj.drawString(I18n.format("gui.newreactors.tank_in"), 150, 74, 0xFFFFFF);
-        fontRendererObj.drawString(I18n.format("gui.newreactors.tank_out"), 150, 84, 0xFFFFFF);
-        fontRendererObj.drawString(I18n.format("gui.newreactors.tank_tails"), 150, 94, 0xFFFFFF);
+        // progression sous la flèche ; énergie et réservoirs en infobulle (plus de texte sur l'inventaire)
+        fontRendererObj.drawString(String.format("%.0f %%", container.getProgressFraction() * 100), 66, 52, 0xFFFFFF);
+    }
+
+    @Override
+    public void drawScreen(int mouseX, int mouseY, float partialTicks) {
+        super.drawScreen(mouseX, mouseY, partialTicks);
+        java.util.List<String> tip = null;
+        if (isPointInRegion(8, 14, 6, 60, mouseX, mouseY)) {
+            tip = java.util.Collections.singletonList(I18n.format("gui.newreactors.energy", container.getEnergy(), container.getEnergyMax()));
+        } else if (isPointInRegion(152, 14, 5, 56, mouseX, mouseY)) {
+            tip = java.util.Collections.singletonList(I18n.format("gui.newreactors.tank_in") + " : " + container.getTankIn() + " / 10000 mB");
+        } else if (isPointInRegion(160, 14, 5, 56, mouseX, mouseY)) {
+            tip = java.util.Collections.singletonList(I18n.format("gui.newreactors.tank_out") + " : " + container.getTankOut() + " / 10000 mB");
+        } else if (isPointInRegion(168, 14, 5, 56, mouseX, mouseY)) {
+            tip = java.util.Collections.singletonList(I18n.format("gui.newreactors.tank_tails") + " : " + container.getTankTails() + " / 10000 mB");
+        }
+        if (tip != null) drawHoveringText(tip, mouseX, mouseY);
     }
 }

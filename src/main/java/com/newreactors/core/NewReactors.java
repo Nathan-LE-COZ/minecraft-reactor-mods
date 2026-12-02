@@ -60,6 +60,11 @@ public class NewReactors {
     }
 
     @EventHandler
+    public void serverStopping(net.minecraftforge.fml.common.event.FMLServerStoppingEvent event) {
+        com.newreactors.rad.ContaminationZones.clear();
+    }
+
+    @EventHandler
     public void init(FMLInitializationEvent event) {
         com.newreactors.recipe.ModRecipes.register();
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new com.newreactors.rad.RadiationHandler());

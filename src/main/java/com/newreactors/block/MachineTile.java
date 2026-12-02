@@ -6,36 +6,47 @@ import com.newreactors.material.MaterialNBT;
 import com.newreactors.sim.chem.ChemEngine;
 import com.newreactors.sim.chem.MachineType;
 import com.newreactors.sim.chem.MixRecipe;
-import net.minecraftforge.fluids.FluidRegistry;
 import com.newreactors.sim.chem.Tier;
 import com.newreactors.sim.material.MaterialData;
+import net.minecraft.inventory.InventoryHelper;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.ITickable;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
+import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.energy.CapabilityEnergy;
 import net.minecraftforge.fluids.Fluid;
+import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.FluidTank;
 import net.minecraftforge.fluids.capability.CapabilityFluidHandler;
 import net.minecraftforge.fluids.capability.IFluidHandler;
+import net.minecraftforge.fluids.capability.IFluidTankProperties;
 import net.minecraftforge.items.CapabilityItemHandler;
+import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.ItemStackHandler;
-import net.minecraftforge.common.capabilities.Capability;
 
 /**
  * Logique d'une machine de conversion. Entrées/sorties via capabilities items/fluides (pipes, hoppers),
  * énergie via capability Forge (FE = RF).
- * Slots items : 0 = entrée, 1 = sortie.
+ * Slots items : 0 = entrée ; 1..3 = sorties (PUREX utilise les trois).
+ * Réservoirs : tankIn = entrée ; tankOut = produit ; tankTails = queues (centrifugeuse) ou 2e entrée (mélangeur).
  */
 public class MachineTile extends TileEntity implements ITickable {
 
     private static final int TANK_CAPACITY = 10000;
     private static final int ENERGY_CAPACITY_TICKS = 200; // buffer = 200 ticks de consommation
 
-    /** Slot 0 = entrée ; slots 1..3 = sorties (PUREX utilise les trois). */
-    private final ItemStackHandler items = new ItemStackHandler(4);
+    private final ItemStackHandler items = new ItemStackHandler(4) {
+        @Override
+        protected void onContentsChanged(int slot) {
+            markDirty();
+        }
+    };
     private final FluidTank tankIn = new FluidTank(TANK_CAPACITY);
     private final FluidTank tankOut = new FluidTank(TANK_CAPACITY);
     private final FluidTank tankTails = new FluidTank(TANK_CAPACITY);
@@ -69,6 +80,17 @@ public class MachineTile extends TileEntity implements ITickable {
         return b instanceof MachineBlock ? (MachineBlock) b : null;
     }
 
+    /** Contenu à lâcher quand la machine est cassée (les fluides sont perdus). */
+    public void dropContents(World w, BlockPos p) {
+        for (int i = 0; i < items.getSlots(); i++) {
+            ItemStack s = items.getStackInSlot(i);
+            if (s != null) {
+                InventoryHelper.spawnItemStack(w, p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, s);
+                items.setStackInSlot(i, null);
+            }
+        }
+    }
+
     // ---- Tick -------------------------------------------------------------
 
     @Override
@@ -84,7 +106,10 @@ public class MachineTile extends TileEntity implements ITickable {
             energyConfigured = true;
         }
         if (!canRun(type, tier)) {
-            progress = 0;
+            if (progress != 0) {
+                progress = 0;
+                markDirty();
+            }
             return;
         }
         if (!energy.consume(tier.rfPerTick)) {
@@ -98,50 +123,99 @@ public class MachineTile extends TileEntity implements ITickable {
         markDirty();
     }
 
+    // ---- Produits (calculés à l'identique dans canRun et finish) ---------
+
+    private ItemStack crusherOut(Tier tier) {
+        ItemStack out = new ItemStack(ModItems.CRUSHED_URANINITE, ChemEngine.outputCount(2, tier));
+        MaterialNBT.set(out, ChemEngine.applyTier(MaterialNBT.get(items.getStackInSlot(0)), tier));
+        return out;
+    }
+
+    private ItemStack leacherOut(Tier tier) {
+        ItemStack out = new ItemStack(ModItems.YELLOWCAKE, ChemEngine.outputCount(1, tier));
+        MaterialNBT.set(out, ChemEngine.applyTier(MaterialNBT.get(items.getStackInSlot(0)), tier));
+        return out;
+    }
+
+    private FluidStack converterOut(Tier tier) {
+        return fluid(ModFluids.UF6_NATURAL, ChemEngine.outputCount(ChemEngine.UF6_PER_YELLOWCAKE_MB, tier),
+                ChemEngine.applyTier(MaterialNBT.get(items.getStackInSlot(0)), tier));
+    }
+
+    private ItemStack poolOut() {
+        ItemStack cooled = new ItemStack(ModItems.SPENT_FUEL_COOLED);
+        MaterialNBT.set(cooled, MaterialNBT.get(items.getStackInSlot(0)));
+        return cooled;
+    }
+
+    private ItemStack purexPu(Tier tier) {
+        ItemStack pu = new ItemStack(ModItems.PLUTONIUM239_INGOT, ChemEngine.purexSplit(tier)[1]);
+        MaterialNBT.set(pu, MaterialNBT.get(items.getStackInSlot(0)));
+        return pu;
+    }
+
+    private ItemStack sinterOut(Tier tier, boolean mox) {
+        MaterialData feed = MaterialNBT.read(tankIn.getFluid() == null ? null : tankIn.getFluid().tag);
+        ItemStack pellets = new ItemStack(mox ? ModItems.MOX_PELLET : ModItems.UO2_PELLET,
+                ChemEngine.outputCount(ChemEngine.PELLETS_PER_SINTER_BATCH, tier));
+        MaterialNBT.set(pellets, ChemEngine.pelletProduct(feed, tier));
+        return pellets;
+    }
+
+    private FluidStack centrifugeProduct(Tier tier) {
+        MaterialData feed = MaterialNBT.read(tankIn.getFluid() == null ? null : tankIn.getFluid().tag);
+        return fluid(ModFluids.UF6_ENRICHED, centrifugeProductMb(tier), ChemEngine.enrichedProduct(feed, tier));
+    }
+
+    private FluidStack centrifugeTails(Tier tier) {
+        MaterialData feed = MaterialNBT.read(tankIn.getFluid() == null ? null : tankIn.getFluid().tag);
+        return fluid(ModFluids.UF6_DEPLETED, centrifugeTailsMb(tier), ChemEngine.tailsProduct(feed, tier));
+    }
+
+    // ---- Conditions de marche --------------------------------------------
+
     private boolean canRun(MachineType type, Tier tier) {
         switch (type) {
-            case CRUSHER: {
-                ItemStack in = items.getStackInSlot(0);
-                return isStack(in, ModItems.RAW_URANINITE)
-                        && canInsertOut(new ItemStack(ModItems.CRUSHED_URANINITE, ChemEngine.outputCount(2, tier)));
-            }
-            case LEACHER: {
-                ItemStack in = items.getStackInSlot(0);
-                return isStack(in, ModItems.CRUSHED_URANINITE)
+            case CRUSHER:
+                return isStack(items.getStackInSlot(0), ModItems.RAW_URANINITE)
+                        && canInsertSlot(1, crusherOut(tier));
+            case LEACHER:
+                return isStack(items.getStackInSlot(0), ModItems.CRUSHED_URANINITE)
                         && hasFluid(tankIn, ModFluids.SULFURIC_ACID, ChemEngine.ACID_PER_CRUSHED_MB)
-                        && canInsertOut(new ItemStack(ModItems.YELLOWCAKE, ChemEngine.outputCount(1, tier)));
-            }
+                        && canInsertSlot(1, leacherOut(tier));
             case CONVERTER: {
-                ItemStack in = items.getStackInSlot(0);
-                return isStack(in, ModItems.YELLOWCAKE)
-                        && hasFluid(tankIn, ModFluids.HYDROFLUORIC_ACID, ChemEngine.HF_PER_YELLOWCAKE_MB)
-                        && tankOut.fillInternal(new FluidStack(ModFluids.UF6_NATURAL, ChemEngine.outputCount(ChemEngine.UF6_PER_YELLOWCAKE_MB, tier)), false) > 0;
+                if (!isStack(items.getStackInSlot(0), ModItems.YELLOWCAKE)
+                        || !hasFluid(tankIn, ModFluids.HYDROFLUORIC_ACID, ChemEngine.HF_PER_YELLOWCAKE_MB)) return false;
+                FluidStack out = converterOut(tier);
+                return mergeFill(tankOut, out, false) == out.amount;
             }
             case DISTILLER:
             case MIXER:
                 return currentMix(type, tier) != null;
             case COOLING_POOL:
                 return isStack(items.getStackInSlot(0), ModItems.SPENT_FUEL_HOT)
-                        && canInsertSlot(1, new ItemStack(ModItems.SPENT_FUEL_COOLED));
+                        && canInsertSlot(1, poolOut());
             case PUREX: {
                 int[] r = ChemEngine.purexSplit(tier);
                 return isStack(items.getStackInSlot(0), ModItems.SPENT_FUEL_COOLED)
                         && hasFluid(tankIn, ModFluids.TBP_SOLVENT, ChemEngine.TBP_PER_PUREX_MB)
                         && canInsertSlot(1, new ItemStack(ModItems.REPROCESSED_URANIUM_INGOT, r[0]))
-                        && canInsertSlot(2, new ItemStack(ModItems.PLUTONIUM239_INGOT, r[1]))
+                        && canInsertSlot(2, purexPu(tier))
                         && canInsertSlot(3, new ItemStack(ModItems.VITRIFIED_WASTE, r[2]));
             }
             case SINTER:
                 if (hasFluid(tankIn, ModFluids.UF6_ENRICHED, ChemEngine.UF6_PER_SINTER_BATCH_MB)) {
-                    return canInsertSlot(1, new ItemStack(ModItems.UO2_PELLET, ChemEngine.outputCount(ChemEngine.PELLETS_PER_SINTER_BATCH, tier)));
+                    return canInsertSlot(1, sinterOut(tier, false));
                 }
                 return hasFluid(tankIn, ModFluids.UF6_DEPLETED, ChemEngine.UF6_PER_SINTER_BATCH_MB)
                         && isStack(items.getStackInSlot(0), ModItems.PLUTONIUM239_INGOT)
-                        && canInsertSlot(1, new ItemStack(ModItems.MOX_PELLET, ChemEngine.outputCount(ChemEngine.PELLETS_PER_SINTER_BATCH, tier)));
-            case CENTRIFUGE:
-                return hasFluid(tankIn, ModFluids.UF6_NATURAL, ChemEngine.CENTRIFUGE_BATCH_MB)
-                        && hasSpace(tankOut, centrifugeProductMb(tier))
-                        && hasSpace(tankTails, centrifugeTailsMb(tier));
+                        && canInsertSlot(1, sinterOut(tier, true));
+            case CENTRIFUGE: {
+                if (!hasFluid(tankIn, ModFluids.UF6_NATURAL, ChemEngine.CENTRIFUGE_BATCH_MB)) return false;
+                FluidStack p = centrifugeProduct(tier);
+                FluidStack t = centrifugeTails(tier);
+                return mergeFill(tankOut, p, false) == p.amount && mergeFill(tankTails, t, false) == t.amount;
+            }
             default:
                 return false;
         }
@@ -150,24 +224,23 @@ public class MachineTile extends TileEntity implements ITickable {
     private void finish(MachineType type, Tier tier) {
         switch (type) {
             case CRUSHER: {
-                MaterialData d = ChemEngine.applyTier(MaterialNBT.get(items.extractItem(0, 1, false)), tier);
-                ItemStack out = new ItemStack(ModItems.CRUSHED_URANINITE, ChemEngine.outputCount(2, tier));
-                MaterialNBT.set(out, d);
+                ItemStack out = crusherOut(tier);
+                items.extractItem(0, 1, false);
                 items.insertItem(1, out, false);
                 break;
             }
             case LEACHER: {
-                MaterialData d = ChemEngine.applyTier(MaterialNBT.get(items.extractItem(0, 1, false)), tier);
+                ItemStack out = leacherOut(tier);
+                items.extractItem(0, 1, false);
                 tankIn.drainInternal(ChemEngine.ACID_PER_CRUSHED_MB, true);
-                ItemStack out = new ItemStack(ModItems.YELLOWCAKE, ChemEngine.outputCount(1, tier));
-                MaterialNBT.set(out, d);
                 items.insertItem(1, out, false);
                 break;
             }
             case CONVERTER: {
-                MaterialData d = ChemEngine.applyTier(MaterialNBT.get(items.extractItem(0, 1, false)), tier);
+                FluidStack out = converterOut(tier);
+                items.extractItem(0, 1, false);
                 tankIn.drainInternal(ChemEngine.HF_PER_YELLOWCAKE_MB, true);
-                tankOut.fillInternal(fluid(ModFluids.UF6_NATURAL, ChemEngine.outputCount(ChemEngine.UF6_PER_YELLOWCAKE_MB, tier), d), true);
+                mergeFill(tankOut, out, true);
                 break;
             }
             case DISTILLER:
@@ -181,42 +254,35 @@ public class MachineTile extends TileEntity implements ITickable {
                 break;
             }
             case COOLING_POOL: {
-                MaterialData d = MaterialNBT.get(items.extractItem(0, 1, false));
-                ItemStack cooled = new ItemStack(ModItems.SPENT_FUEL_COOLED);
-                MaterialNBT.set(cooled, d);
+                ItemStack cooled = poolOut();
+                items.extractItem(0, 1, false);
                 items.insertItem(1, cooled, false);
                 break;
             }
             case PUREX: {
-                MaterialData d = MaterialNBT.get(items.extractItem(0, 1, false));
-                tankIn.drainInternal(ChemEngine.TBP_PER_PUREX_MB, true);
                 int[] r = ChemEngine.purexSplit(tier);
+                ItemStack pu = purexPu(tier);
+                items.extractItem(0, 1, false);
+                tankIn.drainInternal(ChemEngine.TBP_PER_PUREX_MB, true);
                 items.insertItem(1, new ItemStack(ModItems.REPROCESSED_URANIUM_INGOT, r[0]), false);
-                ItemStack pu = new ItemStack(ModItems.PLUTONIUM239_INGOT, r[1]);
-                MaterialNBT.set(pu, d);
                 items.insertItem(2, pu, false);
                 items.insertItem(3, new ItemStack(ModItems.VITRIFIED_WASTE, r[2]), false);
                 break;
             }
             case SINTER: {
-                MaterialData feed = MaterialNBT.read(tankIn.getFluid() == null ? null : tankIn.getFluid().tag);
                 boolean mox = tankIn.getFluid() != null && tankIn.getFluid().getFluid() == ModFluids.UF6_DEPLETED;
+                ItemStack pellets = sinterOut(tier, mox);
                 tankIn.drainInternal(ChemEngine.UF6_PER_SINTER_BATCH_MB, true);
-                if (mox) {
-                    // MOX : uranium appauvri + plutonium-239 (1 lingot consommé)
-                    items.extractItem(0, 1, false);
-                }
-                ItemStack pellets = new ItemStack(mox ? ModItems.MOX_PELLET : ModItems.UO2_PELLET,
-                        ChemEngine.outputCount(ChemEngine.PELLETS_PER_SINTER_BATCH, tier));
-                MaterialNBT.set(pellets, ChemEngine.pelletProduct(feed, tier));
+                if (mox) items.extractItem(0, 1, false); // MOX : 1 lingot de Pu-239 consommé
                 items.insertItem(1, pellets, false);
                 break;
             }
             case CENTRIFUGE: {
-                MaterialData feed = MaterialNBT.read(tankIn.getFluid() == null ? null : tankIn.getFluid().tag);
+                FluidStack p = centrifugeProduct(tier);
+                FluidStack t = centrifugeTails(tier);
                 tankIn.drainInternal(ChemEngine.CENTRIFUGE_BATCH_MB, true);
-                tankOut.fillInternal(fluid(ModFluids.UF6_ENRICHED, centrifugeProductMb(tier), ChemEngine.enrichedProduct(feed, tier)), true);
-                tankTails.fillInternal(fluid(ModFluids.UF6_DEPLETED, centrifugeTailsMb(tier), ChemEngine.tailsProduct(feed, tier)), true);
+                mergeFill(tankOut, p, true);
+                mergeFill(tankTails, t, true);
                 break;
             }
             default:
@@ -262,6 +328,50 @@ public class MachineTile extends TileEntity implements ITickable {
         return tank.getCapacity() - tank.getFluidAmount() >= amount;
     }
 
+    // ---- Fluides acceptés en entrée ------------------------------------------
+
+    /** Fluides que tankIn accepte selon le type de machine (évite de bloquer la machine avec un fluide inutile). */
+    private static boolean acceptsIn(MachineType type, Fluid f) {
+        String n = f.getName();
+        switch (type) {
+            case LEACHER: return f == ModFluids.SULFURIC_ACID;
+            case CONVERTER: return f == ModFluids.HYDROFLUORIC_ACID;
+            case CENTRIFUGE: return f == ModFluids.UF6_NATURAL;
+            case SINTER: return f == ModFluids.UF6_ENRICHED || f == ModFluids.UF6_DEPLETED;
+            case PUREX: return f == ModFluids.TBP_SOLVENT;
+            case DISTILLER:
+            case MIXER:
+                for (MixRecipe r : MixRecipe.forMachine(type)) if (r.fluidA.equals(n)) return true;
+                return false;
+            default: return false; // concasseur, piscine : pas de fluide
+        }
+    }
+
+    /** Second fluide du mélangeur (stocké dans tankTails). */
+    private static boolean acceptsSecond(MachineType type, Fluid f) {
+        if (type != MachineType.MIXER) return false;
+        for (MixRecipe r : MixRecipe.forMachine(type)) if (f.getName().equals(r.fluidB)) return true;
+        return false;
+    }
+
+    /**
+     * Remplit un réservoir en mélangeant les lots du même fluide : les données matière (NBT) sont moyennées
+     * au lieu de refuser le remplissage (FluidTank refuse deux FluidStack de tags différents).
+     */
+    private static int mergeFill(FluidTank tank, FluidStack res, boolean doFill) {
+        if (res == null || res.amount <= 0) return 0;
+        FluidStack cur = tank.getFluid();
+        if (cur == null || cur.isFluidEqual(res)) return tank.fillInternal(res, doFill);
+        if (cur.getFluid() != res.getFluid()) return 0;
+        int n = Math.min(res.amount, tank.getCapacity() - cur.amount);
+        if (n <= 0) return 0;
+        if (doFill) {
+            MaterialData mixed = MaterialData.mix(MaterialNBT.read(cur.tag), cur.amount, MaterialNBT.read(res.tag), n);
+            tank.setFluid(fluid(cur.getFluid(), cur.amount + n, mixed));
+        }
+        return n;
+    }
+
     // ---- Helpers ----------------------------------------------------------
 
     private static int centrifugeProductMb(Tier tier) {
@@ -277,16 +387,8 @@ public class MachineTile extends TileEntity implements ITickable {
         return s != null && s.getFluid() == fluid && s.amount >= amount;
     }
 
-    private static boolean hasSpace(FluidTank tank, int amount) {
-        return tank.getCapacity() - tank.getFluidAmount() >= amount;
-    }
-
-    private static boolean isStack(ItemStack in, net.minecraft.item.Item item) {
+    private static boolean isStack(ItemStack in, Item item) {
         return in != null && in.stackSize >= 1 && in.getItem() == item;
-    }
-
-    private boolean canInsertOut(ItemStack stack) {
-        return canInsertSlot(1, stack);
     }
 
     private boolean canInsertSlot(int slot, ItemStack stack) {
@@ -315,24 +417,46 @@ public class MachineTile extends TileEntity implements ITickable {
     @SuppressWarnings("unchecked")
     public <T> T getCapability(Capability<T> capability, EnumFacing facing) {
         if (capability == CapabilityEnergy.ENERGY) return (T) energy;
-        if (capability == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY) return (T) items;
+        if (capability == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY) return (T) automation;
         if (capability == CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY) return (T) fluidHandler;
         return super.getCapability(capability, facing);
     }
 
-    /** Entrée : tankIn uniquement. Sortie : tankOut puis tankTails. */
+    /** Vue pour pipes/hoppers : insertion dans le slot d'entrée seulement, extraction des sorties seulement. */
+    private final IItemHandler automation = new IItemHandler() {
+        @Override
+        public int getSlots() { return items.getSlots(); }
+
+        @Override
+        public ItemStack getStackInSlot(int slot) { return items.getStackInSlot(slot); }
+
+        @Override
+        public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
+            return slot == 0 ? items.insertItem(slot, stack, simulate) : stack;
+        }
+
+        @Override
+        public ItemStack extractItem(int slot, int amount, boolean simulate) {
+            return slot == 0 ? null : items.extractItem(slot, amount, simulate);
+        }
+    };
+
+    /** Entrée : tankIn (ou tankTails pour le 2e fluide du mélangeur). Sortie : tankOut puis tankTails (centrifugeuse). */
     private final IFluidHandler fluidHandler = new IFluidHandler() {
         @Override
-        public net.minecraftforge.fluids.capability.IFluidTankProperties[] getTankProperties() {
-            return new net.minecraftforge.fluids.capability.IFluidTankProperties[0];
+        public IFluidTankProperties[] getTankProperties() {
+            return new IFluidTankProperties[] {
+                    tankIn.getTankProperties()[0], tankOut.getTankProperties()[0], tankTails.getTankProperties()[0]};
         }
 
         @Override
         public int fill(FluidStack resource, boolean doFill) {
-            int n = tankIn.fill(resource, doFill);
-            if (n == 0 && getMachineType() == MachineType.MIXER) {
-                return tankTails.fill(resource, doFill); // 2e entrée du mélangeur
-            }
+            if (resource == null || resource.getFluid() == null) return 0;
+            MachineType type = getMachineType();
+            int n = 0;
+            if (acceptsIn(type, resource.getFluid())) n = mergeFill(tankIn, resource, doFill);
+            if (n == 0 && acceptsSecond(type, resource.getFluid())) n = mergeFill(tankTails, resource, doFill);
+            if (n > 0 && doFill) markDirty();
             return n;
         }
 
@@ -342,6 +466,7 @@ public class MachineTile extends TileEntity implements ITickable {
             if (d == null && getMachineType() == MachineType.CENTRIFUGE) {
                 d = tankTails.drain(resource, doDrain);
             }
+            if (d != null && doDrain) markDirty();
             return d;
         }
 
@@ -351,6 +476,7 @@ public class MachineTile extends TileEntity implements ITickable {
             if (d == null && getMachineType() == MachineType.CENTRIFUGE) {
                 d = tankTails.drain(maxDrain, doDrain);
             }
+            if (d != null && doDrain) markDirty();
             return d;
         }
     };

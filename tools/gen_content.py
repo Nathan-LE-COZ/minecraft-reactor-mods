@@ -168,6 +168,16 @@ FLUIDS = [
 # ---------------------------------------------------------------------------
 # Worldgen : (block_name, veins_per_chunk, vein_size, min_y, max_y)
 # ---------------------------------------------------------------------------
+# Minerais qui lâchent un produit brut (sinon le bloc lui-même, à fondre) : nom -> (item, min, max)
+ORE_DROPS = {
+    "uranium_ore":  ("raw_uraninite", 1, 1),
+    "zircon_ore":   ("raw_zircon", 1, 1),
+    "lead_ore":     ("raw_lead", 1, 1),
+    "fluorite_ore": ("fluorite_dust", 2, 4),
+    "sulfur_ore":   ("sulfur_dust", 2, 4),
+    "boron_ore":    ("boron_dust", 1, 3),
+}
+
 WORLDGEN = {
     "uranium_ore":  (4, 6, 5, 40),
     "zircon_ore":   (6, 8, 0, 64),
@@ -226,6 +236,7 @@ def gen_java():
     lines = [HEADER, f"package {JAVA_PKG};\n",
              "import com.newreactors.core.NRBlock;",
              "import com.newreactors.core.NRItemBlock;",
+             "import com.newreactors.core.NROre;",
              "import net.minecraft.block.Block;",
              "import net.minecraft.block.material.Material;",
              "import net.minecraftforge.fml.common.registry.GameRegistry;",
@@ -236,7 +247,12 @@ def gen_java():
         lines.append(f"    public static Block {jname(b[0])};")
     lines.append("\n    public static void register() {")
     for name, en, fr, color, hard, lvl, kind, od in NR_BLOCKS:
-        lines.append(f"        {jname(name)} = register(new NRBlock(Material.ROCK, \"{name}\", {hard}f, {lvl}), \"{name}\");")
+        if name in ORE_DROPS:
+            item, lo, hi = ORE_DROPS[name]
+            ctor = f"new NROre(\"{name}\", {hard}f, {lvl}, \"{MODID}:{item}\", {lo}, {hi})"
+        else:
+            ctor = f"new NRBlock(Material.ROCK, \"{name}\", {hard}f, {lvl})"
+        lines.append(f"        {jname(name)} = register({ctor}, \"{name}\");")
         if od:
             lines.append(f"        OreDictionary.registerOre(\"{od}\", {jname(name)});")
     lines.append("    }\n")
@@ -259,9 +275,11 @@ def gen_java():
     lines.append("\n    public static void register() {")
     for name, en, fr, color, gas, dens in FLUIDS:
         lines.append(f"        {jname(name)} = new NRFluid(\"{name}\", {str(gas).lower()}, {dens}).register();")
+    lines.append("        ALL = new Fluid[] {" + ", ".join(jname(f[0]) for f in FLUIDS) + "};")
     lines.append("    }\n")
-    lines.append("    public static final Fluid[] ALL = {" + ", ".join(jname(f[0]) for f in FLUIDS) + "};")
-    lines.append(f"    public static int count() {{ return {len(FLUIDS)}; }}\n}}")
+    lines.append("    /** Rempli dans register() : un tableau initialisé à la déclaration capturerait null. */")
+    lines.append("    public static Fluid[] ALL;")
+    lines.append("    public static int count() { return ALL.length; }\n}")
     write(os.path.join(JAVA_DIR, "ModFluids.java"), "\n".join(lines) + "\n")
 
     # Worldgen
@@ -283,9 +301,9 @@ def gen_java():
         lines.append(f"        {{ int[] p = com.newreactors.core.NRConfig.oreParams(\"{name}\");")
         lines.append(
             f"        for (int i = 0; i < p[0]; i++) {{\n"
-            f"            int x = chunkX * 16 + random.nextInt(16);\n"
+            f"            int x = chunkX * 16 + 8 + random.nextInt(16); // +8 : évite de charger les chunks voisins\n"
             f"            int y = p[2] + random.nextInt(Math.max(1, p[3] - p[2]));\n"
-            f"            int z = chunkZ * 16 + random.nextInt(16);\n"
+            f"            int z = chunkZ * 16 + 8 + random.nextInt(16);\n"
             f"            new WorldGenMinable(ModBlocks.{jname(name)}.getDefaultState(), p[1]).generate(world, random, new BlockPos(x, y, z));\n"
             f"        }} }}")
     lines.append("    }\n}")
@@ -399,7 +417,7 @@ def gen_assets():
     for f_ in FLUIDS:
         name = f_[0]
         write(os.path.join(RES, f"blockstates/{name}.json"), json.dumps(
-            {"forge_marker": 1, "defaults": {"model": f"{MODID}:{name}"}}, indent=2))
+            {"forge_marker": 1, "variants": {"fluid": {"model": "forge:fluid", "custom": {"fluid": name}}}}, indent=2))
 
     # Textures placeholder (à remplacer par de vrais assets)
     def tex(path, color, speckle=False, size=16):
@@ -427,39 +445,37 @@ def gen_assets():
         tex(os.path.join(RES, f"textures/blocks/fluids/{name}_flow.png"), color)
 
 def gen_gui_texture():
-    """Fond de l'interface du réacteur (176×166, zones slots/inventaire)."""
-    img = Image.new("RGBA", (176, 166), (56, 56, 62, 255))
-    d = ImageDraw.Draw(img)
-    d.rectangle([0, 0, 175, 165], outline=(10, 10, 12, 255), width=2)
-    d.rectangle([6, 14, 169, 45], fill=(40, 40, 46, 255))          # bandeau assemblages
-    for i in range(8):                                             # 8 slots combustible
-        x = 16 + 18 * i
-        d.rectangle([x, 24, x + 17, 41], fill=(90, 90, 100, 255), outline=(20, 20, 24, 255))
-    d.rectangle([6, 76, 169, 124], fill=(40, 40, 46, 255))         # zone de contrôle
-    for r in range(3):                                             # inventaire joueur
+    """Fonds d'interface. Cadre de slot = x-1..x+16 (comme vanilla) pour un slot placé en (x, y)."""
+    def slot(d, x, y):
+        d.rectangle([x - 1, y - 1, x + 16, y + 16], fill=(90, 90, 100, 255), outline=(20, 20, 24, 255))
+
+    def player_inv(d, top):
+        for r in range(3):
+            for c in range(9):
+                slot(d, 8 + 18 * c, top + 18 * r)
         for c in range(9):
-            x, y = 8 + 18 * c, 84 + 18 * r
-            d.rectangle([x, y, x + 17, y + 17], fill=(90, 90, 100, 255), outline=(20, 20, 24, 255))
-    for c in range(9):                                             # barre d'action
-        x = 8 + 18 * c
-        d.rectangle([x, 142, x + 17, 159], fill=(90, 90, 100, 255), outline=(20, 20, 24, 255))
+            slot(d, 8 + 18 * c, top + 58)
+
+    # Réacteur : 176x186 = bandeau combustible, zone de contrôle (boutons + textes), inventaire à y 104
+    img = Image.new("RGBA", (176, 186), (56, 56, 62, 255))
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 0, 175, 185], outline=(10, 10, 12, 255), width=2)
+    d.rectangle([6, 16, 169, 44], fill=(40, 40, 46, 255))          # bandeau assemblages
+    for i in range(8):
+        slot(d, 16 + 18 * i, 24)
+    d.rectangle([6, 46, 169, 96], fill=(40, 40, 46, 255))          # zone de contrôle
+    player_inv(d, 104)
     os.makedirs(os.path.join(RES, "textures/gui"), exist_ok=True)
     img.save(os.path.join(RES, "textures/gui/reactor_controller.png"))
 
-    # Machines : 2 slots (entrée à gauche, sortie à droite), zone centrale pour barres
+    # Machines : 176x166, entrée (44,34), sorties (116,34) (134,34) (134,14), inventaire à y 84
     m = Image.new("RGBA", (176, 166), (56, 56, 62, 255))
     md = ImageDraw.Draw(m)
     md.rectangle([0, 0, 175, 165], outline=(10, 10, 12, 255), width=2)
-    md.rectangle([6, 14, 169, 72], fill=(40, 40, 46, 255))
+    md.rectangle([6, 12, 174, 74], fill=(40, 40, 46, 255))
     for x, y in [(44, 34), (116, 34), (134, 34), (134, 14)]:
-        md.rectangle([x, y, x + 17, y + 17], fill=(90, 90, 100, 255), outline=(20, 20, 24, 255))
-    for r in range(3):
-        for c in range(9):
-            x, y = 8 + 18 * c, 84 + 18 * r
-            md.rectangle([x, y, x + 17, y + 17], fill=(90, 90, 100, 255), outline=(20, 20, 24, 255))
-    for c in range(9):
-        x = 8 + 18 * c
-        md.rectangle([x, 142, x + 17, 159], fill=(90, 90, 100, 255), outline=(20, 20, 24, 255))
+        slot(md, x, y)
+    player_inv(md, 84)
     m.save(os.path.join(RES, "textures/gui/machine.png"))
 
 def gen_armor_textures():

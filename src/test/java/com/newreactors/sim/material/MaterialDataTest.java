@@ -53,4 +53,14 @@ public class MaterialDataTest {
         original.irradiate(20.0);
         assertEquals(0.0, original.getBurnup(), 0.0);
     }
+
+    @Test
+    public void mixIsWeightedAverage() {
+        MaterialData a = new MaterialData(0.9, 2.0, 0, 0, 20, 1);
+        MaterialData b = new MaterialData(0.5, 4.0, 0, 0, 20, 1);
+        MaterialData m = MaterialData.mix(a, 3000, b, 1000);
+        assertEquals(0.8, m.getPurity(), 1e-9);
+        assertEquals(2.5, m.getEnrichment(), 1e-9);
+        assertSame(a, MaterialData.mix(a, 0, b, 0));
+    }
 }

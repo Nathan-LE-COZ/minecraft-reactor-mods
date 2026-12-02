@@ -23,6 +23,7 @@ public final class ModRecipes {
     public static void register() {
         registerSmelting();
         registerAlloys();
+        registerStorage();
         registerFuel();
         registerStructure();
         registerReactorParts();
@@ -86,10 +87,22 @@ public final class ModRecipes {
         GameRegistry.addSmelting(ModBlocks.NICKEL_ORE, new ItemStack(ModItems.NICKEL_INGOT), 0.7f);
         GameRegistry.addSmelting(ModBlocks.TIN_ORE, new ItemStack(ModItems.TIN_INGOT), 0.7f);
         GameRegistry.addSmelting(ModBlocks.CHROMIUM_ORE, new ItemStack(ModItems.CHROMIUM_INGOT), 0.7f);
+        // Minerais récupérés au toucher de soie : même produit que le minage normal
+        GameRegistry.addSmelting(ModBlocks.URANIUM_ORE, new ItemStack(ModItems.RAW_URANINITE), 0.7f);
+        GameRegistry.addSmelting(ModBlocks.ZIRCON_ORE, new ItemStack(ModItems.ZIRCONIUM_INGOT), 0.7f);
+        GameRegistry.addSmelting(ModBlocks.LEAD_ORE, new ItemStack(ModItems.LEAD_INGOT), 0.7f);
+        GameRegistry.addSmelting(ModBlocks.FLUORITE_ORE, new ItemStack(ModItems.FLUORITE_DUST, 2), 0.5f);
+        GameRegistry.addSmelting(ModBlocks.SULFUR_ORE, new ItemStack(ModItems.SULFUR_DUST, 2), 0.5f);
+        GameRegistry.addSmelting(ModBlocks.BORON_ORE, new ItemStack(ModItems.BORON_DUST, 2), 0.5f);
+        // Bore : réduction de la poudre en lingot
+        GameRegistry.addSmelting(ModItems.BORON_DUST, new ItemStack(ModItems.BORON_INGOT), 0.5f);
     }
 
     private static void registerAlloys() {
         GameRegistry.addRecipe(new ShapelessOreRecipe(new ItemStack(ModItems.STEEL_INGOT), "ingotIron", "dustGraphite"));
+        // Acier allié (type Cr-Ni) : 3 acier + chrome + nickel
+        GameRegistry.addRecipe(new ShapelessOreRecipe(new ItemStack(ModItems.ALLOY_STEEL_INGOT, 4),
+                "ingotSteel", "ingotSteel", "ingotSteel", "ingotChromium", "ingotNickel"));
         GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(ModItems.HIGH_PRESSURE_STEEL_INGOT),
                 "SGS", "ZES", "SGS",
                 'S', "ingotSteel", 'G', "dustGraphite", 'Z', "ingotZirconium",
@@ -102,6 +115,16 @@ public final class ModRecipes {
         GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(ModItems.INCONEL_INGOT, 2),
                 "NCN", "HNH",
                 'N', "ingotNickel", 'C', "ingotChromium", 'H', "ingotHighPressureSteel"));
+    }
+
+    /** Blocs de stockage 9 lingots <-> 1 bloc. */
+    private static void registerStorage() {
+        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(ModBlocks.LEAD_BLOCK),
+                "LLL", "LLL", "LLL", 'L', "ingotLead"));
+        GameRegistry.addRecipe(new ShapelessOreRecipe(new ItemStack(ModItems.LEAD_INGOT, 9), ModBlocks.LEAD_BLOCK));
+        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(ModBlocks.GRAPHITE_BLOCK),
+                "GGG", "GGG", "GGG", 'G', "dustGraphite"));
+        GameRegistry.addRecipe(new ShapelessOreRecipe(new ItemStack(ModItems.GRAPHITE, 9), ModBlocks.GRAPHITE_BLOCK));
     }
 
     private static void registerFuel() {

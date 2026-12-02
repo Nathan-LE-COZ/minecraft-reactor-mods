@@ -17,6 +17,7 @@ public class FuelItem extends NRItem {
     }
 
     @Override
+    @net.minecraftforge.fml.relauncher.SideOnly(net.minecraftforge.fml.relauncher.Side.CLIENT)
     public void addInformation(ItemStack stack, @Nullable EntityPlayer player, List<String> tooltip, boolean advanced) {
         MaterialData m = MaterialNBT.get(stack);
         tooltip.add(I18n.format("tooltip.newreactors.enrichment", String.format("%.2f", m.getEnrichment())));

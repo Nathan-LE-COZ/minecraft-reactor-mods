@@ -1,6 +1,11 @@
 {
   "forge_marker": 1,
-  "defaults": {
-    "model": "newreactors:demineralized_water"
+  "variants": {
+    "fluid": {
+      "model": "forge:fluid",
+      "custom": {
+        "fluid": "demineralized_water"
+      }
+    }
   }
 }

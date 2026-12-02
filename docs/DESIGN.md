@@ -121,6 +121,7 @@ Un assemblage hors spécification (pureté/enrichissement insuffisants pour le r
 ### 9.3 Crafts
 - Décision : **recettes uniquement avec les items du mod** (+ OreDict vanilla : redstone, fer, obsidienne, verre).
 - Minerais et lingots du mod : uranium, zircon, fluorite, soufre, bore, plomb, cuivre, nickel, étain, chrome.
+- Drops : uranium → uraninite brute, zircon → zircon brut, plomb → plomb brut, fluorite/soufre 2–4 poudres, bore 1–3 poudres (Fortune). Cuivre, nickel, étain, chrome : le bloc, à fondre. Toucher de soie : le bloc se fond vers le même produit.
 - Complexité par palier : MK1 le plus simple (casing + tête de barre), MK2 ajoute acier allié, MK3 ajoute Inconel et HP acier.
 
 ## 10. Questions ouvertes

@@ -87,7 +87,7 @@ public class TurbineTile extends TileEntity implements ITickable {
     private final IFluidHandler steamHandler = new IFluidHandler() {
         @Override
         public IFluidTankProperties[] getTankProperties() {
-            return new IFluidTankProperties[0];
+            return steam.getTankProperties();
         }
 
         @Override

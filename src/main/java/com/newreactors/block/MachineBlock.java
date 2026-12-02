@@ -38,10 +38,19 @@ public class MachineBlock extends Block implements ITileEntityProvider {
     @Override
     public boolean onBlockActivated(World world, BlockPos pos, IBlockState state, EntityPlayer player,
                                     EnumHand hand, ItemStack heldItem, EnumFacing side, float hx, float hy, float hz) {
+        if (player.isSneaking()) return false; // permet de poser un bloc contre la machine
         if (!world.isRemote) {
             player.openGui(NewReactors.instance, com.newreactors.gui.GuiHandler.MACHINE, world, pos.getX(), pos.getY(), pos.getZ());
         }
         return true;
+    }
+
+    /** Lâche l'inventaire avant de retirer le TileEntity. */
+    @Override
+    public void breakBlock(World world, BlockPos pos, IBlockState state) {
+        TileEntity te = world.getTileEntity(pos);
+        if (te instanceof MachineTile) ((MachineTile) te).dropContents(world, pos);
+        super.breakBlock(world, pos, state);
     }
 
     @Override

@@ -33,8 +33,7 @@ public class RadiationHandler {
         boolean iodine = iodineLeft > 0;
         data.setInteger(IODINE_KEY, Math.max(0, iodineLeft - PERIOD));
 
-        double rate = inventoryRate(p)
-                + ContaminationZones.rateAt(p.worldObj.provider.getDimension(), p.posX, p.posY, p.posZ);
+        double rate = totalRate(p);
         double dose = data.getDouble(DOSE_KEY)
                 + RadiationModel.exposure(rate, wearingHazmat(p), iodine, PERIOD / 20.0)
                 - RadiationModel.RECOVERY_PER_MINUTE * PERIOD / 1200.0;
@@ -58,6 +57,11 @@ public class RadiationHandler {
 
     public static double dose(EntityPlayer p) {
         return data(p).getDouble(DOSE_KEY);
+    }
+
+    /** Débit total reçu : inventaire + zones de contamination (mSv/h). Utilisé aussi par le compteur Geiger. */
+    public static double totalRate(EntityPlayer p) {
+        return inventoryRate(p) + ContaminationZones.rateAt(p.worldObj.provider.getDimension(), p.posX, p.posY, p.posZ);
     }
 
     /** Somme des débits des stacks distincts de l'inventaire (mSv/h). */

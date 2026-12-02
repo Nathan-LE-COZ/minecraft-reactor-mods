@@ -1,6 +1,11 @@
 {
   "forge_marker": 1,
-  "defaults": {
-    "model": "newreactors:hydrofluoric_acid"
+  "variants": {
+    "fluid": {
+      "model": "forge:fluid",
+      "custom": {
+        "fluid": "hydrofluoric_acid"
+      }
+    }
   }
 }

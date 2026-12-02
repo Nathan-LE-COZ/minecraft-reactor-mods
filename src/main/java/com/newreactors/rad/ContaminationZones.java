@@ -29,6 +29,11 @@ public final class ContaminationZones {
         }
     }
 
+    /** Vide les zones (arrêt du serveur) : évite qu'une zone suive le joueur d'un monde à l'autre en solo. */
+    public static void clear() {
+        ZONES.clear();
+    }
+
     /** Crée une zone de contamination à la position de la fusion. */
     public static void add(int dim, BlockPos centre) {
         ZONES.add(new Zone(dim, centre, ContaminationModel.DURATION_TICKS));

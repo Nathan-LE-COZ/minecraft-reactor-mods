@@ -59,24 +59,24 @@ public class ContainerMachine extends Container {
         super.detectAndSendChanges();
         int p = (int) Math.round(tile.getProgressFraction() * progress10000);
         for (IContainerListener l : listeners) {
-            l.sendProgressBarUpdate(this, PROP_PROGRESS, p);
-            l.sendProgressBarUpdate(this, PROP_ENERGY, tile.getEnergyStored());
-            l.sendProgressBarUpdate(this, PROP_ENERGY_MAX, tile.getEnergyCapacity());
-            l.sendProgressBarUpdate(this, PROP_TANK_IN, tile.getTankInAmount());
-            l.sendProgressBarUpdate(this, PROP_TANK_OUT, tile.getTankOutAmount());
-            l.sendProgressBarUpdate(this, PROP_TANK_TAILS, tile.getTankTailsAmount());
+            IntSync.send(l, this, PROP_PROGRESS, p);
+            IntSync.send(l, this, PROP_ENERGY, tile.getEnergyStored()); // MK3 : 250 000 RF
+            IntSync.send(l, this, PROP_ENERGY_MAX, tile.getEnergyCapacity());
+            IntSync.send(l, this, PROP_TANK_IN, tile.getTankInAmount());
+            IntSync.send(l, this, PROP_TANK_OUT, tile.getTankOutAmount());
+            IntSync.send(l, this, PROP_TANK_TAILS, tile.getTankTailsAmount());
         }
     }
 
     @Override
-    public void updateProgressBar(int id, int value) {
-        switch (id) {
-            case PROP_PROGRESS: progress = value; break;
-            case PROP_ENERGY: energy = value; break;
-            case PROP_ENERGY_MAX: energyMax = value; break;
-            case PROP_TANK_IN: tankIn = value; break;
-            case PROP_TANK_OUT: tankOut = value; break;
-            case PROP_TANK_TAILS: tankTails = value; break;
+    public void updateProgressBar(int rawId, int value) {
+        switch (rawId / 2) {
+            case PROP_PROGRESS: progress = IntSync.receive(progress, rawId, value); break;
+            case PROP_ENERGY: energy = IntSync.receive(energy, rawId, value); break;
+            case PROP_ENERGY_MAX: energyMax = IntSync.receive(energyMax, rawId, value); break;
+            case PROP_TANK_IN: tankIn = IntSync.receive(tankIn, rawId, value); break;
+            case PROP_TANK_OUT: tankOut = IntSync.receive(tankOut, rawId, value); break;
+            case PROP_TANK_TAILS: tankTails = IntSync.receive(tankTails, rawId, value); break;
             default: break;
         }
     }
