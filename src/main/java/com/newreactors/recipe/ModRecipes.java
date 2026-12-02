@@ -74,6 +74,15 @@ public final class ModRecipes {
                 'L', ore("plateDenseLead", "ingotLead"),
                 'R', ore("blockReinforcedStone", Blocks.OBSIDIAN),
                 'S', "ingotSteel"));
+        // Combinaison NRBC : plomb + laine jaune + vitre (casque)
+        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(ModItems.HAZMAT_HELMET),
+                "LLL", "LGL", 'L', "ingotLead", 'G', Blocks.GLASS_PANE));
+        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(ModItems.HAZMAT_CHESTPLATE),
+                "LWL", "LLL", "LLL", 'L', "ingotLead", 'W', new ItemStack(Blocks.WOOL, 1, 4)));
+        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(ModItems.HAZMAT_LEGGINGS),
+                "LLL", "LWL", "L L", 'L', "ingotLead", 'W', new ItemStack(Blocks.WOOL, 1, 4)));
+        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(ModItems.HAZMAT_BOOTS),
+                "L L", "W W", 'L', "ingotLead", 'W', new ItemStack(Blocks.WOOL, 1, 4)));
         GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(ModItems.TURBINE_SHAFT),
                 "H", "H", "H", 'H', "ingotHighPressureSteel"));
         GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(ModItems.BEARING_HIGH_SPEED),

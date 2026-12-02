@@ -50,6 +50,17 @@ BLOCKS.append(("reactor_controller_mk1", "Reactor Controller MK1", "Contrôleur 
 # ---------------------------------------------------------------------------
 # Items basiques (name, en, fr, color, oredict or None)
 # ---------------------------------------------------------------------------
+# Outils et équipement spéciaux (constructeur Java à utiliser à la place de NRItem)
+SPECIAL_ITEMS = {
+    "geiger_counter": 'new com.newreactors.rad.RadiationTool("geiger_counter", com.newreactors.rad.RadiationTool.Kind.GEIGER)',
+    "dosimeter": 'new com.newreactors.rad.RadiationTool("dosimeter", com.newreactors.rad.RadiationTool.Kind.DOSIMETER)',
+    "potassium_iodide": 'new com.newreactors.rad.RadiationTool("potassium_iodide", com.newreactors.rad.RadiationTool.Kind.IODINE)',
+    "hazmat_helmet": 'new com.newreactors.rad.HazmatArmor("hazmat_helmet", net.minecraft.inventory.EntityEquipmentSlot.HEAD)',
+    "hazmat_chestplate": 'new com.newreactors.rad.HazmatArmor("hazmat_chestplate", net.minecraft.inventory.EntityEquipmentSlot.CHEST)',
+    "hazmat_leggings": 'new com.newreactors.rad.HazmatArmor("hazmat_leggings", net.minecraft.inventory.EntityEquipmentSlot.LEGS)',
+    "hazmat_boots": 'new com.newreactors.rad.HazmatArmor("hazmat_boots", net.minecraft.inventory.EntityEquipmentSlot.FEET)',
+}
+
 # Items qui portent des données matière en NBT (classe FuelItem)
 FUEL_ITEMS = {"uo2_fuel_assembly", "mox_fuel_assembly", "spent_fuel_hot", "spent_fuel_cooled"}
 
@@ -172,8 +183,12 @@ def gen_java():
         lines.append(f"    public static Item {jname(name)};")
     lines.append("\n    public static void register() {")
     for name, en, fr, color, od in ITEMS:
-        cls = "FuelItem" if name in FUEL_ITEMS else "NRItem"
-        lines.append(f"        {jname(name)} = register(new {cls}(\"{name}\"), \"{name}\");")
+        if name in SPECIAL_ITEMS:
+            ctor = SPECIAL_ITEMS[name]
+        else:
+            cls = "FuelItem" if name in FUEL_ITEMS else "NRItem"
+            ctor = f"new {cls}(\"{name}\")"
+        lines.append(f"        {jname(name)} = register({ctor}, \"{name}\");")
         if od:
             lines.append(f"        OreDictionary.registerOre(\"{od}\", {jname(name)});")
     lines.append("    }\n")
@@ -274,6 +289,9 @@ def gen_assets():
         "gui.newreactors.reset": "Reset",
         "gui.newreactors.rod_minus": "-10%",
         "gui.newreactors.rod_plus": "+10%",
+        "msg.newreactors.geiger": "Radiation: %s mSv/h",
+        "msg.newreactors.dosimeter": "Accumulated dose: %s mSv",
+        "msg.newreactors.iodine": "Iodine protection active for 20 min",
         "gui.newreactors.energy": "Energy: %s / %s RF",
         "gui.newreactors.progress": "Progress: %s %%",
         "gui.newreactors.tank_in": "In",
@@ -301,6 +319,9 @@ def gen_assets():
         "gui.newreactors.reset": "Réarmer",
         "gui.newreactors.rod_minus": "-10%",
         "gui.newreactors.rod_plus": "+10%",
+        "msg.newreactors.geiger": "Rayonnement : %s mSv/h",
+        "msg.newreactors.dosimeter": "Dose cumulée : %s mSv",
+        "msg.newreactors.iodine": "Protection à l'iode active pendant 20 min",
         "gui.newreactors.energy": "Énergie : %s / %s RF",
         "gui.newreactors.progress": "Progression : %s %%",
         "gui.newreactors.tank_in": "Entrée",
@@ -399,8 +420,18 @@ def gen_gui_texture():
         md.rectangle([x, 142, x + 17, 159], fill=(90, 90, 100, 255), outline=(20, 20, 24, 255))
     m.save(os.path.join(RES, "textures/gui/machine.png"))
 
+def gen_armor_textures():
+    """Couches d'armure NRBC (64×32) : placeholder jaune."""
+    for n in (1, 2):
+        img = Image.new("RGBA", (64, 32), (230, 200, 40, 255))
+        d = ImageDraw.Draw(img)
+        d.rectangle([0, 0, 63, 31], outline=(60, 50, 10, 255))
+        os.makedirs(os.path.join(RES, "textures/models/armor"), exist_ok=True)
+        img.save(os.path.join(RES, f"textures/models/armor/hazmat_layer_{n}.png"))
+
 if __name__ == "__main__":
     gen_java()
     gen_assets()
     gen_gui_texture()
+    gen_armor_textures()
     print(f"OK : {len(ITEMS)} items, {len(BLOCKS)} blocs, {len(FLUIDS)} fluides, {len(WORLDGEN)} worldgen")

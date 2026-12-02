@@ -58,6 +58,7 @@ public class NewReactors {
     public void init(FMLInitializationEvent event) {
         proxy.registerItemModels();
         com.newreactors.recipe.ModRecipes.register();
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new com.newreactors.rad.RadiationHandler());
         logger.info("New Reactors : {} items, {} blocs, {} fluides chargés", ModItems.count(), ModBlocks.count(), ModFluids.count());
     }
 }

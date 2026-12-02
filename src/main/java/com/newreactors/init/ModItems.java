@@ -148,14 +148,14 @@ public final class ModItems {
         CERAMIC_INSULATOR = register(new NRItem("ceramic_insulator"), "ceramic_insulator");
         FILTER_HEPA = register(new NRItem("filter_hepa"), "filter_hepa");
         FILTER_IODINE = register(new NRItem("filter_iodine"), "filter_iodine");
-        GEIGER_COUNTER = register(new NRItem("geiger_counter"), "geiger_counter");
-        DOSIMETER = register(new NRItem("dosimeter"), "dosimeter");
+        GEIGER_COUNTER = register(new com.newreactors.rad.RadiationTool("geiger_counter", com.newreactors.rad.RadiationTool.Kind.GEIGER), "geiger_counter");
+        DOSIMETER = register(new com.newreactors.rad.RadiationTool("dosimeter", com.newreactors.rad.RadiationTool.Kind.DOSIMETER), "dosimeter");
         REACTOR_WRENCH = register(new NRItem("reactor_wrench"), "reactor_wrench");
-        POTASSIUM_IODIDE = register(new NRItem("potassium_iodide"), "potassium_iodide");
-        HAZMAT_HELMET = register(new NRItem("hazmat_helmet"), "hazmat_helmet");
-        HAZMAT_CHESTPLATE = register(new NRItem("hazmat_chestplate"), "hazmat_chestplate");
-        HAZMAT_LEGGINGS = register(new NRItem("hazmat_leggings"), "hazmat_leggings");
-        HAZMAT_BOOTS = register(new NRItem("hazmat_boots"), "hazmat_boots");
+        POTASSIUM_IODIDE = register(new com.newreactors.rad.RadiationTool("potassium_iodide", com.newreactors.rad.RadiationTool.Kind.IODINE), "potassium_iodide");
+        HAZMAT_HELMET = register(new com.newreactors.rad.HazmatArmor("hazmat_helmet", net.minecraft.inventory.EntityEquipmentSlot.HEAD), "hazmat_helmet");
+        HAZMAT_CHESTPLATE = register(new com.newreactors.rad.HazmatArmor("hazmat_chestplate", net.minecraft.inventory.EntityEquipmentSlot.CHEST), "hazmat_chestplate");
+        HAZMAT_LEGGINGS = register(new com.newreactors.rad.HazmatArmor("hazmat_leggings", net.minecraft.inventory.EntityEquipmentSlot.LEGS), "hazmat_leggings");
+        HAZMAT_BOOTS = register(new com.newreactors.rad.HazmatArmor("hazmat_boots", net.minecraft.inventory.EntityEquipmentSlot.FEET), "hazmat_boots");
     }
 
     public static int count() { return 56; }
