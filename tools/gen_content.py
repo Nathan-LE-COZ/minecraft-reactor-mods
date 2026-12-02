@@ -80,6 +80,8 @@ SPECIAL_ITEMS = {
     "geiger_counter": 'new com.newreactors.rad.RadiationTool("geiger_counter", com.newreactors.rad.RadiationTool.Kind.GEIGER)',
     "dosimeter": 'new com.newreactors.rad.RadiationTool("dosimeter", com.newreactors.rad.RadiationTool.Kind.DOSIMETER)',
     "potassium_iodide": 'new com.newreactors.rad.RadiationTool("potassium_iodide", com.newreactors.rad.RadiationTool.Kind.IODINE)',
+    "filter_hepa": 'new com.newreactors.rad.FilterItem("filter_hepa", com.newreactors.rad.FilterItem.Kind.HEPA)',
+    "filter_iodine": 'new com.newreactors.rad.FilterItem("filter_iodine", com.newreactors.rad.FilterItem.Kind.IODINE)',
     "hazmat_helmet": 'new com.newreactors.rad.HazmatArmor("hazmat_helmet", net.minecraft.inventory.EntityEquipmentSlot.HEAD)',
     "hazmat_chestplate": 'new com.newreactors.rad.HazmatArmor("hazmat_chestplate", net.minecraft.inventory.EntityEquipmentSlot.CHEST)',
     "hazmat_leggings": 'new com.newreactors.rad.HazmatArmor("hazmat_leggings", net.minecraft.inventory.EntityEquipmentSlot.LEGS)',
@@ -407,6 +409,8 @@ def gen_assets():
         "msg.newreactors.geiger": "Radiation: %s mSv/h",
         "msg.newreactors.dosimeter": "Accumulated dose: %s mSv",
         "msg.newreactors.iodine": "Iodine protection active for 20 min",
+        "msg.newreactors.alert_warning": "\u00a7eReactor at %s, %s, %s: heat above 50 %%.",
+        "msg.newreactors.alert_damage": "\u00a7cReactor at %s, %s, %s: fuel cladding damaged (heat above 80 %%), output halved!",
         "gui.newreactors.energy": "Energy: %s / %s RF",
         "gui.newreactors.progress": "Progress: %s %%",
         "gui.newreactors.tank_in": "In",
@@ -501,6 +505,8 @@ def gen_assets():
         "msg.newreactors.geiger": "Rayonnement : %s mSv/h",
         "msg.newreactors.dosimeter": "Dose cumulée : %s mSv",
         "msg.newreactors.iodine": "Protection à l'iode active pendant 20 min",
+        "msg.newreactors.alert_warning": "\u00a7eRéacteur en %s, %s, %s : chaleur au-dessus de 50 %%.",
+        "msg.newreactors.alert_damage": "\u00a7cRéacteur en %s, %s, %s : gaines endommagées (chaleur au-dessus de 80 %%), sortie divisée par deux !",
         "gui.newreactors.energy": "Énergie : %s / %s RF",
         "gui.newreactors.progress": "Progression : %s %%",
         "gui.newreactors.tank_in": "Entrée",
@@ -610,11 +616,14 @@ def gen_gui_texture():
 def gen_armor_textures():
     """Couches d'armure NRBC (64×32) : placeholder jaune."""
     for n in (1, 2):
+        path = os.path.join(RES, f"textures/models/armor/hazmat_layer_{n}.png")
+        if os.path.exists(path):  # ne jamais écraser une vraie texture
+            continue
         img = Image.new("RGBA", (64, 32), (230, 200, 40, 255))
         d = ImageDraw.Draw(img)
         d.rectangle([0, 0, 63, 31], outline=(60, 50, 10, 255))
         os.makedirs(os.path.join(RES, "textures/models/armor"), exist_ok=True)
-        img.save(os.path.join(RES, f"textures/models/armor/hazmat_layer_{n}.png"))
+        img.save(path)
 
 if __name__ == "__main__":
     gen_java()

@@ -69,4 +69,12 @@ public class ReactorThermalTest {
         ReactorThermal damaged = new ReactorThermal(85, 0, false);
         assertEquals(MAX / 2, damaged.step(MAX, true), 1);
     }
+
+    @Test
+    public void alerteSeulementEnAggravation() {
+        assertTrue(ReactorThermal.escalated(ReactorThermal.Alert.NORMAL, ReactorThermal.Alert.WARNING));
+        assertTrue(ReactorThermal.escalated(ReactorThermal.Alert.WARNING, ReactorThermal.Alert.DAMAGE));
+        assertFalse(ReactorThermal.escalated(ReactorThermal.Alert.DAMAGE, ReactorThermal.Alert.WARNING));
+        assertFalse(ReactorThermal.escalated(ReactorThermal.Alert.WARNING, ReactorThermal.Alert.WARNING));
+    }
 }

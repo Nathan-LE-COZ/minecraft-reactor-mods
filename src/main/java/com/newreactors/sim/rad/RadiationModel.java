@@ -6,7 +6,12 @@ package com.newreactors.sim.rad;
  */
 public final class RadiationModel {
 
+    /** Combinaison complète avec cartouche HEPA en service. */
     public static final double HAZMAT_FACTOR = 0.1;
+    /** Combinaison complète sans cartouche HEPA utilisable. */
+    public static final double HAZMAT_NO_FILTER_FACTOR = 0.3;
+    /** Durée de vie d'une cartouche filtrante : 1 usure par seconde de service, 30 min. */
+    public static final int FILTER_DURABILITY = 1800;
     public static final double IODINE_FACTOR = 0.5;
     /** Dose en dessous de laquelle la personne se remet (mSv retirés par minute). */
     public static final double RECOVERY_PER_MINUTE = 0.5;
@@ -24,7 +29,13 @@ public final class RadiationModel {
 
     /** Dose reçue pendant {@code seconds} secondes à {@code rateMsvPerH}, selon l'équipement. */
     public static double exposure(double rateMsvPerH, boolean hazmat, boolean iodine, double seconds) {
-        double f = (hazmat ? HAZMAT_FACTOR : 1.0) * (iodine ? IODINE_FACTOR : 1.0);
+        return exposure(rateMsvPerH, hazmat, hazmat, iodine, seconds);
+    }
+
+    /** Idem avec l'état de la cartouche HEPA : combinaison seule ×0,3, avec HEPA ×0,1. */
+    public static double exposure(double rateMsvPerH, boolean hazmat, boolean hepa, boolean iodine, double seconds) {
+        double suit = !hazmat ? 1.0 : hepa ? HAZMAT_FACTOR : HAZMAT_NO_FILTER_FACTOR;
+        double f = suit * (iodine ? IODINE_FACTOR : 1.0);
         return Math.max(0, rateMsvPerH) * f * seconds / 3600.0;
     }
 

@@ -49,6 +49,7 @@ public class ReactorTile extends TileEntity implements ITickable {
 
     private static final int VALIDATE_EVERY_TICKS = 20;
     private static final int SLOTS = 8;
+    private static final int ALERT_RADIUS = 32;
 
     private final ItemStackHandler fuel = new ItemStackHandler(SLOTS) {
         @Override
@@ -80,6 +81,7 @@ public class ReactorTile extends TileEntity implements ITickable {
     private int interiorVolume;
     private int cooldown;
     private int lastOutput;
+    private ReactorThermal.Alert lastAlert = ReactorThermal.Alert.NORMAL;
 
     @Override
     public void update() {
@@ -141,6 +143,7 @@ public class ReactorTile extends TileEntity implements ITickable {
         steam.fillInternal(new FluidStack(ModFluids.CLEAN_STEAM, SteamCycle.steamForRf(lastOutput)), true);
         if (secondaryPump) pushSteam(w);
 
+        notifyAlert(w);
         if (thermal.alert() == ReactorThermal.Alert.MELTDOWN) {
             if (tier().hasCoreCatcher() && w.getBlockState(getPos().down()).getBlock() == ModReactors.CORE_CATCHER) {
                 thermal.contain(); // corium retenu par le Core Catcher
@@ -154,6 +157,24 @@ public class ReactorTile extends TileEntity implements ITickable {
         double burnPerTick = MaterialData.MAX_BURNUP / ReactorPhysics.durationTicks(tier(), d.getPurity());
         MaterialNBT.set(active, d.irradiate(burnPerTick));
         markDirty();
+    }
+
+    /** Prévient les joueurs proches (chat + son) quand la chaleur franchit un seuil d'alerte. */
+    private void notifyAlert(World w) {
+        ReactorThermal.Alert now = thermal.alert();
+        ReactorThermal.Alert prev = lastAlert;
+        lastAlert = now;
+        if (!ReactorThermal.escalated(prev, now) || now == ReactorThermal.Alert.MELTDOWN) return;
+        boolean damage = now == ReactorThermal.Alert.DAMAGE;
+        BlockPos p = getPos();
+        net.minecraft.util.math.AxisAlignedBB box = new net.minecraft.util.math.AxisAlignedBB(p).expandXyz(ALERT_RADIUS);
+        for (net.minecraft.entity.player.EntityPlayer pl : w.getEntitiesWithinAABB(net.minecraft.entity.player.EntityPlayer.class, box)) {
+            pl.addChatMessage(new net.minecraft.util.text.TextComponentTranslation(
+                    damage ? "msg.newreactors.alert_damage" : "msg.newreactors.alert_warning",
+                    p.getX(), p.getY(), p.getZ()));
+        }
+        w.playSound(null, p, damage ? net.minecraft.init.SoundEvents.BLOCK_NOTE_BASS : net.minecraft.init.SoundEvents.BLOCK_NOTE_PLING,
+                net.minecraft.util.SoundCategory.BLOCKS, 4.0f, damage ? 0.5f : 1.0f);
     }
 
     /** Palier du contrôleur (MK1 par défaut). */
