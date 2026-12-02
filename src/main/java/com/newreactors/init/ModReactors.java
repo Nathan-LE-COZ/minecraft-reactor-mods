@@ -21,6 +21,8 @@ public final class ModReactors {
     public static Block STEAM_SEPARATOR;
     /** Pressuriseur : au-dessus de la cuve, obligatoire pour un réacteur MK3. */
     public static Block PRESSURIZER;
+    /** Condenseur (sortie turbine) et tour aéroréfrigérante (son refroidissement). */
+    public static Block CONDENSER, COOLING_TOWER;
     public static com.newreactors.block.PowerBlock ALTERNATOR_COPPER, ALTERNATOR_ELECTRUM, ALTERNATOR_SUPERCONDUCTOR, SUBSTATION;
 
     private ModReactors() {}
@@ -51,6 +53,17 @@ public final class ModReactors {
         PRESSURIZER.setRegistryName(NewReactors.MODID, "pressurizer");
         GameRegistry.register(PRESSURIZER);
         GameRegistry.register(new NRItemBlock(PRESSURIZER).setRegistryName(NewReactors.MODID, "pressurizer"));
+
+        GameRegistry.registerTileEntity(com.newreactors.block.CondenserTile.class, NewReactors.MODID + ":condenser");
+        CONDENSER = new com.newreactors.block.CondenserBlock("condenser");
+        CONDENSER.setRegistryName(NewReactors.MODID, "condenser");
+        GameRegistry.register(CONDENSER);
+        GameRegistry.register(new NRItemBlock(CONDENSER).setRegistryName(NewReactors.MODID, "condenser"));
+
+        COOLING_TOWER = new NRBlock(Material.ROCK, "cooling_tower", 4.0f, 1);
+        COOLING_TOWER.setRegistryName(NewReactors.MODID, "cooling_tower");
+        GameRegistry.register(COOLING_TOWER);
+        GameRegistry.register(new NRItemBlock(COOLING_TOWER).setRegistryName(NewReactors.MODID, "cooling_tower"));
 
         GameRegistry.registerTileEntity(com.newreactors.block.TurbineTile.class, NewReactors.MODID + ":turbine");
         TURBINE_MK1 = new com.newreactors.block.TurbineBlock("turbine_mk1", com.newreactors.sim.reactor.TurbineTier.MK1);

@@ -105,6 +105,14 @@ public final class ModRecipes {
         GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(ModReactors.STEAM_SEPARATOR),
                 "AHA", "HCH", "AHA",
                 'A', "ingotAlloySteel", 'H', "ingotHighPressureSteel", 'C', new ItemStack(ModReactors.CASING)));
+        // Condenseur : faisceau de tubes cuivre dans une calandre acier
+        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(ModReactors.CONDENSER),
+                "SCS", "C C", "SCS",
+                'S', "ingotSteel", 'C', "ingotCopper"));
+        // Tour aéroréfrigérante ×4 : coque béton (baryté) + armature acier
+        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(ModReactors.COOLING_TOWER, 4),
+                "KSK", "K K", "KSK",
+                'K', ModBlocks.BARYTE_CONCRETE, 'S', "ingotSteel"));
         // Pressuriseur (MK3) : Inconel + titane + acier HP sur casing
         GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(ModReactors.PRESSURIZER),
                 "IXI", "HCH", "IXI",
