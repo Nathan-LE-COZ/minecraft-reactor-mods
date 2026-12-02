@@ -1,0 +1,17 @@
+package com.newreactors.sim.chem;
+
+/** Types de machines de la chaîne de conversion. baseTicks = durée à vitesse 1.0. */
+public enum MachineType {
+    CRUSHER("crusher", 100),
+    LEACHER("leacher", 200),
+    CONVERTER("converter", 200),
+    CENTRIFUGE("centrifuge", 400);
+
+    public final String id;
+    public final int baseTicks;
+
+    MachineType(String id, int baseTicks) {
+        this.id = id;
+        this.baseTicks = baseTicks;
+    }
+}

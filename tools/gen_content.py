@@ -33,6 +33,14 @@ BLOCKS = [
     ("graphite_block", "Graphite Block", "Bloc de graphite",     (40, 40, 42),    1.5, 0, "block", "blockGraphite"),
 ]
 
+# Machines de conversion : 4 types × 3 paliers (enregistrées par init/ModMachines.java)
+MACHINE_TYPES = [("crusher", "Crusher", "Concasseur"), ("leacher", "Leacher", "Unité de lixiviation"),
+                 ("converter", "Converter", "Unité de conversion UF6"), ("centrifuge", "Centrifuge", "Centrifugeuse")]
+MACHINE_TIERS = [("mk1", "MK1", (120, 90, 60)), ("mk2", "MK2", (110, 110, 130)), ("mk3", "MK3", (150, 150, 170))]
+for _tid, _ten, _fr in MACHINE_TYPES:
+    for _pid, _pname, _pcol in MACHINE_TIERS:
+        BLOCKS.append((f"{_tid}_{_pid}", f"{_ten} {_pname}", f"{_fr} {_pname}", _pcol, 3.5, 1, "machine", None))
+
 # ---------------------------------------------------------------------------
 # Items basiques (name, en, fr, color, oredict or None)
 # ---------------------------------------------------------------------------
@@ -178,15 +186,16 @@ def gen_java():
              "import net.minecraftforge.fml.common.registry.GameRegistry;",
              "import net.minecraftforge.oredict.OreDictionary;\n",
              "public final class ModBlocks {"]
-    for b in BLOCKS:
+    NR_BLOCKS = [b for b in BLOCKS if b[6] != "machine"]
+    for b in NR_BLOCKS:
         lines.append(f"    public static Block {jname(b[0])};")
     lines.append("\n    public static void register() {")
-    for name, en, fr, color, hard, lvl, kind, od in BLOCKS:
+    for name, en, fr, color, hard, lvl, kind, od in NR_BLOCKS:
         lines.append(f"        {jname(name)} = register(new NRBlock(Material.ROCK, \"{name}\", {hard}f, {lvl}), \"{name}\");")
         if od:
             lines.append(f"        OreDictionary.registerOre(\"{od}\", {jname(name)});")
     lines.append("    }\n")
-    lines.append(f"    public static int count() {{ return {len(BLOCKS)}; }}\n")
+    lines.append(f"    public static int count() {{ return {len(NR_BLOCKS)}; }}\n")
     lines.append("    private static Block register(Block block, String name) {\n"
                  "        block.setRegistryName(\"%s\", name);\n"
                  "        GameRegistry.register(block);\n"
