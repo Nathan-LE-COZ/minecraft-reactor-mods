@@ -100,3 +100,25 @@ Un assemblage hors spécification (pureté/enrichissement insuffisants pour le r
 - Neutronique : modèle à 0 dimension par cœur (pas de Monte-Carlo), coefficients de réactivité configurables.
 - Chimie : réactions simplifiées (rendements et pertes par palier), pas de bilan molaire complet.
 - Radiations : propagation par distance et blindage (plomb, béton), pas de transport de particules.
+
+## 9. Réacteurs : production, stockage, crafts (validé par Nathan)
+
+### 9.1 Puissance de sortie
+- Pas de buffer interne : le réacteur transforme la chaleur en électricité et la sort directement sur le réseau (capability FE, RF/t affiché).
+- MK1 : **100 à 2000 RF/t**, selon taille, qualité et usure du combustible.
+- Formule de travail (à confirmer en jeu) : `RF/t = taille × qualité combustible × facteur palier × (1 − usure)`.
+- MK2 et MK3 : plages **à définir**. MK3 au maximum : 100 k, 1 M ou 10 M RF/t (à trancher).
+
+### 9.2 Durée d'un assemblage
+- Dépend de la pureté, de la taille du réacteur et de la puissance demandée.
+- Durée cible MK1 : **à définir** (en minutes réelles).
+
+### 9.3 Crafts
+- Les recettes utilisent les items d'autres mods du pack (Draconic Evolution, Ender IO, RFTools, Mekanism, IndustrialCraft, etc.), en plus de nos items.
+- Liste exacte des items et versions du pack : **à fournir par Nathan** avant de figer les recettes.
+
+## 10. Questions ouvertes
+- Plages RF/t MK2 et MK3.
+- Puissance max MK3 (100 k / 1 M / 10 M RF/t).
+- Durée d'un assemblage MK1 (minutes réelles).
+- Liste des mods et versions du pack pour les ingrédients.
