@@ -35,6 +35,7 @@ public final class ModItems {
     public static Item INCONEL_INGOT;
     public static Item ELECTRUM_INGOT;
     public static Item BORON_INGOT;
+    public static Item COPPER_INGOT;
     public static Item LEAD_INGOT;
     public static Item DEPLETED_URANIUM_INGOT;
     public static Item REPROCESSED_URANIUM_INGOT;
@@ -120,6 +121,8 @@ public final class ModItems {
         OreDictionary.registerOre("ingotElectrum", ELECTRUM_INGOT);
         BORON_INGOT = register(new NRItem("boron_ingot"), "boron_ingot");
         OreDictionary.registerOre("ingotBoron", BORON_INGOT);
+        COPPER_INGOT = register(new NRItem("copper_ingot"), "copper_ingot");
+        OreDictionary.registerOre("ingotCopper", COPPER_INGOT);
         LEAD_INGOT = register(new NRItem("lead_ingot"), "lead_ingot");
         OreDictionary.registerOre("ingotLead", LEAD_INGOT);
         DEPLETED_URANIUM_INGOT = register(new NRItem("depleted_uranium_ingot"), "depleted_uranium_ingot");
@@ -161,7 +164,7 @@ public final class ModItems {
         HAZMAT_BOOTS = register(new com.newreactors.rad.HazmatArmor("hazmat_boots", net.minecraft.inventory.EntityEquipmentSlot.FEET), "hazmat_boots");
     }
 
-    public static int count() { return 57; }
+    public static int count() { return 58; }
 
     private static Item register(Item item, String name) {
         GameRegistry.register(item.setRegistryName("newreactors", name));

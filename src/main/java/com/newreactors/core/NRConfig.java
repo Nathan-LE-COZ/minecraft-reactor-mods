@@ -22,6 +22,7 @@ public final class NRConfig {
         ore("fluorite_ore", 6, 9, 5, 60);
         ore("sulfur_ore", 5, 8, 0, 50);
         ore("boron_ore", 4, 7, 10, 60);
+        ore("copper_ore", 6, 8, 0, 64);
         ore("lead_ore", 8, 8, 0, 60);
         if (cfg.hasChanged()) cfg.save();
     }

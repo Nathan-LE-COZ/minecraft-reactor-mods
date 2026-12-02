@@ -10,7 +10,6 @@ import net.minecraftforge.fml.common.registry.GameRegistry;
 import net.minecraftforge.oredict.ShapedOreRecipe;
 import net.minecraftforge.oredict.ShapelessOreRecipe;
 
-import static com.newreactors.recipe.RecipeUtil.ore;
 
 /**
  * Recettes du mod. Les items d'autres mods passent par RecipeUtil (fallback vanilla/OreDict).
@@ -36,6 +35,9 @@ public final class ModRecipes {
      * Le cuivre n'existe pas dans le mod : la bobine cuivre utilise la poudre de redstone comme conducteur.
      */
     private static void registerReactorParts() {
+        // Contrôleur MK1 : casing + tête de barre (le plus simple des trois paliers)
+        GameRegistry.addRecipe(new ShapelessOreRecipe(new ItemStack(ModReactors.CONTROLLER_MK1),
+                new ItemStack(ModReactors.CASING), ModItems.CONTROL_ROD_HEAD));
         GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(ModReactors.TURBINE_MK2),
                 "ABA", "HTH", "ABA",
                 'A', "ingotAlloySteel", 'B', ModItems.BEARING_HIGH_SPEED,
@@ -80,6 +82,7 @@ public final class ModRecipes {
         GameRegistry.addSmelting(ModItems.RAW_ZIRCON, new ItemStack(ModItems.ZIRCONIUM_INGOT), 0.5f);
         GameRegistry.addSmelting(ModItems.RAW_LEAD, new ItemStack(ModItems.LEAD_INGOT), 0.5f);
         GameRegistry.addSmelting(Items.COAL, new ItemStack(ModItems.GRAPHITE), 0.1f);
+        GameRegistry.addSmelting(ModBlocks.COPPER_ORE, new ItemStack(ModItems.COPPER_INGOT), 0.7f);
     }
 
     private static void registerAlloys() {
@@ -87,16 +90,16 @@ public final class ModRecipes {
         GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(ModItems.HIGH_PRESSURE_STEEL_INGOT),
                 "SGS", "ZES", "SGS",
                 'S', "ingotSteel", 'G', "dustGraphite", 'Z', "ingotZirconium",
-                'E', ore("ingotElectricalSteel", "ingotSteel")));
+                'E', "ingotAlloySteel"));
         GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(ModItems.ZIRCALOY_INGOT, 4),
                 "ZTZ", "ZGZ",
-                'Z', "ingotZirconium", 'T', ore("ingotTin", "ingotCopper"), 'G', "dustGraphite"));
+                'Z', "ingotZirconium", 'T', "ingotCopper", 'G', "dustGraphite"));
         GameRegistry.addRecipe(new ShapelessOreRecipe(new ItemStack(ModItems.BORON_CARBIDE_POWDER, 2),
                 "dustBoron", "dustBoron", "dustGraphite", "dustGraphite"));
         GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(ModItems.INCONEL_INGOT, 2),
                 "HNH", "CHC",
-                'H', "ingotHighPressureSteel", 'N', ore("ingotNickel", "ingotEnergeticAlloy"),
-                'C', ore("ingotCopper", "ingotIron")));
+                'H', "ingotHighPressureSteel", 'N', "ingotZirconium",
+                'C', "ingotCopper"));
     }
 
     private static void registerFuel() {
@@ -118,8 +121,8 @@ public final class ModRecipes {
                 'S', "ingotSteel", 'G', "dustGraphite", 'L', "ingotLead"));
         GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(ModBlocks.SHIELDING_BLOCK, 4),
                 "LRL", "RSR", "LRL",
-                'L', ore("plateDenseLead", "ingotLead"),
-                'R', ore("blockReinforcedStone", Blocks.OBSIDIAN),
+                'L', "ingotLead",
+                'R', Blocks.OBSIDIAN,
                 'S', "ingotSteel"));
         // Combinaison NRBC : plomb + laine jaune + vitre (casque)
         GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(ModItems.HAZMAT_HELMET),
@@ -134,7 +137,7 @@ public final class ModRecipes {
                 "H", "H", "H", 'H', "ingotHighPressureSteel"));
         GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(ModItems.BEARING_HIGH_SPEED),
                 "SCS", "CGC", "SCS",
-                'S', "ingotSteel", 'C', ore("ingotCopper", "ingotIron"), 'G', "dustGraphite"));
+                'S', "ingotSteel", 'C', "ingotCopper", 'G', "dustGraphite"));
         // Turbine MK1 : arbre + roulement au centre, acier et acier haute pression autour
         GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(ModReactors.TURBINE_MK1),
                 "SBS", "HTH", "SBS",
@@ -145,7 +148,7 @@ public final class ModRecipes {
                 'S', "ingotSteel", 'B', "dustBoronCarbide", 'P', Blocks.STICKY_PISTON));
         GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(ModItems.LEAD_CASK_EMPTY),
                 "LSL", "L L", "LSL",
-                'L', ore("plateDenseLead", "ingotLead"), 'S', "ingotSteel"));
+                'L', "ingotLead", 'S', "ingotSteel"));
         GameRegistry.addRecipe(new ShapelessOreRecipe(new ItemStack(ModItems.LEAD_CASK_SEALED),
                 ModItems.LEAD_CASK_EMPTY, ModItems.VITRIFIED_WASTE, "ingotLead"));
     }
@@ -153,8 +156,8 @@ public final class ModRecipes {
     private static void registerTools() {
         GameRegistry.addRecipe(new ShapelessOreRecipe(new ItemStack(ModItems.GEIGER_COUNTER),
                 "ingotLead", "ingotLead", "ingotLead", "ingotLead",
-                ore("ingotCopper", "ingotIron"), ore("ingotCopper", "ingotIron"),
-                ore("circuitBasic", "dustRedstone"), Blocks.GLASS_PANE, "dustRedstone"));
+                "ingotCopper", "ingotCopper",
+                ModItems.CERAMIC_INSULATOR, Blocks.GLASS_PANE, "dustRedstone"));
         GameRegistry.addRecipe(new ShapelessOreRecipe(new ItemStack(ModItems.DOSIMETER),
                 "ingotSteel", "ingotSteel", "ingotSteel", "ingotSteel", "gemQuartz", "dustRedstone"));
         GameRegistry.addRecipe(new ShapelessOreRecipe(new ItemStack(ModItems.FILTER_HEPA),

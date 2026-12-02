@@ -51,6 +51,13 @@ public final class ModWorldGen implements IWorldGenerator {
             int z = chunkZ * 16 + random.nextInt(16);
             new WorldGenMinable(ModBlocks.BORON_ORE.getDefaultState(), p[1]).generate(world, random, new BlockPos(x, y, z));
         } }
+        { int[] p = com.newreactors.core.NRConfig.oreParams("copper_ore");
+        for (int i = 0; i < p[0]; i++) {
+            int x = chunkX * 16 + random.nextInt(16);
+            int y = p[2] + random.nextInt(Math.max(1, p[3] - p[2]));
+            int z = chunkZ * 16 + random.nextInt(16);
+            new WorldGenMinable(ModBlocks.COPPER_ORE.getDefaultState(), p[1]).generate(world, random, new BlockPos(x, y, z));
+        } }
         { int[] p = com.newreactors.core.NRConfig.oreParams("lead_ore");
         for (int i = 0; i < p[0]; i++) {
             int x = chunkX * 16 + random.nextInt(16);
