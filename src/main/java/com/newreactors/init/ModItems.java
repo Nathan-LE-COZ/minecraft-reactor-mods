@@ -165,8 +165,8 @@ public final class ModItems {
         ALTERNATOR_COIL_SUPERCONDUCTOR = register(new NRItem("alternator_coil_superconductor"), "alternator_coil_superconductor");
         TRANSFORMER_WINDING = register(new NRItem("transformer_winding"), "transformer_winding");
         CERAMIC_INSULATOR = register(new NRItem("ceramic_insulator"), "ceramic_insulator");
-        FILTER_HEPA = register(new NRItem("filter_hepa"), "filter_hepa");
-        FILTER_IODINE = register(new NRItem("filter_iodine"), "filter_iodine");
+        FILTER_HEPA = register(new com.newreactors.rad.FilterItem("filter_hepa", com.newreactors.rad.FilterItem.Kind.HEPA), "filter_hepa");
+        FILTER_IODINE = register(new com.newreactors.rad.FilterItem("filter_iodine", com.newreactors.rad.FilterItem.Kind.IODINE), "filter_iodine");
         GEIGER_COUNTER = register(new com.newreactors.rad.RadiationTool("geiger_counter", com.newreactors.rad.RadiationTool.Kind.GEIGER), "geiger_counter");
         DOSIMETER = register(new com.newreactors.rad.RadiationTool("dosimeter", com.newreactors.rad.RadiationTool.Kind.DOSIMETER), "dosimeter");
         REACTOR_WRENCH = register(new com.newreactors.core.WrenchItem("reactor_wrench"), "reactor_wrench");

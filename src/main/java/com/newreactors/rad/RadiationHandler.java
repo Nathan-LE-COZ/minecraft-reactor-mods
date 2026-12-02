@@ -34,8 +34,13 @@ public class RadiationHandler {
         data.setInteger(IODINE_KEY, Math.max(0, iodineLeft - PERIOD));
 
         double rate = totalRate(p);
+        boolean hazmat = wearingHazmat(p);
+        ItemStack hepaF = hazmat && rate > 0 ? findFilter(p, FilterItem.Kind.HEPA) : null;
+        ItemStack iodF = !iodine && rate > 0 ? findFilter(p, FilterItem.Kind.IODINE) : null;
+        if (hepaF != null) wear(p, hepaF);
+        if (iodF != null) { wear(p, iodF); iodine = true; }
         double dose = data.getDouble(DOSE_KEY)
-                + RadiationModel.exposure(rate, wearingHazmat(p), iodine, PERIOD / 20.0)
+                + RadiationModel.exposure(rate, hazmat, hepaF != null, iodine, PERIOD / 20.0)
                 - RadiationModel.RECOVERY_PER_MINUTE * PERIOD / 1200.0;
         dose = Math.max(0, dose);
         data.setDouble(DOSE_KEY, dose);
@@ -89,6 +94,24 @@ public class RadiationHandler {
         if (i == ModItems.REPROCESSED_URANIUM_INGOT || i == ModItems.DEPLETED_URANIUM_INGOT) return 2.0;
         if (i == ModItems.UO2_PELLET || i == ModItems.MOX_PELLET || i == ModItems.UO2_POWDER) return 0.5;
         return 0;
+    }
+
+    /** Première cartouche utilisable du type demandé dans l'inventaire (null si aucune). */
+    public static ItemStack findFilter(EntityPlayer p, FilterItem.Kind kind) {
+        for (ItemStack s : p.inventory.mainInventory) {
+            if (s != null && s.getItem() instanceof FilterItem && ((FilterItem) s.getItem()).getKind() == kind) return s;
+        }
+        return null;
+    }
+
+    /** Use la cartouche d'une seconde de service ; elle disparaît à l'usure complète. */
+    private static void wear(EntityPlayer p, ItemStack s) {
+        s.setItemDamage(s.getItemDamage() + 1);
+        if (s.getItemDamage() >= s.getMaxDamage()) {
+            for (int i = 0; i < p.inventory.mainInventory.length; i++) {
+                if (p.inventory.mainInventory[i] == s) p.inventory.mainInventory[i] = null;
+            }
+        }
     }
 
     public static boolean wearingHazmat(EntityPlayer p) {

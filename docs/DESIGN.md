@@ -92,7 +92,7 @@ Un assemblage hors spécification (pureté/enrichissement insuffisants pour le r
 
 | Seuil de chaleur | Effet |
 |---|---|
-| 50 % | Alerte. Baisse du rendement neutronique |
+| 50 % | Alerte : message chat (joueurs à moins de 32 blocs) + son, une seule fois par franchissement. Baisse du rendement neutronique |
 | 80 % | Endommagement des gaines → fuite radioactive dans le primaire. Risque de surpression (vapeur ou H₂) si non évacuée |
 | 100 % | Fusion du cœur (**corium**). MK1/MK2 : explosion, 4 items corium au sol, zone de contamination (rayon 24 blocs, 300 mSv/h au centre décroissant, 30 min). MK3 : Core Catcher retient le corium, pas d'explosion ni de zone |
 
@@ -145,7 +145,7 @@ Un assemblage hors spécification (pureté/enrichissement insuffisants pour le r
 - Machines : une recette complète par palier, de plus en plus exigeante. MK1 = carter acier + commande redstone ; MK2 = acier HP/allié + moteur (enroulement cuivre) + isolant céramique ; MK3 = Inconel/titane + moteur à bobine électrum + isolant. Composant propre au type : piston (concasseur), chaudron (lixiviation), nickel (conversion, résiste à l'HF), roulement (centrifugeuse), four (frittage), béton baryté (piscine), verre (PUREX), alambic (distillateur), arbre (mélangeur).
 - Turbines : pales acier (MK1), acier allié (MK2), titane (MK3).
 - Réacteurs : contrôleur MK1 = casing + tête de barre ; MK2 ajoute acier allié ; MK3 ajoute Inconel et HP acier.
-- Masque NRBC : cartouches HEPA (particules) et iode. Clé d'ingénieur : accroupi + clic droit = démontage d'un bloc du mod avec son contenu.
+- Masque NRBC : tenue complète ×0,3 ; cartouche HEPA dans l'inventaire ×0,1 ; cartouche iode = même effet que le comprimé (×0,5), cumulable. Cartouches : 1 usure/s d'exposition, 1 800 pts (30 min), détruites à l'usure (`FilterItem`). Clé d'ingénieur : accroupi + clic droit = démontage d'un bloc du mod avec son contenu.
 
 ## 10. Manuel de l'ingénieur (livre in-game)
 

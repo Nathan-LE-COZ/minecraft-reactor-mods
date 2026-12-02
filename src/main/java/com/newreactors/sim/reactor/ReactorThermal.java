@@ -78,6 +78,11 @@ public final class ReactorThermal {
         return heat >= DAMAGE_HEAT ? DAMAGED_EFFICIENCY : 1.0;
     }
 
+    /** Vrai si {@code now} est un niveau d'alerte plus grave que {@code prev} (déclenche une alerte unique). */
+    public static boolean escalated(Alert prev, Alert now) {
+        return now.ordinal() > prev.ordinal();
+    }
+
     public Alert alert() {
         if (heat >= MELTDOWN_HEAT) return Alert.MELTDOWN;
         if (heat >= DAMAGE_HEAT) return Alert.DAMAGE;

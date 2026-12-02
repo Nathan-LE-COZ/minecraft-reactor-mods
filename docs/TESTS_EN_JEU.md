@@ -71,7 +71,7 @@ Pour chaque machine (concasseur → lixiviation → conversion → centrifugeuse
 
 ## 9. Accidents (monde de test)
 
-- [ ] Montée en chaleur : alertes 50 % / 80 %
+- [ ] Montée en chaleur : message chat jaune à 50 % puis rouge à 80 % (joueur à < 32 blocs), son, **une seule fois** par franchissement ; sortie divisée par 2 à 80 %
 - [ ] 100 % MK1/MK2 : explosion, corium ×4, zone contaminée
 - [ ] 100 % MK3 avec core catcher : corium retenu, pas d'explosion
 
@@ -79,7 +79,9 @@ Pour chaque machine (concasseur → lixiviation → conversion → centrifugeuse
 
 - [ ] Dosimètre / Geiger : dose près du réacteur, des assemblages usés, du corium
 - [ ] Blindage plomb / béton baryté : la dose baisse
-- [ ] Tenue hazmat, filtres HEPA / iode, iodure de potassium
+- [ ] Tenue hazmat complète sans cartouche : dose ×0,3 ; avec cartouche HEPA dans l'inventaire : ×0,1
+- [ ] Cartouche HEPA / iode : barre d'usure visible, s'use seulement en zone radioactive, disparaît à 30 min de service
+- [ ] Cartouche iode seule = effet du comprimé (×0,5) ; comprimé d'iodure de potassium 20 min ; effets cumulés
 
 ## 11. Serveur dédié
 
