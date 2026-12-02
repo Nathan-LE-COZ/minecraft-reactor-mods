@@ -9,33 +9,40 @@ import net.minecraft.inventory.Slot;
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.items.SlotItemHandler;
 
-/** Conteneur d'une machine : slot 0 entrée, slot 1 sortie (non alimentable). Synchro par propriétés entières. */
+/**
+ * Conteneur d'une machine : slot 0 entrée, slots 1..3 sorties (non alimentables).
+ * Positions issues de GuiLayouts (charte GUI) : les slots inutilisés par la machine sont placés hors écran.
+ */
 public class ContainerMachine extends Container {
 
     public static final int PROP_PROGRESS = 0, PROP_ENERGY = 1, PROP_ENERGY_MAX = 2,
             PROP_TANK_IN = 3, PROP_TANK_OUT = 4, PROP_TANK_TAILS = 5,
-            PROP_FACE_IN = 6, PROP_FACE_OUT = 7;
+            PROP_FACE_IN = 6, PROP_FACE_OUT = 7,
+            PROP_STATUS = 8, PROP_REMAINING = 9, PROP_FLUID_IN = 10, PROP_FLUID_OUT = 11, PROP_FLUID_TAILS = 12;
     public static final int BTN_FACE_IN = 0, BTN_FACE_OUT = 1;
 
     private final MachineTile tile;
+    private final GuiLayouts.Machine layout;
     private final int progress10000;
     private int progress, energy, energyMax, tankIn, tankOut, tankTails, faceIn = -1, faceOut = -1;
+    private int status, remaining = -1, fluidIn = -1, fluidOut = -1, fluidTails = -1;
 
     public ContainerMachine(InventoryPlayer playerInv, MachineTile tile) {
         this.tile = tile;
+        this.layout = GuiLayouts.machine(tile.getMachineType().id);
         this.progress10000 = 10000;
-        addSlotToContainer(new SlotItemHandler(tile.getItemHandler(), 0, 44, 34));
+        int[][] s = layout.slots;
+        addSlotToContainer(new SlotItemHandler(tile.getItemHandler(), 0, s[0][0], s[0][1]));
         // sorties 1..3 : on n'insère pas à la main
-        addSlotToContainer(outputSlot(tile, 1, 116, 34));
-        addSlotToContainer(outputSlot(tile, 2, 134, 34));
-        addSlotToContainer(outputSlot(tile, 3, 134, 14));
+        for (int i = 1; i <= 3; i++) addSlotToContainer(outputSlot(tile, i, s[i][0], s[i][1]));
+        int top = GuiLayouts.INV_TOP;
         for (int r = 0; r < 3; r++) {
             for (int c = 0; c < 9; c++) {
-                addSlotToContainer(new Slot(playerInv, c + r * 9 + 9, 8 + c * 18, 108 + r * 18));
+                addSlotToContainer(new Slot(playerInv, c + r * 9 + 9, 8 + c * 18, top + r * 18));
             }
         }
         for (int c = 0; c < 9; c++) {
-            addSlotToContainer(new Slot(playerInv, c, 8 + c * 18, 166));
+            addSlotToContainer(new Slot(playerInv, c, 8 + c * 18, top + 58));
         }
     }
 
@@ -49,6 +56,7 @@ public class ContainerMachine extends Container {
     }
 
     public MachineTile getTile() { return tile; }
+    public GuiLayouts.Machine getLayout() { return layout; }
     public double getProgressFraction() { return progress / (double) progress10000; }
     public int getEnergy() { return energy; }
     public int getEnergyMax() { return energyMax; }
@@ -57,6 +65,17 @@ public class ContainerMachine extends Container {
     public int getTankTails() { return tankTails; }
     public int getFaceIn() { return faceIn; }
     public int getFaceOut() { return faceOut; }
+    public int getStatusOrdinal() { return status; }
+    /** Ticks restants du cycle, -1 si aucun. */
+    public int getRemainingTicks() { return remaining; }
+    /** Quantité (mB) d'une source de jauge GuiLayouts.SRC_*. */
+    public int getTankAmount(int src) {
+        return src == GuiLayouts.SRC_IN ? tankIn : src == GuiLayouts.SRC_OUT ? tankOut : tankTails;
+    }
+    /** Id Forge du fluide d'une source de jauge, -1 si vide. */
+    public int getFluidId(int src) {
+        return src == GuiLayouts.SRC_IN ? fluidIn : src == GuiLayouts.SRC_OUT ? fluidOut : fluidTails;
+    }
 
     @Override
     public void detectAndSendChanges() {
@@ -71,6 +90,11 @@ public class ContainerMachine extends Container {
             IntSync.send(l, this, PROP_TANK_TAILS, tile.getTankTailsAmount());
             IntSync.send(l, this, PROP_FACE_IN, tile.getFaceIn());
             IntSync.send(l, this, PROP_FACE_OUT, tile.getFaceOut());
+            IntSync.send(l, this, PROP_STATUS, tile.getStatus().ordinal());
+            IntSync.send(l, this, PROP_REMAINING, tile.getRemainingTicks());
+            IntSync.send(l, this, PROP_FLUID_IN, tile.getTankFluidId(0));
+            IntSync.send(l, this, PROP_FLUID_OUT, tile.getTankFluidId(1));
+            IntSync.send(l, this, PROP_FLUID_TAILS, tile.getTankFluidId(2));
         }
     }
 
@@ -85,6 +109,11 @@ public class ContainerMachine extends Container {
             case PROP_TANK_TAILS: tankTails = IntSync.receive(tankTails, rawId, value); break;
             case PROP_FACE_IN: faceIn = IntSync.receive(faceIn, rawId, value); break;
             case PROP_FACE_OUT: faceOut = IntSync.receive(faceOut, rawId, value); break;
+            case PROP_STATUS: status = IntSync.receive(status, rawId, value); break;
+            case PROP_REMAINING: remaining = IntSync.receive(remaining, rawId, value); break;
+            case PROP_FLUID_IN: fluidIn = IntSync.receive(fluidIn, rawId, value); break;
+            case PROP_FLUID_OUT: fluidOut = IntSync.receive(fluidOut, rawId, value); break;
+            case PROP_FLUID_TAILS: fluidTails = IntSync.receive(fluidTails, rawId, value); break;
             default: break;
         }
     }
@@ -109,8 +138,8 @@ public class ContainerMachine extends Container {
         ItemStack copy = stack.copy();
         if (index < 4) {
             if (!mergeItemStack(stack, 4, inventorySlots.size(), true)) return null;
-        } else if (!mergeItemStack(stack, 0, 1, false)) {
-            return null;
+        } else if (layout.slots[0][0] == GuiLayouts.HIDDEN || !mergeItemStack(stack, 0, 1, false)) {
+            return null; // machine sans slot d'entrée visible (centrifugeuse) : pas de transfert
         }
         if (stack.stackSize == 0) slot.putStack(null); else slot.onSlotChanged();
         return copy;

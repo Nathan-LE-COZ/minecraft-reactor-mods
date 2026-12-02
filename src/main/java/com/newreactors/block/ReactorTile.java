@@ -376,6 +376,11 @@ public class ReactorTile extends TileEntity implements ITickable {
     public int getFaceBoron() { return faceBoron; }
     public int getFaceSteam() { return faceSteam; }
     public int getBoronMb() { return boron.getFluidAmount(); }
+    public int getBoronCapacity() { return boron.getCapacity(); }
+    public int getCoolantMb() { return coolant.getFluidAmount(); }
+    public int getCoolantCapacity() { return coolant.getCapacity(); }
+    public int getSteamMb() { return steam.getFluidAmount(); }
+    public int getSteamCapacity() { return steam.getCapacity(); }
 
     /** 0 eau, 1 bore, 2 vapeur. Cycle : toutes → bas → haut → N → S → O → E → toutes. */
     public void cycleFace(int which) {

@@ -4,6 +4,7 @@ import com.newreactors.init.ModFluids;
 import com.newreactors.init.ModItems;
 import com.newreactors.material.MaterialNBT;
 import com.newreactors.sim.chem.ChemEngine;
+import com.newreactors.sim.chem.MachineStatus;
 import com.newreactors.sim.chem.MachineType;
 import com.newreactors.sim.chem.MixRecipe;
 import com.newreactors.sim.chem.Tier;
@@ -71,6 +72,39 @@ public class MachineTile extends TileEntity implements ITickable {
     public int getTankInAmount() { return tankIn.getFluidAmount(); }
     public int getTankOutAmount() { return tankOut.getFluidAmount(); }
     public int getTankTailsAmount() { return tankTails.getFluidAmount(); }
+    public int getTankCapacity() { return TANK_CAPACITY; }
+
+    // ---- État pour la GUI (recalculé à chaque tick, non sauvegardé) ----------
+    private MachineStatus status = MachineStatus.OFF;
+    private int remainingTicks = -1;
+
+    public MachineStatus getStatus() { return status; }
+    /** Ticks restants du cycle en cours, -1 si aucun cycle. */
+    public int getRemainingTicks() { return remainingTicks; }
+    public Tier getTier() {
+        MachineBlock mb = block();
+        return mb == null ? Tier.MK1 : mb.getTier();
+    }
+
+    /** Id Forge du fluide du réservoir (0 entrée, 1 sortie, 2 queues/entrée B), -1 si vide. */
+    public int getTankFluidId(int tank) {
+        FluidTank t = tank == 0 ? tankIn : tank == 1 ? tankOut : tankTails;
+        FluidStack f = t.getFluid();
+        return f == null || f.amount <= 0 ? -1 : FluidRegistry.getFluidID(f.getFluid());
+    }
+
+    private boolean hasInput() {
+        return items.getStackInSlot(0) != null || tankIn.getFluidAmount() > 0 || tankTails.getFluidAmount() > 0;
+    }
+
+    /** Vrai si une sortie ne peut plus rien recevoir (slot plein ou réservoir plein). */
+    private boolean outputFull() {
+        for (int i = 1; i < items.getSlots(); i++) {
+            ItemStack s = items.getStackInSlot(i);
+            if (s != null && s.stackSize >= s.getMaxStackSize()) return true;
+        }
+        return tankOut.getFluidAmount() >= TANK_CAPACITY || tankTails.getFluidAmount() >= TANK_CAPACITY;
+    }
 
     // ---- Config de faces : -1 = toutes, sinon EnumFacing.ordinal() ----------
     private int faceIn = -1;   // entrée : fluides + insertion d'items (slot 0)
@@ -132,15 +166,20 @@ public class MachineTile extends TileEntity implements ITickable {
             energyConfigured = true;
         }
         if (!canRun(type, tier)) {
+            status = MachineStatus.of(hasInput(), false, false, outputFull());
+            remainingTicks = -1;
             if (progress != 0) {
                 progress = 0;
                 markDirty();
             }
             return;
         }
+        remainingTicks = (int) Math.ceil(Math.max(0, type.baseTicks - progress) / tier.speed);
         if (!energy.consume(tier.rfPerTick)) {
-            return; // en attente d'énergie
+            status = MachineStatus.WAITING; // en attente d'énergie
+            return;
         }
+        status = MachineStatus.ACTIVE;
         progress += tier.speed;
         if (progress >= type.baseTicks) {
             progress = 0;
