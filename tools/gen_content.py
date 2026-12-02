@@ -36,6 +36,9 @@ BLOCKS = [
 # ---------------------------------------------------------------------------
 # Items basiques (name, en, fr, color, oredict or None)
 # ---------------------------------------------------------------------------
+# Items qui portent des données matière en NBT (classe FuelItem)
+FUEL_ITEMS = {"uo2_fuel_assembly", "mox_fuel_assembly", "spent_fuel_hot", "spent_fuel_cooled"}
+
 ITEMS = [
     # Minerais bruts & poudres
     ("raw_uraninite",       "Raw Uraninite",            "Uraninite brute",            (60, 120, 50),  "rawUraninite"),
@@ -145,6 +148,7 @@ def write(path, text):
 def gen_java():
     # Items
     lines = [HEADER, f"package {JAVA_PKG};\n",
+             "import com.newreactors.core.FuelItem;",
              "import com.newreactors.core.NRItem;",
              "import net.minecraft.item.Item;",
              "import net.minecraftforge.fml.common.registry.GameRegistry;",
@@ -154,7 +158,8 @@ def gen_java():
         lines.append(f"    public static Item {jname(name)};")
     lines.append("\n    public static void register() {")
     for name, en, fr, color, od in ITEMS:
-        lines.append(f"        {jname(name)} = register(new NRItem(\"{name}\"), \"{name}\");")
+        cls = "FuelItem" if name in FUEL_ITEMS else "NRItem"
+        lines.append(f"        {jname(name)} = register(new {cls}(\"{name}\"), \"{name}\");")
         if od:
             lines.append(f"        OreDictionary.registerOre(\"{od}\", {jname(name)});")
     lines.append("    }\n")
@@ -243,6 +248,16 @@ def gen_assets():
     for f_ in FLUIDS:
         en[f"fluid.{f_[0]}"] = f_[1]
         fr[f"fluid.{f_[0]}"] = f_[2]
+    en.update({
+        "tooltip.newreactors.enrichment": "Enrichment: %s %% U-235",
+        "tooltip.newreactors.purity": "Purity: %s %%",
+        "tooltip.newreactors.burnup": "Burnup: %s GWd/t",
+    })
+    fr.update({
+        "tooltip.newreactors.enrichment": "Enrichissement : %s %% U-235",
+        "tooltip.newreactors.purity": "Pureté : %s %%",
+        "tooltip.newreactors.burnup": "Burnup : %s GWj/t",
+    })
     write(os.path.join(RES, "lang/en_us.lang"),
           "\n".join(f"{k}={v}" for k, v in sorted(en.items())) + "\n")
     write(os.path.join(RES, "lang/fr_fr.lang"),

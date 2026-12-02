@@ -2,6 +2,7 @@
 
 package com.newreactors.init;
 
+import com.newreactors.core.FuelItem;
 import com.newreactors.core.NRItem;
 import net.minecraft.item.Item;
 import net.minecraftforge.fml.common.registry.GameRegistry;
@@ -124,13 +125,13 @@ public final class ModItems {
         OreDictionary.registerOre("ingotReprocessedUranium", REPROCESSED_URANIUM_INGOT);
         PLUTONIUM239_INGOT = register(new NRItem("plutonium239_ingot"), "plutonium239_ingot");
         OreDictionary.registerOre("ingotPlutonium239", PLUTONIUM239_INGOT);
-        UO2_FUEL_ASSEMBLY = register(new NRItem("uo2_fuel_assembly"), "uo2_fuel_assembly");
+        UO2_FUEL_ASSEMBLY = register(new FuelItem("uo2_fuel_assembly"), "uo2_fuel_assembly");
         OreDictionary.registerOre("fuelUO2", UO2_FUEL_ASSEMBLY);
-        MOX_FUEL_ASSEMBLY = register(new NRItem("mox_fuel_assembly"), "mox_fuel_assembly");
+        MOX_FUEL_ASSEMBLY = register(new FuelItem("mox_fuel_assembly"), "mox_fuel_assembly");
         OreDictionary.registerOre("fuelMOX", MOX_FUEL_ASSEMBLY);
-        SPENT_FUEL_HOT = register(new NRItem("spent_fuel_hot"), "spent_fuel_hot");
+        SPENT_FUEL_HOT = register(new FuelItem("spent_fuel_hot"), "spent_fuel_hot");
         OreDictionary.registerOre("spentFuelHot", SPENT_FUEL_HOT);
-        SPENT_FUEL_COOLED = register(new NRItem("spent_fuel_cooled"), "spent_fuel_cooled");
+        SPENT_FUEL_COOLED = register(new FuelItem("spent_fuel_cooled"), "spent_fuel_cooled");
         OreDictionary.registerOre("spentFuelCooled", SPENT_FUEL_COOLED);
         LEAD_CASK_EMPTY = register(new NRItem("lead_cask_empty"), "lead_cask_empty");
         LEAD_CASK_SEALED = register(new NRItem("lead_cask_sealed"), "lead_cask_sealed");

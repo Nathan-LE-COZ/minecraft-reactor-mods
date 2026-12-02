@@ -74,3 +74,6 @@ tile.newreactors.shielding_block.name=Bloc blindé au plomb
 tile.newreactors.sulfur_ore.name=Minerai de soufre
 tile.newreactors.uranium_ore.name=Minerai d'uraninite
 tile.newreactors.zircon_ore.name=Minerai de zircon
+tooltip.newreactors.burnup=Burnup : %s GWj/t
+tooltip.newreactors.enrichment=Enrichissement : %s %% U-235
+tooltip.newreactors.purity=Pureté : %s %%

@@ -74,3 +74,6 @@ tile.newreactors.shielding_block.name=Radiation Shielding Block
 tile.newreactors.sulfur_ore.name=Sulfur Ore
 tile.newreactors.uranium_ore.name=Uraninite Ore
 tile.newreactors.zircon_ore.name=Zircon Ore
+tooltip.newreactors.burnup=Burnup: %s GWd/t
+tooltip.newreactors.enrichment=Enrichment: %s %% U-235
+tooltip.newreactors.purity=Purity: %s %%

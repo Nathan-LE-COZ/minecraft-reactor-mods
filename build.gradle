@@ -36,3 +36,17 @@ processResources {
         exclude 'mcmod.info'
     }
 }
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    testCompile 'junit:junit:4.12'
+}
+
+test {
+    testLogging.showStandardStreams = true
+}
+
+compileTestJava.options.encoding = 'UTF-8'
