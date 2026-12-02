@@ -57,4 +57,5 @@ Ne pas éditer à la main les fichiers générés (`.lang`, textures GUI, `GuiLa
 | `docs/GUI_STYLE.md` | Charte GUI (palette, grille, composants, réacteur) |
 | `docs/gui/mockups/` | Maquettes générées (`tools/gui_mockup.py`) |
 | `docs/TESTS_EN_JEU.md` | Checklist de validation en jeu, étape par étape |
+| `textures_ia/` + `tools/import_folder.py` | Dépôt des images IA et import en lot |
 | `docs/TEXTURES_PROMPTS.md` | Prompts d'images pour les 155 textures + import (`tools/import_texture.py`) |
