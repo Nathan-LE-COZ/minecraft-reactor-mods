@@ -12,7 +12,7 @@
         {"h": "Progression"},
         {"table": [["Étape", "Où"], ["1. Minerais, alliages", "Minerais"], ["2. Eau, acides", "Chimie"], ["3. UF₆, enrichissement", "Combustible"], ["4. Assemblage", "Combustible"], ["5. Réacteur MK1", "Réacteur"], ["6. Turbine et réseau", "Électricité"], ["7. Combustible usé", "Déchets"]]},
         {"h": "À savoir avant de commencer"},
-        {"text": "• Les machines consomment du RF (= FE). Au début, il faut une source d'énergie d'un autre mod (générateur, panneaux…).\n• Les fluides circulent par tuyaux d'un autre mod (Thermal Dynamics, Mekanism, Ender IO…) : les seaux ne se vident pas dans les machines.\n• Automatisation : on insère dans l'entrée, on extrait les sorties, de n'importe quelle face."},
+        {"text": "• Les machines consomment du RF (= FE). Au début, il faut une source d'énergie d'un autre mod (générateur, panneaux…).\n• Fluides : clic droit avec un seau plein = remplit l'entrée ; seau vide = récupère 1000 mB de la sortie (données matière conservées). Pour automatiser : tuyaux d'un autre mod (Thermal Dynamics, Mekanism, Ender IO…).\n• Automatisation : on insère dans l'entrée, on extrait les sorties, de n'importe quelle face."},
         {"h": "Outils"},
         {"items": ["newreactors:engineer_manual", "newreactors:reactor_wrench", "newreactors:geiger_counter", "newreactors:dosimeter"]},
         {"text": "Clé d'ingénieur : accroupi + clic droit sur un bloc du mod = démontage avec son contenu. Toutes les recettes sont dans le dernier chapitre, et avec JEI : R (recette) / U (usages) sur un item."}
@@ -120,7 +120,7 @@
         {"h": "Combustible"},
         {"text": "8 slots. Le premier assemblage neuf brûle, les autres attendent. Épuisé, il devient un assemblage usé (chaud) dans le même slot : extrais-le (pipes ou à la main) vers la piscine."},
         {"h": "Refroidissement"},
-        {"text": "Eau déminéralisée par tuyau dans le contrôleur : 1 mB/t consommé en continu. Sans eau à pleine puissance, la fusion arrive en ~2 minutes."},
+        {"text": "Eau déminéralisée par tuyau ou seau dans le contrôleur : 1 mB/t consommé en continu. Sans eau à pleine puissance, la fusion arrive en ~2 minutes."},
         {"h": "Commandes"},
         {"text": "• SCRAM : barres insérées à fond, production coupée. Un signal redstone sur le contrôleur déclenche aussi le SCRAM.\n• Réarmer : possible sous 50 % de chaleur, barres remises à 0 %.\n• -10 % / +10 % : insertion des barres (100 % = arrêt)."},
         {"h": "Seuils de chaleur"},

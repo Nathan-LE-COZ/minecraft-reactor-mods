@@ -334,7 +334,7 @@ def gen_assets():
         en[f"fluid.{f_[0]}"] = f_[1]
         fr[f"fluid.{f_[0]}"] = f_[2]
     en.update({
-        "gui.newreactors.reactor": "Reactor MK1",
+        "gui.newreactors.reactor": "Reactor %s",
         "gui.newreactors.heat": "Heat: %s %%",
         "gui.newreactors.rods": "Rods: %s %%",
         "gui.newreactors.output": "Output: %s RF/t",
@@ -373,7 +373,7 @@ def gen_assets():
         "msg.newreactors.manual_given": "You received the Engineer's Manual.",
     })
     fr.update({
-        "gui.newreactors.reactor": "Réacteur MK1",
+        "gui.newreactors.reactor": "Réacteur %s",
         "gui.newreactors.heat": "Chaleur : %s %%",
         "gui.newreactors.rods": "Barres : %s %%",
         "gui.newreactors.output": "Sortie : %s RF/t",

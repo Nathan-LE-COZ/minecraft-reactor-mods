@@ -142,6 +142,10 @@ public class ReactorTile extends TileEntity implements ITickable {
     }
 
     /** Palier du contrôleur (MK1 par défaut). */
+    public ReactorTier getTier() {
+        return tier();
+    }
+
     private ReactorTier tier() {
         if (getWorld() == null) return ReactorTier.MK1;
         net.minecraft.block.Block b = getWorld().getBlockState(getPos()).getBlock();

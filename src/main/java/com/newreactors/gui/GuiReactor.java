@@ -49,7 +49,7 @@ public class GuiReactor extends GuiContainer {
 
     @Override
     protected void drawGuiContainerForegroundLayer(int mouseX, int mouseY) {
-        String title = I18n.format("gui.newreactors.reactor");
+        String title = I18n.format("gui.newreactors.reactor", container.getTile().getTier().name());
         fontRendererObj.drawString(title, xSize / 2 - fontRendererObj.getStringWidth(title) / 2, 6, 0xFFFFFF);
 
         int heatColor = heatColor(ReactorThermal.Alert.values()[container.getAlertOrdinal()]);

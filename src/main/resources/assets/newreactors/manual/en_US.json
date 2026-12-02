@@ -12,7 +12,7 @@
         {"h": "Progression"},
         {"table": [["Step", "Chapter"], ["1. Ores, alloys", "Ores"], ["2. Water, acids", "Chemistry"], ["3. UF₆, enrichment", "Fuel"], ["4. Assembly", "Fuel"], ["5. MK1 reactor", "Reactor"], ["6. Turbine and grid", "Power"], ["7. Spent fuel", "Waste"]]},
         {"h": "Before you start"},
-        {"text": "• Machines use RF (= FE). Early on you need a power source from another mod (generator, solar…).\n• Fluids move through pipes from another mod (Thermal Dynamics, Mekanism, Ender IO…): buckets cannot be emptied into machines.\n• Automation: insert into the input, extract outputs, from any side."},
+        {"text": "• Machines use RF (= FE). Early on you need a power source from another mod (generator, solar…).\n• Fluids: right-click with a full bucket fills the input; an empty bucket takes 1000 mB from the output (material data kept). To automate: pipes from another mod (Thermal Dynamics, Mekanism, Ender IO…).\n• Automation: insert into the input, extract outputs, from any side."},
         {"h": "Tools"},
         {"items": ["newreactors:engineer_manual", "newreactors:reactor_wrench", "newreactors:geiger_counter", "newreactors:dosimeter"]},
         {"text": "Reactor Wrench: sneak + right-click a mod block to dismantle it with its contents. Every recipe is in the last chapter; with JEI: R (recipe) / U (uses) on an item."}
@@ -120,7 +120,7 @@
         {"h": "Fuel"},
         {"text": "8 slots. The first fresh assembly burns, the others wait. Once depleted it becomes a hot spent assembly in the same slot: pull it out (pipes or by hand) and send it to the pool."},
         {"h": "Cooling"},
-        {"text": "Pipe demineralized water into the controller: 1 mB/t, used continuously. At full power without water, meltdown comes in ~2 minutes."},
+        {"text": "Pipe or bucket demineralized water into the controller: 1 mB/t, used continuously. At full power without water, meltdown comes in ~2 minutes."},
         {"h": "Controls"},
         {"text": "• SCRAM: rods fully inserted, output cut. A redstone signal on the controller also triggers SCRAM.\n• Reset: possible below 50 % heat, rods back to 0 %.\n• -10 % / +10 %: rod insertion (100 % = shutdown)."},
         {"h": "Heat thresholds"},

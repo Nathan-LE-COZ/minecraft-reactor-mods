@@ -34,6 +34,7 @@ public class ReactorControllerBlock extends Block implements ITileEntityProvider
     public boolean onBlockActivated(World world, BlockPos pos, IBlockState state, EntityPlayer player,
                                     EnumHand hand, net.minecraft.item.ItemStack heldItem, EnumFacing side, float hx, float hy, float hz) {
         if (player.isSneaking()) return false; // permet de poser un bloc contre la machine
+        if (com.newreactors.core.BucketHelper.interact(world, pos, player, hand, heldItem, side)) return true;
         if (!world.isRemote) {
             player.openGui(NewReactors.instance, GuiHandler.REACTOR, world, pos.getX(), pos.getY(), pos.getZ());
         }
