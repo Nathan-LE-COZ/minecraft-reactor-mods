@@ -41,6 +41,10 @@ for _tid, _ten, _fr in MACHINE_TYPES:
     for _pid, _pname, _pcol in MACHINE_TIERS:
         BLOCKS.append((f"{_tid}_{_pid}", f"{_ten} {_pname}", f"{_fr} {_pname}", _pcol, 3.5, 1, "machine", None))
 
+# Réacteur MK1 : casing + contrôleur (enregistrés par init/ModReactors.java)
+BLOCKS.append(("reactor_casing", "Reactor Casing", "Casing de réacteur", (90, 90, 100), 5.0, 2, "reactor", None))
+BLOCKS.append(("reactor_controller_mk1", "Reactor Controller MK1", "Contrôleur de réacteur MK1", (70, 70, 85), 5.0, 2, "reactor", None))
+
 # ---------------------------------------------------------------------------
 # Items basiques (name, en, fr, color, oredict or None)
 # ---------------------------------------------------------------------------
@@ -186,7 +190,7 @@ def gen_java():
              "import net.minecraftforge.fml.common.registry.GameRegistry;",
              "import net.minecraftforge.oredict.OreDictionary;\n",
              "public final class ModBlocks {"]
-    NR_BLOCKS = [b for b in BLOCKS if b[6] != "machine"]
+    NR_BLOCKS = [b for b in BLOCKS if b[6] not in ("machine", "reactor")]
     for b in NR_BLOCKS:
         lines.append(f"    public static Block {jname(b[0])};")
     lines.append("\n    public static void register() {")

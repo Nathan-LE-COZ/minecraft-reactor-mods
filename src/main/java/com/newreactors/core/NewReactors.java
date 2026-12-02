@@ -4,6 +4,7 @@ import com.newreactors.init.ModBlocks;
 import com.newreactors.init.ModFluids;
 import com.newreactors.init.ModItems;
 import com.newreactors.init.ModMachines;
+import com.newreactors.init.ModReactors;
 import com.newreactors.init.ModWorldGen;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.item.Item;
@@ -47,6 +48,7 @@ public class NewReactors {
         ModBlocks.register();
         ModItems.register();
         ModMachines.register();
+        ModReactors.register();
         GameRegistry.registerWorldGenerator(new ModWorldGen(), 0);
     }
 
