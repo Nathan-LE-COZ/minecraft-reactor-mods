@@ -47,7 +47,6 @@ public class NewReactors {
     public void preInit(FMLPreInitializationEvent event) {
         logger = LogManager.getLogger(MODID);
         NRConfig.load(event.getModConfigurationDirectory());
-        com.newreactors.sim.reactor.StructureRules.setEffectiveDim(NRConfig.reactorMaxInteriorDim);
         ModFluids.register();
         com.newreactors.init.ModFluidBlocks.register();
         ModBlocks.register();
@@ -63,6 +62,7 @@ public class NewReactors {
         proxy.registerItemModels();
         com.newreactors.recipe.ModRecipes.register();
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new com.newreactors.rad.RadiationHandler());
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new com.newreactors.rad.ContaminationZones());
         logger.info("New Reactors : {} items, {} blocs, {} fluides chargés", ModItems.count(), ModBlocks.count(), ModFluids.count());
     }
 }

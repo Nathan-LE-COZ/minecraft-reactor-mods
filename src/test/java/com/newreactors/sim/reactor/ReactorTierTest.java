@@ -9,10 +9,10 @@ public class ReactorTierTest {
     @Test
     public void outputsStayInTierRange() {
         for (ReactorTier t : ReactorTier.values()) {
-            assertTrue(ReactorPhysics.outputRf(t, 343, 1.0, 0.0) <= t.maxRf);
+            assertTrue(ReactorPhysics.outputRf(t, t.maxVolume(), 1.0, 0.0) <= t.maxRf);
             assertTrue(ReactorPhysics.outputRf(t, 1, 0.0, 0.0) >= t.minRf);
         }
-        assertEquals(ReactorTier.MK3.maxRf, ReactorPhysics.outputRf(ReactorTier.MK3, 343, 1.0, 0.0));
+        assertEquals(ReactorTier.MK3.maxRf, ReactorPhysics.outputRf(ReactorTier.MK3, ReactorTier.MK3.maxVolume(), 1.0, 0.0));
     }
 
     @Test

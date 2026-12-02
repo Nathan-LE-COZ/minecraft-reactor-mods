@@ -9,7 +9,7 @@ public class ReactorPhysicsTest {
 
     @Test
     public void outputStaysInMk1Range() {
-        for (int v = 1; v <= StructureRules.MAX_INTERIOR_VOLUME; v += 97) {
+        for (int v = 1; v <= ReactorTier.MK1.maxVolume(); v += 97) {
             for (double q = 0; q <= 1.0; q += 0.25) {
                 for (double w = 0; w <= 1.0; w += 0.25) {
                     int rf = ReactorPhysics.outputRf(v, q, w);
@@ -21,7 +21,7 @@ public class ReactorPhysicsTest {
 
     @Test
     public void fullCoreFreshPureFuelReachesMax() {
-        assertEquals(ReactorPhysics.MK1_MAX_RF, ReactorPhysics.outputRf(343, 1.0, 0.0));
+        assertEquals(ReactorPhysics.MK1_MAX_RF, ReactorPhysics.outputRf(ReactorTier.MK1.maxVolume(), 1.0, 0.0));
     }
 
     @Test
@@ -53,10 +53,15 @@ public class ReactorPhysicsTest {
 
     @Test
     public void structureLimits() {
-        assertTrue(StructureRules.isWithinLimits(15, 15, 15));
-        assertFalse(StructureRules.isWithinLimits(16, 1, 1));
-        assertFalse(StructureRules.isWithinLimits(0, 1, 1));
-        assertTrue(StructureRules.isValidVolume(1));
-        assertFalse(StructureRules.isValidVolume(StructureRules.MAX_INTERIOR_VOLUME + 1));
+        assertTrue(StructureRules.isWithinLimits(ReactorTier.MK1, 9, 9, 9));
+        assertFalse(StructureRules.isWithinLimits(ReactorTier.MK1, 10, 1, 1));
+        assertTrue(StructureRules.isWithinLimits(ReactorTier.MK2, 15, 15, 15));
+        assertFalse(StructureRules.isWithinLimits(ReactorTier.MK2, 16, 1, 1));
+        assertTrue(StructureRules.isWithinLimits(ReactorTier.MK3, 30, 30, 30));
+        assertFalse(StructureRules.isWithinLimits(ReactorTier.MK3, 31, 1, 1));
+        assertFalse(StructureRules.isWithinLimits(ReactorTier.MK1, 0, 1, 1));
+        assertTrue(StructureRules.isValidVolume(ReactorTier.MK1, 1));
+        assertFalse(StructureRules.isValidVolume(ReactorTier.MK1, ReactorTier.MK1.maxVolume() + 1));
+        assertTrue(StructureRules.isValidVolume(ReactorTier.MK3, ReactorTier.MK3.maxVolume()));
     }
 }

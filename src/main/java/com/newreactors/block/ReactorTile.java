@@ -15,7 +15,10 @@ import net.minecraftforge.fluids.capability.IFluidTankProperties;
 import com.newreactors.init.ModReactors;
 import com.newreactors.core.FuelItem;
 import com.newreactors.material.MaterialNBT;
+import com.newreactors.rad.ContaminationZones;
 import com.newreactors.sim.material.MaterialData;
+import com.newreactors.sim.rad.ContaminationModel;
+import net.minecraft.inventory.InventoryHelper;
 import com.newreactors.sim.reactor.ReactorPhysics;
 import com.newreactors.sim.reactor.StructureRules;
 import net.minecraft.block.state.IBlockState;
@@ -132,7 +135,6 @@ public class ReactorTile extends TileEntity implements ITickable {
         markDirty();
     }
 
-    /** Fusion du cœur : explosion et disparition du contrôleur (corium géré plus tard). */
     /** Palier du contrôleur (MK1 par défaut). */
     private ReactorTier tier() {
         if (getWorld() == null) return ReactorTier.MK1;
@@ -146,6 +148,12 @@ public class ReactorTile extends TileEntity implements ITickable {
         valid = false;
         w.createExplosion(null, p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, 8.0f, true);
         w.setBlockToAir(p);
+        // corium libéré au sol + zone de contamination autour du point de fusion
+        for (int i = 0; i < ContaminationModel.CORIUM_PER_MELTDOWN; i++) {
+            InventoryHelper.spawnItemStack(w, p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5,
+                    new ItemStack(ModItems.CORIUM));
+        }
+        ContaminationZones.add(w.provider.getDimension(), p);
     }
 
     // ---- Validation du gabarit -------------------------------------------
@@ -163,6 +171,7 @@ public class ReactorTile extends TileEntity implements ITickable {
             }
         }
 
+        ReactorTier t = tier();
         Set<BlockPos> interior = new HashSet<>();
         Deque<BlockPos> queue = new ArrayDeque<>();
         for (EnumFacing f : EnumFacing.values()) {
@@ -178,12 +187,12 @@ public class ReactorTile extends TileEntity implements ITickable {
         while (!queue.isEmpty()) {
             BlockPos p = queue.poll();
             if (!interior.add(p)) continue;
-            if (!StructureRules.isValidVolume(interior.size())) return false;
+            if (!StructureRules.isValidVolume(t, interior.size())) return false;
 
             minX = Math.min(minX, p.getX()); maxX = Math.max(maxX, p.getX());
             minY = Math.min(minY, p.getY()); maxY = Math.max(maxY, p.getY());
             minZ = Math.min(minZ, p.getZ()); maxZ = Math.max(maxZ, p.getZ());
-            if (!StructureRules.isWithinLimits(maxX - minX + 1, maxY - minY + 1, maxZ - minZ + 1)) return false;
+            if (!StructureRules.isWithinLimits(t, maxX - minX + 1, maxY - minY + 1, maxZ - minZ + 1)) return false;
 
             for (EnumFacing f : EnumFacing.values()) {
                 BlockPos n = p.offset(f);
@@ -196,7 +205,7 @@ public class ReactorTile extends TileEntity implements ITickable {
         }
 
         interiorVolume = interior.size();
-        return StructureRules.isValidVolume(interiorVolume);
+        return StructureRules.isValidVolume(t, interiorVolume);
     }
 
     private static boolean isCasing(World w, BlockPos p) {

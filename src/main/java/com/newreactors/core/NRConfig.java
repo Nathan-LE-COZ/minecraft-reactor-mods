@@ -11,16 +11,12 @@ public final class NRConfig {
 
     private static Configuration cfg;
     private static final Map<String, int[]> ORES = new HashMap<>();
-    /** Dimension max de l'intérieur du réacteur (blocs). */
-    public static int reactorMaxInteriorDim = 15;
 
     private NRConfig() {}
 
     public static void load(File dir) {
         cfg = new Configuration(new File(dir, "newreactors.cfg"));
         cfg.load();
-        reactorMaxInteriorDim = cfg.getInt("maxInteriorDim", "reactor", 15, 3, 15,
-                "Dimension max de l'intérieur du réacteur MK1 (blocs par axe)");
         ore("uranium_ore", 4, 6, 5, 40);
         ore("zircon_ore", 6, 8, 0, 64);
         ore("fluorite_ore", 6, 9, 5, 60);

@@ -26,7 +26,54 @@ public final class ModRecipes {
         registerAlloys();
         registerFuel();
         registerStructure();
+        registerReactorParts();
+        registerPower();
         registerTools();
+    }
+
+    /*
+     * Recettes des pièces de réacteur : uniquement items New Reactors + OreDict vanilla (redstone, fer).
+     * Le cuivre n'existe pas dans le mod : la bobine cuivre utilise la poudre de redstone comme conducteur.
+     */
+    private static void registerReactorParts() {
+        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(ModReactors.TURBINE_MK2),
+                "ABA", "HTH", "ABA",
+                'A', "ingotAlloySteel", 'B', ModItems.BEARING_HIGH_SPEED,
+                'H', "ingotHighPressureSteel", 'T', ModItems.TURBINE_SHAFT));
+        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(ModReactors.TURBINE_MK3),
+                "IBI", "HTH", "IBI",
+                'I', "ingotInconel", 'B', ModItems.BEARING_HIGH_SPEED,
+                'H', "ingotHighPressureSteel", 'T', ModItems.TURBINE_SHAFT));
+        GameRegistry.addRecipe(new ShapelessOreRecipe(new ItemStack(ModReactors.CONTROLLER_MK2),
+                new ItemStack(ModReactors.CASING), ModItems.CONTROL_ROD_HEAD, "ingotAlloySteel"));
+        GameRegistry.addRecipe(new ShapelessOreRecipe(new ItemStack(ModReactors.CONTROLLER_MK3),
+                new ItemStack(ModReactors.CASING), ModItems.CONTROL_ROD_HEAD, "ingotInconel", "ingotHighPressureSteel"));
+        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(ModReactors.CORE_CATCHER),
+                "ZBZ", "BCB", "ZBZ",
+                'Z', "ingotZircaloy", 'B', "dustBoronCarbide", 'C', new ItemStack(ModReactors.CASING)));
+    }
+
+    /** Chaîne électrique : bobines, enroulement, isolant, alternateurs et sous-station. */
+    private static void registerPower() {
+        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(ModItems.TRANSFORMER_WINDING),
+                "RRR", "RSR", "RRR", 'R', "dustRedstone", 'S', "ingotSteel"));
+        GameRegistry.addRecipe(new ShapelessOreRecipe(new ItemStack(ModItems.CERAMIC_INSULATOR),
+                "dustBoronCarbide", "dustBoronCarbide", "ingotZirconium"));
+        GameRegistry.addRecipe(new ShapelessOreRecipe(new ItemStack(ModItems.ALTERNATOR_COIL_COPPER),
+                ModItems.TRANSFORMER_WINDING, ModItems.CERAMIC_INSULATOR, "dustRedstone", "ingotSteel"));
+        GameRegistry.addRecipe(new ShapelessOreRecipe(new ItemStack(ModItems.ALTERNATOR_COIL_ELECTRUM),
+                ModItems.ALTERNATOR_COIL_COPPER, "ingotElectrum", "ingotElectrum"));
+        GameRegistry.addRecipe(new ShapelessOreRecipe(new ItemStack(ModItems.ALTERNATOR_COIL_SUPERCONDUCTOR),
+                ModItems.ALTERNATOR_COIL_ELECTRUM, "ingotBoron", "ingotInconel", "ingotInconel"));
+        GameRegistry.addRecipe(new ShapelessOreRecipe(new ItemStack(ModReactors.ALTERNATOR_COPPER),
+                new ItemStack(ModReactors.CASING), ModItems.ALTERNATOR_COIL_COPPER, "ingotSteel"));
+        GameRegistry.addRecipe(new ShapelessOreRecipe(new ItemStack(ModReactors.ALTERNATOR_ELECTRUM),
+                new ItemStack(ModReactors.CASING), ModItems.ALTERNATOR_COIL_ELECTRUM, "ingotSteel"));
+        GameRegistry.addRecipe(new ShapelessOreRecipe(new ItemStack(ModReactors.ALTERNATOR_SUPERCONDUCTOR),
+                new ItemStack(ModReactors.CASING), ModItems.ALTERNATOR_COIL_SUPERCONDUCTOR, "ingotSteel"));
+        GameRegistry.addRecipe(new ShapelessOreRecipe(new ItemStack(ModReactors.SUBSTATION),
+                new ItemStack(ModReactors.CASING), ModItems.TRANSFORMER_WINDING, ModItems.TRANSFORMER_WINDING,
+                ModItems.CERAMIC_INSULATOR, "ingotSteel"));
     }
 
     private static void registerSmelting() {

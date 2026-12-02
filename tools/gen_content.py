@@ -93,6 +93,7 @@ ITEMS = [
     ("pu239_oxide_powder",  "Plutonium Oxide Powder",   "Poudre d'oxyde de plutonium", (150, 60, 160), "dustPlutoniumOxide"),
     ("boron_carbide_powder","Boron Carbide Powder",     "Poudre de carbure de bore (B₄C)", (30, 30, 35), "dustBoronCarbide"),
     ("vitrified_waste",     "Vitrified Fission Waste",  "Déchets de fission vitrifiés", (40, 90, 40), "wasteVitrified"),
+    ("corium",              "Corium",                   "Corium",                     (255, 120, 30), "corium"),
     # Lingots & alliages
     ("zirconium_ingot",     "Zirconium Ingot",          "Lingot de zirconium",        (170, 170, 190), "ingotZirconium"),
     ("zircaloy_ingot",      "Zircaloy Ingot",           "Lingot de Zircaloy",         (160, 165, 180), "ingotZircaloy"),

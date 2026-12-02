@@ -33,7 +33,8 @@ public class RadiationHandler {
         boolean iodine = iodineLeft > 0;
         data.setInteger(IODINE_KEY, Math.max(0, iodineLeft - PERIOD));
 
-        double rate = inventoryRate(p);
+        double rate = inventoryRate(p)
+                + ContaminationZones.rateAt(p.worldObj.provider.getDimension(), p.posX, p.posY, p.posZ);
         double dose = data.getDouble(DOSE_KEY)
                 + RadiationModel.exposure(rate, wearingHazmat(p), iodine, PERIOD / 20.0)
                 - RadiationModel.RECOVERY_PER_MINUTE * PERIOD / 1200.0;
@@ -74,6 +75,7 @@ public class RadiationHandler {
         Item i = s.getItem();
         MaterialData m = MaterialNBT.get(s);
         if (i == ModItems.VITRIFIED_WASTE) return 200.0;
+        if (i == ModItems.CORIUM) return 150.0;
         if (i == ModItems.PLUTONIUM239_INGOT) return 50.0;
         if (i == ModItems.SPENT_FUEL_HOT) return 5.0 * RadiationModel.fuelRate(m.getBurnup(), m.getEnrichment());
         if (i == ModItems.SPENT_FUEL_COOLED) return RadiationModel.fuelRate(m.getBurnup(), m.getEnrichment());
