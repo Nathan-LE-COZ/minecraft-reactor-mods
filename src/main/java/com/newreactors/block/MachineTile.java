@@ -97,6 +97,9 @@ public class MachineTile extends TileEntity implements ITickable {
                         && hasFluid(tankIn, ModFluids.HYDROFLUORIC_ACID, ChemEngine.HF_PER_YELLOWCAKE_MB)
                         && tankOut.fillInternal(new FluidStack(ModFluids.UF6_NATURAL, ChemEngine.outputCount(ChemEngine.UF6_PER_YELLOWCAKE_MB, tier)), false) > 0;
             }
+            case SINTER:
+                return hasFluid(tankIn, ModFluids.UF6_ENRICHED, ChemEngine.UF6_PER_SINTER_BATCH_MB)
+                        && canInsertOut(new ItemStack(ModItems.UO2_PELLET, ChemEngine.outputCount(ChemEngine.PELLETS_PER_SINTER_BATCH, tier)));
             case CENTRIFUGE:
                 return hasFluid(tankIn, ModFluids.UF6_NATURAL, ChemEngine.CENTRIFUGE_BATCH_MB)
                         && hasSpace(tankOut, centrifugeProductMb(tier))
@@ -127,6 +130,14 @@ public class MachineTile extends TileEntity implements ITickable {
                 MaterialData d = ChemEngine.applyTier(MaterialNBT.get(items.extractItem(0, 1, false)), tier);
                 tankIn.drainInternal(ChemEngine.HF_PER_YELLOWCAKE_MB, true);
                 tankOut.fillInternal(fluid(ModFluids.UF6_NATURAL, ChemEngine.outputCount(ChemEngine.UF6_PER_YELLOWCAKE_MB, tier), d), true);
+                break;
+            }
+            case SINTER: {
+                MaterialData feed = MaterialNBT.read(tankIn.getFluid() == null ? null : tankIn.getFluid().tag);
+                tankIn.drainInternal(ChemEngine.UF6_PER_SINTER_BATCH_MB, true);
+                ItemStack pellets = new ItemStack(ModItems.UO2_PELLET, ChemEngine.outputCount(ChemEngine.PELLETS_PER_SINTER_BATCH, tier));
+                MaterialNBT.set(pellets, ChemEngine.pelletProduct(feed, tier));
+                items.insertItem(1, pellets, false);
                 break;
             }
             case CENTRIFUGE: {

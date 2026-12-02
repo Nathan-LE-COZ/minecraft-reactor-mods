@@ -35,7 +35,8 @@ BLOCKS = [
 
 # Machines de conversion : 4 types × 3 paliers (enregistrées par init/ModMachines.java)
 MACHINE_TYPES = [("crusher", "Crusher", "Concasseur"), ("leacher", "Leacher", "Unité de lixiviation"),
-                 ("converter", "Converter", "Unité de conversion UF6"), ("centrifuge", "Centrifuge", "Centrifugeuse")]
+                 ("converter", "Converter", "Unité de conversion UF6"), ("centrifuge", "Centrifuge", "Centrifugeuse"),
+                 ("sinter", "Sinter", "Four de frittage")]
 MACHINE_TIERS = [("mk1", "MK1", (120, 90, 60)), ("mk2", "MK2", (110, 110, 130)), ("mk3", "MK3", (150, 150, 170))]
 for _tid, _ten, _fr in MACHINE_TYPES:
     for _pid, _pname, _pcol in MACHINE_TIERS:

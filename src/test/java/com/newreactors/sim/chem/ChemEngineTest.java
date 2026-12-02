@@ -68,4 +68,13 @@ public class ChemEngineTest {
             assertTrue(tiers[i].rfPerTick > tiers[i - 1].rfPerTick);
         }
     }
+
+    @Test
+    public void pelletKeepsEnrichmentAndCapsPurity() {
+        MaterialData enriched = new MaterialData(1.0, 4.5, 0, 0, 20, 1);
+        MaterialData pellet = ChemEngine.pelletProduct(enriched, Tier.MK2);
+        assertEquals(4.5, pellet.getEnrichment(), 1e-9);
+        assertEquals(Tier.MK2.purity, pellet.getPurity(), 1e-9);
+        assertEquals(2, ChemEngine.outputCount(ChemEngine.PELLETS_PER_SINTER_BATCH, Tier.MK3));
+    }
 }

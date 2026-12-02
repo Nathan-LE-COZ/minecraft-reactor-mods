@@ -76,6 +76,16 @@ public final class ChemEngine {
                 base.getRadioactivity(), base.getTemperature(), base.getPressure());
     }
 
+    /** UF6 enrichi consommé par lot de frittage (mB). */
+    public static final int UF6_PER_SINTER_BATCH_MB = 200;
+    /** Pastilles UO2 produites par lot (avant pertes). */
+    public static final int PELLETS_PER_SINTER_BATCH = 2;
+
+    /** Matière d'une pastille frittée : enrichissement conservé, pureté plafonnée par le palier. */
+    public static MaterialData pelletProduct(MaterialData feed, Tier tier) {
+        return applyTier(feed, tier);
+    }
+
     /** Nombre d'items produits à partir de {@code base}, après pertes du palier (minimum 1). */
     public static int outputCount(int base, Tier tier) {
         return Math.max(1, (int) Math.round(base * yieldFactor(tier)));
