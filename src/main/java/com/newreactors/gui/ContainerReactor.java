@@ -2,6 +2,7 @@ package com.newreactors.gui;
 
 import com.newreactors.block.ReactorTile;
 import com.newreactors.core.FuelItem;
+import com.newreactors.sim.material.MaterialData;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.InventoryPlayer;
 import net.minecraft.inventory.Container;
@@ -20,12 +21,31 @@ public class ContainerReactor extends Container {
     public static final int PROP_FACE_COOLANT = 6, PROP_FACE_BORON = 7, PROP_FACE_STEAM = 8, PROP_BORON = 9;
     public static final int BTN_SCRAM = 0, BTN_RESET = 1, BTN_RODS_DOWN = 2, BTN_RODS_UP = 3;
     public static final int BTN_FACE_COOLANT = 4, BTN_FACE_BORON = 5, BTN_FACE_STEAM = 6;
+    public static final int BTN_RUN = 7, BTN_PRIMARY = 8, BTN_SECONDARY = 9, BTN_PRESSURIZER = 10;
+    /** Télémétrie : entiers mis à l'échelle (k_eff ×1000, MWth ×100, °C ×10, bar ×10, pureté ×10000, % ×100, GWj/t ×100, mSv/h ×10). */
+    public static final int PROP_FLAGS = 10, PROP_KEFF = 11, PROP_MWTH = 12, PROP_TEMP = 13, PROP_PRESSURE = 14,
+            PROP_PURITY = 15, PROP_ENRICH = 16, PROP_BURNUP = 17, PROP_DOSE = 18;
 
     private final ReactorTile tile;
     private final int slotsCount;
     // valeurs côté client, lues depuis les propriétés
     private int heat100, rods100, scram, output, valid, alert;
     private int faceCoolant = -1, faceBoron = -1, faceSteam = -1, boronMb;
+    private int flags = -1, keff1000, mwth100, temp10, pressure10, purity10000 = -1, enrich100 = -1, burnup100 = -1, dose10;
+
+    public boolean isRunning() { return (flags & ReactorTile.FLAG_RUNNING) != 0; }
+    public boolean isPrimaryPump() { return (flags & ReactorTile.FLAG_PRIMARY) != 0; }
+    public boolean isSecondaryPump() { return (flags & ReactorTile.FLAG_SECONDARY) != 0; }
+    public boolean isPressurizerOn() { return (flags & ReactorTile.FLAG_PRESSURIZER) != 0; }
+    public double getKEff() { return keff1000 / 1000.0; }
+    public double getThermalMw() { return mwth100 / 100.0; }
+    public double getCoreTemperature() { return temp10 / 10.0; }
+    public double getPressure() { return pressure10 / 10.0; }
+    /** Données combustible : négatif = aucun assemblage actif. */
+    public double getPurityPercent() { return purity10000 < 0 ? -1 : purity10000 / 100.0; }
+    public double getEnrichment() { return enrich100 < 0 ? -1 : enrich100 / 100.0; }
+    public double getBurnup() { return burnup100 < 0 ? -1 : burnup100 / 100.0; }
+    public double getDoseRate() { return dose10 / 10.0; }
 
     public int getFaceCoolant() { return faceCoolant; }
     public int getFaceBoron() { return faceBoron; }
@@ -70,6 +90,16 @@ public class ContainerReactor extends Container {
             IntSync.send(l, this, PROP_FACE_BORON, tile.getFaceBoron());
             IntSync.send(l, this, PROP_FACE_STEAM, tile.getFaceSteam());
             IntSync.send(l, this, PROP_BORON, tile.getBoronMb());
+            IntSync.send(l, this, PROP_FLAGS, tile.getControlFlags());
+            IntSync.send(l, this, PROP_KEFF, (int) Math.round(tile.getKEff() * 1000));
+            IntSync.send(l, this, PROP_MWTH, (int) Math.round(tile.getThermalMw() * 100));
+            IntSync.send(l, this, PROP_TEMP, (int) Math.round(tile.getCoreTemperature() * 10));
+            IntSync.send(l, this, PROP_PRESSURE, (int) Math.round(tile.getPressure() * 10));
+            MaterialData d = tile.getActiveFuelData();
+            IntSync.send(l, this, PROP_PURITY, d == null ? -1 : (int) Math.round(d.getPurity() * 10000));
+            IntSync.send(l, this, PROP_ENRICH, d == null ? -1 : (int) Math.round(d.getEnrichment() * 100));
+            IntSync.send(l, this, PROP_BURNUP, d == null ? -1 : (int) Math.round(d.getBurnup() * 100));
+            IntSync.send(l, this, PROP_DOSE, (int) Math.min(Integer.MAX_VALUE, Math.round(tile.getDoseRate() * 10)));
         }
     }
 
@@ -86,6 +116,15 @@ public class ContainerReactor extends Container {
             case PROP_FACE_BORON: faceBoron = IntSync.receive(faceBoron, rawId, value); break;
             case PROP_FACE_STEAM: faceSteam = IntSync.receive(faceSteam, rawId, value); break;
             case PROP_BORON: boronMb = IntSync.receive(boronMb, rawId, value); break;
+            case PROP_FLAGS: flags = IntSync.receive(flags, rawId, value); break;
+            case PROP_KEFF: keff1000 = IntSync.receive(keff1000, rawId, value); break;
+            case PROP_MWTH: mwth100 = IntSync.receive(mwth100, rawId, value); break;
+            case PROP_TEMP: temp10 = IntSync.receive(temp10, rawId, value); break;
+            case PROP_PRESSURE: pressure10 = IntSync.receive(pressure10, rawId, value); break;
+            case PROP_PURITY: purity10000 = IntSync.receive(purity10000, rawId, value); break;
+            case PROP_ENRICH: enrich100 = IntSync.receive(enrich100, rawId, value); break;
+            case PROP_BURNUP: burnup100 = IntSync.receive(burnup100, rawId, value); break;
+            case PROP_DOSE: dose10 = IntSync.receive(dose10, rawId, value); break;
             default: break;
         }
     }
@@ -100,6 +139,8 @@ public class ContainerReactor extends Container {
             case BTN_FACE_COOLANT: tile.handleButton(BTN_FACE_COOLANT); return true;
             case BTN_FACE_BORON: tile.handleButton(BTN_FACE_BORON); return true;
             case BTN_FACE_STEAM: tile.handleButton(BTN_FACE_STEAM); return true;
+            case BTN_RUN: case BTN_PRIMARY: case BTN_SECONDARY: case BTN_PRESSURIZER:
+                tile.handleButton(id); return true;
             default: return false;
         }
     }

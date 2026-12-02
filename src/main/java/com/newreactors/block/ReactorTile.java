@@ -21,6 +21,8 @@ import com.newreactors.sim.material.MaterialData;
 import com.newreactors.sim.rad.ContaminationModel;
 import net.minecraft.inventory.InventoryHelper;
 import com.newreactors.sim.reactor.ReactorPhysics;
+import com.newreactors.sim.reactor.ReactorTelemetry;
+import com.newreactors.rad.RadiationHandler;
 import com.newreactors.sim.reactor.StructureRules;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.item.ItemStack;
@@ -93,12 +95,13 @@ public class ReactorTile extends TileEntity implements ITickable {
             thermal.scram();
         }
 
-        // Eau déminéralisée : consommée à chaque tick de refroidissement
-        boolean cooled = coolant.getFluidAmount() >= ReactorThermal.COOLANT_MB_PER_TICK
+        // Eau déminéralisée : consommée à chaque tick de refroidissement, si la pompe primaire tourne
+        boolean water = primaryPump && coolant.getFluidAmount() >= ReactorThermal.COOLANT_MB_PER_TICK
                 && coolant.getFluid().getFluid() == ModFluids.DEMINERALIZED_WATER;
-        if (cooled) {
+        if (water) {
             coolant.drainInternal(ReactorThermal.COOLANT_MB_PER_TICK, true);
         }
+        double cooled = water ? ReactorTelemetry.coolantFactor(tier(), primaryPump, pressurizerOn) : 0.0;
         if (!thermalTiered) {
             thermal.setMaxRf(tier().maxRf);
             steam.setCapacity(tier().maxRf / 2 + 1);
@@ -108,7 +111,7 @@ public class ReactorTile extends TileEntity implements ITickable {
         // Assemblage actif = premier assemblage neuf (UO2/MOX) ; les usés restent dans leur slot (extraction par pipes)
         int slot = activeSlot();
         ItemStack active = slot < 0 ? null : fuel.getStackInSlot(slot);
-        if (!valid || active == null) {
+        if (!valid || active == null || !running) {
             lastOutput = 0;
             thermal.step(0, cooled); // le cœur continue de refroidir
             return;
@@ -136,7 +139,7 @@ public class ReactorTile extends TileEntity implements ITickable {
         if (contained) { lastOutput = 0; thermal.step(0, cooled); markDirty(); return; }
         lastOutput = thermal.step(raw, cooled);
         steam.fillInternal(new FluidStack(ModFluids.CLEAN_STEAM, SteamCycle.steamForRf(lastOutput)), true);
-        pushSteam(w);
+        if (secondaryPump) pushSteam(w);
 
         if (thermal.alert() == ReactorThermal.Alert.MELTDOWN) {
             if (tier().hasCoreCatcher() && w.getBlockState(getPos().down()).getBlock() == ModReactors.CORE_CATCHER) {
@@ -303,7 +306,10 @@ public class ReactorTile extends TileEntity implements ITickable {
     }
     public ItemStackHandler getFuelHandler() { return fuel; }
 
-    /** Actions de la GUI : 0 SCRAM, 1 réarmer, 2 barres −10 %, 3 barres +10 %. */
+    /**
+     * Actions de la GUI : 0 SCRAM, 1 réarmer, 2 barres −10 %, 3 barres +10 %, 4–6 faces,
+     * 7 marche/arrêt, 8 pompe primaire, 9 pompe secondaire, 10 pressuriseur (MK3).
+     */
     public void handleButton(int id) {
         switch (id) {
             case 0: thermal.scram(); break;
@@ -311,9 +317,53 @@ public class ReactorTile extends TileEntity implements ITickable {
             case 2: if (!thermal.isScrammed()) thermal.setRodInsertion(thermal.getRodInsertion() - 0.1); break;
             case 3: if (!thermal.isScrammed()) thermal.setRodInsertion(thermal.getRodInsertion() + 0.1); break;
             case 4: case 5: case 6: cycleFace(id - 4); return;
-            default: break;
+            case 7: running = !running; break;
+            case 8: primaryPump = !primaryPump; break;
+            case 9: secondaryPump = !secondaryPump; break;
+            case 10: if (tier() == ReactorTier.MK3) pressurizerOn = !pressurizerOn; break;
+            default: return;
         }
         markDirty();
+    }
+
+    // ---- Commandes : marche, pompes, pressuriseur --------------------------
+    private boolean running = true;
+    private boolean primaryPump = true;
+    private boolean secondaryPump = true;
+    private boolean pressurizerOn = true;
+
+    public static final int FLAG_RUNNING = 1, FLAG_PRIMARY = 2, FLAG_SECONDARY = 4, FLAG_PRESSURIZER = 8;
+
+    /** Bits FLAG_* pour la synchro GUI. */
+    public int getControlFlags() {
+        return (running ? FLAG_RUNNING : 0) | (primaryPump ? FLAG_PRIMARY : 0)
+                | (secondaryPump ? FLAG_SECONDARY : 0) | (pressurizerOn ? FLAG_PRESSURIZER : 0);
+    }
+
+    // ---- Télémétrie (côté serveur, envoyée par ContainerReactor) -----------
+
+    /** Données de l'assemblage actif, null si aucun. */
+    public MaterialData getActiveFuelData() {
+        int slot = activeSlot();
+        return slot < 0 ? null : MaterialNBT.get(fuel.getStackInSlot(slot));
+    }
+
+    public double getKEff() {
+        MaterialData d = getActiveFuelData();
+        if (!valid || d == null) return 0.0;
+        return ReactorTelemetry.kEff(true, ReactorPhysics.quality(d), d.getBurnup() / MaterialData.MAX_BURNUP,
+                thermal.getRodInsertion(), BoronPoison.factor(boron.getFluidAmount()), running && !thermal.isScrammed());
+    }
+
+    public double getThermalMw() { return ReactorTelemetry.thermalMw(lastOutput); }
+    public double getCoreTemperature() { return ReactorTelemetry.coreTemperature(thermal.getHeat()); }
+    public double getPressure() { return ReactorTelemetry.pressure(tier(), thermal.getHeat(), pressurizerOn); }
+
+    /** Débit de dose de l'inventaire du contrôleur (mSv/h, sans blindage). */
+    public double getDoseRate() {
+        double sum = 0;
+        for (int i = 0; i < fuel.getSlots(); i++) sum += RadiationHandler.itemRate(fuel.getStackInSlot(i));
+        return sum;
     }
     public ReactorThermal getThermal() { return thermal; }
 
@@ -420,6 +470,10 @@ public class ReactorTile extends TileEntity implements ITickable {
         tag.setInteger("faceCoolant", faceCoolant);
         tag.setInteger("faceBoron", faceBoron);
         tag.setInteger("faceSteam", faceSteam);
+        tag.setBoolean("running", running);
+        tag.setBoolean("primaryPump", primaryPump);
+        tag.setBoolean("secondaryPump", secondaryPump);
+        tag.setBoolean("pressurizer", pressurizerOn);
         tag.setDouble("heat", thermal.getHeat());
         tag.setDouble("rods", thermal.getRodInsertion());
         tag.setBoolean("scram", thermal.isScrammed());
@@ -437,6 +491,11 @@ public class ReactorTile extends TileEntity implements ITickable {
         if (tag.hasKey("faceCoolant")) faceCoolant = tag.getInteger("faceCoolant");
         if (tag.hasKey("faceBoron")) faceBoron = tag.getInteger("faceBoron");
         if (tag.hasKey("faceSteam")) faceSteam = tag.getInteger("faceSteam");
+        // anciens mondes : clés absentes → tout en marche
+        running = !tag.hasKey("running") || tag.getBoolean("running");
+        primaryPump = !tag.hasKey("primaryPump") || tag.getBoolean("primaryPump");
+        secondaryPump = !tag.hasKey("secondaryPump") || tag.getBoolean("secondaryPump");
+        pressurizerOn = !tag.hasKey("pressurizer") || tag.getBoolean("pressurizer");
         thermal.setHeat(tag.getDouble("heat"));
         thermal.setRodInsertion(tag.getDouble("rods"));
         if (tag.getBoolean("scram")) thermal.scram();
