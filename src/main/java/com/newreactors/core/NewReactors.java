@@ -45,6 +45,8 @@ public class NewReactors {
     @EventHandler
     public void preInit(FMLPreInitializationEvent event) {
         logger = LogManager.getLogger(MODID);
+        NRConfig.load(event.getModConfigurationDirectory());
+        com.newreactors.sim.reactor.StructureRules.setEffectiveDim(NRConfig.reactorMaxInteriorDim);
         ModFluids.register();
         com.newreactors.init.ModFluidBlocks.register();
         ModBlocks.register();

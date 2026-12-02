@@ -16,41 +16,47 @@ public final class ModWorldGen implements IWorldGenerator {
     public void generate(Random random, int chunkX, int chunkZ, World world, IChunkGenerator chunkGenerator, IChunkProvider chunkProvider) {
         // Dimension overworld uniquement
         if (world.provider.getDimension() != 0) return;
-        for (int i = 0; i < 4; i++) {
+        { int[] p = com.newreactors.core.NRConfig.oreParams("uranium_ore");
+        for (int i = 0; i < p[0]; i++) {
             int x = chunkX * 16 + random.nextInt(16);
-            int y = 5 + random.nextInt(35);
+            int y = p[2] + random.nextInt(Math.max(1, p[3] - p[2]));
             int z = chunkZ * 16 + random.nextInt(16);
-            new WorldGenMinable(ModBlocks.URANIUM_ORE.getDefaultState(), 6).generate(world, random, new BlockPos(x, y, z));
-        }
-        for (int i = 0; i < 6; i++) {
+            new WorldGenMinable(ModBlocks.URANIUM_ORE.getDefaultState(), p[1]).generate(world, random, new BlockPos(x, y, z));
+        } }
+        { int[] p = com.newreactors.core.NRConfig.oreParams("zircon_ore");
+        for (int i = 0; i < p[0]; i++) {
             int x = chunkX * 16 + random.nextInt(16);
-            int y = 0 + random.nextInt(64);
+            int y = p[2] + random.nextInt(Math.max(1, p[3] - p[2]));
             int z = chunkZ * 16 + random.nextInt(16);
-            new WorldGenMinable(ModBlocks.ZIRCON_ORE.getDefaultState(), 8).generate(world, random, new BlockPos(x, y, z));
-        }
-        for (int i = 0; i < 6; i++) {
+            new WorldGenMinable(ModBlocks.ZIRCON_ORE.getDefaultState(), p[1]).generate(world, random, new BlockPos(x, y, z));
+        } }
+        { int[] p = com.newreactors.core.NRConfig.oreParams("fluorite_ore");
+        for (int i = 0; i < p[0]; i++) {
             int x = chunkX * 16 + random.nextInt(16);
-            int y = 5 + random.nextInt(55);
+            int y = p[2] + random.nextInt(Math.max(1, p[3] - p[2]));
             int z = chunkZ * 16 + random.nextInt(16);
-            new WorldGenMinable(ModBlocks.FLUORITE_ORE.getDefaultState(), 9).generate(world, random, new BlockPos(x, y, z));
-        }
-        for (int i = 0; i < 5; i++) {
+            new WorldGenMinable(ModBlocks.FLUORITE_ORE.getDefaultState(), p[1]).generate(world, random, new BlockPos(x, y, z));
+        } }
+        { int[] p = com.newreactors.core.NRConfig.oreParams("sulfur_ore");
+        for (int i = 0; i < p[0]; i++) {
             int x = chunkX * 16 + random.nextInt(16);
-            int y = 0 + random.nextInt(50);
+            int y = p[2] + random.nextInt(Math.max(1, p[3] - p[2]));
             int z = chunkZ * 16 + random.nextInt(16);
-            new WorldGenMinable(ModBlocks.SULFUR_ORE.getDefaultState(), 8).generate(world, random, new BlockPos(x, y, z));
-        }
-        for (int i = 0; i < 4; i++) {
+            new WorldGenMinable(ModBlocks.SULFUR_ORE.getDefaultState(), p[1]).generate(world, random, new BlockPos(x, y, z));
+        } }
+        { int[] p = com.newreactors.core.NRConfig.oreParams("boron_ore");
+        for (int i = 0; i < p[0]; i++) {
             int x = chunkX * 16 + random.nextInt(16);
-            int y = 10 + random.nextInt(50);
+            int y = p[2] + random.nextInt(Math.max(1, p[3] - p[2]));
             int z = chunkZ * 16 + random.nextInt(16);
-            new WorldGenMinable(ModBlocks.BORON_ORE.getDefaultState(), 7).generate(world, random, new BlockPos(x, y, z));
-        }
-        for (int i = 0; i < 8; i++) {
+            new WorldGenMinable(ModBlocks.BORON_ORE.getDefaultState(), p[1]).generate(world, random, new BlockPos(x, y, z));
+        } }
+        { int[] p = com.newreactors.core.NRConfig.oreParams("lead_ore");
+        for (int i = 0; i < p[0]; i++) {
             int x = chunkX * 16 + random.nextInt(16);
-            int y = 0 + random.nextInt(60);
+            int y = p[2] + random.nextInt(Math.max(1, p[3] - p[2]));
             int z = chunkZ * 16 + random.nextInt(16);
-            new WorldGenMinable(ModBlocks.LEAD_ORE.getDefaultState(), 8).generate(world, random, new BlockPos(x, y, z));
-        }
+            new WorldGenMinable(ModBlocks.LEAD_ORE.getDefaultState(), p[1]).generate(world, random, new BlockPos(x, y, z));
+        } }
     }
 }

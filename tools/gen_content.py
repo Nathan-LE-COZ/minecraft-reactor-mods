@@ -258,13 +258,14 @@ def gen_java():
              "        // Dimension overworld uniquement",
              "        if (world.provider.getDimension() != 0) return;"]
     for name, (count, size, miny, maxy) in WORLDGEN.items():
+        lines.append(f"        {{ int[] p = com.newreactors.core.NRConfig.oreParams(\"{name}\");")
         lines.append(
-            f"        for (int i = 0; i < {count}; i++) {{\n"
+            f"        for (int i = 0; i < p[0]; i++) {{\n"
             f"            int x = chunkX * 16 + random.nextInt(16);\n"
-            f"            int y = {miny} + random.nextInt({maxy - miny});\n"
+            f"            int y = p[2] + random.nextInt(Math.max(1, p[3] - p[2]));\n"
             f"            int z = chunkZ * 16 + random.nextInt(16);\n"
-            f"            new WorldGenMinable(ModBlocks.{jname(name)}.getDefaultState(), {size}).generate(world, random, new BlockPos(x, y, z));\n"
-            f"        }}")
+            f"            new WorldGenMinable(ModBlocks.{jname(name)}.getDefaultState(), p[1]).generate(world, random, new BlockPos(x, y, z));\n"
+            f"        }} }}")
     lines.append("    }\n}")
     write(os.path.join(JAVA_DIR, "ModWorldGen.java"), "\n".join(lines) + "\n")
 
