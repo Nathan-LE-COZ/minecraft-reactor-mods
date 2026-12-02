@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "normal": {
+      "model": "newreactors:alternator_electrum"
+    }
+  }
+}

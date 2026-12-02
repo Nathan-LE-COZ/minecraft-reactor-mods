@@ -20,7 +20,8 @@ import net.minecraftforge.fml.common.registry.GameRegistry;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-@Mod(modid = NewReactors.MODID, name = NewReactors.NAME, version = NewReactors.VERSION, acceptedMinecraftVersions = "[1.10.2]")
+@Mod(modid = NewReactors.MODID, name = NewReactors.NAME, version = NewReactors.VERSION, acceptedMinecraftVersions = "[1.10.2]",
+     dependencies = "after:IC2;after:EnderIO;after:draconicevolution;after:thermalfoundation;after:thermalexpansion;after:immersiveengineering;after:bigreactors;after:unidict;after:JEI;after:Mekanism")
 public class NewReactors {
 
     public static final String MODID = "newreactors";

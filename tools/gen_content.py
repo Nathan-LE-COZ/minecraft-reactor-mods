@@ -48,6 +48,10 @@ for _tid, _ten, _fr in MACHINE_TYPES:
 BLOCKS.append(("reactor_casing", "Reactor Casing", "Casing de réacteur", (90, 90, 100), 5.0, 2, "reactor", None))
 BLOCKS.append(("reactor_controller_mk1", "Reactor Controller MK1", "Contrôleur de réacteur MK1", (70, 70, 85), 5.0, 2, "reactor", None))
 BLOCKS.append(("turbine_mk1", "Turbine MK1", "Turbine MK1", (150, 150, 170), 5.0, 2, "reactor", None))
+BLOCKS.append(("alternator_copper", "Alternator (Copper Coil)", "Alternateur (bobine cuivre)", (200, 110, 60), 4.0, 2, "reactor", None))
+BLOCKS.append(("alternator_electrum", "Alternator (Electrum Coil)", "Alternateur (bobine électrum)", (230, 200, 110), 4.0, 2, "reactor", None))
+BLOCKS.append(("alternator_superconductor", "Alternator (Superconductor Coil)", "Alternateur (bobine supraconductrice)", (120, 200, 230), 4.0, 2, "reactor", None))
+BLOCKS.append(("substation", "Substation", "Sous-station électrique", (190, 120, 60), 4.0, 2, "reactor", None))
 
 # ---------------------------------------------------------------------------
 # Items basiques (name, en, fr, color, oredict or None)
