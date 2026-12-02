@@ -610,11 +610,14 @@ def gen_gui_texture():
 def gen_armor_textures():
     """Couches d'armure NRBC (64×32) : placeholder jaune."""
     for n in (1, 2):
+        path = os.path.join(RES, f"textures/models/armor/hazmat_layer_{n}.png")
+        if os.path.exists(path):  # ne jamais écraser une vraie texture
+            continue
         img = Image.new("RGBA", (64, 32), (230, 200, 40, 255))
         d = ImageDraw.Draw(img)
         d.rectangle([0, 0, 63, 31], outline=(60, 50, 10, 255))
         os.makedirs(os.path.join(RES, "textures/models/armor"), exist_ok=True)
-        img.save(os.path.join(RES, f"textures/models/armor/hazmat_layer_{n}.png"))
+        img.save(path)
 
 if __name__ == "__main__":
     gen_java()
