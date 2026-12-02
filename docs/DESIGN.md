@@ -111,14 +111,17 @@ Un assemblage hors spécification (pureté/enrichissement insuffisants pour le r
 
 ### 9.2 Durée d'un assemblage
 - Dépend de la pureté, de la taille du réacteur et de la puissance demandée.
-- Durée cible MK1 : **à définir** (en minutes réelles).
+- Durée d'un assemblage (minutes réelles), à pureté et taille standard, varie selon la pureté de base et le niveau de la machine de fabrication :
+  - MK1 : **5 à 20 min**
+  - MK2 : **20 à 30 min**
+  - MK3 : **30 à 60 min**
 
 ### 9.3 Crafts
-- Les recettes utilisent les items d'autres mods du pack (Draconic Evolution, Ender IO, RFTools, Mekanism, IndustrialCraft, etc.), en plus de nos items.
-- Liste exacte des items et versions du pack : **à fournir par Nathan** avant de figer les recettes.
+- Cible : **tous les mods 1.10.2** (Draconic Evolution, Ender IO, RFTools, Mekanism, IndustrialCraft, etc.), en plus de nos items.
+- Items précis et versions : à lister avant de figer les recettes.
 
 ## 10. Questions ouvertes
 - Plages RF/t MK2 et MK3.
 - Puissance max MK3 (100 k / 1 M / 10 M RF/t).
-- Durée d'un assemblage MK1 (minutes réelles).
-- Liste des mods et versions du pack pour les ingrédients.
+- Plages RF/t MK2 et MK3 (MK1 : 100 à 2000 RF/t validé).
+- Liste exacte des items/versions des mods à utiliser en ingrédients.
