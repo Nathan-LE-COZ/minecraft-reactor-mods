@@ -2,6 +2,7 @@ package com.newreactors.block;
 
 import com.newreactors.init.ModFluids;
 import com.newreactors.init.ModItems;
+import com.newreactors.sim.reactor.BoronPoison;
 import com.newreactors.sim.reactor.ReactorThermal;
 import com.newreactors.sim.reactor.ReactorTier;
 import com.newreactors.sim.reactor.SteamCycle;
@@ -68,6 +69,9 @@ public class ReactorTile extends TileEntity implements ITickable {
     private final FluidTank steam = new FluidTank(10000);
     private final ReactorThermal thermal = new ReactorThermal();
     private final FluidTank coolant = new FluidTank(10000);
+    /** Acide borique (poison neutronique) : MK3 uniquement, injecté par pipes/pompe. */
+    private final FluidTank boron = new FluidTank(4000);
+    private int boronTicks;
     private boolean valid;
     private boolean contained;
     private boolean thermalTiered;
@@ -124,6 +128,11 @@ public class ReactorTile extends TileEntity implements ITickable {
         double quality = ReactorPhysics.quality(d);
         double wear = d.getBurnup() / MaterialData.MAX_BURNUP;
         int raw = ReactorPhysics.outputRf(tier(), interiorVolume, quality, wear);
+        raw = (int) Math.round(raw * BoronPoison.factor(boron.getFluidAmount()));
+        if (raw > 0 && ++boronTicks >= BoronPoison.CONSUMPTION_PERIOD_TICKS) {
+            boronTicks = 0;
+            boron.drainInternal(1, true);
+        }
         if (contained) { lastOutput = 0; thermal.step(0, cooled); markDirty(); return; }
         lastOutput = thermal.step(raw, cooled);
         steam.fillInternal(new FluidStack(ModFluids.CLEAN_STEAM, SteamCycle.steamForRf(lastOutput)), true);
@@ -320,7 +329,9 @@ public class ReactorTile extends TileEntity implements ITickable {
     @SuppressWarnings("unchecked")
     public <T> T getCapability(Capability<T> capability, EnumFacing facing) {
         if (capability == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY) return (T) fuel;
-        if (capability == CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY) return (T) coolantHandler;
+        if (capability == CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY) {
+            return facing == EnumFacing.UP ? (T) boronHandler : (T) coolantHandler;
+        }
         return super.getCapability(capability, facing);
     }
 
@@ -348,6 +359,31 @@ public class ReactorTile extends TileEntity implements ITickable {
         }
     };
 
+    /** Injection d'acide borique par le haut (MK3 seulement). Pas d'extraction. */
+    private final IFluidHandler boronHandler = new IFluidHandler() {
+        @Override
+        public IFluidTankProperties[] getTankProperties() {
+            return boron.getTankProperties();
+        }
+
+        @Override
+        public int fill(FluidStack resource, boolean doFill) {
+            if (resource == null || resource.getFluid() != ModFluids.BORIC_ACID) return 0;
+            if (tier() != ReactorTier.MK3) return 0;
+            return boron.fill(resource, doFill);
+        }
+
+        @Override
+        public FluidStack drain(FluidStack resource, boolean doDrain) {
+            return null;
+        }
+
+        @Override
+        public FluidStack drain(int maxDrain, boolean doDrain) {
+            return null;
+        }
+    };
+
     // ---- Persistance (les assemblages sont dans l'inventaire) --------------
 
     @Override
@@ -356,6 +392,7 @@ public class ReactorTile extends TileEntity implements ITickable {
         tag.setTag("fuel", fuel.serializeNBT());
         tag.setTag("coolant", coolant.writeToNBT(new NBTTagCompound()));
         tag.setTag("steam", steam.writeToNBT(new NBTTagCompound()));
+        tag.setTag("boron", boron.writeToNBT(new NBTTagCompound()));
         tag.setBoolean("contained", contained);
         tag.setDouble("heat", thermal.getHeat());
         tag.setDouble("rods", thermal.getRodInsertion());
@@ -369,6 +406,7 @@ public class ReactorTile extends TileEntity implements ITickable {
         fuel.deserializeNBT(tag.getCompoundTag("fuel"));
         coolant.readFromNBT(tag.getCompoundTag("coolant"));
         steam.readFromNBT(tag.getCompoundTag("steam"));
+        boron.readFromNBT(tag.getCompoundTag("boron"));
         contained = tag.getBoolean("contained");
         thermal.setHeat(tag.getDouble("heat"));
         thermal.setRodInsertion(tag.getDouble("rods"));

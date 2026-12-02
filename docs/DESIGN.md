@@ -81,7 +81,7 @@ Un assemblage hors spécification (pureté/enrichissement insuffisants pour le r
 - Recettes : séparateur `AHA/HCH/AHA` (acier allié, acier HP, casing) ; pressuriseur `IXI/HCH/IXI` (Inconel, titane, acier HP, casing). **Provisoires**, à valider.
 - Refus hors spec à l'insertion (`ReactorTile.insertItem`) : seuils `ReactorTier.minPurity` / `maxEnrichment` (MK1 0,85 / 2,0 ; MK2 0,98 / 5,0 ; MK3 0,9999 / 20,0). **Seuils déduits de §2.2, à valider.**
 - Blindage : transmission = 0,5^(plomb / 1,0 + béton / 2,0) (demi-couches). Raycast centre→joueur, pas 0,25 bloc. Blocs comptés : plomb (`LEAD_BLOCK`, `SHIELDING_BLOCK`) et béton baryté (`BARYTE_CONCRETE`). **Valeurs HVL à valider, non testé en jeu.**
-- Injection de bore MK3 : **non implémentée**. Proposition : fluide `boric_acid` (déjà produit par `MixRecipe`) injecté par pompe, concentration en ppm dans le NBT de `ReactorTile`, poison neutronique proportionnel à la concentration. Demande une GUI d'entrée. Alternative item (poudre de bore) plus simple, moins réaliste. **À trancher.**
+- Injection de bore MK3 (fluide `boric_acid`, choix validé) : réservoir 4000 mB sur la face haute du contrôleur, MK3 seulement. Facteur de puissance `1/(1 + mB/500)` (`BoronPoison`), 1 mB consommé toutes les 20 ticks en production. Pas de GUI : alimentation par pipes/pompe. **Constantes à régler en jeu. Non testé en jeu.**
 
 ## 4. Thermique, sécurité et accidents
 
