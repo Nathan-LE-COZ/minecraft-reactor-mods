@@ -58,11 +58,11 @@ public final class ModRecipes {
     /** Chaîne électrique : bobines, enroulement, isolant, alternateurs et sous-station. */
     private static void registerPower() {
         GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(ModItems.TRANSFORMER_WINDING),
-                "RRR", "RSR", "RRR", 'R', "dustRedstone", 'S', "ingotSteel"));
+                "RRR", "RSR", "RRR", 'R', "ingotCopper", 'S', "ingotSteel"));
         GameRegistry.addRecipe(new ShapelessOreRecipe(new ItemStack(ModItems.CERAMIC_INSULATOR),
                 "dustBoronCarbide", "dustBoronCarbide", "ingotZirconium"));
         GameRegistry.addRecipe(new ShapelessOreRecipe(new ItemStack(ModItems.ALTERNATOR_COIL_COPPER),
-                ModItems.TRANSFORMER_WINDING, ModItems.CERAMIC_INSULATOR, "dustRedstone", "ingotSteel"));
+                ModItems.TRANSFORMER_WINDING, ModItems.CERAMIC_INSULATOR, "ingotCopper", "ingotSteel"));
         GameRegistry.addRecipe(new ShapelessOreRecipe(new ItemStack(ModItems.ALTERNATOR_COIL_ELECTRUM),
                 ModItems.ALTERNATOR_COIL_COPPER, "ingotElectrum", "ingotElectrum"));
         GameRegistry.addRecipe(new ShapelessOreRecipe(new ItemStack(ModItems.ALTERNATOR_COIL_SUPERCONDUCTOR),
@@ -83,6 +83,9 @@ public final class ModRecipes {
         GameRegistry.addSmelting(ModItems.RAW_LEAD, new ItemStack(ModItems.LEAD_INGOT), 0.5f);
         GameRegistry.addSmelting(Items.COAL, new ItemStack(ModItems.GRAPHITE), 0.1f);
         GameRegistry.addSmelting(ModBlocks.COPPER_ORE, new ItemStack(ModItems.COPPER_INGOT), 0.7f);
+        GameRegistry.addSmelting(ModBlocks.NICKEL_ORE, new ItemStack(ModItems.NICKEL_INGOT), 0.7f);
+        GameRegistry.addSmelting(ModBlocks.TIN_ORE, new ItemStack(ModItems.TIN_INGOT), 0.7f);
+        GameRegistry.addSmelting(ModBlocks.CHROMIUM_ORE, new ItemStack(ModItems.CHROMIUM_INGOT), 0.7f);
     }
 
     private static void registerAlloys() {
@@ -92,14 +95,13 @@ public final class ModRecipes {
                 'S', "ingotSteel", 'G', "dustGraphite", 'Z', "ingotZirconium",
                 'E', "ingotAlloySteel"));
         GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(ModItems.ZIRCALOY_INGOT, 4),
-                "ZTZ", "ZGZ",
-                'Z', "ingotZirconium", 'T', "ingotCopper", 'G', "dustGraphite"));
+                "ZTZ", "ZCZ",
+                'Z', "ingotZirconium", 'T', "ingotTin", 'C', "ingotChromium"));
         GameRegistry.addRecipe(new ShapelessOreRecipe(new ItemStack(ModItems.BORON_CARBIDE_POWDER, 2),
                 "dustBoron", "dustBoron", "dustGraphite", "dustGraphite"));
         GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(ModItems.INCONEL_INGOT, 2),
-                "HNH", "CHC",
-                'H', "ingotHighPressureSteel", 'N', "ingotZirconium",
-                'C', "ingotCopper"));
+                "NCN", "HNH",
+                'N', "ingotNickel", 'C', "ingotChromium", 'H', "ingotHighPressureSteel"));
     }
 
     private static void registerFuel() {
