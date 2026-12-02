@@ -4,7 +4,12 @@ import com.newreactors.core.NewReactors;
 import net.minecraft.block.Block;
 import net.minecraft.block.ITileEntityProvider;
 import net.minecraft.block.material.Material;
+import com.newreactors.gui.GuiHandler;
 import net.minecraft.block.state.IBlockState;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.util.EnumFacing;
+import net.minecraft.util.EnumHand;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.World;
 
@@ -18,6 +23,15 @@ public class ReactorControllerBlock extends Block implements ITileEntityProvider
         setResistance(30.0f);
         setHarvestLevel("pickaxe", 2);
         setCreativeTab(NewReactors.TAB);
+    }
+
+    @Override
+    public boolean onBlockActivated(World world, BlockPos pos, IBlockState state, EntityPlayer player,
+                                    EnumHand hand, net.minecraft.item.ItemStack heldItem, EnumFacing side, float hx, float hy, float hz) {
+        if (!world.isRemote) {
+            player.openGui(NewReactors.instance, GuiHandler.REACTOR, world, pos.getX(), pos.getY(), pos.getZ());
+        }
+        return true;
     }
 
     @Override

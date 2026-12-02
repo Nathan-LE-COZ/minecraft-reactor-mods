@@ -56,6 +56,7 @@ public class ReactorTile extends TileEntity implements ITickable {
     private boolean valid;
     private int interiorVolume;
     private int cooldown;
+    private int lastOutput;
 
     @Override
     public void update() {
@@ -100,7 +101,8 @@ public class ReactorTile extends TileEntity implements ITickable {
         double quality = ReactorPhysics.quality(d);
         double wear = d.getBurnup() / MaterialData.MAX_BURNUP;
         int raw = ReactorPhysics.outputRf(interiorVolume, quality, wear);
-        output.setRate(thermal.step(raw, cooled));
+        lastOutput = thermal.step(raw, cooled);
+        output.setRate(lastOutput);
 
         if (thermal.alert() == ReactorThermal.Alert.MELTDOWN) {
             meltdown(w);
@@ -178,6 +180,20 @@ public class ReactorTile extends TileEntity implements ITickable {
     }
 
     public boolean isValid() { return valid; }
+    public int getLastOutput() { return lastOutput; }
+    public ItemStackHandler getFuelHandler() { return fuel; }
+
+    /** Actions de la GUI : 0 SCRAM, 1 réarmer, 2 barres −10 %, 3 barres +10 %. */
+    public void handleButton(int id) {
+        switch (id) {
+            case 0: thermal.scram(); break;
+            case 1: thermal.resetScram(); break;
+            case 2: if (!thermal.isScrammed()) thermal.setRodInsertion(thermal.getRodInsertion() - 0.1); break;
+            case 3: if (!thermal.isScrammed()) thermal.setRodInsertion(thermal.getRodInsertion() + 0.1); break;
+            default: break;
+        }
+        markDirty();
+    }
     public ReactorThermal getThermal() { return thermal; }
     public int getInteriorVolume() { return interiorVolume; }
 

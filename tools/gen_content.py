@@ -262,11 +262,31 @@ def gen_assets():
         en[f"fluid.{f_[0]}"] = f_[1]
         fr[f"fluid.{f_[0]}"] = f_[2]
     en.update({
+        "gui.newreactors.reactor": "Reactor MK1",
+        "gui.newreactors.heat": "Heat: %s %%",
+        "gui.newreactors.rods": "Rods: %s %%",
+        "gui.newreactors.output": "Output: %s RF/t",
+        "gui.newreactors.status.valid": "Structure: OK",
+        "gui.newreactors.status.invalid": "Structure: INVALID",
+        "gui.newreactors.scram": "SCRAM",
+        "gui.newreactors.reset": "Reset",
+        "gui.newreactors.rod_minus": "-10%",
+        "gui.newreactors.rod_plus": "+10%",
         "tooltip.newreactors.enrichment": "Enrichment: %s %% U-235",
         "tooltip.newreactors.purity": "Purity: %s %%",
         "tooltip.newreactors.burnup": "Burnup: %s GWd/t",
     })
     fr.update({
+        "gui.newreactors.reactor": "Réacteur MK1",
+        "gui.newreactors.heat": "Chaleur : %s %%",
+        "gui.newreactors.rods": "Barres : %s %%",
+        "gui.newreactors.output": "Sortie : %s RF/t",
+        "gui.newreactors.status.valid": "Structure : OK",
+        "gui.newreactors.status.invalid": "Structure : INVALIDE",
+        "gui.newreactors.scram": "SCRAM",
+        "gui.newreactors.reset": "Réarmer",
+        "gui.newreactors.rod_minus": "-10%",
+        "gui.newreactors.rod_plus": "+10%",
         "tooltip.newreactors.enrichment": "Enrichissement : %s %% U-235",
         "tooltip.newreactors.purity": "Pureté : %s %%",
         "tooltip.newreactors.burnup": "Burnup : %s GWj/t",
@@ -317,7 +337,28 @@ def gen_assets():
         tex(os.path.join(RES, f"textures/blocks/fluids/{name}_still.png"), color)
         tex(os.path.join(RES, f"textures/blocks/fluids/{name}_flow.png"), color)
 
+def gen_gui_texture():
+    """Fond de l'interface du réacteur (176×166, zones slots/inventaire)."""
+    img = Image.new("RGBA", (176, 166), (56, 56, 62, 255))
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 0, 175, 165], outline=(10, 10, 12, 255), width=2)
+    d.rectangle([6, 14, 169, 45], fill=(40, 40, 46, 255))          # bandeau assemblages
+    for i in range(8):                                             # 8 slots combustible
+        x = 16 + 18 * i
+        d.rectangle([x, 24, x + 17, 41], fill=(90, 90, 100, 255), outline=(20, 20, 24, 255))
+    d.rectangle([6, 76, 169, 124], fill=(40, 40, 46, 255))         # zone de contrôle
+    for r in range(3):                                             # inventaire joueur
+        for c in range(9):
+            x, y = 8 + 18 * c, 84 + 18 * r
+            d.rectangle([x, y, x + 17, y + 17], fill=(90, 90, 100, 255), outline=(20, 20, 24, 255))
+    for c in range(9):                                             # barre d'action
+        x = 8 + 18 * c
+        d.rectangle([x, 142, x + 17, 159], fill=(90, 90, 100, 255), outline=(20, 20, 24, 255))
+    os.makedirs(os.path.join(RES, "textures/gui"), exist_ok=True)
+    img.save(os.path.join(RES, "textures/gui/reactor_controller.png"))
+
 if __name__ == "__main__":
     gen_java()
     gen_assets()
+    gen_gui_texture()
     print(f"OK : {len(ITEMS)} items, {len(BLOCKS)} blocs, {len(FLUIDS)} fluides, {len(WORLDGEN)} worldgen")
