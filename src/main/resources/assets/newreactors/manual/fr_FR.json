@@ -146,6 +146,7 @@
         {"items": ["newreactors:condenser", "newreactors:cooling_tower"]},
         {"text": "Colle un condenseur à la turbine : il condense la vapeur détendue. Sans condenseur, une turbine MK2 ou MK3 ne rend que 50 % (la MK1 n'est pas pénalisée)."},
         {"text": "Le condenseur doit être refroidi : blocs de tour aéroréfrigérante collés entre eux et au condenseur (100 000 mB/t par bloc, 64 blocs max), ou sources d'eau collées au condenseur (2 000 mB/t chacune)."},
+        {"text": "Eau par tuyau : le condenseur accepte l'eau normale (tuyau ou réservoir collé, aspiré automatiquement ; réservoir interne 8 000 mB). 1 mB d'eau condense 100 mB de vapeur et est consommé : 10 mB/t pour un MK1, 100 mB/t pour un MK2. S'ajoute aux tours et aux sources."},
         {"text": "Il rend 1 mB d'eau déminéralisée pour 1 000 mB de vapeur, poussée vers le réacteur collé ou un tuyau. Un MK1 à pleine puissance boucle sur lui-même."},
         {"table": [["Turbine", "Refroidissement nécessaire"], ["MK1", "1 source d'eau"], ["MK2", "5 sources ou 1 bloc de tour"], ["MK3", "50 blocs de tour"]]},
         {"recipe": "newreactors:condenser"},

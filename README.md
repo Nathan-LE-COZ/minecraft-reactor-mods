@@ -1,19 +1,59 @@
-# minecraft-reactor-mods
+# minecraft-reactor-mods — New Reactors
 
-Mods Minecraft Java : réacteurs multiblocs inspirés de Big Reactors / Extreme Reactors.
+Mod Minecraft Java : cycle du combustible nucléaire complet et réacteurs multiblocs MK1 → MK3,
+inspiré de Big Reactors / Extreme Reactors, avec une physique simplifiée mais réaliste.
 
-## Objectifs
+| | |
+|---|---|
+| Loader / version | Forge **1.10.2** (`12.18.3.2511`), Java 8 |
+| Version du mod | `0.1.0` |
+| Énergie | Forge Energy (affichée en RF/t) |
+| Langues | fr_FR, en_US |
 
-- Réacteur multiblock (cœur, parois, couches d'entrée/sortie)
-- Production d'énergie Forge Energy (FE / RF) à partir de combustible
-- Gestion du combustible et des déchets
-- Contrôle du réacteur (activation, taux de production, sécurité)
+## Contenu
+
+- **Minerais et matériaux** : 13 minerais (uranium, zircon, fluorite, soufre, bore, plomb, cuivre, nickel, étain, chrome, argent, ilménite, baryte), alliages (acier, acier allié, acier HP, Zircaloy, Inconel, électrum), béton baryté.
+- **Cycle du combustible** (9 machines × MK1/MK2/MK3) : concasseur, lixiviation, conversion UF₆, centrifugeuse, frittage, piscine de refroidissement, PUREX, distillateur, mélangeur. Données matière suivies (pureté, enrichissement, burnup), faces d'entrée/sortie configurables.
+- **Réacteurs multiblocs** : MK1 graphite-eau, MK2 REB, MK3 EPR (gabarits 9 / 15 / 30 blocs par axe). k_eff, barres de contrôle, SCRAM, pompes, pressuriseur et injection de bore (MK3), télémétrie complète.
+- **Accidents** : seuils de chaleur, fusion du cœur → corium, explosion et zone contaminée (MK1/MK2), core catcher (MK3).
+- **Chaîne électrique** : réacteur → turbine (MK1–3) → alternateur (cuivre / électrum / supraconducteur) → sous-station → câbles. Condenseur + tour aéroréfrigérante, prise d'eau par sources ou tuyau.
+- **Radioprotection** : dose (mSv/h), blindage plomb/béton par raycast, masque NRBC.
+- **GUI** : charte commune (jauges graduées, écran de valeurs, LED d'état, boutons plats), générée par script.
+- **Manuel de l'ingénieur** : livre in-game, recettes lues en direct.
 
 ## Statut
 
-- [ ] Choix du loader (Forge / NeoForge / Fabric) et version MC
-- [ ] Structure Gradle du projet
-- [ ] Bloc contrôleur + validation multiblock
-- [ ] Production d'énergie
-- [ ] Combustible et déchets
-- [ ] Sécurité (surchauffe, explosion)
+- [x] Loader et version : Forge 1.10.2
+- [x] Projet Gradle (ForgeGradle), build et tests JUnit hors ligne
+- [x] Contrôleur + validation multibloc (MK1/MK2/MK3)
+- [x] Production d'énergie et chaîne turbine → alternateur → sous-station
+- [x] Combustible, chaîne des machines, déchets (PUREX, MOX, fûts)
+- [x] Sécurité : SCRAM, surchauffe, corium, contamination
+- [x] GUI machines + réacteur (charte `docs/GUI_STYLE.md`)
+- [ ] **Validation en jeu** (rien n'est encore testé en jeu)
+- [ ] Textures définitives (placeholders actuellement)
+- [ ] Équilibrage après tests
+
+## Build
+
+```bash
+JAVA_HOME=/usr/lib/jvm/java-8-openjdk-amd64 ./gradlew --offline test build
+```
+
+Jar : `build/libs/`. Contenu généré (lang, modèles, blockstates, textures, `ModItems`/`ModBlocks`/`ModFluids`, GUI) :
+
+```bash
+python3 tools/gen_content.py
+```
+
+Ne pas éditer à la main les fichiers générés (`.lang`, textures GUI, `GuiLayouts.java`…) : modifier `tools/gen_content.py` / `tools/gui_layouts.py`.
+
+## Documentation
+
+| Fichier | Contenu |
+|---|---|
+| `docs/DESIGN.md` | Game design : cycle, réacteurs, thermique, chaîne électrique, crafts, état d'implémentation |
+| `docs/ARCHITECTURE.md` | Architecture du code |
+| `docs/GUI_STYLE.md` | Charte GUI (palette, grille, composants, réacteur) |
+| `docs/gui/mockups/` | Maquettes générées (`tools/gui_mockup.py`) |
+| `docs/TESTS_EN_JEU.md` | Checklist de validation en jeu, étape par étape |
