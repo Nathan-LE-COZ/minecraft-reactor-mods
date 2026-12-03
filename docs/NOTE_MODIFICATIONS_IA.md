@@ -2,6 +2,14 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 4 décembre 2026 — Claude — Vérification du lot 2 b (Codex)
+
+- Commit Codex `e6dabe3` relu : recoloration à l'exécution des sprites `minecraft:items/iron_ingot` et `redstone_dust` dans l'atlas (`TextureStitchEvent.Pre`), et modèles d'items remplacés au `ModelBakeEvent`. Rien de Mojang dans le dépôt. Le retour de `TextureAtlasSprite.load` a été vérifié dans les sources Forge 12.18.3.2511 : `false` = sprite assemblé, `true` = ignoré, le modèle d'origine reste alors en place. La javadoc dit l'inverse, mais le code de `TextureMap` fait foi.
+- Corrigé : le tableau des niveaux de mipmap était dimensionné d'après la taille du sprite. `TextureUtil.generateMipmapData` lit jusqu'au niveau réglé dans les options, donc un pack 8×8 avec mipmap 4 aurait planté (`ArrayIndexOutOfBounds`). Il est maintenant dimensionné au maximum des deux.
+- Ajouté : `VanillaItemPalettesTest` (bornes de palette, alpha conservé, transparence intacte, même luminosité = même couleur). Build : 108 tests, 0 échec. Jar sur `dist-jar`.
+- Docs : README, `TESTS_EN_JEU.md` §1.
+- Les PNG lot 2 des 17 lingots et 9 poudres ne servent plus que de repli.
+
 ## 4 décembre 2026 — Codex — Lot 2b, palettes sur les sprites vanilla
 
 - Les 17 lingots et les 9 poudres réutilisent au chargement client les sprites du fer et de la redstone de Minecraft. Seules les couleurs RVB sont remappées, avec les positions, les nuances et l’alpha de la texture source. Aucun PNG vanilla n’est ajouté au dépôt. Les JSON et les anciens PNG du mod sont conservés.

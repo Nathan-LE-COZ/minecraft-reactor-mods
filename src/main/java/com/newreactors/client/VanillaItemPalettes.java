@@ -131,7 +131,9 @@ public final class VanillaItemPalettes {
                 recolor(pixels, palette);
                 setIconWidth(size);
                 setIconHeight(size);
-                int[][] mipmaps = new int[Integer.numberOfTrailingZeros(size) + 1][];
+                // Sized on the mipmap setting, not the sprite: generateMipmapData reads every level up to it.
+                int levels = Math.max(Integer.numberOfTrailingZeros(size), Minecraft.getMinecraft().gameSettings.mipmapLevels) + 1;
+                int[][] mipmaps = new int[levels][];
                 mipmaps[0] = pixels;
                 setFramesTextureData(Collections.singletonList(mipmaps));
                 return false;
