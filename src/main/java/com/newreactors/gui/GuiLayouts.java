@@ -18,7 +18,7 @@ public final class GuiLayouts {
     public static final int LINE_ENERGY = 0, LINE_TBP = 1, LINE_ACID = 2, LINE_HF = 3, LINE_ENRICH = 4, LINE_BURNUP = 5;
     public static final int[] SCREEN_LINES_Y = {85, 96, 107};
     public static final int[] R_SCREEN_ROWS_Y = {82, 93, 104};
-    public static final int[] R_SCREEN_COL_X = {9, 88};
+    public static final int[] R_SCREEN_COL_X = {9, 94};
     public static final int[] R_SCREEN_VAL_X = {86, 160};
     public static final int[] R_TOGGLE_ROWS_Y = {170, 186, 202, 218};
     public static final int R_TOGGLE_X = 176;
@@ -88,6 +88,7 @@ public final class GuiLayouts {
             case "demineralized_water": return 0x3C78E6;
             case "clean_steam": return 0xE6F0FA;
             case "contaminated_steam": return 0xB4E678;
+            case "exhaust_steam": return 0xCDD2D7;
             case "water": return 0x3F76E4;
             case "lava": return 0xE06010;
             default: return 0xA0A0A0;

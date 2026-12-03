@@ -2,6 +2,14 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 3 décembre 2026 — Claude — Vérification du commit Codex des fonds de télémétrie
+
+- `12c05fc` vérifié : 4 PNG RGBA 256×256, cadres conformes à `DEMANDE_CHATGPT_GUI_INFO.md` (écran 146×86 ou 162×86 et 140×64 pour la batterie, puits 12×86 ou 12×64, logement de LED en W − 14). `gen_content.py --gui` régénère des textures identiques au pixel près.
+- Corrigé : la colonne de droite de l'écran du réacteur passe de x = 88 à x = 94 (`R_SCREEN_COL_X`), car « 100.00% » et « 1890 MW » touchaient « mSv/h » et « GWj/t ». Maquette `reactor.png` régénérée.
+- Corrigé : ligne vide qui coupait le tableau « Dispositions » de `GUI_STYLE.md` en deux.
+- `GuiLayouts.java` régénéré : ajout de la couleur `exhaust_steam`, qui manquait par rapport au générateur.
+- Reste à vérifier en jeu : lisibilité de l'écran du réacteur en FR et EN, rendu des 4 fonds.
+
 ## 3 décembre 2026 — Codex — Fonds des interfaces de télémétrie
 
 - Quatre PNG RGBA 256 × 256 ajoutés pour la turbine, le condenseur, l’alternateur et la sous-station, ainsi que la batterie. Les fonds utilisent la charte des machines et laissent les textes, les jauges actives et les graduations au jeu.
