@@ -80,3 +80,10 @@ Distribution GitHub : build Forge 1.10.2 de la refonte sur main, 81 tests réuss
 - Palette inspirée du site NewReactors. Cadre en acier vert, papier crème, boutons en relief et cases d’inventaire assorties.
 - Ajout du [fond du livre](../src/main/resources/assets/newreactors/textures/gui/engineer_manual.png) et refonte de [l’icône dans l’inventaire](../src/main/resources/assets/newreactors/textures/items/engineer_manual.png).
 - Contrôler dans Minecraft la lisibilité des recettes, les survols et la navigation en français et en anglais, à plusieurs tailles d’interface.
+
+## 3 décembre 2026 — Codex — Plans des réacteurs dans le livre
+
+- Ajout des fiches de montage MK1, MK2 et MK3 en français et en anglais, avec des maquettes isométriques, les dimensions intérieures et extérieures, le décompte des blocs et les crafts lus dans le jeu.
+- Les maquettes montrent une coque de 5 × 5 × 5 avec le contrôleur sur une face latérale. La turbine se pose contre la face extérieure du contrôleur. Le code actuel accepte ce montage et le récupérateur de corium MK3 dans la coque au titre de la validation des blocs. Les tuyaux adjacents restent à vérifier.
+- Build Forge 1.10.2 réussi hors ligne et 81 tests passés. Le JAR contient les deux livres et la planche des maquettes.
+- En jeu, ouvrir les trois fiches, cliquer sur les recettes et monter l’exemple avec les accessoires de chaque palier pour vérifier la procédure.

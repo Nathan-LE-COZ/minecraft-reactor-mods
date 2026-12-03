@@ -27,7 +27,7 @@ import java.util.Map;
 
 /**
  * Manuel de l'ingénieur. Contenu : assets/newreactors/manual/<langue>.json (fallback en_US).
- * Entrées JSON d'un chapitre : h, text, table, items, process, recipe, link, pagebreak, allRecipes.
+ * Entrées JSON d'un chapitre : h, text, table, items, reactorModel, process, recipe, link, pagebreak, allRecipes.
  * Les recettes sont lues dans le CraftingManager / FurnaceRecipes (toujours à jour).
  */
 public class GuiManual extends GuiScreen {
@@ -40,6 +40,11 @@ public class GuiManual extends GuiScreen {
     private static final int CH = H - CY - 32;
 
     private static final ResourceLocation PANEL = new ResourceLocation(NewReactors.MODID, "textures/gui/engineer_manual.png");
+
+    private static final ResourceLocation REACTOR_MODELS = new ResourceLocation(NewReactors.MODID, "textures/gui/manual_reactors.png");
+    private static final int MODEL_WIDTH = 156;
+    private static final int MODEL_HEIGHT = 92;
+    private static final int MODEL_COUNT = 3;
 
     private static final int COL_TEXT = 0x282D25;
     private static final int COL_HEAD = 0x304834;
@@ -191,6 +196,9 @@ public class GuiManual extends GuiScreen {
                 }
                 if (!row.isEmpty()) p.add(slotRow(row));
                 p.space(2);
+            } else if (e.has("reactorModel")) {
+                int tier = e.get("reactorModel").getAsInt();
+                if (tier >= 1 && tier <= MODEL_COUNT) p.add(reactorModel(tier));
             } else if (e.has("process")) {
                 JsonObject pr = e.getAsJsonObject("process");
                 p.add(process(slots(pr, "in"), spec(str(pr, "machine", "")), slots(pr, "out")));
@@ -414,6 +422,20 @@ public class GuiManual extends GuiScreen {
                 g.fontRendererObj.drawString(g.fontRendererObj.trimStringToWidth("§l" + s.getDisplayName(), CW - 20),
                         x + 20, y + 4, COL_HEAD);
                 g.hots.add(new Hot(x, y, 16, 16, s, null, null));
+            }
+        };
+    }
+
+    private Elem reactorModel(final int tier) {
+        return new Elem(MODEL_HEIGHT) {
+            @Override void draw(GuiManual g, int x, int y, int mx, int my) {
+                GlStateManager.color(1f, 1f, 1f, 1f);
+                GlStateManager.enableBlend();
+                g.mc.getTextureManager().bindTexture(REACTOR_MODELS);
+                drawModalRectWithCustomSizedTexture(x + (CW - MODEL_WIDTH) / 2, y, 0,
+                        (tier - 1) * MODEL_HEIGHT, MODEL_WIDTH, MODEL_HEIGHT,
+                        MODEL_WIDTH, MODEL_HEIGHT * MODEL_COUNT);
+                GlStateManager.disableBlend();
             }
         };
     }
