@@ -29,6 +29,12 @@ public class ClientProxy extends CommonProxy {
     }
 
     @Override
+    public void registerRenderers() {
+        net.minecraftforge.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(
+                com.newreactors.block.ReactorTile.class, new ReactorRenderer());
+    }
+
+    @Override
     public void openManual() {
         net.minecraft.client.Minecraft.getMinecraft().displayGuiScreen(new com.newreactors.client.manual.GuiManual());
     }

@@ -48,12 +48,15 @@ public class TurbineTile extends TileEntity implements ITickable {
             mb = Math.min(tier().maxSteamPerTick, available.amount);
             steam.drainInternal(mb, true);
         }
-        // vapeur détendue vers les condenseurs collés ; MK2/MK3 sans condensation : rendement réduit
+        // vapeur détendue vers le condenseur (collé ou par tuyau) ; MK2/MK3 sans condensation : rendement réduit
         int condensed = 0;
         for (EnumFacing f : EnumFacing.values()) {
             if (condensed >= mb) break;
             TileEntity te = w.getTileEntity(getPos().offset(f));
-            if (te instanceof CondenserTile) condensed += ((CondenserTile) te).accept(mb - condensed);
+            if (te == null || te instanceof TurbineTile || te instanceof ReactorTile || te instanceof ReactorPortTile) continue;
+            if (!te.hasCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, f.getOpposite())) continue;
+            IFluidHandler h = te.getCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, f.getOpposite());
+            if (h != null) condensed += h.fill(new FluidStack(ModFluids.EXHAUST_STEAM, mb - condensed), true);
         }
         lastCondensed = condensed;
         lastRf = CondenserModel.turbineRf(tier(), mb, condensed);
@@ -61,14 +64,14 @@ public class TurbineTile extends TileEntity implements ITickable {
         markDirty();
     }
 
-    /** Pousse le RF vers les alternateurs voisins uniquement (chaîne turbine -> alternateur -> sous-station). */
+    /** Pousse le RF vers les alternateurs, collés ou au bout d'un arbre de transmission (cf. EnergyRoute). */
     private void pushEnergy(World w, int rf) {
         int remaining = rf;
         for (EnumFacing f : EnumFacing.values()) {
             if (remaining <= 0) break;
             TileEntity te = w.getTileEntity(getPos().offset(f));
-            if (!(te instanceof PowerTile) || !(te.getBlockType() instanceof PowerBlock)
-                    || ((PowerBlock) te.getBlockType()).getRole() != PowerBlock.Role.ALTERNATOR) continue;
+            if (!com.newreactors.sim.power.EnergyRoute.canFeed(com.newreactors.sim.power.EnergyRoute.Node.TURBINE,
+                    EnergyNodes.classify(te))) continue;
             if (!te.hasCapability(CapabilityEnergy.ENERGY, f.getOpposite())) continue;
             IEnergyStorage target = te.getCapability(CapabilityEnergy.ENERGY, f.getOpposite());
             if (target != null) {

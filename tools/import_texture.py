@@ -5,6 +5,7 @@
   python3 tools/import_texture.py image.png blocks/uranium_ore
   python3 tools/import_texture.py image.png blocks/fluids/sulfuric_acid_still
   python3 tools/import_texture.py image.png models/armor/hazmat_layer_1 --size 64x32 --opaque
+  python3 tools/import_texture.py verre.png blocks/reactor_glass --cutout
 
 Étapes : fond uni retiré (items, si l'image n'a pas de transparence), recadrage sur le sujet (items),
 réduction par « couleur majoritaire par case » (pas de flou), palette limitée (--colors, défaut 24).
@@ -80,6 +81,8 @@ def main():
     ap.add_argument("--size", default="16", help="16 (défaut) ou LxH, ex. 64x32")
     ap.add_argument("--colors", type=int, default=24, help="palette max (0 = pas de réduction)")
     ap.add_argument("--opaque", action="store_true", help="garder le fond (blocs, fluides : automatique)")
+    ap.add_argument("--cutout", action="store_true",
+                    help="bloc avec trous (verre) : garde la transparence, alpha binaire 0/255 (rendu cutout)")
     args = ap.parse_args()
 
     w, h = (int(v) for v in (args.size.split("x") if "x" in args.size else (args.size, args.size)))
@@ -92,7 +95,9 @@ def main():
             img = remove_flat_background(img)
         img = crop_square(img)
     out = majority_downscale(img, w, h)
-    if not is_item or args.opaque:
+    if args.cutout:
+        out.putalpha(out.getchannel("A").point(lambda a: 255 if a >= 128 else 0))
+    elif not is_item or args.opaque:
         out.putalpha(255)
     if args.colors:
         alpha = out.getchannel("A")

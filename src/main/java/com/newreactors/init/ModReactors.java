@@ -13,10 +13,14 @@ import net.minecraftforge.fml.common.registry.GameRegistry;
 public final class ModReactors {
 
     public static Block CASING;
+    /** Verre de réacteur (hublot dans la coque). */
+    public static Block GLASS;
     public static ReactorControllerBlock CONTROLLER_MK1;
     public static com.newreactors.block.TurbineBlock TURBINE_MK1, TURBINE_MK2, TURBINE_MK3;
     public static ReactorControllerBlock CONTROLLER_MK2, CONTROLLER_MK3;
     public static Block CORE_CATCHER;
+    /** Ports de coque : entrée d'eau (+ bore MK3), sortie de vapeur, accès aux assemblages. */
+    public static com.newreactors.block.ReactorPortBlock WATER_PORT, STEAM_PORT, ACCESS_PORT;
     /** Séparateur de vapeur : au-dessus de la cuve, obligatoire pour un réacteur MK2. */
     public static Block STEAM_SEPARATOR;
     /** Pressuriseur : au-dessus de la cuve, obligatoire pour un réacteur MK3. */
@@ -30,10 +34,20 @@ public final class ModReactors {
     public static void register() {
         GameRegistry.registerTileEntity(ReactorTile.class, NewReactors.MODID + ":reactor");
 
-        CASING = new NRBlock(Material.IRON, "reactor_casing", 5.0f, 2);
+        CASING = new com.newreactors.block.ReactorCasingBlock(Material.IRON, "reactor_casing", 5.0f, 2);
         CASING.setRegistryName(NewReactors.MODID, "reactor_casing");
         GameRegistry.register(CASING);
         GameRegistry.register(new NRItemBlock(CASING).setRegistryName(NewReactors.MODID, "reactor_casing"));
+
+        GLASS = new com.newreactors.block.ReactorGlassBlock("reactor_glass");
+        GLASS.setRegistryName(NewReactors.MODID, "reactor_glass");
+        GameRegistry.register(GLASS);
+        GameRegistry.register(new NRItemBlock(GLASS).setRegistryName(NewReactors.MODID, "reactor_glass"));
+
+        GameRegistry.registerTileEntity(com.newreactors.block.ReactorPortTile.class, NewReactors.MODID + ":reactor_port");
+        WATER_PORT = port("reactor_water_port", com.newreactors.block.ReactorPortBlock.Kind.WATER);
+        STEAM_PORT = port("reactor_steam_port", com.newreactors.block.ReactorPortBlock.Kind.STEAM);
+        ACCESS_PORT = port("reactor_access_port", com.newreactors.block.ReactorPortBlock.Kind.ACCESS);
 
         CONTROLLER_MK1 = controller("reactor_controller_mk1", com.newreactors.sim.reactor.ReactorTier.MK1);
         CONTROLLER_MK2 = controller("reactor_controller_mk2", com.newreactors.sim.reactor.ReactorTier.MK2);
@@ -82,6 +96,14 @@ public final class ModReactors {
 
     private static com.newreactors.block.PowerBlock power(String name, com.newreactors.block.PowerBlock.Role role, com.newreactors.sim.power.PowerChain.Coil coil) {
         com.newreactors.block.PowerBlock b = new com.newreactors.block.PowerBlock(name, role, coil);
+        b.setRegistryName(NewReactors.MODID, name);
+        GameRegistry.register(b);
+        GameRegistry.register(new NRItemBlock(b).setRegistryName(NewReactors.MODID, name));
+        return b;
+    }
+
+    private static com.newreactors.block.ReactorPortBlock port(String name, com.newreactors.block.ReactorPortBlock.Kind kind) {
+        com.newreactors.block.ReactorPortBlock b = new com.newreactors.block.ReactorPortBlock(name, kind);
         b.setRegistryName(NewReactors.MODID, name);
         GameRegistry.register(b);
         GameRegistry.register(new NRItemBlock(b).setRegistryName(NewReactors.MODID, name));

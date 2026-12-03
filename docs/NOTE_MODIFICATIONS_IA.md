@@ -2,6 +2,109 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 3 décembre 2026 — Claude — Cadre obligatoire, barres visibles, demande ChatGPT revue
+
+- Demande de Nathan :
+  - rendre les arêtes obligatoires ;
+  - voir les barres dans le réacteur, comme sur l'image de référence ;
+  - tout vérifier pour ChatGPT.
+- `ReactorTile.framesComplete` : les 12 arêtes et les 8 coins doivent être en casing. Tolérés : séparateur ou pressuriseur, et core catcher MK3. Verre et ports y sont interdits. Les manuels de ChatGPT comptent déjà 98 positions en 5×5×5, donc des arêtes pleines : rien n'y devient faux.
+- Barres visibles :
+  - `client/ReactorRenderer` : TESR du contrôleur, rendu global, boîte de rendu égale à la coque, distance 128 ;
+  - `sim/reactor/RodLayout` : colonnes tous les 2 blocs, du centre vers les bords, au prorata des assemblages (3 tests) ;
+  - synchro client dans `ReactorTile` : `getUpdateTag`, `handleUpdateTag`, `getUpdatePacket`, `onDataPacket`, et `syncVisual` qui envoie une mise à jour du bloc dès que l'état change ;
+  - textures provisoires `textures/models/fuel_rod.png` et `control_rod.png` ;
+  - enregistrement par `CommonProxy.registerRenderers()`.
+- `tools/import_texture.py` : nouvelle option `--cutout`, qui garde la transparence en alpha 0 ou 255. Sans elle, le verre aurait été importé opaque (les blocs étaient forcés en alpha 255).
+- `docs/DEMANDE_CHATGPT_RACCORDEMENTS.md` réécrit :
+  - 36 textures, avec des noms vérifiés un par un contre le code et les modèles (tous présents en placeholder) ;
+  - contraintes de raccord (face, frame_v, frame_h, corner) ;
+  - la liste des textes du manuel devenus faux (turbine collée, « un tuyau peut invalider la coque », alternateur collé) ;
+  - les ajouts au manuel et le tableau des recettes avec leurs id.
+- Docs : `DESIGN.md` §5.1, `TESTS_EN_JEU.md` §7 bis, `README.md`.
+- Vérifié : `gradlew clean test build`, 88 tests, 0 échec. Jar sur `dist-jar` : 459429 octets, MD5 `a9dbcf0ba5373af69ce7f059cf894eae`. **Rendu des barres non testé en jeu** : orientation des faces, lumière, synchro.
+
+## 3 décembre 2026 — Claude — Coque formée par palier avec cadre sur les arêtes, verre de réacteur
+
+- Demande de Nathan, avec une image de référence (`docs/gui/mockups/reacteur_forme_reference.png`, cube 5×5×5 avec cadre, hublots et ports). Il veut une texture qui s'adapte à toutes les tailles et qui change selon le MK, un cadre sur les arêtes et un verre de réacteur.
+- `FormedBlock` : la propriété `formed` n'est plus un booléen mais un enum `none` / `mk1` / `mk2` / `mk3`. Elle vaut pour les ports et le casing.
+- `ReactorCasingBlock` (nouveau) : propriété `part` = face / corner / frame_x / frame_y / frame_z, calculée par `partAt` selon la position dans la boîte. Meta sur 16 valeurs : 0 = normal, sinon 1 + (palier − 1) × 5 + partie.
+- `ReactorTile.updateFormed` : pose le palier du contrôleur et la partie de chaque bloc.
+- `ReactorGlassBlock` / `reactor_glass` (nouveau) : compte comme coque, rendu cutout, faces verre/verre masquées. Recette provisoire : casing + 2 verres → 2.
+- `gen_content.py` :
+  - nouveaux `FORMED_TIERS`, `CASING_PARTS`, `TIER_COLORS` ;
+  - modèles `reactor_casing_mkN_<partie>` (parent `block/cube`, textures face / corner / frame_h / frame_v selon la face) et `reactor_<port>_mkN` ;
+  - placeholders par palier (MK1 graphite / vert, MK2 acier / cyan, MK3 clair / jaune).
+- Supprimés : les anciens `*_formed` (textures et modèles), qui n'étaient que mes placeholders.
+- Demande ChatGPT mise à jour : §1 de `docs/DEMANDE_CHATGPT_RACCORDEMENTS.md`, 37 textures au total.
+- Docs : `DESIGN.md` §5.1, `TESTS_EN_JEU.md` §7 bis, `README.md`.
+- Limite : la validation n'exige pas de casing sur les arêtes et les coins. Sans casing à ces endroits, le cadre manque mais la structure reste valide.
+- Vérifié : `gradlew clean test build`, 85 tests, 0 échec. Contrôle des assets : 0 modèle ou texture manquant, 20 variantes de blockstate pour le casing. Jar sur `dist-jar` : 451988 octets, MD5 `f839aaefd2d23289fb0ec7752eee1cbc`. **Non testé en jeu.**
+
+### À vérifier en jeu
+
+- `docs/TESTS_EN_JEU.md` §7 bis : cadre sur les arêtes, 3 teintes MK, verre.
+- Un monde déjà testé avec l'ancien jar : un casing posé en « formed=true » (meta 1) se lit maintenant comme MK1 face. Le contrôleur corrige tout au tick suivant.
+
+## 3 décembre 2026 — Claude — Raccordements par tuyaux et câbles, coque formée, batteries
+
+- Demande de Nathan : ne plus coller contrôleur, turbine, alternateur, etc. Relier par tuyaux et câbles comme Big Reactors. La coque change de texture quand le réacteur est complet. Ajouter des batteries : une créative, une de survie vide à la pose.
+- Nouveaux blocs (détail et règles : `docs/DESIGN.md` §5.1) :
+  - ports de coque `reactor_water_port`, `reactor_steam_port`, `reactor_access_port` (`ReactorPortBlock`/`ReactorPortTile`) ;
+  - conduits `fluid_pipe`, `drive_shaft`, `hv_cable`, `lv_cable` (`ConduitBlock`/`ConduitTile`, blockstates multipart faits à la main) ;
+  - `battery`, `creative_battery` (`BatteryBlock`/`BatteryTile`) ;
+  - fluide `exhaust_steam` (sortie turbine).
+- Coque formée : `FormedBlock` (propriété `formed`), basculée par `ReactorTile.updateFormed`. Remise à zéro quand le contrôleur est cassé ou à la fusion.
+- Chaîne d'énergie centralisée dans `sim/power/EnergyRoute` (4 tests). Elle est utilisée par la turbine, `PowerTile`, la batterie et les câbles. Les maillons collés restent permis.
+- Turbine : la vapeur détendue part par capability fluide (tuyau ou condenseur collé). `CondenserTile.accept` est maintenant simulable.
+- Contrôleur : un tuyau ou un câble peut le toucher sans casser la structure.
+- Recettes provisoires dans `ModRecipes.registerTransport()`. La batterie créative n'a pas de recette.
+- `tools/gen_content.py` :
+  - les fonds GUI ne sont régénérés qu'avec `--gui` (pour ne plus écraser le travail de ChatGPT) ;
+  - suppression de la clé `gui.newreactors.progress` en double ;
+  - ajout de `FORMED_BLOCKS` et `CONDUIT_BLOCKS`.
+- Textures provisoires (couleur unie, liseré vert pour la version formée). Demande pour ChatGPT : `docs/DEMANDE_CHATGPT_RACCORDEMENTS.md` (21 textures + manuel FR/EN).
+- Docs : `DESIGN.md` §5.1, `TESTS_EN_JEU.md` §7 bis, `README.md`.
+- Cause du test condenseur raté (captures de Nathan) : le réacteur n'avait aucun assemblage (« Attente », k_eff 0, 0 RF). Sans vapeur, le condenseur ne fait rien.
+- Vérifié : `gradlew clean test build`, 85 tests, 0 échec. Jar sur `dist-jar` : 431385 octets, MD5 `f55975b40297ad4a4c308a7e74693483`. Aucune référence de modèle ou de texture manquante (script de contrôle). **Rien testé en jeu** : rendu des conduits, rotations, liaison des ports, routage.
+
+### À vérifier en jeu
+
+- `docs/TESTS_EN_JEU.md` §7 bis.
+
+## 3 décembre 2026 — Claude — Diagnostic condenseur et turbine
+
+- Contexte : test 7 de Nathan. Le condenseur « ne marche pas » et rien ne permet de le vérifier : ni le condenseur ni la turbine n'affichaient quoi que ce soit.
+- Ajout d'un clic droit à main nue (sans objet en main, sans s'accroupir) sur ces deux blocs, qui écrit l'état dans le chat :
+  - Condenseur : blocs de tour, sources d'eau, capacité en mB de vapeur par tick, eau de refroidissement en tuyau, vapeur offerte et condensée par la turbine (dernière seconde), eau déminéralisée dans le réservoir.
+  - Turbine : vapeur en stock et capacité, RF/t produits, vapeur envoyée au condenseur.
+- Fichiers : `CondenserBlock`, `CondenserTile` (suivi `lastOffered` / `lastAccepted`), `TurbineBlock`, clés `msg.newreactors.condenser_cooling`, `condenser_steam`, `turbine_status` (FR/EN, ajoutées aussi à `tools/gen_content.py`).
+- Cause du « ça marche pas » : non trouvée. À lire dans le chat avec le nouveau jar. Pistes déjà écartées à la lecture du code : la turbine appelle bien `CondenserTile.accept` sur ses six voisins, le mélangeur accepte l'eau déminéralisée en entrée (recette soufre + eau), le condenseur pousse l'eau vers les voisins hors turbine/condenseur.
+- Attention à ce que le test de Nathan ne montre pas : seules les sources d'eau de niveau 0 comptent (l'eau qui coule est ignorée), et le condensat est de 1 mB d'eau pour 1000 mB de vapeur, soit environ 1 mB par seconde pour 100 RF/t. Le réacteur consomme 1 mB/t quelle que soit sa puissance : la boucle n'est fermée qu'à pleine puissance MK1 (2000 RF/t). C'est un défaut d'équilibrage à traiter après les tests.
+- Piège outils : `python3 tools/gen_content.py` réécrit les textures GUI de `textures/gui/` et supprime des clés `.lang` ajoutées à la main par ChatGPT (`gui.newreactors.progress`). Ne pas le relancer sans vérifier `git status` ; ici les textures et `.lang` ont été restaurés et seules mes 3 lignes ajoutées.
+- Vérifié : `gradlew clean test build`, 81 tests, 0 échec. Jar sur `dist-jar` : 379715 octets, MD5 `a538257bd1838fece81a70668547d42d`.
+
+### À vérifier en jeu
+
+- Clic droit à main nue sur la turbine : vapeur > 0 et RF/t > 0 quand le réacteur tourne.
+- Clic droit sur le condenseur collé à la turbine : « offerte » > 0 et « condensée » > 0 avec une tour ou une source d'eau de niveau 0 qui le touche.
+- L'eau déminéralisée du réservoir monte ; le réacteur ou le mélangeur collé la reçoit.
+
+## 3 décembre 2026 — Claude — Revue des maquettes MK1 à MK3 et jar de `main`
+
+- Aucune modification du code du mod. Revue de la branche `docs/maquettes-reacteurs` (ChatGPT), fusionnée par la PR #12 (`70c9aa6`).
+- Vérifié : `gradlew clean test build`, 81 tests, 0 échec. `manual_reactors.png` fait 156×276 (3 schémas de 156×92, valeurs attendues par `GuiManual`). FR et EN ont 13 chapitres identiques, tous les `link` ciblent un chapitre existant, `reactorModel` vaut 1, 2 ou 3.
+- Contenu comparé au code : décompte de coque 125 − 27 = 98 positions ; séparateur MK2 et pressuriseur MK3 au-dessus du contrôleur (`isAuxiliary(c.up())`) ; récupérateur MK3 dessous (`c.down()`) ; limites 9 / 15 / 30 par axe (`ReactorTier`) ; turbine contre le contrôleur autorisée par `validateStructure`.
+- Jar de test reconstruit depuis `70c9aa6` et poussé sur `dist-jar` (`253b468`, `dist/newreactors-0.1.0.jar`) : 377541 octets, MD5 `31fdfb4770a4d8cdb5cfaab1cdd6b9fc`, SHA-256 `d3d179c5b6d8cc17e30d7bd3ed46e89d076b698d305b5d643c2557ff528ecec0`.
+- `dist/newreactors-0.1.0.jar` présent dans `main` (via la PR #9) est périmé (369205 octets, avant le livre). Ne pas s'en servir. Retrait de `main` proposé à Nathan, non fait.
+
+### À vérifier en jeu
+
+- Livre : les schémas MK1/MK2/MK3 s'affichent, texte lisible sans débordement, en FR et EN, à plusieurs tailles d'interface.
+- Reproduire le montage du MK1 d'après le plan (5×5×5, contrôleur au milieu d'une face verticale, turbine à l'extérieur) : structure valide.
+- MK2 : séparateur au-dessus du contrôleur ; MK3 : pressuriseur au-dessus, récupérateur en dessous.
+- Raccordement vapeur par tuyau (hors turbine) collé au contrôleur : toujours non couvert.
+
 ## 3 décembre 2026 — Claude — Résolution de conflit de la note
 
 - Fusion de `main` (`59fb1bd`) dans `docs/refonte-manuel-ingenieur` (habillage du livre, Codex). Seul `docs/NOTE_MODIFICATIONS_IA.md` était en conflit : les deux entrées de Codex (« Habillage du livre » et « Refonte des interfaces du mod ») sont conservées, sans marqueurs de conflit.

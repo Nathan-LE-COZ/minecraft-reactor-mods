@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "formed=none": {
+      "model": "newreactors:reactor_steam_port"
+    },
+    "formed=mk1": {
+      "model": "newreactors:reactor_steam_port_mk1"
+    },
+    "formed=mk2": {
+      "model": "newreactors:reactor_steam_port_mk2"
+    },
+    "formed=mk3": {
+      "model": "newreactors:reactor_steam_port_mk3"
+    }
+  }
+}

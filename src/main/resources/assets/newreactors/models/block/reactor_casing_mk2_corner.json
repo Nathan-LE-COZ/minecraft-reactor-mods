@@ -1,0 +1,12 @@
+{
+  "parent": "block/cube",
+  "textures": {
+    "down": "newreactors:blocks/reactor_casing_mk2_corner",
+    "up": "newreactors:blocks/reactor_casing_mk2_corner",
+    "north": "newreactors:blocks/reactor_casing_mk2_corner",
+    "south": "newreactors:blocks/reactor_casing_mk2_corner",
+    "west": "newreactors:blocks/reactor_casing_mk2_corner",
+    "east": "newreactors:blocks/reactor_casing_mk2_corner",
+    "particle": "newreactors:blocks/reactor_casing_mk2_face"
+  }
+}

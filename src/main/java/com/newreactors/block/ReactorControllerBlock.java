@@ -45,7 +45,10 @@ public class ReactorControllerBlock extends Block implements ITileEntityProvider
     @Override
     public void breakBlock(World world, BlockPos pos, IBlockState state) {
         TileEntity te = world.getTileEntity(pos);
-        if (te instanceof ReactorTile) ((ReactorTile) te).dropContents(world, pos);
+        if (te instanceof ReactorTile) {
+            ((ReactorTile) te).dropContents(world, pos);
+            ((ReactorTile) te).unformAll(world);
+        }
         super.breakBlock(world, pos, state);
     }
 

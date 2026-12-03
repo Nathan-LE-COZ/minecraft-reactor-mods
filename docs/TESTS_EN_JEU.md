@@ -63,6 +63,25 @@ Pour chaque machine (concasseur → lixiviation → conversion → centrifugeuse
 - [ ] Refroidissement par sources d'eau collées, par tour (blocs connectés), par **eau en tuyau** et par réservoir collé (aspiré)
 - [ ] L'eau déminéralisée produite repart vers le réacteur (boucle MK1)
 
+## 7 bis. Raccordements (tuyaux, câbles, coque formée)
+
+- [ ] Coque 5×5×5 fermée + contrôleur : toute la coque passe en texture « formée » ; casser un bloc → retour normal
+- [ ] Cadre sur les 12 arêtes et les 8 coins, panneaux unis sur les faces ; idem sur une coque plus grande (ex. 7×5×9)
+- [ ] Contrôleurs MK1 / MK2 / MK3 : trois teintes différentes (graphite-vert / acier-cyan / clair-jaune), ports compris
+- [ ] Verre de réacteur sur une face : structure valide, on voit l'intérieur, pas de faces internes entre deux verres
+- [ ] Retirer un casing d'arête ou de coin (ou y mettre du verre / un port) : structure invalide, coque normale
+- [ ] Barres visibles à travers le verre : aucune sans assemblage ; jaunes avec assemblages ; lumineuses quand le réacteur produit
+- [ ] Barres de contrôle grises qui descendent du haut au SCRAM ; remontent au réarmement
+- [ ] Barres toujours visibles quand le contrôleur sort de l'écran (gros réacteur), et après déco/reco
+- [ ] Port d'eau / vapeur / accès à la place d'un bloc de coque : structure valide, clic droit main nue = « relié »
+- [ ] Tuyaux : connexions visuelles correctes dans les 6 directions, hitbox suit les bras
+- [ ] Port de vapeur → tuyau → turbine (turbine non collée au contrôleur) : RF produits
+- [ ] Turbine → tuyau → condenseur → tuyau → port d'eau : la boucle se ferme
+- [ ] Turbine → arbre → alternateur → ligne HT → sous-station → câble BT → machine : machine alimentée
+- [ ] Raccourcis refusés : câble BT sur alternateur, ligne HT sur machine, arbre sur sous-station
+- [ ] Batterie : vide à la pose, se charge sur le câble BT, alimente une machine ; clic droit = charge
+- [ ] Batterie créative (inventaire créatif) → câble BT → machine : machine alimentée sans réacteur
+
 ## 8. MK2 / MK3
 
 - [ ] MK2 : séparateur de vapeur au-dessus du contrôleur obligatoire
