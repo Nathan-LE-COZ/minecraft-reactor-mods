@@ -1,36 +1,61 @@
 {
   "title": "Engineer's Manual",
-  "intro": "New Reactors guide: from uranium ore to the power grid. Click a chapter.",
+  "intro": "Build your first power plant in New Reactors. Start with “Getting started” or pick a chapter from the contents.",
   "chapters": [
     {
       "id": "start",
       "title": "Getting started",
       "icon": "newreactors:engineer_manual",
       "entries": [
-        {"h": "The idea"},
-        {"text": "Mine uranium, enrich it, make fuel, burn it in a reactor. Heat makes steam, steam spins a turbine, the turbine drives an alternator, and the substation feeds the grid."},
-        {"h": "Progression"},
-        {"table": [["Step", "Chapter"], ["1. Ores, alloys", "Ores"], ["2. Water, acids", "Chemistry"], ["3. UF₆, enrichment", "Fuel"], ["4. Assembly", "Fuel"], ["5. MK1 reactor", "Reactor"], ["6. Turbine and grid", "Power"], ["7. Spent fuel", "Waste"]]},
-        {"h": "Before you start"},
-        {"text": "• Machines use RF (= FE). Early on you need a power source from another mod (generator, solar…).\n• Fluids: right-click with a full bucket fills the input; an empty bucket takes 1000 mB from the output (material data kept). To automate: pipes from another mod (Thermal Dynamics, Mekanism, Ender IO…).\n• Automation: insert into the input, extract outputs, from any side."},
-        {"h": "Tools"},
-        {"items": ["newreactors:engineer_manual", "newreactors:reactor_wrench", "newreactors:geiger_counter", "newreactors:dosimeter"]},
-        {"text": "Reactor Wrench: sneak + right-click a mod block to dismantle it with its contents. Every recipe is in the last chapter; with JEI: R (recipe) / U (uses) on an item."}
+        {"h": "Your first MK1"},
+        {"text": "Set up an FE power source to start the machines and a way to move fluids. The interface displays power in RF/t."},
+        {"link": "ores", "text": "1. Gather the ores"},
+        {"link": "chemistry", "text": "2. Prepare the fluids"},
+        {"link": "fuel", "text": "3. Make the fuel"},
+        {"link": "reactor", "text": "4. Build the reactor"},
+        {"link": "power", "text": "5. Connect the turbine"},
+        {"pagebreak": true},
+        {"h": "Tools to keep"},
+        {"items": ["newreactors:engineer_manual","newreactors:reactor_wrench","newreactors:geiger_counter","newreactors:dosimeter"]},
+        {"text": "To dismantle a mod block and recover its contents, sneak and right-click with the engineer's wrench."},
+        {"link": "machines", "text": "Connect your machines"},
+        {"link": "safety", "text": "Set up radiation protection"},
+        {"link": "recipes", "text": "Browse the recipes"}
       ]
     },
     {
       "id": "ores",
-      "title": "Ores and metallurgy",
+      "title": "Ores and alloys",
       "icon": "newreactors:uranium_ore",
       "entries": [
-        {"h": "Ores (Y levels)"},
-        {"table": [["Ore", "Y min", "Y max"], ["Uraninite", "5", "40"], ["Zircon", "0", "64"], ["Fluorite", "5", "60"], ["Sulfur", "0", "50"], ["Boron (borax)", "10", "60"], ["Lead", "0", "60"], ["Copper", "0", "64"], ["Nickel", "0", "50"], ["Tin", "0", "64"], ["Chromium", "0", "50"], ["Silver", "0", "40"], ["Ilmenite (titanium)", "0", "48"], ["Baryte", "10", "64"]]},
-        {"text": "Levels can be changed in config/newreactors.cfg."},
-        {"h": "Drops"},
-        {"text": "Uraninite → raw uraninite; zircon → raw zircon; lead → raw lead. Fluorite, sulfur, baryte: 2-4 dust; boron: 1-3 (Fortune works). Copper, nickel, tin, chromium, silver, ilmenite: the block, to smelt. With Silk Touch, the block smelts into the same product."},
-        {"items": ["newreactors:raw_uraninite", "newreactors:raw_zircon", "newreactors:raw_lead", "newreactors:fluorite_dust", "newreactors:sulfur_dust", "newreactors:boron_dust", "newreactors:baryte_dust"]},
-        {"h": "Alloys"},
-        {"text": "Steel = iron + graphite (smelted coal). Alloy steel = steel + chromium + nickel. Zircaloy = zirconium + tin + chromium (cladding). Inconel = nickel + chromium + HP steel. Electrum = gold + silver."},
+        {"h": "What should you mine first?"},
+        {"text": "Look for uraninite for fuel, zircon for Zircaloy, and sulfur and fluorite for the chemistry machines. Save iron and coal for your first steel components."},
+        {"items": ["newreactors:raw_uraninite","newreactors:raw_zircon","newreactors:raw_lead","newreactors:fluorite_dust","newreactors:sulfur_dust","newreactors:boron_dust","newreactors:baryte_dust"]},
+        {"pagebreak": true},
+        {"h": "Ore generation levels"},
+        {"table": [
+          ["Ore","Y min","Y max"],
+          ["Uraninite","5","40"],
+          ["Zircon","0","64"],
+          ["Fluorite","5","60"],
+          ["Sulfur","0","50"],
+          ["Boron (borax)","10","60"],
+          ["Lead","0","60"],
+          ["Copper","0","64"],
+          ["Nickel","0","50"],
+          ["Tin","0","64"],
+          ["Chromium","0","50"],
+          ["Silver","0","40"],
+          ["Ilmenite (titanium)","0","48"],
+          ["Baryte","10","64"]
+        ]},
+        {"text": "Ore generation levels can be changed in config/newreactors.cfg."},
+        {"pagebreak": true},
+        {"h": "Ore drops"},
+        {"text": "Uraninite, zircon and lead drop raw materials. Sulfur, fluorite, boron and baryte drop dust. Copper, nickel, tin, chromium, silver and ilmenite drop a block to smelt."},
+        {"text": "Fortune increases dust drops. Silk Touch lets you collect the ore block."},
+        {"pagebreak": true},
+        {"h": "Alloy recipes"},
         {"recipe": "newreactors:steel_ingot"},
         {"recipe": "newreactors:alloy_steel_ingot"},
         {"recipe": "newreactors:zircaloy_ingot"},
@@ -41,20 +66,47 @@
     },
     {
       "id": "chemistry",
-      "title": "Chemistry: water and acids",
+      "title": "Water and fluids",
       "icon": "newreactors:mixer_mk1",
       "entries": [
-        {"text": "Distiller and chemical mixer: fluid into the input tank, dust into the slot, product into the output tank. Yield: 850 mB (MK1), 950 (MK2), 999 (MK3) per 1000 mB."},
-        {"h": "Demineralized water"},
-        {"process": {"in": ["minecraft:water_bucket|1000 mB"], "machine": "newreactors:distiller_mk1", "out": ["newreactors:demineralized_water_bucket|1000 mB"], "note": "Used by the mixer and to cool the reactor."}},
+        {"h": "Prepare the coolant"},
+        {"text": "The distiller turns regular water into demineralized water. Set some aside for the mixer and the reactor's primary pump."},
+        {"process": {
+          "in": ["minecraft:water_bucket|1000 mB"],
+          "machine": "newreactors:distiller_mk1",
+          "out": ["newreactors:demineralized_water_bucket|850 mB"],
+          "note": "Used by the mixer and to cool the reactor."
+        }},
+        {"text": "The diagrams show MK1 volumes. For these recipes, an 850 mB MK1 output becomes 950 mB in MK2 and 999 mB in MK3."},
+        {"pagebreak": true},
         {"h": "Sulfuric acid (H₂SO₄)"},
-        {"process": {"in": ["newreactors:demineralized_water_bucket|1000 mB", "newreactors:sulfur_dust"], "machine": "newreactors:mixer_mk1", "out": ["newreactors:sulfuric_acid_bucket|1000 mB"]}},
+        {"process": {
+          "in": ["newreactors:demineralized_water_bucket|1000 mB","newreactors:sulfur_dust"],
+          "machine": "newreactors:mixer_mk1",
+          "out": ["newreactors:sulfuric_acid_bucket|850 mB"]
+        }},
         {"h": "Hydrofluoric acid (HF)"},
-        {"process": {"in": ["newreactors:sulfuric_acid_bucket|1000 mB", "newreactors:fluorite_dust"], "machine": "newreactors:mixer_mk1", "out": ["newreactors:hydrofluoric_acid_bucket|1000 mB"]}},
+        {"process": {
+          "in": ["newreactors:sulfuric_acid_bucket|1000 mB","newreactors:fluorite_dust"],
+          "machine": "newreactors:mixer_mk1",
+          "out": ["newreactors:hydrofluoric_acid_bucket|850 mB"]
+        }},
+        {"link": "fuel", "text": "Next: make the fuel"},
+        {"pagebreak": true},
         {"h": "Boric acid"},
-        {"process": {"in": ["newreactors:demineralized_water_bucket|1000 mB", "newreactors:boron_dust"], "machine": "newreactors:mixer_mk1", "out": ["newreactors:boric_acid_bucket|1000 mB"]}},
+        {"process": {
+          "in": ["newreactors:demineralized_water_bucket|1000 mB","newreactors:boron_dust"],
+          "machine": "newreactors:mixer_mk1",
+          "out": ["newreactors:boric_acid_bucket|850 mB"]
+        }},
         {"h": "TBP solvent (PUREX)"},
-        {"process": {"in": ["newreactors:sulfuric_acid_bucket|500 mB", "newreactors:demineralized_water_bucket|500 mB", "newreactors:graphite"], "machine": "newreactors:mixer_mk1", "out": ["newreactors:tbp_solvent_bucket|1000 mB"], "note": "The water goes into the second input tank."}}
+        {"process": {
+          "in": ["newreactors:sulfuric_acid_bucket|500 mB","newreactors:demineralized_water_bucket|500 mB","newreactors:graphite"],
+          "machine": "newreactors:mixer_mk1",
+          "out": ["newreactors:tbp_solvent_bucket|850 mB"],
+          "note": "The water goes into the second input tank."
+        }},
+        {"link": "waste", "text": "Use TBP solvent"}
       ]
     },
     {
@@ -62,28 +114,74 @@
       "title": "Fuel cycle",
       "icon": "newreactors:uo2_fuel_assembly",
       "entries": [
+        {"h": "From ore to yellowcake"},
         {"h": "1. Crushing"},
-        {"process": {"in": ["newreactors:raw_uraninite"], "machine": "newreactors:crusher_mk1", "out": ["newreactors:crushed_uraninite*2"]}},
+        {"process": {
+          "in": ["newreactors:raw_uraninite"],
+          "machine": "newreactors:crusher_mk1",
+          "out": ["newreactors:crushed_uraninite*2"]
+        }},
         {"h": "2. Leaching"},
-        {"process": {"in": ["newreactors:crushed_uraninite", "newreactors:sulfuric_acid_bucket|100 mB"], "machine": "newreactors:leacher_mk1", "out": ["newreactors:yellowcake"]}},
-        {"h": "3. Fluorination"},
-        {"process": {"in": ["newreactors:yellowcake", "newreactors:hydrofluoric_acid_bucket|400 mB"], "machine": "newreactors:converter_mk1", "out": ["newreactors:uf6_natural_bucket|850-999"]}},
+        {"process": {
+          "in": ["newreactors:crushed_uraninite","newreactors:sulfuric_acid_bucket|100 mB"],
+          "machine": "newreactors:leacher_mk1",
+          "out": ["newreactors:yellowcake"]
+        }},
+        {"h": "3. Conversion"},
+        {"process": {
+          "in": ["newreactors:yellowcake","newreactors:hydrofluoric_acid_bucket|400 mB"],
+          "machine": "newreactors:converter_mk1",
+          "out": ["newreactors:uf6_natural_bucket|850 mB"]
+        }},
+        {"pagebreak": true},
         {"h": "4. Enrichment"},
-        {"process": {"in": ["newreactors:uf6_natural_bucket|1000 mB"], "machine": "newreactors:centrifuge_mk1", "out": ["newreactors:uf6_enriched_bucket|enriched", "newreactors:uf6_depleted_bucket|tails"]}},
-        {"table": [["Centrifuge", "MK1", "MK2", "MK3"], ["Max U-235", "2 %", "5 %", "20 %"], ["Enriched (mB)", "236", "99", "25"], ["Tails (mB)", "614", "851", "974"]]},
-        {"text": "The higher the enrichment, the less product: that is the real mass balance of a cascade."},
+        {"process": {
+          "in": ["newreactors:uf6_natural_bucket|1000 mB"],
+          "machine": "newreactors:centrifuge_mk1",
+          "out": ["newreactors:uf6_enriched_bucket|enriched","newreactors:uf6_depleted_bucket|tails"]
+        }},
+        {"table": [
+          ["Centrifuge","MK1","MK2","MK3"],
+          ["Max U-235","2 %","5 %","20 %"],
+          ["Enriched (mB)","236","99","25"],
+          ["Tails (mB)","614","851","974"]
+        ]},
+        {"text": "The centrifuge processes 1,000 mB per batch. With MK1 machines, run at least two conversion cycles for your first batch. Keep both outputs clear."},
+        {"pagebreak": true},
         {"h": "5. Reconversion"},
-        {"process": {"in": ["newreactors:uf6_enriched_bucket|200 mB"], "machine": "newreactors:converter_mk1", "out": ["newreactors:uo2_powder"]}},
-        {"process": {"in": ["newreactors:uf6_depleted_bucket|200 mB"], "machine": "newreactors:converter_mk1", "out": ["newreactors:depleted_uranium_ingot"], "note": "Same conversion unit: it does both fluorination and reconversion."}},
+        {"process": {
+          "in": ["newreactors:uf6_enriched_bucket|200 mB"],
+          "machine": "newreactors:converter_mk1",
+          "out": ["newreactors:uo2_powder"]
+        }},
+        {"process": {
+          "in": ["newreactors:uf6_depleted_bucket|200 mB"],
+          "machine": "newreactors:converter_mk1",
+          "out": ["newreactors:depleted_uranium_ingot"],
+          "note": "Same conversion unit: it does both fluorination and reconversion."
+        }},
         {"h": "6. Sintering"},
-        {"process": {"in": ["newreactors:uo2_powder"], "machine": "newreactors:sinter_mk1", "out": ["newreactors:uo2_pellet*2"]}},
-        {"h": "7. Assembly (crafting table)"},
+        {"process": {
+          "in": ["newreactors:uo2_powder"],
+          "machine": "newreactors:sinter_mk1",
+          "out": ["newreactors:uo2_pellet*2"]
+        }},
+        {"pagebreak": true},
+        {"h": "7. Craft a fuel assembly"},
         {"recipe": "newreactors:zircaloy_tube"},
         {"recipe": "newreactors:uo2_fuel_assembly"},
-        {"text": "The assembly keeps the pellets' purity and enrichment (shown in the tooltip). Higher values mean more reactor output."},
+        {"text": "The assembly tooltip shows the purity and enrichment inherited from the pellets. The controller checks both values when you insert it."},
+        {"link": "reactor", "text": "Next: build the reactor"},
+        {"pagebreak": true},
         {"h": "MOX fuel"},
-        {"process": {"in": ["newreactors:pu239_oxide_powder", "newreactors:uf6_depleted_bucket|200 mB"], "machine": "newreactors:sinter_mk1", "out": ["newreactors:mox_pellet*2"], "note": "PuO₂ from PUREX reprocessing, depleted uranium matrix. ~4.5 % U-235 equivalent."}},
-        {"recipe": "newreactors:mox_fuel_assembly"}
+        {"process": {
+          "in": ["newreactors:pu239_oxide_powder","newreactors:uf6_depleted_bucket|200 mB"],
+          "machine": "newreactors:sinter_mk2",
+          "out": ["newreactors:mox_pellet*2"],
+          "note": "Reprocessing supplies the powder. A MOX assembly exceeds the MK1 controller's enrichment limit."
+        }},
+        {"recipe": "newreactors:mox_fuel_assembly"},
+        {"link": "waste", "text": "Recover the powder with PUREX"}
       ]
     },
     {
@@ -91,71 +189,137 @@
       "title": "Machines and tiers",
       "icon": "newreactors:centrifuge_mk2",
       "entries": [
-        {"text": "Every machine comes in MK1, MK2 and MK3, each with its own, increasingly demanding recipe."},
-        {"table": [["Tier", "MK1", "MK2", "MK3"], ["Max purity", "88 %", "98 %", "99.99 %"], ["Losses", "15 %", "5 %", "0.1 %"], ["Speed", "×1", "×1.6", "×2.5"], ["RF/t", "100", "400", "1250"]]},
+        {"h": "Power and sides"},
+        {"text": "Connect an FE power source. Put solid inputs in the left slot and collect products from the slots on the right. Hover over a gauge to inspect its energy or fluid level."},
+        {"text": "The Input and Output buttons control which sides pipes and hoppers can access. All sides are open by default. When using a bucket, interact with an allowed side."},
+        {"pagebreak": true},
+        {"h": "Choosing a tier"},
+        {"table": [
+          ["Tier","MK1","MK2","MK3"],
+          ["Max purity","88 %","98 %","99.99 %"],
+          ["Losses","15 %","5 %","0.1 %"],
+          ["Speed","×1","×1.6","×2.5"],
+          ["RF/t","100","400","1250"]
+        ]},
+        {"text": "Higher tiers process faster and draw more FE per tick. The listed purity is a cap. Use machines suited to your reactor's fuel requirements."},
+        {"pagebreak": true},
         {"h": "Cycle time (MK1)"},
-        {"table": [["Machine", "Time"], ["Crusher", "5 s"], ["Leaching", "10 s"], ["Conversion", "10 s"], ["Centrifuge", "20 s"], ["Sintering", "15 s"], ["Cooling pool", "5 min"], ["PUREX", "30 s"], ["Distiller", "10 s"], ["Mixer", "10 s"]]},
-        {"text": "MK2: time ÷ 1.6. MK3: time ÷ 2.5. A machine buffers 200 ticks of power; without power it stops."},
-        {"h": "Interface"},
-        {"text": "Hover the gauges to read energy and tank contents. Left slot = input, right slots = outputs."},
-        {"h": "MK1 recipes"},
-        {"recipe": "newreactors:crusher_mk1"},
-        {"recipe": "newreactors:centrifuge_mk1"},
-        {"text": "Other machines and tiers: see \"All recipes\"."}
+        {"table": [
+          ["Machine","Time"],
+          ["Crusher","5 s"],
+          ["Leaching","10 s"],
+          ["Conversion","10 s"],
+          ["Centrifuge","20 s"],
+          ["Sintering","15 s"],
+          ["Cooling pool","5 min"],
+          ["PUREX","30 s"],
+          ["Distiller","10 s"],
+          ["Mixer","10 s"]
+        ]},
+        {"link": "recipes", "text": "See machine crafting recipes"}
       ]
     },
     {
       "id": "reactor",
-      "title": "Reactor",
+      "title": "Building a reactor",
       "icon": "newreactors:reactor_controller_mk1",
       "entries": [
-        {"h": "Structure"},
-        {"text": "A hollow box of Reactor Casing, closed on every face. The controller replaces one shell block. The interior is empty (air); its volume sets the power."},
-        {"table": [["Tier", "Max interior", "Volume"], ["MK1", "9×9×9", "729"], ["MK2", "15×15×15", "3375"], ["MK3", "30×30×30", "27000"]]},
-        {"text": "The GUI shows \"Structure: OK\" when the shell is valid (checked every second)."},
-        {"items": ["newreactors:reactor_casing", "newreactors:reactor_controller_mk1", "newreactors:reactor_controller_mk2", "newreactors:reactor_controller_mk3", "newreactors:core_catcher"]},
-        {"h": "Output"},
-        {"table": [["Tier", "Min RF/t", "Max RF/t"], ["MK1", "100", "2,000"], ["MK2", "500", "10,000"], ["MK3", "10,000", "10 M"]]},
-        {"text": "RF/t = min + (max − min) × volume / max volume × quality × (1 − wear). Quality = the assembly's purity and enrichment."},
-        {"h": "Fuel"},
-        {"text": "8 slots. The first fresh assembly burns, the others wait. Once depleted it becomes a hot spent assembly in the same slot: pull it out (pipes or by hand) and send it to the pool."},
-        {"h": "Cooling"},
-        {"text": "Pipe or bucket demineralized water into the controller: 1 mB/t, used continuously. At full power without water, meltdown comes in ~2 minutes."},
-        {"h": "Controls"},
-        {"text": "• SCRAM: rods fully inserted, output cut. A redstone signal on the controller also triggers SCRAM.\n• Reset: possible below 50 % heat, rods back to 0 %.\n• -10 % / +10 %: rod insertion (100 % = shutdown)."},
-        {"h": "Heat thresholds"},
-        {"table": [["Heat", "Effect"], ["50 %", "Warning"], ["80 %", "Cladding damage, output ÷ 2"], ["100 %", "Core meltdown"]]},
-        {"h": "Meltdown"},
-        {"text": "MK1/MK2: explosion, controller destroyed, 4 corium dropped and a contaminated zone (24-block radius, 300 mSv/h at the centre, 30 min). MK3 with a Core Catcher right below the controller: meltdown contained, no explosion, no zone."},
-        {"link": "power", "text": "Next: getting the power out"}
+        {"h": "1. Close the shell"},
+        {"text": "Build a closed box out of casing blocks and leave the interior empty. Replace one casing block with the controller. Check that the interface shows the structure as valid."},
+        {"table": [
+          ["Tier","Max interior","Volume"],
+          ["MK1","9×9×9","729"],
+          ["MK2","15×15×15","3375"],
+          ["MK3","30×30×30","27000"]
+        ]},
+        {"text": "Place the MK2 steam separator or the MK3 pressurizer directly above the controller. The MK3 core catcher goes directly underneath."},
+        {"items": ["newreactors:steam_separator","newreactors:pressurizer","newreactors:core_catcher"]},
+        {"pagebreak": true},
+        {"h": "2. Connect cooling and steam"},
+        {"text": "Fill the controller with demineralized water. Keep the primary pump on for cooling and the secondary pump on for steam output. The primary pump consumes 1 mB/t whenever water is available."},
+        {"text": "Set the water input side and steam output side in the interface. In MK3, keep the pressurizer on and set a boric acid input if you want to reduce output."},
+        {"link": "power", "text": "Connect the turbine"},
+        {"pagebreak": true},
+        {"h": "3. Load the fuel"},
+        {"table": [
+          ["Tier","Min. purity","Max. U-235"],
+          ["MK1","85 %","2 %"],
+          ["MK2","98 %","5 %"],
+          ["MK3","99.99 %","20 %"]
+        ]},
+        {"text": "Once the reactor is enabled and valid, it uses the first fresh assembly. The spent assembly stays hot in its slot. Send it to the cooling pool."},
+        {"link": "waste", "text": "Cool the spent fuel"},
+        {"pagebreak": true},
+        {"h": "Controller output"},
+        {"table": [
+          ["Tier","Min RF/t","Max RF/t"],
+          ["MK1","100","2,000"],
+          ["MK2","500","10,000"],
+          ["MK3","10,000","10 M"]
+        ]},
+        {"text": "A larger interior and better fuel increase output. Fuel wear, control rod insertion and MK3 boron injection reduce it."},
+        {"h": "Emergency shutdown"},
+        {"text": "SCRAM fully inserts the rods and stops production. A redstone signal at the controller also triggers it. Remove the signal before resetting below 50% heat."},
+        {"pagebreak": true},
+        {"h": "Monitor heat"},
+        {"table": [
+          ["Heat","Effect"],
+          ["50 %","Warning"],
+          ["80 %","Output halved"],
+          ["100 %","Core meltdown"]
+        ]},
+        {"text": "A meltdown can cause an explosion and contaminate the area in the game. The core catcher is designed to contain an MK3 meltdown. Check the structure after placing it."},
+        {"link": "safety", "text": "Measure radiation"}
       ]
     },
     {
       "id": "power",
-      "title": "Power",
+      "title": "Generating power",
       "icon": "newreactors:turbine_mk1",
       "entries": [
-        {"h": "Mandatory chain"},
-        {"items": ["newreactors:reactor_controller_mk1", "newreactors:turbine_mk1", "newreactors:alternator_copper", "newreactors:substation"]},
-        {"text": "Controller → turbine → alternator → substation → cables. Each block touches the next. The controller pushes clean steam into any adjacent tank (touching turbine or pipe)."},
-        {"text": "The turbine only feeds an alternator; the alternator only a substation; only the substation powers cables and machines."},
+        {"h": "Connect the power chain"},
+        {"items": ["newreactors:reactor_controller_mk1","newreactors:turbine_mk1","newreactors:alternator_copper","newreactors:substation"]},
+        {"text": "Connect the controller's steam output to the turbine directly or with a compatible fluid pipe. Place the alternator next to the turbine and the substation next to the alternator."},
+        {"text": "Connect your FE cable or machine to the substation. If the network stays empty, check the steam output side and the secondary pump."},
+        {"text": "If the structure becomes invalid after connecting a block, remove that block and check the controller again. In this version the casing check can reject a connection."},
+        {"pagebreak": true},
         {"h": "Turbines"},
-        {"table": [["Turbine", "Max steam", "Max RF/t"], ["MK1", "1,000 mB/t", "2,000"], ["MK2", "10,000 mB/t", "20,000"], ["MK3", "5 M mB/t", "10 M"]]},
-        {"text": "1 mB of steam = 2 RF. Match the turbine to the reactor tier."},
-        {"h": "Condenser and cooling tower"},
-        {"items": ["newreactors:condenser", "newreactors:cooling_tower"]},
-        {"text": "Put a condenser against the turbine: it condenses the exhaust steam. Without a condenser, an MK2 or MK3 turbine only gives 50 % (MK1 has no penalty)."},
-        {"text": "The condenser needs cooling: cooling tower blocks touching each other and the condenser (100,000 mB/t per block, 64 blocks max), or water source blocks touching the condenser (2,000 mB/t each)."},
-        {"text": "Piped water: the condenser accepts plain water (pipe or adjacent tank, pulled automatically; 8,000 mB internal tank). 1 mB of water condenses 100 mB of steam and is consumed: 10 mB/t for an MK1, 100 mB/t for an MK2. Adds to towers and sources."},
-        {"text": "It returns 1 mB of demineralized water per 1,000 mB of steam, pushed into an adjacent reactor or pipe. An MK1 at full power loops on itself."},
-        {"table": [["Turbine", "Cooling needed"], ["MK1", "1 water source"], ["MK2", "5 sources or 1 tower block"], ["MK3", "50 tower blocks"]]},
-        {"recipe": "newreactors:condenser"},
-        {"recipe": "newreactors:cooling_tower"},
+        {"table": [
+          ["Turbine","Max steam","Max RF/t"],
+          ["MK1","1,000 mB/t","2,000"],
+          ["MK2","10,000 mB/t","20,000"],
+          ["MK3","5 M mB/t","10 M"]
+        ]},
+        {"text": "The table shows turbine output before losses from condensation, the alternator and the substation. Choose a turbine that can handle the reactor's steam flow."},
         {"h": "Efficiency"},
-        {"table": [["Part", "Efficiency"], ["Copper coil", "90 %"], ["Electrum coil", "95 %"], ["Superconductor", "99 %"], ["Substation", "98 %"]]},
+        {"table": [
+          ["Part","Efficiency"],
+          ["Copper coil","90 %"],
+          ["Electrum coil","95 %"],
+          ["Superconductor","99 %"],
+          ["Substation","98 %"]
+        ]},
+        {"pagebreak": true},
+        {"h": "Condenser"},
+        {"items": ["newreactors:condenser","newreactors:cooling_tower"]},
+        {"text": "Place the condenser against the turbine. In MK2 and MK3, uncondensed steam produces half its full power. The MK1 keeps its full efficiency."},
+        {"text": "Cool it with adjacent water source blocks, connected cooling tower blocks, or regular water delivered by pipe. These sources stack."},
+        {"pagebreak": true},
+        {"h": "Recycle water"},
+        {"text": "The condenser provides 1 mB of demineralized water per 1,000 mB of steam processed. Return it to the controller directly or through a pipe. At full MK1 output, this flow covers the reactor's consumption."},
+        {"table": [
+          ["Turbine","Example at full flow"],
+          ["MK1","1 water source"],
+          ["MK2","5 sources or 1 tower block"],
+          ["MK3","50 tower blocks"]
+        ]},
+        {"pagebreak": true},
+        {"h": "Power chain recipes"},
         {"recipe": "newreactors:turbine_mk1"},
         {"recipe": "newreactors:alternator_copper"},
-        {"recipe": "newreactors:substation"}
+        {"recipe": "newreactors:substation"},
+        {"recipe": "newreactors:condenser"},
+        {"recipe": "newreactors:cooling_tower"}
       ]
     },
     {
@@ -163,20 +327,34 @@
       "title": "Radiation protection",
       "icon": "newreactors:hazmat_helmet",
       "entries": [
-        {"h": "Dose"},
-        {"text": "Radioactive items in your inventory and contaminated zones give you a dose (mSv). It drops by 0.5 mSv/min once you are no longer exposed."},
-        {"table": [["Dose", "Effect"], ["250 mSv", "Nausea"], ["1,000 mSv", "Wither"]]},
-        {"h": "Dose rates (mSv/h)"},
-        {"table": [["Item", "Rate"], ["Vitrified waste", "200"], ["Corium", "150"], ["PuO₂ powder", "50"], ["Spent, hot", "5 × cooled"], ["Spent, cooled", "by burnup"], ["U ingots (DU, reproc.)", "2"], ["Pellets, UO₂ powder", "0.5"]]},
-        {"h": "Protection"},
-        {"items": ["newreactors:hazmat_helmet", "newreactors:hazmat_chestplate", "newreactors:hazmat_leggings", "newreactors:hazmat_boots", "newreactors:potassium_iodide"]},
-        {"text": "Full NRBC suit (4 pieces): dose × 0.3; × 0.1 with a HEPA cartridge in your inventory. Potassium iodide: dose × 0.5 for 20 min; an iodine cartridge in your inventory gives the same effect while it lasts. Everything stacks."},
-        {"text": "Cartridges lose 1 point per second of exposure (30 min of service) and vanish when worn out."},
-        {"items": ["newreactors:filter_hepa", "newreactors:filter_iodine"]},
-        {"h": "Measuring"},
-        {"text": "Geiger counter: current rate (inventory + zone). Dosimeter: your accumulated dose."},
-        {"recipe": "newreactors:hazmat_helmet"},
-        {"recipe": "newreactors:geiger_counter"}
+        {"h": "Measure and protect"},
+        {"text": "The Geiger counter shows your current dose rate. The dosimeter shows your accumulated dose. Move away from the source and use lead or baryte concrete to reduce in-game exposure."},
+        {"items": ["newreactors:geiger_counter","newreactors:dosimeter","newreactors:lead_block","newreactors:baryte_concrete"]},
+        {"text": "Radioactive items in your inventory and contaminated areas increase your dose. Away from exposure, it falls by 0.5 mSv per minute."},
+        {"table": [
+          ["Dose","Effect"],
+          ["250 mSv","Nausea"],
+          ["1,000 mSv","Wither"]
+        ]},
+        {"pagebreak": true},
+        {"h": "Suit and filters"},
+        {"items": ["newreactors:hazmat_helmet","newreactors:hazmat_chestplate","newreactors:hazmat_leggings","newreactors:hazmat_boots","newreactors:potassium_iodide"]},
+        {"items": ["newreactors:filter_hepa","newreactors:filter_iodine"]},
+        {"text": "Wear all four hazmat pieces to reduce the dose to 30%. A HEPA filter in your inventory brings it down to 10%. An active iodine filter or a tablet halves it again."},
+        {"text": "A filter lasts for 30 minutes of exposure. A tablet lasts for 20 minutes in the game."},
+        {"pagebreak": true},
+        {"h": "Dose rate reference"},
+        {"table": [
+          ["Item","Rate"],
+          ["Vitrified waste","200"],
+          ["Corium","150"],
+          ["PuO₂ powder","50"],
+          ["Spent, hot","5 × cooled"],
+          ["Spent, cooled","by burnup"],
+          ["U ingots (DU, reproc.)","2"],
+          ["Pellets, UO₂ powder","0.5"]
+        ]},
+        {"link": "waste", "text": "Store waste"}
       ]
     },
     {
@@ -184,16 +362,29 @@
       "title": "Spent fuel and waste",
       "icon": "newreactors:spent_fuel_hot",
       "entries": [
-        {"h": "1. Cooling pool"},
-        {"process": {"in": ["newreactors:spent_fuel_hot"], "machine": "newreactors:pool_mk1", "out": ["newreactors:spent_fuel_cooled"], "note": "5 min at MK1. Required before reprocessing."}},
-        {"h": "2. PUREX reprocessing"},
-        {"process": {"in": ["newreactors:spent_fuel_cooled", "newreactors:tbp_solvent_bucket|1000 mB"], "machine": "newreactors:purex_mk1", "out": ["newreactors:reprocessed_uranium_ingot*7", "newreactors:pu239_oxide_powder", "newreactors:vitrified_waste"]}},
-        {"text": "MK2/MK3: 8 reprocessed uranium ingots. The PuO₂ goes to MOX (Fuel chapter)."},
-        {"h": "3. Storage"},
+        {"h": "1. Cool the assembly"},
+        {"process": {
+          "in": ["newreactors:spent_fuel_hot"],
+          "machine": "newreactors:pool_mk1",
+          "out": ["newreactors:spent_fuel_cooled"],
+          "note": "5 min at MK1. Required before reprocessing."
+        }},
+        {"text": "Remove the hot assembly from the controller and transfer it to the cooling pool. Once cooled, it can go to reprocessing."},
+        {"pagebreak": true},
+        {"h": "2. Reprocess with PUREX"},
+        {"process": {
+          "in": ["newreactors:spent_fuel_cooled","newreactors:tbp_solvent_bucket|1000 mB"],
+          "machine": "newreactors:purex_mk1",
+          "out": ["newreactors:reprocessed_uranium_ingot*7","newreactors:pu239_oxide_powder","newreactors:vitrified_waste"]
+        }},
+        {"text": "PUREX yields 7 reprocessed uranium ingots in MK1, or 8 in MK2 and MK3. The resulting powder goes into MOX fuel."},
+        {"link": "chemistry", "text": "Prepare TBP solvent"},
+        {"link": "fuel", "text": "Review MOX fuel"},
+        {"pagebreak": true},
+        {"h": "3. Seal the waste"},
+        {"text": "Craft a sealed lead cask with the vitrified waste to stop it emitting radiation in the game."},
         {"recipe": "newreactors:lead_cask_empty"},
-        {"recipe": "newreactors:lead_cask_sealed"},
-        {"text": "Vitrified waste (200 mSv/h) is sealed in a lead cask. A sealed cask no longer emits."},
-        {"link": "fuel", "text": "Back: fuel cycle"}
+        {"recipe": "newreactors:lead_cask_sealed"}
       ]
     },
     {
@@ -201,6 +392,7 @@
       "title": "All recipes",
       "icon": "minecraft:crafting_table",
       "entries": [
+        {"text": "Click an icon to open its crafting or smelting recipe. For machine processes, open the matching chapter from the contents."},
         {"allRecipes": true}
       ]
     }
