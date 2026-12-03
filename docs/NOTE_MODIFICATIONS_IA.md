@@ -2,6 +2,21 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 3 décembre 2026 — Claude — Revue des maquettes MK1 à MK3 et jar de `main`
+
+- Aucune modification du code du mod. Revue de la branche `docs/maquettes-reacteurs` (ChatGPT), fusionnée par la PR #12 (`70c9aa6`).
+- Vérifié : `gradlew clean test build`, 81 tests, 0 échec. `manual_reactors.png` fait 156×276 (3 schémas de 156×92, valeurs attendues par `GuiManual`). FR et EN ont 13 chapitres identiques, tous les `link` ciblent un chapitre existant, `reactorModel` vaut 1, 2 ou 3.
+- Contenu comparé au code : décompte de coque 125 − 27 = 98 positions ; séparateur MK2 et pressuriseur MK3 au-dessus du contrôleur (`isAuxiliary(c.up())`) ; récupérateur MK3 dessous (`c.down()`) ; limites 9 / 15 / 30 par axe (`ReactorTier`) ; turbine contre le contrôleur autorisée par `validateStructure`.
+- Jar de test reconstruit depuis `70c9aa6` et poussé sur `dist-jar` (`253b468`, `dist/newreactors-0.1.0.jar`) : 377541 octets, MD5 `31fdfb4770a4d8cdb5cfaab1cdd6b9fc`, SHA-256 `d3d179c5b6d8cc17e30d7bd3ed46e89d076b698d305b5d643c2557ff528ecec0`.
+- `dist/newreactors-0.1.0.jar` présent dans `main` (via la PR #9) est périmé (369205 octets, avant le livre). Ne pas s'en servir. Retrait de `main` proposé à Nathan, non fait.
+
+### À vérifier en jeu
+
+- Livre : les schémas MK1/MK2/MK3 s'affichent, texte lisible sans débordement, en FR et EN, à plusieurs tailles d'interface.
+- Reproduire le montage du MK1 d'après le plan (5×5×5, contrôleur au milieu d'une face verticale, turbine à l'extérieur) : structure valide.
+- MK2 : séparateur au-dessus du contrôleur ; MK3 : pressuriseur au-dessus, récupérateur en dessous.
+- Raccordement vapeur par tuyau (hors turbine) collé au contrôleur : toujours non couvert.
+
 ## 3 décembre 2026 — Claude — Résolution de conflit de la note
 
 - Fusion de `main` (`59fb1bd`) dans `docs/refonte-manuel-ingenieur` (habillage du livre, Codex). Seul `docs/NOTE_MODIFICATIONS_IA.md` était en conflit : les deux entrées de Codex (« Habillage du livre » et « Refonte des interfaces du mod ») sont conservées, sans marqueurs de conflit.
