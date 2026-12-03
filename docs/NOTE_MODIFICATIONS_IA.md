@@ -2,6 +2,24 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 3 décembre 2026 — Claude — Diagnostic condenseur et turbine
+
+- Contexte : test 7 de Nathan. Le condenseur « ne marche pas » et rien ne permet de le vérifier : ni le condenseur ni la turbine n'affichaient quoi que ce soit.
+- Ajout d'un clic droit à main nue (sans objet en main, sans s'accroupir) sur ces deux blocs, qui écrit l'état dans le chat :
+  - Condenseur : blocs de tour, sources d'eau, capacité en mB de vapeur par tick, eau de refroidissement en tuyau, vapeur offerte et condensée par la turbine (dernière seconde), eau déminéralisée dans le réservoir.
+  - Turbine : vapeur en stock et capacité, RF/t produits, vapeur envoyée au condenseur.
+- Fichiers : `CondenserBlock`, `CondenserTile` (suivi `lastOffered` / `lastAccepted`), `TurbineBlock`, clés `msg.newreactors.condenser_cooling`, `condenser_steam`, `turbine_status` (FR/EN, ajoutées aussi à `tools/gen_content.py`).
+- Cause du « ça marche pas » : non trouvée. À lire dans le chat avec le nouveau jar. Pistes déjà écartées à la lecture du code : la turbine appelle bien `CondenserTile.accept` sur ses six voisins, le mélangeur accepte l'eau déminéralisée en entrée (recette soufre + eau), le condenseur pousse l'eau vers les voisins hors turbine/condenseur.
+- Attention à ce que le test de Nathan ne montre pas : seules les sources d'eau de niveau 0 comptent (l'eau qui coule est ignorée), et le condensat est de 1 mB d'eau pour 1000 mB de vapeur, soit environ 1 mB par seconde pour 100 RF/t. Le réacteur consomme 1 mB/t quelle que soit sa puissance : la boucle n'est fermée qu'à pleine puissance MK1 (2000 RF/t). C'est un défaut d'équilibrage à traiter après les tests.
+- Piège outils : `python3 tools/gen_content.py` réécrit les textures GUI de `textures/gui/` et supprime des clés `.lang` ajoutées à la main par ChatGPT (`gui.newreactors.progress`). Ne pas le relancer sans vérifier `git status` ; ici les textures et `.lang` ont été restaurés et seules mes 3 lignes ajoutées.
+- Vérifié : `gradlew clean test build`, 81 tests, 0 échec. Jar sur `dist-jar` : 379715 octets, MD5 `a538257bd1838fece81a70668547d42d`.
+
+### À vérifier en jeu
+
+- Clic droit à main nue sur la turbine : vapeur > 0 et RF/t > 0 quand le réacteur tourne.
+- Clic droit sur le condenseur collé à la turbine : « offerte » > 0 et « condensée » > 0 avec une tour ou une source d'eau de niveau 0 qui le touche.
+- L'eau déminéralisée du réservoir monte ; le réacteur ou le mélangeur collé la reçoit.
+
 ## 3 décembre 2026 — Claude — Revue des maquettes MK1 à MK3 et jar de `main`
 
 - Aucune modification du code du mod. Revue de la branche `docs/maquettes-reacteurs` (ChatGPT), fusionnée par la PR #12 (`70c9aa6`).

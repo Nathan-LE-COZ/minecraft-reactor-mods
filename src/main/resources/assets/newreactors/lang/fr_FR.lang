@@ -241,3 +241,6 @@ tile.newreactors.zircon_ore.name=Minerai de zircon
 tooltip.newreactors.burnup=Burnup : %s GWj/t
 tooltip.newreactors.enrichment=Enrichissement : %s %% U-235
 tooltip.newreactors.purity=Pureté : %s %%
+msg.newreactors.condenser_cooling=Condenseur, refroidissement : %s blocs de tour, %s sources d'eau, capacité %s mB de vapeur/t, eau en tuyau %s mB
+msg.newreactors.condenser_steam=Condenseur, vapeur : offerte %s mB, condensée %s mB (dernière seconde), eau déminéralisée en réservoir %s mB
+msg.newreactors.turbine_status=Turbine : vapeur %s / %s mB, sortie %s RF/t, vapeur envoyée au condenseur %s mB

@@ -241,3 +241,6 @@ tile.newreactors.zircon_ore.name=Zircon Ore
 tooltip.newreactors.burnup=Burnup: %s GWd/t
 tooltip.newreactors.enrichment=Enrichment: %s %% U-235
 tooltip.newreactors.purity=Purity: %s %%
+msg.newreactors.condenser_cooling=Condenser cooling: %s tower blocks, %s water sources, capacity %s mB steam/t, piped water %s mB
+msg.newreactors.condenser_steam=Condenser steam: offered %s mB, condensed %s mB (last second), demineralized water in tank %s mB
+msg.newreactors.turbine_status=Turbine: steam %s / %s mB, output %s RF/t, steam to condenser %s mB

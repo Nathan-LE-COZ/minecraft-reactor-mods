@@ -46,6 +46,9 @@ public class CondenserTile extends TileEntity implements ITickable {
     private long budget;
     /** Vapeur condensée pas encore convertie en eau (< CONDENSATE_RATIO). */
     private long remainder;
+    /** Dernier tick monde où la turbine a offert de la vapeur, et ce qui a été accepté (diagnostic). */
+    private long lastOfferTick = -1;
+    private int lastOffered, lastAccepted;
 
     @Override
     public void update() {
@@ -67,6 +70,9 @@ public class CondenserTile extends TileEntity implements ITickable {
         World w = getWorld();
         if (w == null || mb <= 0) return 0;
         long now = w.getTotalWorldTime();
+        lastOfferTick = now;
+        lastOffered = mb;
+        lastAccepted = 0;
         if (now != budgetTick) {
             budgetTick = now;
             budget = CondenserModel.capacity(towers, sources);
@@ -82,6 +88,7 @@ public class CondenserTile extends TileEntity implements ITickable {
             }
         }
         if (take <= 0) return 0;
+        lastAccepted = take;
         long[] r = CondenserModel.condensate(remainder, take);
         remainder = r[1];
         if (r[0] > 0) {
@@ -147,6 +154,10 @@ public class CondenserTile extends TileEntity implements ITickable {
             if (got != null && got.amount > 0) cooling.fillInternal(got, true);
         }
     }
+
+    public long getLastOfferTick() { return lastOfferTick; }
+    public int getLastOffered() { return lastOffered; }
+    public int getLastAccepted() { return lastAccepted; }
 
     public int getTowers() { return towers; }
     public int getSources() { return sources; }
