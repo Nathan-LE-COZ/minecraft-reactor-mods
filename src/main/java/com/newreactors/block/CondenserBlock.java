@@ -11,7 +11,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumHand;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraft.world.World;
 
 /** Condenseur : collé à une turbine, refroidi par une tour aéroréfrigérante ou des sources d'eau. */
@@ -40,18 +39,9 @@ public class CondenserBlock extends Block implements ITileEntityProvider {
     @Override
     public boolean onBlockActivated(World w, BlockPos pos, IBlockState state, EntityPlayer p, EnumHand hand,
                                     ItemStack held, EnumFacing side, float hx, float hy, float hz) {
-        if (held != null) return false;
-        if (!w.isRemote) {
-            TileEntity te = w.getTileEntity(pos);
-            if (te instanceof CondenserTile) {
-                CondenserTile c = (CondenserTile) te;
-                boolean recent = c.getLastOfferTick() >= 0 && w.getTotalWorldTime() - c.getLastOfferTick() <= 40;
-                p.addChatMessage(new TextComponentTranslation("msg.newreactors.condenser_cooling",
-                        c.getTowers(), c.getSources(), c.getCapacity(), c.getCoolingTank().getFluidAmount()));
-                p.addChatMessage(new TextComponentTranslation("msg.newreactors.condenser_steam",
-                        recent ? c.getLastOffered() : 0, recent ? c.getLastAccepted() : 0,
-                        c.getWaterTank().getFluidAmount()));
-            }
+        if (held != null || p.isSneaking()) return false;
+        if (!w.isRemote && w.getTileEntity(pos) instanceof CondenserTile) {
+            p.openGui(NewReactors.instance, com.newreactors.gui.GuiHandler.CONDENSER, w, pos.getX(), pos.getY(), pos.getZ());
         }
         return true;
     }

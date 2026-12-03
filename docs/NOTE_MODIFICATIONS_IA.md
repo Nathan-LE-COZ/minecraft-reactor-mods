@@ -2,6 +2,15 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 3 décembre 2026 — Claude — GUI manquants et radioprotection
+
+- Demande de Nathan : « faire toutes les interfaces manquantes » et « radioactivité : nausée même avec armure ».
+- GUI : `GuiInfo` / `ContainerInfo` / `InfoTile` (ids 3 à 5) pour turbine, condenseur, alternateur, sous-station. Ils remplacent les messages de chat. `PowerTile` mémorise l'entrée et la sortie du dernier tick, `TurbineTile` le débit de vapeur. Les ports de réacteur ouvrent le GUI du contrôleur (portée 32 blocs). Fond dessiné par le code : ChatGPT peut le restyler (charte `GUI_STYLE.md`).
+- Pas de GUI (normal) : tuyaux, câbles, ligne HT, arbre, tour, casing, verre, blocs passifs (séparateur, pressuriseur, récupérateur).
+- Radioprotection : la cause était la récupération à 0,5 mSv/min (100 min de nausées pour 300 mSv, même avec la tenue mise après coup), plus la tenue en tout ou rien. Maintenant : récupération 5 mSv/min + 2 %/min, et chaque pièce NRBC compte (×0,85 à ×0,55, tenue complète ×0,3 / ×0,1 avec HEPA).
+- Lang via `gen_content.py` (`gui.newreactors.info.*`, `%%` respectés). Tests : +3 (`RadiationModelTest`). Build : 100 tests, 0 échec. Jar sur `dist-jar`.
+- Reste à faire : test en jeu (`TESTS_EN_JEU.md` §10 et §10 bis).
+
 ## 3 décembre 2026 — Claude — Machines qui poussent leurs fluides, pompe du distillateur
 
 - Constat sur la capture de Nathan (distillateur → tuyau → port d'eau) : les machines ne poussaient rien et les tuyaux n'aspirent pas. L'eau déminéralisée restait dans le distillateur.

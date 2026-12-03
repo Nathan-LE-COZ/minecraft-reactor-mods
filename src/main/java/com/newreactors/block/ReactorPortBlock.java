@@ -47,6 +47,7 @@ public class ReactorPortBlock extends FormedBlock implements ITileEntityProvider
                 if (kind == Kind.POWER) {
                     p.addChatMessage(new TextComponentTranslation("msg.newreactors.power_port", r.getLastPortRf()));
                 }
+                p.openGui(com.newreactors.core.NewReactors.instance, com.newreactors.gui.GuiHandler.REACTOR, w, c.getX(), c.getY(), c.getZ());
             }
         }
         return true;

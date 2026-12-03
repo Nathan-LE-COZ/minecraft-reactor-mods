@@ -106,9 +106,18 @@ Pour chaque machine (concasseur → lixiviation → conversion → centrifugeuse
 
 - [ ] Dosimètre / Geiger : dose près du réacteur, des assemblages usés, du corium
 - [ ] Blindage plomb / béton baryté : la dose baisse
+- [ ] Pièces NRBC seules : 1 pièce ×0,85 … 3 pièces ×0,55 (dosimètre)
+- [ ] Nausées : disparaissent ≈ 5 min après être sorti de la zone (300 mSv → sous 250)
 - [ ] Tenue hazmat complète sans cartouche : dose ×0,3 ; avec cartouche HEPA dans l'inventaire : ×0,1
 - [ ] Cartouche HEPA / iode : barre d'usure visible, s'use seulement en zone radioactive, disparaît à 30 min de service
 - [ ] Cartouche iode seule = effet du comprimé (×0,5) ; comprimé d'iodure de potassium 20 min ; effets cumulés
+
+## 10 bis. GUI d'information
+
+- [ ] Turbine, condenseur, alternateur, sous-station : clic droit main vide = GUI, valeurs qui bougent en marche
+- [ ] Turbine MK2 sans condenseur : LED orange « Sans condenseur : rendement 50 % »
+- [ ] Condenseur sans tour ni eau : LED rouge « Saturé »
+- [ ] Port eau / vapeur / accès / élec : clic droit = GUI du réacteur
 
 ## 11. Serveur dédié
 

@@ -34,15 +34,15 @@ public class RadiationHandler {
         data.setInteger(IODINE_KEY, Math.max(0, iodineLeft - PERIOD));
 
         double rate = totalRate(p);
-        boolean hazmat = wearingHazmat(p);
+        int pieces = hazmatPieces(p);
+        boolean hazmat = pieces == 4;
         ItemStack hepaF = hazmat && rate > 0 ? findFilter(p, FilterItem.Kind.HEPA) : null;
         ItemStack iodF = !iodine && rate > 0 ? findFilter(p, FilterItem.Kind.IODINE) : null;
         if (hepaF != null) wear(p, hepaF);
         if (iodF != null) { wear(p, iodF); iodine = true; }
-        double dose = data.getDouble(DOSE_KEY)
-                + RadiationModel.exposure(rate, hazmat, hepaF != null, iodine, PERIOD / 20.0)
-                - RadiationModel.RECOVERY_PER_MINUTE * PERIOD / 1200.0;
-        dose = Math.max(0, dose);
+        double dose = data.getDouble(DOSE_KEY);
+        dose = Math.max(0, dose - RadiationModel.recovery(dose, PERIOD / 20.0)
+                + RadiationModel.exposure(rate, pieces, hepaF != null, iodine, PERIOD / 20.0));
         data.setDouble(DOSE_KEY, dose);
 
         int level = RadiationModel.sicknessLevel(dose);
@@ -115,9 +115,15 @@ public class RadiationHandler {
     }
 
     public static boolean wearingHazmat(EntityPlayer p) {
+        return hazmatPieces(p) == 4;
+    }
+
+    /** Nombre de pièces NRBC portées (0..4) : chaque pièce protège un peu, la tenue complète beaucoup plus. */
+    public static int hazmatPieces(EntityPlayer p) {
+        int n = 0;
         for (ItemStack s : p.inventory.armorInventory) {
-            if (s == null || !(s.getItem() instanceof HazmatArmor)) return false;
+            if (s != null && s.getItem() instanceof HazmatArmor) n++;
         }
-        return true;
+        return n;
     }
 }

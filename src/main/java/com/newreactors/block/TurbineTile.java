@@ -20,11 +20,12 @@ import net.minecraftforge.fluids.capability.IFluidTankProperties;
 /**
  * Turbine : vapeur propre -> RF, vapeur détendue -> condenseurs adjacents (MK2/MK3 : 50 % sans condenseur). Débit max 1000 mB/t. Le RF est poussé vers les voisins énergie.
  */
-public class TurbineTile extends TileEntity implements ITickable {
+public class TurbineTile extends TileEntity implements ITickable, com.newreactors.gui.InfoTile {
 
     private final FluidTank steam = new FluidTank(10000);
     private int lastRf;
     private int lastCondensed;
+    private int lastMb;
     private boolean sized;
     /** Contrôleur qui pousse sa vapeur en ce moment (posé par ReactorTile autour de ses envois, thread serveur). */
     static BlockPos sendingReactor;
@@ -64,6 +65,7 @@ public class TurbineTile extends TileEntity implements ITickable {
             if (h != null) condensed += h.fill(new FluidStack(ModFluids.EXHAUST_STEAM, mb - condensed), true);
         }
         lastCondensed = condensed;
+        lastMb = mb;
         lastRf = CondenserModel.turbineRf(tier(), mb, condensed);
         pushEnergy(w, lastRf);
         markDirty();
@@ -99,6 +101,13 @@ public class TurbineTile extends TileEntity implements ITickable {
     }
 
     public int getLastRf() { return lastRf; }
+
+    @Override
+    public int[] guiValues() {
+        com.newreactors.sim.reactor.TurbineTier t = tier();
+        return new int[] {steam.getFluidAmount(), steam.getCapacity(), lastMb, t.maxSteamPerTick, lastRf, lastCondensed,
+                t.ordinal(), getFeeder() != null ? 1 : 0};
+    }
     public int getLastCondensed() { return lastCondensed; }
     public FluidTank getSteamTank() { return steam; }
 

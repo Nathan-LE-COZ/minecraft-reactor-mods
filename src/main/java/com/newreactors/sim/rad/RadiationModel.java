@@ -13,8 +13,12 @@ public final class RadiationModel {
     /** Durée de vie d'une cartouche filtrante : 1 usure par seconde de service, 30 min. */
     public static final int FILTER_DURABILITY = 1800;
     public static final double IODINE_FACTOR = 0.5;
-    /** Dose en dessous de laquelle la personne se remet (mSv retirés par minute). */
-    public static final double RECOVERY_PER_MINUTE = 0.5;
+    /** Récupération fixe (mSv retirés par minute). Avant : 0,5, soit 100 min de nausées pour 300 mSv. */
+    public static final double RECOVERY_PER_MINUTE = 5.0;
+    /** Récupération proportionnelle : part de la dose retirée par minute (2 %). */
+    public static final double RECOVERY_FRACTION_PER_MINUTE = 0.02;
+    /** Réduction par pièce NRBC quand la tenue est incomplète (1 pièce ×0,85 … 3 pièces ×0,55). */
+    public static final double PIECE_REDUCTION = 0.15;
     /** Seuil nausées (mSv). */
     public static final double SICKNESS_DOSE = 250.0;
     /** Seuil dégâts graves (mSv). */
@@ -37,6 +41,25 @@ public final class RadiationModel {
         double suit = !hazmat ? 1.0 : hepa ? HAZMAT_FACTOR : HAZMAT_NO_FILTER_FACTOR;
         double f = suit * (iodine ? IODINE_FACTOR : 1.0);
         return Math.max(0, rateMsvPerH) * f * seconds / 3600.0;
+    }
+
+    /** Facteur de la tenue selon le nombre de pièces NRBC portées (0..4) et la cartouche HEPA (tenue complète seulement). */
+    public static double suitFactor(int pieces, boolean hepa) {
+        int n = Math.max(0, Math.min(4, pieces));
+        if (n == 4) return hepa ? HAZMAT_FACTOR : HAZMAT_NO_FILTER_FACTOR;
+        return 1.0 - PIECE_REDUCTION * n;
+    }
+
+    /** Dose reçue pendant {@code seconds} secondes avec {@code pieces} pièces NRBC. */
+    public static double exposure(double rateMsvPerH, int pieces, boolean hepa, boolean iodine, double seconds) {
+        double f = suitFactor(pieces, hepa) * (iodine ? IODINE_FACTOR : 1.0);
+        return Math.max(0, rateMsvPerH) * f * seconds / 3600.0;
+    }
+
+    /** Dose retirée pendant {@code seconds} secondes : fixe + proportionnelle, sans dépasser la dose. */
+    public static double recovery(double doseMsv, double seconds) {
+        double d = Math.max(0, doseMsv);
+        return Math.min(d, (RECOVERY_PER_MINUTE + RECOVERY_FRACTION_PER_MINUTE * d) * seconds / 60.0);
     }
 
     /** 0 = aucun effet, 1 = nausées, 2 = dégâts graves. */
