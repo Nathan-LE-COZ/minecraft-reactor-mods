@@ -2,6 +2,12 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 4 décembre 2026 — Codex — Lot 2b, palettes sur les sprites vanilla
+
+- Les 17 lingots et les 9 poudres réutilisent au chargement client les sprites du fer et de la redstone de Minecraft. Seules les couleurs RVB sont remappées, avec les positions, les nuances et l’alpha de la texture source. Aucun PNG vanilla n’est ajouté au dépôt. Les JSON et les anciens PNG du mod sont conservés.
+- Aperçu avant/après et planches à ×8 livrés avec le compte rendu. L’alpha des 26 aperçus correspond à leur référence pixel pour pixel. Les classes modifiées compilent sur la copie de test Forge 1.10.2. Vérifier en jeu l’inventaire, les objets en main et le rechargement des ressources.
+- À envisager dans un autre lot : différencier le tube de zircaloy et l’arbre de turbine, dont les silhouettes d’objets en inventaire sont proches.
+
 ## 3 décembre 2026 — Claude — Demande lot 2 b : lingots et poudres façon vanilla
 
 - Nathan : lingots au gabarit du lingot de fer vanilla, poudres (graphite, UO2, carbure de bore) au gabarit de la redstone.
