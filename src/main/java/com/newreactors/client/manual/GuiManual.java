@@ -166,6 +166,12 @@ public class GuiManual extends GuiScreen {
             JsonObject e = el.getAsJsonObject();
             if (e.has("h")) {
                 p.header(textLine("§l" + e.get("h").getAsString(), COL_HEAD));
+            } else if (e.has("link")) {
+                Integer t = ids.get(e.get("link").getAsString());
+                if (t != null) {
+                    String label = str(e, "text", chapters.get(t).title);
+                    p.add(link(label, null, new int[] {t, 0}));
+                }
             } else if (e.has("text")) {
                 p.text(font, e.get("text").getAsString(), COL_TEXT);
                 p.space(4);
@@ -190,12 +196,6 @@ public class GuiManual extends GuiScreen {
             } else if (e.has("recipe")) {
                 Slot s = spec(e.get("recipe").getAsString());
                 recipeBlock(p, s.current(), chIndex, false);
-            } else if (e.has("link")) {
-                Integer t = ids.get(e.get("link").getAsString());
-                if (t != null) {
-                    String label = str(e, "text", chapters.get(t).title);
-                    p.add(link(label, null, new int[] {t, 0}));
-                }
             } else if (e.has("pagebreak")) {
                 p.pageBreak();
             } else if (e.has("allRecipes")) {
