@@ -2,6 +2,12 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 3 décembre 2026 — Codex — Port électrique de la cuve
+
+- Import des quatre textures 16 × 16 du port électrique. Les trois variantes formées reprennent les fonds de coque MK1 à MK3 et leur voyant rouge est allumé.
+- Manuels FR et EN mis à jour avec la recette, le montage via turbine et port électrique, les rendements par palier et le diagnostic au clic droit. Les deux chaînes électriques sont décrites.
+- Vérifié hors jeu. Les bordures des textures formées correspondent à leur coque et les deux livres conservent les mêmes 13 chapitres. Le rendu et la sortie RF/t restent à vérifier dans Minecraft.
+
 ## 3 décembre 2026 — Claude — Port électrique de la cuve
 
 - Demande de Nathan : l'électricité ne se branche pas. Il veut une sortie dédiée, comme pour l'eau et la vapeur. Il a choisi (2 questions) un port électrique sur la cuve, la turbine restant obligatoire. Montage : port de vapeur → tuyau → turbine, puis le courant de la turbine ressort par le port électrique → ligne HT → sous-station → câble BT. Unité : RF.

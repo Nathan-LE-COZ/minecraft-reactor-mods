@@ -661,7 +661,15 @@
         {"pagebreak": true},
         {"h": "Access and windows"},
         {"recipe": "newreactors:reactor_access_port"},
-        {"recipe": "newreactors:reactor_glass"}
+        {"recipe": "newreactors:reactor_glass"},
+        {"pagebreak": true},
+        {"h": "Power port"},
+        {"text": "Replace a casing block on a face inside the frame with a power port. It acts as the alternator and uses the coil for the reactor's tier."},
+        {"recipe": "newreactors:reactor_power_port"},
+        {
+          "link": "power",
+          "text": "Connect the power port output"
+        }
       ]
     },
     {
@@ -710,6 +718,7 @@
         {"h": "Ports and startup"},
         {"text": "3. Replace casing inside the face frames with a water port, a steam port and an access port if needed. Add reactor glass to a face to see the rods. All 98 shell positions remain occupied."},
         {"text": "Run a fluid pipe from the steam port to the turbine. Run a second pipe network from the condenser to the water port to return demineralized water."},
+        {"text": "You can replace another face block with a power port. Its MK1 efficiency is 90%."},
         {"pagebreak": true},
         {"h": "Check the structure"},
         {"text": "When the structure becomes valid, the casing and ports take on the tier's color. The frame follows the edges. Behind the glass, yellow fuel rods glow during production and gray control rods descend as they are inserted."},
@@ -801,6 +810,7 @@
         {"h": "Ports and startup"},
         {"text": "3. Replace casing inside the face frames with a water port, a steam port and an access port if needed. Add reactor glass to a face to see the rods. All 98 shell positions remain occupied."},
         {"text": "Run a fluid pipe from the steam port to the turbine. Run a second pipe network from the condenser to the water port to return demineralized water."},
+        {"text": "You can replace another face block with a power port. Its MK2 efficiency is 95%."},
         {"pagebreak": true},
         {"h": "Check the structure"},
         {"text": "When the structure becomes valid, the casing and ports take on the tier's color. The frame follows the edges. Behind the glass, yellow fuel rods glow during production and gray control rods descend as they are inserted."},
@@ -893,6 +903,7 @@
         {"h": "Ports and startup"},
         {"text": "3. Replace casing inside the face frames with a water port, a steam port and an access port if needed. Add reactor glass to a face to see the rods. All 98 shell positions remain occupied."},
         {"text": "Run a fluid pipe from the steam port to the turbine. Run a second pipe network from the condenser to the water port to return demineralized water."},
+        {"text": "You can replace another face block with a power port. Its MK3 efficiency is 99%."},
         {"pagebreak": true},
         {"h": "Check the structure"},
         {"text": "When the structure becomes valid, the casing and ports take on the tier's color. The frame follows the edges. Behind the glass, yellow fuel rods glow during production and gray control rods descend as they are inserted."},
@@ -947,7 +958,7 @@
       "title": "Generating power",
       "icon": "newreactors:turbine_mk1",
       "entries": [
-        {"h": "Connect the power chain"},
+        {"h": "Using a separate alternator"},
         {
           "items": [
             "newreactors:turbine_mk1",
@@ -961,6 +972,33 @@
         {"text": "Turbine → drive shaft → alternator → HV line → substation → LV cable → machines."},
         {"text": "You can place a turbine against an alternator, an alternator against a substation, and a substation against a machine. Keep that order: an LV cable connected to the alternator receives no power."},
         {"text": "Pipe steam from the steam port to the turbine. A direct connection to the controller is still possible. A pipe or cable may touch the controller."},
+        {"pagebreak": true},
+        {"h": "Using the reactor power port"},
+        {"text": "The turbine is still required. Pipe steam from the reactor's steam port to the turbine. Its power returns through the same reactor's power port without a drive shaft or separate alternator."},
+        {"text": "Power port → HV line → substation → LV cable → machines and batteries. You can also place the substation against the port. Connect LV cables and machines downstream of the substation."},
+        {"pagebreak": true},
+        {"h": "Power port efficiency"},
+        {
+          "table": [
+            [
+              "Tier",
+              "Efficiency"
+            ],
+            [
+              "MK1",
+              "90 %"
+            ],
+            [
+              "MK2",
+              "95 %"
+            ],
+            [
+              "MK3",
+              "99 %"
+            ]
+          ]
+        },
+        {"text": "If a drive shaft or alternator beside the turbine takes power, the power port receives the remainder. To test the port on its own, use the power-port chain."},
         {"pagebreak": true},
         {"h": "Turbines"},
         {
@@ -1076,7 +1114,8 @@
         {"recipe": "newreactors:battery"},
         {"pagebreak": true},
         {"h": "Troubleshooting"},
-        {"text": "Right-click the turbine with an empty hand to check steam and power. The condenser reports incoming steam, condensation and water output. A battery reports its charge and a port reports its controller link."}
+        {"text": "Right-click the turbine with an empty hand to check steam and power. The condenser reports incoming steam, condensation and water output. A battery reports its charge and a port reports its controller link."},
+        {"text": "Right-click the power port with an empty hand to see its controller link and RF/t output."}
       ]
     },
     {

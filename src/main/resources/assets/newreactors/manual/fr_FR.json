@@ -661,7 +661,15 @@
         {"pagebreak": true},
         {"h": "Accès et hublots"},
         {"recipe": "newreactors:reactor_access_port"},
-        {"recipe": "newreactors:reactor_glass"}
+        {"recipe": "newreactors:reactor_glass"},
+        {"pagebreak": true},
+        {"h": "Port électrique"},
+        {"text": "Remplace un bloc de coque sur une face, à l'intérieur du cadre, par un port électrique. Il joue le rôle d'alternateur et utilise la bobine du palier de la cuve."},
+        {"recipe": "newreactors:reactor_power_port"},
+        {
+          "link": "power",
+          "text": "Brancher la sortie du port"
+        }
       ]
     },
     {
@@ -710,6 +718,7 @@
         {"h": "Ports et mise en service"},
         {"text": "3. Remplace des blocs au milieu des faces par un port d'eau, un port de vapeur et, si besoin, un port d'accès. Ajoute du verre de réacteur sur une face pour voir les barres. Les 98 positions restent occupées."},
         {"text": "Relie le port de vapeur à la turbine avec un tuyau. Tire un deuxième circuit du condenseur au port d'eau pour renvoyer l'eau déminéralisée."},
+        {"text": "Tu peux remplacer un autre bloc de face par un port électrique. En MK1, son rendement est de 90 %."},
         {"pagebreak": true},
         {"h": "Vérifier la structure"},
         {"text": "Quand la structure est valide, la coque et les ports prennent la teinte du palier. Le cadre suit les arêtes. Derrière le verre, les barres de combustible jaunes brillent en production et les barres de contrôle grises descendent selon leur insertion."},
@@ -801,6 +810,7 @@
         {"h": "Ports et mise en service"},
         {"text": "3. Remplace des blocs au milieu des faces par un port d'eau, un port de vapeur et, si besoin, un port d'accès. Ajoute du verre de réacteur sur une face pour voir les barres. Les 98 positions restent occupées."},
         {"text": "Relie le port de vapeur à la turbine avec un tuyau. Tire un deuxième circuit du condenseur au port d'eau pour renvoyer l'eau déminéralisée."},
+        {"text": "Tu peux remplacer un autre bloc de face par un port électrique. En MK2, son rendement est de 95 %."},
         {"pagebreak": true},
         {"h": "Vérifier la structure"},
         {"text": "Quand la structure est valide, la coque et les ports prennent la teinte du palier. Le cadre suit les arêtes. Derrière le verre, les barres de combustible jaunes brillent en production et les barres de contrôle grises descendent selon leur insertion."},
@@ -893,6 +903,7 @@
         {"h": "Ports et mise en service"},
         {"text": "3. Remplace des blocs au milieu des faces par un port d'eau, un port de vapeur et, si besoin, un port d'accès. Ajoute du verre de réacteur sur une face pour voir les barres. Les 98 positions restent occupées."},
         {"text": "Relie le port de vapeur à la turbine avec un tuyau. Tire un deuxième circuit du condenseur au port d'eau pour renvoyer l'eau déminéralisée."},
+        {"text": "Tu peux remplacer un autre bloc de face par un port électrique. En MK3, son rendement est de 99 %."},
         {"pagebreak": true},
         {"h": "Vérifier la structure"},
         {"text": "Quand la structure est valide, la coque et les ports prennent la teinte du palier. Le cadre suit les arêtes. Derrière le verre, les barres de combustible jaunes brillent en production et les barres de contrôle grises descendent selon leur insertion."},
@@ -947,7 +958,7 @@
       "title": "Produire du courant",
       "icon": "newreactors:turbine_mk1",
       "entries": [
-        {"h": "Brancher la chaîne"},
+        {"h": "Chaîne avec alternateur"},
         {
           "items": [
             "newreactors:turbine_mk1",
@@ -961,6 +972,33 @@
         {"text": "Turbine → arbre de transmission → alternateur → ligne HT → sous-station → câble BT → machines."},
         {"text": "Tu peux coller directement la turbine à l'alternateur, l'alternateur à la sous-station et la sous-station à la machine. Respecte l'ordre : un câble BT branché à l'alternateur ne reçoit rien."},
         {"text": "Branche le port de vapeur à la turbine par tuyau. Le raccordement direct au contrôleur reste possible. Un tuyau ou un câble adjacent au contrôleur est autorisé."},
+        {"pagebreak": true},
+        {"h": "Chaîne avec port électrique"},
+        {"text": "La turbine reste obligatoire. Relie le port de vapeur de la cuve à la turbine par tuyau. Le courant de cette turbine ressort par le port électrique de la même cuve, sans arbre ni alternateur séparé."},
+        {"text": "Port électrique → ligne HT → sous-station → câble BT → machines et batteries. Tu peux aussi coller la sous-station au port. Le câble BT et les machines se raccordent après la sous-station."},
+        {"pagebreak": true},
+        {"h": "Rendement du port"},
+        {
+          "table": [
+            [
+              "Palier",
+              "Rendement"
+            ],
+            [
+              "MK1",
+              "90 %"
+            ],
+            [
+              "MK2",
+              "95 %"
+            ],
+            [
+              "MK3",
+              "99 %"
+            ]
+          ]
+        },
+        {"text": "Si un arbre ou un alternateur adjacent à la turbine prend du courant, le port électrique reçoit le reste. Pour tester uniquement le port, utilise la chaîne avec port électrique."},
         {"pagebreak": true},
         {"h": "Turbines"},
         {
@@ -1076,7 +1114,8 @@
         {"recipe": "newreactors:battery"},
         {"pagebreak": true},
         {"h": "Diagnostic"},
-        {"text": "Fais un clic droit main vide sur la turbine pour voir vapeur et production. Le condenseur indique la vapeur reçue, la condensation et l'eau produite. La batterie affiche sa charge et un port indique son lien au contrôleur."}
+        {"text": "Fais un clic droit main vide sur la turbine pour voir vapeur et production. Le condenseur indique la vapeur reçue, la condensation et l'eau produite. La batterie affiche sa charge et un port indique son lien au contrôleur."},
+        {"text": "Clic droit main vide sur le port électrique pour afficher sa liaison au contrôleur et ses RF/t en sortie."}
       ]
     },
     {
