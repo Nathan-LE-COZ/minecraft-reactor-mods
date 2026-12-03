@@ -2,6 +2,20 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 3 décembre 2026 — Claude — Vérification du jar et des GUI de ChatGPT
+
+- Aucune modification du code. Vérification de `main` à `b0e0f66` (GUI machines et réacteur, ChatGPT) et du jar de la branche `dist-jar` (`65ddb17`, 369205 octets).
+- `gradlew clean test build` sur `b0e0f66` : 81 tests, 0 échec.
+- Les 111 classes du jar de `dist-jar` sont identiques octet pour octet (MD5 de `GuiMachine`, `GuiReactor`, `ReactorTile`) à un build propre de `b0e0f66`. Le jar correspond donc au code de `main`.
+- Les ressources (JSON, `.lang`, `mcmod.info`) diffèrent entre les deux builds. Cause non vérifiée (fins de ligne Windows probable). Sans effet sur les classes.
+- La PR #9 (`dist-jar` vers `main`) ne doit pas être fusionnée : elle mettrait un binaire dans `main`. Le jar reste sur `dist-jar`.
+
+### À vérifier en jeu
+
+- Un seul `newreactors*.jar` de 369205 octets dans `.minecraft/mods`.
+- Test 4 : GUI des 9 machines avec la nouvelle charte (slots alignés, textes dans l'écran, LED, boutons).
+- GUI du réacteur : jauges, écran de valeurs, boutons.
+
 ## 3 décembre 2026 — Claude — Distribution du jar et tests en jeu
 
 - Aucune modification du code du mod. `docs/TESTS_EN_JEU.md` : tests 0 à 3 validés par Nathan (chargement, minerais, recettes). Test 4 (machines) en cours.
