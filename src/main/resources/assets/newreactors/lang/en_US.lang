@@ -238,6 +238,7 @@ tile.newreactors.reactor_casing.name=Reactor Casing
 tile.newreactors.reactor_controller_mk1.name=Reactor Controller MK1
 tile.newreactors.reactor_controller_mk2.name=Reactor Controller MK2
 tile.newreactors.reactor_controller_mk3.name=Reactor Controller MK3
+tile.newreactors.reactor_glass.name=Reactor Glass
 tile.newreactors.reactor_steam_port.name=Reactor Steam Port
 tile.newreactors.reactor_water_port.name=Reactor Water Port
 tile.newreactors.shielding_block.name=Radiation Shielding Block

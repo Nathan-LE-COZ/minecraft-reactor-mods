@@ -72,6 +72,7 @@ BLOCKS.append(("substation", "Substation", "Sous-station électrique", (190, 120
 # Ports du réacteur (dans la coque, reliés au contrôleur quand la structure est valide) : init/ModReactors.java
 BLOCKS.append(("reactor_water_port", "Reactor Water Port", "Port d'eau du réacteur", (60, 110, 200), 5.0, 2, "reactor", None))
 BLOCKS.append(("reactor_steam_port", "Reactor Steam Port", "Port de vapeur du réacteur", (210, 215, 225), 5.0, 2, "reactor", None))
+BLOCKS.append(("reactor_glass", "Reactor Glass", "Verre de réacteur", (170, 210, 220), 5.0, 2, "reactor", None))
 BLOCKS.append(("reactor_access_port", "Reactor Access Port", "Port d'accès du réacteur", (190, 150, 60), 5.0, 2, "reactor", None))
 # Raccordements (tuyau, arbre, câbles) et batteries : init/ModTransport.java
 BLOCKS.append(("fluid_pipe", "Fluid Pipe", "Tuyau", (150, 150, 160), 2.0, 1, "reactor", None))
@@ -81,8 +82,15 @@ BLOCKS.append(("lv_cable", "Low-Voltage Cable", "Câble basse tension", (200, 11
 BLOCKS.append(("battery", "Battery", "Batterie", (70, 140, 90), 3.0, 1, "reactor", None))
 BLOCKS.append(("creative_battery", "Creative Battery", "Batterie créative", (170, 60, 200), 3.0, 1, "reactor", None))
 
-# Blocs à deux états (coque normale / structure complète) : blockstate formed=false/true, textures <nom> et <nom>_formed
+# Blocs de coque « formés » quand la structure est valide : texture selon le palier (formed=none/mk1/mk2/mk3).
+# Ports : textures <nom>_mkN. Casing : en plus une partie (coin / arête X,Y,Z / face), textures
+# reactor_casing_mkN_{face,corner,frame_h,frame_v} (cadre sur les arêtes, quelle que soit la taille).
 FORMED_BLOCKS = {"reactor_casing", "reactor_water_port", "reactor_steam_port", "reactor_access_port"}
+FORMED_TIERS = ("mk1", "mk2", "mk3")
+CASING_PARTS = ("face", "corner", "frame_x", "frame_y", "frame_z")
+# Couleur de fond et liseré par palier (placeholders) : MK1 graphite / vert, MK2 acier bleu / cyan, MK3 béton clair / jaune
+TIER_COLORS = {"mk1": ((70, 72, 78), (80, 200, 120)), "mk2": ((80, 92, 110), (90, 190, 230)),
+               "mk3": ((175, 178, 182), (230, 190, 50))}
 # Blocs à connexions (modèles multipart écrits à la main dans resources, jamais régénérés)
 CONDUIT_BLOCKS = {"fluid_pipe", "drive_shaft", "hv_cable", "lv_cable"}
 
@@ -599,12 +607,36 @@ def gen_assets():
             {"parent": "block/cube_all", "textures": {"all": f"{MODID}:blocks/{name}"}}, indent=2))
         write(os.path.join(RES, f"models/item/{name}.json"), json.dumps(
             {"parent": f"{MODID}:block/{name}"}, indent=2))
-        if name in FORMED_BLOCKS:
-            write(os.path.join(RES, f"models/block/{name}_formed.json"), json.dumps(
-                {"parent": "block/cube_all", "textures": {"all": f"{MODID}:blocks/{name}_formed"}}, indent=2))
-            write(os.path.join(RES, f"blockstates/{name}.json"), json.dumps(
-                {"variants": {"formed=false": {"model": f"{MODID}:{name}"},
-                              "formed=true": {"model": f"{MODID}:{name}_formed"}}}, indent=2))
+        if name == "reactor_casing":
+            variants = {}
+            for part in CASING_PARTS:
+                variants[f"formed=none,part={part}"] = {"model": f"{MODID}:{name}"}
+            for t in FORMED_TIERS:
+                base = f"{MODID}:blocks/{name}_{t}_"
+                faces = {  # cadre : frame_v vertical, frame_h horizontal (dessus/dessous : Z = vertical)
+                    "face": dict.fromkeys(("down", "up", "north", "south", "west", "east"), "face"),
+                    "corner": dict.fromkeys(("down", "up", "north", "south", "west", "east"), "corner"),
+                    "frame_x": {"down": "frame_h", "up": "frame_h", "north": "frame_h", "south": "frame_h",
+                                "west": "corner", "east": "corner"},
+                    "frame_y": {"down": "corner", "up": "corner", "north": "frame_v", "south": "frame_v",
+                                "west": "frame_v", "east": "frame_v"},
+                    "frame_z": {"down": "frame_v", "up": "frame_v", "north": "corner", "south": "corner",
+                                "west": "frame_h", "east": "frame_h"},
+                }
+                for part in CASING_PARTS:
+                    tx = {k: base + v for k, v in faces[part].items()}
+                    tx["particle"] = base + "face"
+                    write(os.path.join(RES, f"models/block/{name}_{t}_{part}.json"), json.dumps(
+                        {"parent": "block/cube", "textures": tx}, indent=2))
+                    variants[f"formed={t},part={part}"] = {"model": f"{MODID}:{name}_{t}_{part}"}
+            write(os.path.join(RES, f"blockstates/{name}.json"), json.dumps({"variants": variants}, indent=2))
+        elif name in FORMED_BLOCKS:
+            variants = {"formed=none": {"model": f"{MODID}:{name}"}}
+            for t in FORMED_TIERS:
+                write(os.path.join(RES, f"models/block/{name}_{t}.json"), json.dumps(
+                    {"parent": "block/cube_all", "textures": {"all": f"{MODID}:blocks/{name}_{t}"}}, indent=2))
+                variants[f"formed={t}"] = {"model": f"{MODID}:{name}_{t}"}
+            write(os.path.join(RES, f"blockstates/{name}.json"), json.dumps({"variants": variants}, indent=2))
         else:
             write(os.path.join(RES, f"blockstates/{name}.json"), json.dumps(
                 {"variants": {"normal": {"model": f"{MODID}:{name}"}}}, indent=2))
@@ -635,12 +667,34 @@ def gen_assets():
     for b in BLOCKS:
         name, color = b[0], b[3]
         tex(os.path.join(RES, f"textures/blocks/{name}.png"), color, speckle=(b[6] == "ore"))
-    for name in sorted(FORMED_BLOCKS):
-        path = os.path.join(RES, f"textures/blocks/{name}_formed.png")
-        if not os.path.exists(path):
-            src = os.path.join(RES, f"textures/blocks/{name}.png")
-            img = Image.open(src).convert("RGBA").resize((16, 16), Image.NEAREST)
-            ImageDraw.Draw(img).rectangle([1, 1, 14, 14], outline=(80, 200, 120, 255))
+    # Coque formée (placeholders) : face unie raccordable, cadre sur coins et arêtes, liseré du palier
+    for t in FORMED_TIERS:
+        bg, accent = TIER_COLORS[t]
+        dark = tuple(max(0, c - 35) for c in bg)
+        for kind in ("face", "corner", "frame_h", "frame_v"):
+            path = os.path.join(RES, f"textures/blocks/reactor_casing_{t}_{kind}.png")
+            if os.path.exists(path):
+                continue
+            img = Image.new("RGBA", (16, 16), (*bg, 255))
+            d = ImageDraw.Draw(img)
+            if kind == "face":
+                d.line([0, 15, 15, 15], fill=(*dark, 255))   # joint discret, mur continu
+                d.line([15, 0, 15, 15], fill=(*dark, 255))
+            else:
+                if kind in ("corner", "frame_v"):
+                    d.rectangle([0, 0, 2, 15], fill=(*dark, 255)); d.rectangle([13, 0, 15, 15], fill=(*dark, 255))
+                    d.line([3, 0, 3, 15], fill=(*accent, 255)); d.line([12, 0, 12, 15], fill=(*accent, 255))
+                if kind in ("corner", "frame_h"):
+                    d.rectangle([0, 0, 15, 2], fill=(*dark, 255)); d.rectangle([0, 13, 15, 15], fill=(*dark, 255))
+                    d.line([0, 3, 15, 3], fill=(*accent, 255)); d.line([0, 12, 15, 12], fill=(*accent, 255))
+            img.save(path)
+        for name in sorted(FORMED_BLOCKS - {"reactor_casing"}):
+            path = os.path.join(RES, f"textures/blocks/{name}_{t}.png")
+            if os.path.exists(path):
+                continue
+            img = Image.open(os.path.join(RES, f"textures/blocks/{name}.png")).convert("RGBA").resize((16, 16), Image.NEAREST)
+            ImageDraw.Draw(img).rectangle([0, 0, 15, 15], outline=(*bg, 255))
+            ImageDraw.Draw(img).rectangle([1, 1, 14, 14], outline=(*accent, 255))
             img.save(path)
     for f_ in FLUIDS:
         name, color = f_[0], f_[3]

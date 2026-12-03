@@ -2,6 +2,28 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 3 décembre 2026 — Claude — Coque formée par palier avec cadre sur les arêtes, verre de réacteur
+
+- Demande de Nathan, avec une image de référence (`docs/gui/mockups/reacteur_forme_reference.png`, cube 5×5×5 avec cadre, hublots et ports). Il veut une texture qui s'adapte à toutes les tailles et qui change selon le MK, un cadre sur les arêtes et un verre de réacteur.
+- `FormedBlock` : la propriété `formed` n'est plus un booléen mais un enum `none` / `mk1` / `mk2` / `mk3`. Elle vaut pour les ports et le casing.
+- `ReactorCasingBlock` (nouveau) : propriété `part` = face / corner / frame_x / frame_y / frame_z, calculée par `partAt` selon la position dans la boîte. Meta sur 16 valeurs : 0 = normal, sinon 1 + (palier − 1) × 5 + partie.
+- `ReactorTile.updateFormed` : pose le palier du contrôleur et la partie de chaque bloc.
+- `ReactorGlassBlock` / `reactor_glass` (nouveau) : compte comme coque, rendu cutout, faces verre/verre masquées. Recette provisoire : casing + 2 verres → 2.
+- `gen_content.py` :
+  - nouveaux `FORMED_TIERS`, `CASING_PARTS`, `TIER_COLORS` ;
+  - modèles `reactor_casing_mkN_<partie>` (parent `block/cube`, textures face / corner / frame_h / frame_v selon la face) et `reactor_<port>_mkN` ;
+  - placeholders par palier (MK1 graphite / vert, MK2 acier / cyan, MK3 clair / jaune).
+- Supprimés : les anciens `*_formed` (textures et modèles), qui n'étaient que mes placeholders.
+- Demande ChatGPT mise à jour : §1 de `docs/DEMANDE_CHATGPT_RACCORDEMENTS.md`, 37 textures au total.
+- Docs : `DESIGN.md` §5.1, `TESTS_EN_JEU.md` §7 bis, `README.md`.
+- Limite : la validation n'exige pas de casing sur les arêtes et les coins. Sans casing à ces endroits, le cadre manque mais la structure reste valide.
+- Vérifié : `gradlew clean test build`, 85 tests, 0 échec. Contrôle des assets : 0 modèle ou texture manquant, 20 variantes de blockstate pour le casing. Jar sur `dist-jar` : 451988 octets, MD5 `f839aaefd2d23289fb0ec7752eee1cbc`. **Non testé en jeu.**
+
+### À vérifier en jeu
+
+- `docs/TESTS_EN_JEU.md` §7 bis : cadre sur les arêtes, 3 teintes MK, verre.
+- Un monde déjà testé avec l'ancien jar : un casing posé en « formed=true » (meta 1) se lit maintenant comme MK1 face. Le contrôleur corrige tout au tick suivant.
+
 ## 3 décembre 2026 — Claude — Raccordements par tuyaux et câbles, coque formée, batteries
 
 - Demande de Nathan : ne plus coller contrôleur, turbine, alternateur, etc. Relier par tuyaux et câbles comme Big Reactors. La coque change de texture quand le réacteur est complet. Ajouter des batteries : une créative, une de survie vide à la pose.

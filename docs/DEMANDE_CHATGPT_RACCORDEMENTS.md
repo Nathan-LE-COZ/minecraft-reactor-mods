@@ -3,7 +3,7 @@
 Claude a ajouté le raccordement « à la Big Reactors » (voir `docs/DESIGN.md` §5.1). Les blocs existent en jeu avec des
 textures provisoires (couleur unie + liseré). Il reste deux choses, pour ChatGPT :
 
-1. Dessiner les 21 textures ci-dessous.
+1. Dessiner les 37 textures ci-dessous.
 2. Mettre à jour le manuel (FR et EN).
 
 Règles du dépôt :
@@ -15,22 +15,39 @@ Règles du dépôt :
 
 Prompt de style : celui de `docs/TEXTURES_PROMPTS.md` §0.1. Import : `tools/import_texture.py <image> blocks/<nom>`.
 
-## 1. Coque du réacteur : normale et formée
+## 1. Coque du réacteur : normale, formée par palier, verre
 
-Quand la structure est valide, le contrôleur bascule toute la coque en version « formée ». Les deux versions doivent se
-raccorder bord à bord : sur une face de 5×5 blocs, la version formée doit donner un mur continu, sans cadre répété à
-chaque bloc. Elle a aussi un fin liseré vert lumineux, comme un réacteur sous tension.
+Référence visuelle validée par Nathan (`docs/gui/mockups/reacteur_forme_reference.png`) : un cube 5×5×5 avec un cadre épais sur les arêtes, des panneaux unis sur les
+faces, des hublots et des ports colorés. Quand la structure est valide, le contrôleur bascule toute la coque en version
+« formée », **avec un jeu de textures par palier**. Chaque bloc prend une texture selon sa place : face, arête ou coin.
+Le cadre suit donc les arêtes quelle que soit la taille du réacteur (5×5×5 à 30×30×30).
 
-| Fichier (`src/main/resources/assets/newreactors/textures/`) | Taille | Description |
+Teintes des paliers :
+- **MK1** (graphite-eau) : acier graphite foncé, liseré vert ;
+- **MK2** (REB) : acier bleuté, liseré cyan ;
+- **MK3** (EPR) : béton / acier clair, liseré jaune.
+
+Les placeholders actuels montrent déjà ces couleurs.
+
+Quatre textures 16×16 par palier : `blocks/reactor_casing_mkN_<partie>.png`, avec N = 1, 2 ou 3.
+
+| Partie | Description |
+|---|---|
+| `face` | Panneau uni. Il doit se raccorder bord à bord sans cadre répété : sur une face, les blocs donnent un mur continu. Pas d'élément centré marqué. |
+| `frame_v` | Poutre verticale : bandes de cadre sombres à gauche et à droite (≈3 px), liseré du palier à l'intérieur. Se raccorde en haut et en bas. |
+| `frame_h` | La même poutre, horizontale (bandes en haut et en bas). |
+| `corner` | Coin : cadre sur les 4 bords, éventuellement un boulon ou une plaque au centre. |
+
+Total : 12 fichiers.
+
+Autres textures de la coque :
+
+| Fichier | Taille | Description |
 |---|---|---|
-| `blocks/reactor_casing.png` | 16×16 | **Déjà fait.** À garder comme référence de style (acier gris foncé, rivets). |
-| `blocks/reactor_casing_formed.png` | 16×16 | Même acier, sans rivets de coin. Joints alignés pour un mur continu, petite ligne verte lumineuse au centre. |
-| `blocks/reactor_water_port.png` | 16×16 | Casing avec une bride ronde au centre et une vanne bleue (entrée d'eau). |
-| `blocks/reactor_water_port_formed.png` | 16×16 | Même port, version formée : fond de casing formé, voyant bleu allumé. |
-| `blocks/reactor_steam_port.png` | 16×16 | Casing avec une bride ronde au centre, sortie blanche/gris clair, petites flèches vers l'extérieur. |
-| `blocks/reactor_steam_port_formed.png` | 16×16 | Même port, version formée, voyant blanc allumé. |
-| `blocks/reactor_access_port.png` | 16×16 | Casing avec une trappe carrée jaune et noire (chargement des assemblages). |
-| `blocks/reactor_access_port_formed.png` | 16×16 | Même trappe, version formée, voyant jaune allumé. |
+| `blocks/reactor_casing.png` | 16×16 | **Déjà fait.** Coque non formée (acier gris foncé, rivets). |
+| `blocks/reactor_glass.png` | 16×16 | Verre de réacteur : cadre acier fin, centre **transparent** (alpha 0) avec quelques reflets semi-transparents. Rendu cutout, sans dégradé d'alpha. |
+| `blocks/reactor_water_port.png`, `reactor_steam_port.png`, `reactor_access_port.png` | 16×16 | Ports non formés : bride ronde et vanne bleue (eau), sortie blanche avec flèches (vapeur), trappe jaune et noire (accès). |
+| `blocks/reactor_<eau/vapeur/accès>_port_mkN.png` | 16×16 ×9 | Ports formés, un par palier. Fond = `face` du palier, voyant allumé : bleu (eau), blanc (vapeur), jaune (accès). |
 
 ## 2. Tuyaux et câbles
 
@@ -60,7 +77,7 @@ dans la texture doit rendre bien**. Il faut un motif longitudinal régulier, san
 | `blocks/fluids/exhaust_steam_flow.png` | 16×16 | Même vapeur, volutes orientées vers le bas. |
 | `items/exhaust_steam_bucket.png` | 16×16 | Seau vanilla rempli de vapeur grise pâle (même style que les autres seaux du mod). |
 
-Total : 21 fichiers. Les 7 de la catégorie « formé » et des ports sont prioritaires, car on les voit dès qu'on construit un réacteur.
+Total : 37 fichiers. Les 12 de la coque formée, les 9 ports formés et le verre sont prioritaires : on les voit dès qu'on construit un réacteur.
 
 ## 5. Manuel de l'ingénieur (`manual/fr_FR.json`, `manual/en_US.json`)
 
@@ -71,7 +88,8 @@ Les deux livres doivent garder la même structure. À changer :
   2. remplacer des blocs de coque par un **port d'eau**, un **port de vapeur** et, si besoin, un **port d'accès** ;
   3. tirer un **tuyau** du port de vapeur à la turbine, et du condenseur au port d'eau.
 
-  Quand la structure est valide, la coque change de texture. Clic droit à main nue sur un port : il dit s'il est relié.
+  On peut mettre du **verre de réacteur** n'importe où dans la coque (recette : casing + 2 verres → 2). Quand la structure
+  est valide, la coque change de texture selon le palier (cadre sur les arêtes). Clic droit à main nue sur un port : il dit s'il est relié.
   Turbine et tuyau peuvent aussi toucher directement le contrôleur.
 - **Chapitre électricité** : nouvelle chaîne `turbine → arbre de transmission → alternateur → ligne HT → sous-station → câble BT → machines`.
   Chaque maillon peut aussi être collé au suivant. Aucun raccourci n'est possible : par exemple, un câble BT branché sur
@@ -86,5 +104,6 @@ Les deux livres doivent garder la même structure. À changer :
   - ligne HT ×6 : isolateurs céramique et cuivre ;
   - câble BT ×6 : laine et cuivre ;
   - batterie : plomb, cuivre, redstone ;
-  - ports : casing + tuyau + cuivre (eau), casing + tuyau + 2 acier (vapeur), casing + entonnoir (accès).
+  - ports : casing + tuyau + cuivre (eau), casing + tuyau + 2 acier (vapeur), casing + entonnoir (accès) ;
+  - verre de réacteur ×2 : casing + 2 verres.
 - **Diagnostic** : clic droit à main nue sur la turbine, le condenseur, une batterie ou un port affiche l'état dans le chat.

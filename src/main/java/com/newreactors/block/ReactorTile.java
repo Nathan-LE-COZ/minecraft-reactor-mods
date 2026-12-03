@@ -40,6 +40,8 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * Contrôleur MK1 : valide le gabarit (casing autour d'un intérieur d'air), consomme les assemblages
@@ -299,7 +301,7 @@ public class ReactorTile extends TileEntity implements ITickable {
     /** Boîte de l'intérieur à la dernière validation réussie du parcours. */
     private BlockPos interiorMin, interiorMax;
     /** Blocs de coque passés en texture « formée », et ports reliés (mémoire seulement, recalculés à la validation). */
-    private Set<BlockPos> formed = new HashSet<>();
+    private Map<BlockPos, ReactorCasingBlock.Part> formed = new HashMap<>();
     private Set<BlockPos> ports = new HashSet<>();
 
     public boolean hasPort(BlockPos p) { return ports.contains(p); }
@@ -309,7 +311,7 @@ public class ReactorTile extends TileEntity implements ITickable {
      * sont reliés au contrôleur. Structure invalide : tout revient à l'état normal.
      */
     private void updateFormed(World w) {
-        Set<BlockPos> now = new HashSet<>();
+        Map<BlockPos, ReactorCasingBlock.Part> now = new HashMap<>();
         Set<BlockPos> nowPorts = new HashSet<>();
         if (valid && interiorMin != null) {
             int x0 = interiorMin.getX() - 1, y0 = interiorMin.getY() - 1, z0 = interiorMin.getZ() - 1;
@@ -322,29 +324,36 @@ public class ReactorTile extends TileEntity implements ITickable {
                         BlockPos p = new BlockPos(x, y, z);
                         net.minecraft.block.Block b = w.getBlockState(p).getBlock();
                         if (!(b instanceof FormedBlock)) continue;
-                        now.add(p);
+                        now.put(p, ReactorCasingBlock.partAt(x, y, z, x0, y0, z0, x1, y1, z1));
                         if (b instanceof ReactorPortBlock) nowPorts.add(p);
                     }
                 }
             }
         }
-        for (BlockPos p : formed) {
-            if (!now.contains(p)) setFormed(w, p, false, false);
+        FormedBlock.Form form = FormedBlock.Form.of(tier());
+        for (BlockPos p : formed.keySet()) {
+            if (!now.containsKey(p)) setFormed(w, p, FormedBlock.Form.NONE, ReactorCasingBlock.Part.FACE, false);
         }
-        for (BlockPos p : now) setFormed(w, p, true, nowPorts.contains(p));
+        for (Map.Entry<BlockPos, ReactorCasingBlock.Part> e : now.entrySet()) {
+            setFormed(w, e.getKey(), form, e.getValue(), nowPorts.contains(e.getKey()));
+        }
         formed = now;
         ports = nowPorts;
     }
 
-    private void setFormed(World w, BlockPos p, boolean value, boolean port) {
+    private void setFormed(World w, BlockPos p, FormedBlock.Form form, ReactorCasingBlock.Part part, boolean port) {
         if (!w.isBlockLoaded(p)) return;
         IBlockState s = w.getBlockState(p);
         if (!(s.getBlock() instanceof FormedBlock)) return;
-        if (s.getValue(FormedBlock.FORMED) != value) {
-            w.setBlockState(p, s.withProperty(FormedBlock.FORMED, value), 2);
+        IBlockState n = s.withProperty(FormedBlock.FORMED, form);
+        if (s.getBlock() instanceof ReactorCasingBlock) {
+            n = n.withProperty(ReactorCasingBlock.PART, form == FormedBlock.Form.NONE ? ReactorCasingBlock.Part.FACE : part);
         }
+        if (n != s) w.setBlockState(p, n, 2);
         TileEntity te = w.getTileEntity(p);
-        if (te instanceof ReactorPortTile) ((ReactorPortTile) te).setController(value && port ? getPos() : null);
+        if (te instanceof ReactorPortTile) {
+            ((ReactorPortTile) te).setController(form != FormedBlock.Form.NONE && port ? getPos() : null);
+        }
     }
 
     /** Contrôleur cassé ou détruit : la coque redevient normale. */
@@ -383,10 +392,11 @@ public class ReactorTile extends TileEntity implements ITickable {
         return s.getBlock() == ModReactors.CASING;
     }
 
-    /** Bloc de coque : casing, équipement au-dessus de la cuve (MK2/MK3) ou core catcher (MK3). Une turbine peut en plus toucher le contrôleur (sortie vapeur). */
+    /** Bloc de coque : casing, port, verre, équipement au-dessus de la cuve (MK2/MK3) ou core catcher (MK3). Une turbine peut en plus toucher le contrôleur (sortie vapeur). */
     private static boolean isShell(World w, BlockPos p, ReactorTier t) {
         return isCasing(w, p) || isAuxiliary(w, p, t)
                 || w.getBlockState(p).getBlock() instanceof ReactorPortBlock
+                || w.getBlockState(p).getBlock() instanceof ReactorGlassBlock
                 || (t.hasCoreCatcher() && w.getBlockState(p).getBlock() == ModReactors.CORE_CATCHER);
     }
 

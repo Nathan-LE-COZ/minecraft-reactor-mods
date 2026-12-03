@@ -238,6 +238,7 @@ tile.newreactors.reactor_casing.name=Casing de réacteur
 tile.newreactors.reactor_controller_mk1.name=Contrôleur de réacteur MK1
 tile.newreactors.reactor_controller_mk2.name=Contrôleur de réacteur MK2
 tile.newreactors.reactor_controller_mk3.name=Contrôleur de réacteur MK3
+tile.newreactors.reactor_glass.name=Verre de réacteur
 tile.newreactors.reactor_steam_port.name=Port de vapeur du réacteur
 tile.newreactors.reactor_water_port.name=Port d'eau du réacteur
 tile.newreactors.shielding_block.name=Bloc blindé au plomb

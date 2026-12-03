@@ -13,6 +13,8 @@ import net.minecraftforge.fml.common.registry.GameRegistry;
 public final class ModReactors {
 
     public static Block CASING;
+    /** Verre de réacteur (hublot dans la coque). */
+    public static Block GLASS;
     public static ReactorControllerBlock CONTROLLER_MK1;
     public static com.newreactors.block.TurbineBlock TURBINE_MK1, TURBINE_MK2, TURBINE_MK3;
     public static ReactorControllerBlock CONTROLLER_MK2, CONTROLLER_MK3;
@@ -32,10 +34,15 @@ public final class ModReactors {
     public static void register() {
         GameRegistry.registerTileEntity(ReactorTile.class, NewReactors.MODID + ":reactor");
 
-        CASING = new com.newreactors.block.FormedBlock(Material.IRON, "reactor_casing", 5.0f, 2);
+        CASING = new com.newreactors.block.ReactorCasingBlock(Material.IRON, "reactor_casing", 5.0f, 2);
         CASING.setRegistryName(NewReactors.MODID, "reactor_casing");
         GameRegistry.register(CASING);
         GameRegistry.register(new NRItemBlock(CASING).setRegistryName(NewReactors.MODID, "reactor_casing"));
+
+        GLASS = new com.newreactors.block.ReactorGlassBlock("reactor_glass");
+        GLASS.setRegistryName(NewReactors.MODID, "reactor_glass");
+        GameRegistry.register(GLASS);
+        GameRegistry.register(new NRItemBlock(GLASS).setRegistryName(NewReactors.MODID, "reactor_glass"));
 
         GameRegistry.registerTileEntity(com.newreactors.block.ReactorPortTile.class, NewReactors.MODID + ":reactor_port");
         WATER_PORT = port("reactor_water_port", com.newreactors.block.ReactorPortBlock.Kind.WATER);

@@ -121,10 +121,13 @@ Plus besoin de coller les blocs : tuyaux et câbles relient tout. Les maillons c
 | Câble BT (`lv_cable`) | Sous-station → machines/batteries | Énergie |
 | Batterie (`battery`) | Stock BT, vide à la pose | 1 000 000 RF, 10 000 RF/t |
 | Batterie créative (`creative_battery`) | Source infinie, sans recette | 100 000 RF/t |
+| Verre de réacteur (`reactor_glass`) | Hublot dans la coque | — |
 
 - Règles (`EnergyRoute`, testées) : turbine → arbre|alternateur ; arbre → arbre|alternateur ; alternateur → HT|sous-station ; HT → HT|sous-station ; sous-station → BT|batterie|machine ; BT → BT|batterie|machine ; batterie → BT|machine. Aucun raccourci ; une batterie ne charge jamais une autre batterie.
 - Réseau (`ConduitTile`) : sans tampon. BFS (2 048 conduits max) mis en cache, invalidé à chaque changement de voisin. Répartition sur toutes les extrémités valides, source exclue.
-- Coque formée (`FormedBlock`, propriété `formed`) : quand la structure est valide, le contrôleur bascule toute la surface (coque + ports) en texture « formée » et relie les ports. Structure cassée / contrôleur détruit / fusion → retour à la texture normale.
+- Coque formée (`FormedBlock`, propriété `formed` = none/mk1/mk2/mk3) : quand la structure est valide, le contrôleur bascule toute la surface (coque + ports) en texture formée **du palier** et relie les ports. Le casing (`ReactorCasingBlock`) prend en plus une partie selon sa position (`part` = face / corner / frame_x / frame_y / frame_z) : cadre sur les arêtes, quelle que soit la taille. Meta casing : 0 = normal, 1 + (palier − 1) × 5 + partie. Structure cassée / contrôleur détruit / fusion → retour à la texture normale.
+- Verre de réacteur (`reactor_glass`, `ReactorGlassBlock`) : compte comme coque, n'importe où. Rendu cutout, faces internes verre/verre masquées. Recette **provisoire** : casing + 2 verres → 2.
+- Arêtes et coins de la boîte ne sont pas exigés par la validation (seules les faces touchant l'intérieur le sont). Sans casing sur une arête, le cadre est simplement absent.
 - Diagnostic : clic droit à main nue sur un port (relié ou non + coordonnées du contrôleur), une batterie (charge), la turbine ou le condenseur.
 - Recettes **provisoires** : tuyau ×4 `SGS` (acier, verre) ; arbre ×4 3 acier en colonne ; HT ×6 isolateur céramique + cuivre ; BT ×6 laine + cuivre ; batterie plomb + cuivre + redstone ; ports = casing + tuyau + cuivre (eau) / + 2 acier (vapeur), casing + entonnoir (accès).
 - Textures provisoires, demandées à ChatGPT (`docs/DEMANDE_CHATGPT_RACCORDEMENTS.md`). **Non testé en jeu.**

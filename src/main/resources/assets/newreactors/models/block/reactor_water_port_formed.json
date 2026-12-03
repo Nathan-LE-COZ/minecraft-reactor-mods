@@ -1,6 +1,0 @@
-{
-  "parent": "block/cube_all",
-  "textures": {
-    "all": "newreactors:blocks/reactor_water_port_formed"
-  }
-}
