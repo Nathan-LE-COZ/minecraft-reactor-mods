@@ -5,6 +5,7 @@ import com.newreactors.init.ModItems;
 import com.newreactors.sim.reactor.BoronPoison;
 import com.newreactors.sim.reactor.ReactorThermal;
 import com.newreactors.sim.reactor.ReactorTier;
+import com.newreactors.sim.reactor.InteriorScan;
 import com.newreactors.sim.reactor.SteamCycle;
 import net.minecraft.util.EnumFacing;
 import net.minecraftforge.fluids.capability.IFluidHandler;
@@ -259,41 +260,18 @@ public class ReactorTile extends TileEntity implements ITickable {
             return false;
         }
 
-        Set<BlockPos> interior = new HashSet<>();
-        Deque<BlockPos> queue = new ArrayDeque<>();
-        for (EnumFacing f : EnumFacing.values()) {
-            BlockPos n = c.offset(f);
-            if (w.isAirBlock(n)) queue.add(n);
-        }
-        if (queue.isEmpty()) return false;
+        // Le contrôleur est sur la coque : un voisin d'air est l'intérieur, un autre peut être l'extérieur.
+        // Chaque côté est essayé séparément (avant : tous ensemble, l'air extérieur faisait échouer la validation).
+        InteriorScan.Result r = InteriorScan.find((x, y, z) -> {
+            BlockPos q = new BlockPos(x, y, z);
+            if (w.isAirBlock(q)) return InteriorScan.Cell.AIR;
+            return isShell(w, q, t) ? InteriorScan.Cell.SHELL : InteriorScan.Cell.OTHER;
+        }, t, c.getX(), c.getY(), c.getZ());
+        if (r == null) return false;
 
-        int minX = Integer.MAX_VALUE, maxX = Integer.MIN_VALUE;
-        int minY = Integer.MAX_VALUE, maxY = Integer.MIN_VALUE;
-        int minZ = Integer.MAX_VALUE, maxZ = Integer.MIN_VALUE;
-
-        while (!queue.isEmpty()) {
-            BlockPos p = queue.poll();
-            if (!interior.add(p)) continue;
-            if (!StructureRules.isValidVolume(t, interior.size())) return false;
-
-            minX = Math.min(minX, p.getX()); maxX = Math.max(maxX, p.getX());
-            minY = Math.min(minY, p.getY()); maxY = Math.max(maxY, p.getY());
-            minZ = Math.min(minZ, p.getZ()); maxZ = Math.max(maxZ, p.getZ());
-            if (!StructureRules.isWithinLimits(t, maxX - minX + 1, maxY - minY + 1, maxZ - minZ + 1)) return false;
-
-            for (EnumFacing f : EnumFacing.values()) {
-                BlockPos n = p.offset(f);
-                if (w.isAirBlock(n)) {
-                    if (!interior.contains(n)) queue.add(n);
-                } else if (!n.equals(c) && !isShell(w, n, t)) {
-                    return false; // trou dans la coque
-                }
-            }
-        }
-
-        interiorVolume = interior.size();
-        interiorMin = new BlockPos(minX, minY, minZ);
-        interiorMax = new BlockPos(maxX, maxY, maxZ);
+        interiorVolume = r.volume;
+        interiorMin = new BlockPos(r.minX, r.minY, r.minZ);
+        interiorMax = new BlockPos(r.maxX, r.maxY, r.maxZ);
         return StructureRules.isValidVolume(t, interiorVolume) && framesComplete(w, t);
     }
 

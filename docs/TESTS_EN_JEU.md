@@ -65,7 +65,7 @@ Pour chaque machine (concasseur → lixiviation → conversion → centrifugeuse
 
 ## 7 bis. Raccordements (tuyaux, câbles, coque formée)
 
-- [ ] Coque 5×5×5 fermée + contrôleur : toute la coque passe en texture « formée » ; casser un bloc → retour normal
+- [ ] Coque 5×5×5 fermée + contrôleur avec **de l'air devant lui** (rien de collé) : toute la coque passe en texture « formée » ; casser un bloc → retour normal
 - [ ] Cadre sur les 12 arêtes et les 8 coins, panneaux unis sur les faces ; idem sur une coque plus grande (ex. 7×5×9)
 - [ ] Contrôleurs MK1 / MK2 / MK3 : trois teintes différentes (graphite-vert / acier-cyan / clair-jaune), ports compris
 - [ ] Verre de réacteur sur une face : structure valide, on voit l'intérieur, pas de faces internes entre deux verres

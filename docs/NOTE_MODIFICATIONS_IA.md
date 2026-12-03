@@ -2,6 +2,14 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 3 décembre 2026 — Claude — Correctif : le réacteur ne s'assemblait pas avec de l'air devant le contrôleur
+
+- Symptôme (capture de Nathan) : coque 5×5×5 MK1, verre 3×3 sur la face avant, contrôleur au centre, rien devant. Pas de coque formée.
+- Cause : `validateStructure` lançait **un seul** parcours depuis tous les voisins d'air du contrôleur, intérieur **et** extérieur. L'air extérieur touchait le sol, donc « trou dans la coque », donc structure invalide. Avant, ça passait uniquement parce que la turbine collée devant le contrôleur bouchait l'extérieur. Le bug est présent depuis le début ; il est devenu visible quand les tuyaux ont rendu la turbine collée inutile.
+- Correctif : `sim/reactor/InteriorScan` (pur Java, 3 tests). Chaque voisin d'air est essayé séparément, et le premier volume fermé dans les limites du palier est l'intérieur. `ReactorTile.validateStructure` l'utilise.
+- Docs : `DESIGN.md` §5.1, `TESTS_EN_JEU.md` §7 bis.
+- Vérifié : `gradlew clean test build`, 91 tests, 0 échec. Jar sur `dist-jar` : 469680 octets, MD5 `7849f63b46ea23962733e13ec78a840b`. **À revalider en jeu.**
+
 ## 3 décembre 2026 — Claude — Revue des textures et manuels de `b5a0faa`
 
 - Aucune modification de code. J'ai vérifié le commit de ChatGPT :
