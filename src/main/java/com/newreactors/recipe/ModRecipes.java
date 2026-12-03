@@ -201,6 +201,8 @@ public final class ModRecipes {
         GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(ModItems.ZIRCALOY_TUBE),
                 "Z Z", "Z Z", "Z Z", 'Z', "ingotZircaloy"));
         // Assemblages : tube + 6 pastilles + 2 lingots d'acier, données matière copiées
+        net.minecraftforge.oredict.RecipeSorter.register("newreactors:fuel_assembly", FuelAssemblyRecipe.class,
+                net.minecraftforge.oredict.RecipeSorter.Category.SHAPELESS, "after:minecraft:shapeless");
         GameRegistry.addRecipe(new FuelAssemblyRecipe(new ItemStack(ModItems.UO2_FUEL_ASSEMBLY),
                 "tubeZircaloy", "pelletUO2", "pelletUO2", "pelletUO2", "pelletUO2", "pelletUO2", "pelletUO2",
                 "ingotSteel", "ingotSteel"));
