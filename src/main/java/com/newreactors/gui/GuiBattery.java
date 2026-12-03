@@ -38,6 +38,15 @@ public class GuiBattery extends GuiContainer {
     @Override
     protected void drawGuiContainerBackgroundLayer(float partialTicks, int mouseX, int mouseY) {
         int x = guiLeft, y = guiTop;
+        if (!GuiDraw.background("battery", x, y, W, H)) drawFallback(x, y);
+        double frac = c.isCreative() ? 1.0 : c.getEnergy() / (double) BatteryTile.CAPACITY;
+        GuiDraw.gauge(x + GAUGE_X, y + GAUGE_Y, GAUGE_H, GuiLayouts.SPR_FILL_ENERGY_U, frac, -1);
+        GlStateManager.color(1f, 1f, 1f, 1f);
+        GuiDraw.led(this, x + W - 14, y + 7, state());
+    }
+
+    /** Fond dessiné par le code quand textures/gui/battery.png n'existe pas. */
+    private void drawFallback(int x, int y) {
         // cadre biseauté (gris clair, arêtes claires en haut à gauche, sombres en bas à droite)
         drawRect(x, y, x + W, y + H, 0xFF000000);
         drawRect(x + 1, y + 1, x + W - 1, y + H - 1, 0xFFC6C6C6);
@@ -49,10 +58,6 @@ public class GuiBattery extends GuiContainer {
         inset(x + 28, y + 20, W - 36, 64, 0xFF1E2524);
         // cadre de jauge
         inset(x + GAUGE_X, y + GAUGE_Y - 2, 12, GAUGE_H + 4, 0xFF1E2524);
-        double frac = c.isCreative() ? 1.0 : c.getEnergy() / (double) BatteryTile.CAPACITY;
-        GuiDraw.gauge(x + GAUGE_X, y + GAUGE_Y, GAUGE_H, GuiLayouts.SPR_FILL_ENERGY_U, frac, -1);
-        GlStateManager.color(1f, 1f, 1f, 1f);
-        GuiDraw.led(this, x + W - 14, y + 7, state());
     }
 
     /** Zone enfoncée : bord sombre en haut à gauche, clair en bas à droite. */

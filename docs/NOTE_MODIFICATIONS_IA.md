@@ -2,6 +2,13 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 3 décembre 2026 — Claude — Fonds texturés optionnels et demande GUI pour ChatGPT
+
+- Nathan : « pour les GUI, Chat va les faire pareil que les autres ». `GuiDraw.background(name, …)` dessine `textures/gui/{name}.png` s'il existe, sinon le fond par le code reste. Utilisé par `GuiInfo` (`info_turbine`, `info_condenser`, `info_power`) et `GuiBattery` (`battery`).
+- `docs/DEMANDE_CHATGPT_GUI_INFO.md` : fichiers, coordonnées exactes, ce que le code dessine par-dessus, et les chevauchements du GUI réacteur (« Pureté », « Inventaire »).
+- Texture du port électrique jugée moche par Nathan : sa capture montre l'ancien placeholder (carré rouge bordé de vert). La texture de ChatGPT (`ecd5114`, éclair) est dans le jar actuel.
+- Build : 100 tests, 0 échec. Jar sur `dist-jar`.
+
 ## 3 décembre 2026 — Claude — GUI manquants et radioprotection
 
 - Demande de Nathan : « faire toutes les interfaces manquantes » et « radioactivité : nausée même avec armure ».

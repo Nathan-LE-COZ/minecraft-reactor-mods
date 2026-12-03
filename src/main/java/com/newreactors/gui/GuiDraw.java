@@ -85,6 +85,31 @@ public final class GuiDraw {
         return s < 60 ? s + " s" : String.format("%d min %02d", s / 60, s % 60);
     }
 
+    /**
+     * Fond texturé optionnel (textures/gui/{name}.png, 256×256) : dessiné s'il existe, sinon renvoie false
+     * et le GUI dessine son fond par le code. Le résultat est mis en cache par nom.
+     */
+    public static boolean background(String name, int x, int y, int w, int h) {
+        Boolean ok = BG_CACHE.get(name);
+        net.minecraft.util.ResourceLocation loc = new net.minecraft.util.ResourceLocation(com.newreactors.core.NewReactors.MODID, "textures/gui/" + name + ".png");
+        if (ok == null) {
+            try {
+                Minecraft.getMinecraft().getResourceManager().getResource(loc);
+                ok = Boolean.TRUE;
+            } catch (java.io.IOException e) {
+                ok = Boolean.FALSE;
+            }
+            BG_CACHE.put(name, ok);
+        }
+        if (!ok) return false;
+        Minecraft.getMinecraft().getTextureManager().bindTexture(loc);
+        GlStateManager.color(1f, 1f, 1f, 1f);
+        Gui.drawModalRectWithCustomSizedTexture(x, y, 0, 0, w, h, 256, 256);
+        return true;
+    }
+
+    private static final java.util.Map<String, Boolean> BG_CACHE = new java.util.HashMap<>();
+
     /** Point dans un rectangle relatif au GUI. */
     public static boolean in(int mx, int my, int left, int top, int x, int y, int w, int h) {
         return mx >= left + x && mx < left + x + w && my >= top + y && my < top + y + h;

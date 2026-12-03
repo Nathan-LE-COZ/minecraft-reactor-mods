@@ -158,22 +158,33 @@ public class GuiInfo extends GuiContainer {
     @Override
     protected void drawGuiContainerBackgroundLayer(float partialTicks, int mouseX, int mouseY) {
         int x = guiLeft, y = guiTop;
+        List<Gauge> g = gauges();
+        int sx = screenX(g.size());
+        if (!GuiDraw.background(texture(), x, y, W, H)) {
+            frame(x, y);
+            inset(x + sx, y + 20, W - sx - 8, H - 26, 0xFF1E2524);
+            for (int i = 0; i < g.size(); i++) inset(x + 10 + 16 * i, y + GAUGE_Y - 2, 12, GAUGE_H + 4, 0xFF1E2524);
+        }
+        for (int i = 0; i < g.size(); i++) {
+            GuiDraw.gauge(x + 10 + 16 * i, y + GAUGE_Y, GAUGE_H, g.get(i).fillU, g.get(i).frac, g.get(i).tint);
+        }
+        GlStateManager.color(1f, 1f, 1f, 1f);
+        GuiDraw.led(this, x + W - 14, y + 7, (Integer) status()[0]);
+    }
+
+    /** Fond texturé : textures/gui/info_turbine.png, info_condenser.png, info_power.png (voir DEMANDE_CHATGPT_GUI_INFO.md). */
+    private String texture() {
+        return "info_" + kind.name().toLowerCase(java.util.Locale.ROOT);
+    }
+
+    /** Cadre biseauté gris clair (repli sans texture). */
+    private static void frame(int x, int y) {
         drawRect(x, y, x + W, y + H, 0xFF000000);
         drawRect(x + 1, y + 1, x + W - 1, y + H - 1, 0xFFC6C6C6);
         drawRect(x + 1, y + 1, x + W - 2, y + 2, 0xFFFFFFFF);
         drawRect(x + 1, y + 1, x + 2, y + H - 2, 0xFFFFFFFF);
         drawRect(x + 2, y + H - 2, x + W - 1, y + H - 1, 0xFF555555);
         drawRect(x + W - 2, y + 2, x + W - 1, y + H - 1, 0xFF555555);
-        List<Gauge> g = gauges();
-        int sx = screenX(g.size());
-        inset(x + sx, y + 20, W - sx - 8, H - 26, 0xFF1E2524);
-        for (int i = 0; i < g.size(); i++) {
-            int gx = x + 10 + 16 * i;
-            inset(gx, y + GAUGE_Y - 2, 12, GAUGE_H + 4, 0xFF1E2524);
-            GuiDraw.gauge(gx, y + GAUGE_Y, GAUGE_H, g.get(i).fillU, g.get(i).frac, g.get(i).tint);
-        }
-        GlStateManager.color(1f, 1f, 1f, 1f);
-        GuiDraw.led(this, x + W - 14, y + 7, (Integer) status()[0]);
     }
 
     private static void inset(int x, int y, int w, int h, int fill) {
