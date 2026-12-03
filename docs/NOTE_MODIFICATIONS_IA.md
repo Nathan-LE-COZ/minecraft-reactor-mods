@@ -2,6 +2,12 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 3 décembre 2026 — Claude — Vérification du commit Codex tuyaux et seaux
+
+- `749a76a` vérifié : 14 PNG 16×16 RGBA ; sur les 3 conduits, bande A = bande B tournée de 90° (contrôle au pixel) ; les 11 seaux ont la même emprise (volutes en plus pour les vapeurs).
+- Manuel FR/EN : la phrase sur la pompe primaire avait disparu, remise.
+- À faire plus tard (relevé par Codex) : arbre de transmission, tête de barre de contrôle, vapeur détendue immobile/en mouvement.
+
 ## 3 décembre 2026 — Codex — Tuyau, câbles et seaux
 
 - Refonte de 14 PNG RGBA 16 × 16. Tuyau clair, ligne HT à liseré jaune et câble BT à âme cuivre visible au raccord. Les bras lisent le même motif tourné de 90° entre les bandes A et B. Les 11 seaux ont le même corps et des contenus repérables par leur couleur, leurs volutes ou leurs marques.

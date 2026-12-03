@@ -557,7 +557,7 @@
         },
         {"pagebreak": true},
         {"h": "2. Refroidir et brancher"},
-        {"text": "Verse ou envoie l'eau déminéralisée au port d'eau. La consommation suit la puissance : 1 mB d'eau pour 1 000 mB de vapeur, exactement ce que rend le condenseur. À pleine puissance : MK1 1 mB/t, MK2 5 mB/t, MK3 5 000 mB/t. Pour le MK3, ferme la boucle avec un condenseur : un distillateur seul ne suffit pas. La pompe secondaire pousse la vapeur vers la turbine."},
+        {"text": "Verse ou envoie l'eau déminéralisée au port d'eau. La pompe primaire refroidit le cœur quand elle a de l'eau. La consommation suit la puissance : 1 mB d'eau pour 1 000 mB de vapeur, exactement ce que rend le condenseur. À pleine puissance : MK1 1 mB/t, MK2 5 mB/t, MK3 5 000 mB/t. Pour le MK3, ferme la boucle avec un condenseur : un distillateur seul ne suffit pas. La pompe secondaire pousse la vapeur vers la turbine."},
         {"text": "Les faces d'entrée d'eau et de sortie de vapeur se règlent dans l'interface. Sur le MK3, laisse le pressuriseur actif et réserve une entrée à l'acide borique si tu veux réduire la puissance."},
         {
           "link": "power",

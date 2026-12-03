@@ -557,7 +557,7 @@
         },
         {"pagebreak": true},
         {"h": "2. Connect cooling and steam"},
-        {"text": "Pour or pipe demineralized water into the water port. Coolant use scales with power: 1 mB of water per 1,000 mB of steam, exactly what the condenser returns. At full power: MK1 1 mB/t, MK2 5 mB/t, MK3 5,000 mB/t. Close the MK3 loop with a condenser. One distiller alone cannot keep up. The secondary pump pushes steam to the turbine."},
+        {"text": "Pour or pipe demineralized water into the water port. The primary pump cools the core when water is available. Coolant use scales with power: 1 mB of water per 1,000 mB of steam, exactly what the condenser returns. At full power: MK1 1 mB/t, MK2 5 mB/t, MK3 5,000 mB/t. Close the MK3 loop with a condenser. One distiller alone cannot keep up. The secondary pump pushes steam to the turbine."},
         {"text": "Set the water input side and steam output side in the interface. In MK3, keep the pressurizer on and set a boric acid input if you want to reduce output."},
         {
           "link": "power",
