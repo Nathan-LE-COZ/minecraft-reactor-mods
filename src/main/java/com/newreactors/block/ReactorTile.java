@@ -244,7 +244,7 @@ public class ReactorTile extends TileEntity implements ITickable {
         ReactorTier t = tier();
         for (EnumFacing f : EnumFacing.values()) {
             BlockPos n = c.offset(f);
-            if (!w.isAirBlock(n) && !isShell(w, n, t)) {
+            if (!w.isAirBlock(n) && !isShell(w, n, t) && !(w.getTileEntity(n) instanceof TurbineTile)) {
                 return false;
             }
         }
@@ -294,9 +294,10 @@ public class ReactorTile extends TileEntity implements ITickable {
         return s.getBlock() == ModReactors.CASING;
     }
 
-    /** Bloc de coque : casing, ou équipement au-dessus de la cuve propre au palier. */
+    /** Bloc de coque : casing, équipement au-dessus de la cuve (MK2/MK3) ou core catcher (MK3). Une turbine peut en plus toucher le contrôleur (sortie vapeur). */
     private static boolean isShell(World w, BlockPos p, ReactorTier t) {
-        return isCasing(w, p) || isAuxiliary(w, p, t);
+        return isCasing(w, p) || isAuxiliary(w, p, t)
+                || (t.hasCoreCatcher() && w.getBlockState(p).getBlock() == ModReactors.CORE_CATCHER);
     }
 
     private static boolean isAuxiliary(World w, BlockPos p, ReactorTier t) {
