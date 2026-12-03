@@ -103,7 +103,7 @@ Bilan par tick (`ReactorThermal`) : gain = 0,05 % × sortie / sortie max du pali
 
 ## 5. Chaîne électrique
 
-- Cuve (ou GV) → Turbine → (arbre) → Alternateur → (ligne HT) → Sous-station → (câble BT) → réseau. **Chaîne obligatoire** : la turbine ne pousse que vers un alternateur, l'alternateur que vers une sous-station, et seule la sous-station alimente câbles et machines.
+- Cuve (ou GV) → Turbine → (arbre) → Alternateur **ou port électrique de la cuve** → (ligne HT) → Sous-station → (câble BT) → réseau. **Chaîne obligatoire** : la turbine ne pousse que vers un alternateur, l'alternateur que vers une sous-station, et seule la sous-station alimente câbles et machines.
 - Un alternateur n'accepte l'énergie que d'une turbine, une sous-station que d'un alternateur (les câbles s'y connectent mais ne peuvent rien y injecter).
 - Pas de Power Tap sur la cuve.
 - Sortie : énergie injectée dans le réseau via capability Forge (FE), affichée en RF/t.
@@ -117,6 +117,7 @@ Plus besoin de coller les blocs : tuyaux et câbles relient tout. Les maillons c
 | Port d'eau (`reactor_water_port`) | Remplace un bloc de coque | Entrée eau déminéralisée → réacteur |
 | Port de vapeur (`reactor_steam_port`) | Remplace un bloc de coque | Sortie vapeur (poussée chaque tick, respecte la pompe secondaire) |
 | Port d'accès (`reactor_access_port`) | Remplace un bloc de coque | Items (assemblages) via capability item |
+| Port électrique (`reactor_power_port`) | Remplace un bloc de coque, rôle d'alternateur | RF des turbines alimentées par ce réacteur → ligne HT / sous-station |
 | Tuyau (`fluid_pipe`) | Conduit fluide | Tout fluide, livraison instantanée aux extrémités du réseau |
 | Arbre de transmission (`drive_shaft`) | Turbine → alternateur | Énergie |
 | Ligne HT (`hv_cable`) | Alternateur → sous-station | Énergie |
@@ -129,6 +130,7 @@ Plus besoin de coller les blocs : tuyaux et câbles relient tout. Les maillons c
 - Réseau (`ConduitTile`) : sans tampon. BFS (2 048 conduits max) mis en cache, invalidé à chaque changement de voisin. Répartition sur toutes les extrémités valides, source exclue.
 - Coque formée (`FormedBlock`, propriété `formed` = none/mk1/mk2/mk3) : quand la structure est valide, le contrôleur bascule toute la surface (coque + ports) en texture formée **du palier** et relie les ports. Le casing (`ReactorCasingBlock`) prend en plus une partie selon sa position (`part` = face / corner / frame_x / frame_y / frame_z) : cadre sur les arêtes, quelle que soit la taille. Meta casing : 0 = normal, 1 + (palier − 1) × 5 + partie. Structure cassée / contrôleur détruit / fusion → retour à la texture normale.
 - Verre de réacteur (`reactor_glass`, `ReactorGlassBlock`) : compte comme coque, n'importe où. Rendu cutout, faces internes verre/verre masquées. Recette **provisoire** : casing + 2 verres → 2.
+- Port électrique : la turbine reste obligatoire. Chemin conseillé : port de vapeur → tuyau → turbine, puis le RF de la turbine ressort par le port électrique → ligne HT → sous-station → câble BT. Pas besoin d'alternateur ni d'arbre. La turbine retient quel contrôleur lui a envoyé de la vapeur (`TurbineTile.feeder`, valable 2 s, posé pendant `pushSteam` / `pushSteamFromPort`). Ce qu'aucun alternateur ou arbre collé ne prend part vers `ReactorTile.deliverPower`. Rendement du port = bobine du palier (`PowerChain.portCoil` : MK1 cuivre 90 %, MK2 électrum 95 %, MK3 supra 99 %). Une turbine ou un arbre collés au port y injectent aussi. Le port ne stocke rien, ne s'extrait pas et ne reçoit ni des câbles ni des sous-stations. Clic droit à main nue : liaison + RF/t sortis. Recette **provisoire** : casing + bobine d'alternateur cuivre + cuivre. L'ancienne chaîne turbine → arbre → alternateur reste possible.
 - Recherche de l'intérieur (`sim/reactor/InteriorScan`, 3 tests) : chaque voisin d'air du contrôleur est essayé séparément ; le premier qui donne un volume fermé dans les limites du palier est l'intérieur. Le contrôleur peut donc avoir de l'air devant lui.
 - Cadre obligatoire (`ReactorTile.framesComplete`, comme Big Reactors) : les 12 arêtes et 8 coins de la boîte (intérieur + 1) doivent être en casing. Tolérés : séparateur/pressuriseur au-dessus du contrôleur, core catcher (MK3). Verre et ports interdits sur le cadre.
 - Barres visibles (`client/ReactorRenderer`, TESR du contrôleur, `sim/reactor/RodLayout`) : une colonne tous les 2 blocs de l'intérieur (5×5×5 → 4, 7×7×7 → 9), remplie du centre vers les bords au prorata des assemblages chargés (8 emplacements). Combustible jaune (pleine lumière en production, terne sinon), barres de contrôle grises descendant du haut selon l'insertion. Purement visuel : pas de collision, le combustible reste dans le contrôleur. État synchronisé au client (`getUpdatePacket`, clés `vValid`, `vMin`, `vMax`, `vFuel`, `vActive`, `vIns`) à chaque changement. Textures `textures/models/fuel_rod.png`, `control_rod.png` (répétées par bloc en hauteur).

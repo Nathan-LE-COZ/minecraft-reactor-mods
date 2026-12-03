@@ -1,5 +1,7 @@
 # Demande à ChatGPT : textures et manuel (raccordements, coque formée, verre, barres)
 
+> **Mise à jour : port électrique.** Les 36 textures et le manuel ci-dessous sont faits (`b5a0faa`). Il reste le §7.
+
 Claude a ajouté plusieurs choses au mod :
 - les raccordements « à la Big Reactors » (`docs/DESIGN.md` §5.1) ;
 - la coque formée par palier, avec un cadre sur les arêtes ;
@@ -154,3 +156,23 @@ renvoie l'eau déminéralisée dans le tuyau, qui la ramène au port d'eau.
 | Verre de réacteur ×2 | casing + 2 verres | `reactor_glass` |
 
 **Diagnostic :** un clic droit à main nue sur la turbine, le condenseur, une batterie ou un port affiche l'état dans le chat.
+
+## 7. Nouveau : port électrique de la cuve (4 textures + manuel)
+
+| Fichier (`textures/blocks/`) | Description |
+|---|---|
+| `reactor_power_port.png` | Non formé : fond `reactor_casing.png`, prise ou bornier électrique rouge, éclair jaune. |
+| `reactor_power_port_mk1.png`, `_mk2`, `_mk3` | Formé : fond `reactor_casing_mkN_face`, voyant **rouge** allumé, même style que les autres ports. |
+
+Import : `python3 tools/import_texture.py <image> blocks/reactor_power_port_mk1`. Même règles qu'au §0.
+
+Manuel FR et EN (chapitres réacteur et électricité) :
+- Le **port électrique** remplace un bloc de coque, sur une face (pas sur le cadre). Il joue le rôle d'alternateur.
+- La turbine reste obligatoire. Montage conseillé : port de vapeur → tuyau → turbine. Le courant de la turbine ressort
+  par le port électrique, puis ligne HT → sous-station → câble BT → machines et batteries. Pas besoin d'alternateur ni
+  d'arbre.
+- Rendement du port selon le palier : MK1 90 %, MK2 95 %, MK3 99 %.
+- Câble BT et machines ne se branchent pas directement sur le port. Il faut passer par une ligne HT ou une sous-station.
+- Clic droit à main nue sur le port : liaison au contrôleur et RF/t sortis.
+- L'ancienne chaîne turbine → arbre → alternateur reste possible.
+- Recette : casing + bobine d'alternateur cuivre + lingot de cuivre, `{"recipe": "newreactors:reactor_power_port"}`.

@@ -9,6 +9,7 @@ import com.newreactors.sim.reactor.InteriorScan;
 import com.newreactors.sim.reactor.SteamCycle;
 import net.minecraft.util.EnumFacing;
 import net.minecraftforge.fluids.capability.IFluidHandler;
+import net.minecraftforge.energy.CapabilityEnergy;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.FluidTank;
 import net.minecraftforge.fluids.capability.CapabilityFluidHandler;
@@ -464,6 +465,15 @@ public class ReactorTile extends TileEntity implements ITickable {
     /** Port de vapeur : pousse la vapeur du contrôleur vers les voisins du port (tuyau, turbine). */
     public void pushSteamFromPort(World w, BlockPos port) {
         if (!secondaryPump) return;
+        TurbineTile.sendingReactor = getPos();
+        try {
+            pushSteamFromPortInner(w, port);
+        } finally {
+            TurbineTile.sendingReactor = null;
+        }
+    }
+
+    private void pushSteamFromPortInner(World w, BlockPos port) {
         for (EnumFacing f : EnumFacing.values()) {
             FluidStack s = steam.getFluid();
             if (s == null || s.amount <= 0) return;
@@ -510,6 +520,70 @@ public class ReactorTile extends TileEntity implements ITickable {
 
     /** Pousse la vapeur vers les voisins qui acceptent du fluide (turbine). */
     private void pushSteam(World w) {
+        TurbineTile.sendingReactor = getPos();
+        try {
+            pushSteamInner(w);
+        } finally {
+            TurbineTile.sendingReactor = null;
+        }
+    }
+
+    // ---- Port électrique : sortie du RF des turbines alimentées par ce réacteur ---------------------
+
+    private int portRfAcc, lastPortRf;
+    private long portRfTick;
+
+    /** RF/t sortis par les ports électriques au dernier tick complet. */
+    public int getLastPortRf() {
+        World w = getWorld();
+        if (w == null) return 0;
+        long now = w.getTotalWorldTime();
+        if (portRfTick == now) return lastPortRf;      // tick en cours : total du tick précédent
+        if (portRfTick == now - 1) return portRfAcc;   // dernier tick complet
+        return 0;
+    }
+
+    /**
+     * RF d'une turbine (ou d'un arbre) vers les ports électriques : rendement d'alternateur du palier, puis poussée
+     * vers les voisins des ports qui acceptent un alternateur (ligne HT, sous-station). Renvoie le RF d'entrée consommé.
+     */
+    public int deliverPower(int rfIn, boolean simulate) {
+        World w = getWorld();
+        if (w == null || !valid || rfIn <= 0) return 0;
+        double eff = com.newreactors.sim.power.PowerChain.portCoil(tier()).efficiency;
+        int budget = com.newreactors.sim.power.PowerChain.alternatorOutput(rfIn, com.newreactors.sim.power.PowerChain.portCoil(tier()));
+        int sent = 0;
+        for (BlockPos port : ports) {
+            if (sent >= budget) break;
+            if (!w.isBlockLoaded(port)) continue;
+            TileEntity pt = w.getTileEntity(port);
+            if (!(pt instanceof ReactorPortTile) || ((ReactorPortTile) pt).getKind() != ReactorPortBlock.Kind.POWER) continue;
+            for (EnumFacing f : EnumFacing.values()) {
+                if (sent >= budget) break;
+                BlockPos n = port.offset(f);
+                if (!w.isBlockLoaded(n)) continue;
+                TileEntity te = w.getTileEntity(n);
+                if (te == null || te instanceof ReactorTile || te instanceof ReactorPortTile) continue;
+                if (!com.newreactors.sim.power.EnergyRoute.canFeed(com.newreactors.sim.power.EnergyRoute.Node.ALTERNATOR,
+                        EnergyNodes.classify(te))) continue;
+                if (!te.hasCapability(CapabilityEnergy.ENERGY, f.getOpposite())) continue;
+                net.minecraftforge.energy.IEnergyStorage target = te.getCapability(CapabilityEnergy.ENERGY, f.getOpposite());
+                if (target != null) sent += target.receiveEnergy(budget - sent, simulate);
+            }
+        }
+        if (!simulate && sent > 0) {
+            long now = w.getTotalWorldTime();
+            if (now != portRfTick) {
+                lastPortRf = portRfTick == now - 1 ? portRfAcc : 0;
+                portRfAcc = 0;
+                portRfTick = now;
+            }
+            portRfAcc += sent;
+        }
+        return sent >= budget ? rfIn : (int) Math.min(rfIn, Math.ceil(sent / eff));
+    }
+
+    private void pushSteamInner(World w) {
         FluidStack s = steam.getFluid();
         if (s == null || s.amount <= 0) return;
         for (EnumFacing f : EnumFacing.values()) {

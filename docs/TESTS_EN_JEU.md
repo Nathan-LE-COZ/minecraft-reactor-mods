@@ -82,6 +82,8 @@ Pour chaque machine (concasseur → lixiviation → conversion → centrifugeuse
 - [ ] Tuyaux : connexions visuelles correctes dans les 6 directions, hitbox suit les bras
 - [ ] Port de vapeur → tuyau → turbine (turbine non collée au contrôleur) : RF produits
 - [ ] Turbine → tuyau → condenseur → tuyau → port d'eau : la boucle se ferme
+- [ ] **Port électrique** : port de vapeur → tuyau → turbine (seule, sans alternateur) ; port électrique → ligne HT → sous-station → câble BT → batterie : la batterie se charge ; clic droit main nue sur le port = RF/t
+- [ ] Port électrique sans turbine alimentée : 0 RF/t ; câble BT ou machine collés directement au port : rien
 - [ ] Turbine → arbre → alternateur → ligne HT → sous-station → câble BT → machine : machine alimentée
 - [ ] Raccourcis refusés : câble BT sur alternateur, ligne HT sur machine, arbre sur sous-station
 - [ ] Batterie : vide à la pose, se charge sur le câble BT, alimente une machine ; clic droit = interface (charge, entrée/sortie RF/t, temps avant plein/vide)

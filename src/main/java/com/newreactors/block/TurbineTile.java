@@ -26,6 +26,11 @@ public class TurbineTile extends TileEntity implements ITickable {
     private int lastRf;
     private int lastCondensed;
     private boolean sized;
+    /** Contrôleur qui pousse sa vapeur en ce moment (posé par ReactorTile autour de ses envois, thread serveur). */
+    static BlockPos sendingReactor;
+    /** Réacteur qui a fourni la vapeur, et tick monde du dernier apport : le RF part vers ses ports électriques. */
+    private BlockPos feeder;
+    private long feederTick;
 
     private com.newreactors.sim.reactor.TurbineTier tier() {
         if (getWorld() == null) return com.newreactors.sim.reactor.TurbineTier.MK1;
@@ -78,6 +83,19 @@ public class TurbineTile extends TileEntity implements ITickable {
                 remaining -= target.receiveEnergy(remaining, false);
             }
         }
+        // Reste : port électrique de la cuve qui a fourni la vapeur (par tuyau ou collée), s'il est récent
+        if (remaining > 0 && feeder != null && w.getTotalWorldTime() - feederTick <= 40 && w.isBlockLoaded(feeder)) {
+            TileEntity te = w.getTileEntity(feeder);
+            if (te instanceof ReactorTile && ((ReactorTile) te).isValid()) {
+                remaining -= ((ReactorTile) te).deliverPower(remaining, false);
+            }
+        }
+    }
+
+    /** Réacteur qui alimente cette turbine (null si aucun depuis 2 s). */
+    public BlockPos getFeeder() {
+        World w = getWorld();
+        return feeder != null && w != null && w.getTotalWorldTime() - feederTick <= 40 ? feeder : null;
     }
 
     public int getLastRf() { return lastRf; }
@@ -107,7 +125,12 @@ public class TurbineTile extends TileEntity implements ITickable {
         @Override
         public int fill(FluidStack resource, boolean doFill) {
             if (resource == null || resource.getFluid() != ModFluids.CLEAN_STEAM) return 0;
-            return steam.fill(resource, doFill);
+            int n = steam.fill(resource, doFill);
+            if (doFill && n > 0 && sendingReactor != null && getWorld() != null) {
+                feeder = sendingReactor;
+                feederTick = getWorld().getTotalWorldTime();
+            }
+            return n;
         }
 
         @Override

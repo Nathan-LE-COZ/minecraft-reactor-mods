@@ -72,6 +72,7 @@ BLOCKS.append(("substation", "Substation", "Sous-station électrique", (190, 120
 # Ports du réacteur (dans la coque, reliés au contrôleur quand la structure est valide) : init/ModReactors.java
 BLOCKS.append(("reactor_water_port", "Reactor Water Port", "Port d'eau du réacteur", (60, 110, 200), 5.0, 2, "reactor", None))
 BLOCKS.append(("reactor_steam_port", "Reactor Steam Port", "Port de vapeur du réacteur", (210, 215, 225), 5.0, 2, "reactor", None))
+BLOCKS.append(("reactor_power_port", "Reactor Power Port", "Port électrique du réacteur", (190, 60, 50), 5.0, 2, "reactor", None))
 BLOCKS.append(("reactor_glass", "Reactor Glass", "Verre de réacteur", (170, 210, 220), 5.0, 2, "reactor", None))
 BLOCKS.append(("reactor_access_port", "Reactor Access Port", "Port d'accès du réacteur", (190, 150, 60), 5.0, 2, "reactor", None))
 # Raccordements (tuyau, arbre, câbles) et batteries : init/ModTransport.java
@@ -85,7 +86,7 @@ BLOCKS.append(("creative_battery", "Creative Battery", "Batterie créative", (17
 # Blocs de coque « formés » quand la structure est valide : texture selon le palier (formed=none/mk1/mk2/mk3).
 # Ports : textures <nom>_mkN. Casing : en plus une partie (coin / arête X,Y,Z / face), textures
 # reactor_casing_mkN_{face,corner,frame_h,frame_v} (cadre sur les arêtes, quelle que soit la taille).
-FORMED_BLOCKS = {"reactor_casing", "reactor_water_port", "reactor_steam_port", "reactor_access_port"}
+FORMED_BLOCKS = {"reactor_casing", "reactor_water_port", "reactor_steam_port", "reactor_access_port", "reactor_power_port"}
 FORMED_TIERS = ("mk1", "mk2", "mk3")
 CASING_PARTS = ("face", "corner", "frame_x", "frame_y", "frame_z")
 # Couleur de fond et liseré par palier (placeholders) : MK1 graphite / vert, MK2 acier bleu / cyan, MK3 béton clair / jaune
@@ -445,6 +446,7 @@ def gen_assets():
         "msg.newreactors.turbine_status": "Turbine: steam %s / %s mB, output %s RF/t, steam to condenser %s mB",
         "msg.newreactors.port_linked": "Port linked to the controller at %s, %s, %s",
         "msg.newreactors.port_unlinked": "Port not linked: reactor structure incomplete",
+        "msg.newreactors.power_port": "Power port output: %s RF/t",
         "gui.newreactors.battery.energy": "Stored energy",
         "gui.newreactors.battery.charge": "Charge",
         "gui.newreactors.battery.in": "Input",
@@ -559,6 +561,7 @@ def gen_assets():
         "msg.newreactors.turbine_status": "Turbine : vapeur %s / %s mB, sortie %s RF/t, vapeur envoyée au condenseur %s mB",
         "msg.newreactors.port_linked": "Port relié au contrôleur en %s, %s, %s",
         "msg.newreactors.port_unlinked": "Port non relié : structure du réacteur incomplète",
+        "msg.newreactors.power_port": "Sortie du port électrique : %s RF/t",
         "gui.newreactors.battery.energy": "Énergie stockée",
         "gui.newreactors.battery.charge": "Charge",
         "gui.newreactors.battery.in": "Entrée",

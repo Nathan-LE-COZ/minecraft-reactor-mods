@@ -20,7 +20,7 @@ public final class ModReactors {
     public static ReactorControllerBlock CONTROLLER_MK2, CONTROLLER_MK3;
     public static Block CORE_CATCHER;
     /** Ports de coque : entrée d'eau (+ bore MK3), sortie de vapeur, accès aux assemblages. */
-    public static com.newreactors.block.ReactorPortBlock WATER_PORT, STEAM_PORT, ACCESS_PORT;
+    public static com.newreactors.block.ReactorPortBlock WATER_PORT, STEAM_PORT, ACCESS_PORT, POWER_PORT;
     /** Séparateur de vapeur : au-dessus de la cuve, obligatoire pour un réacteur MK2. */
     public static Block STEAM_SEPARATOR;
     /** Pressuriseur : au-dessus de la cuve, obligatoire pour un réacteur MK3. */
@@ -48,6 +48,7 @@ public final class ModReactors {
         WATER_PORT = port("reactor_water_port", com.newreactors.block.ReactorPortBlock.Kind.WATER);
         STEAM_PORT = port("reactor_steam_port", com.newreactors.block.ReactorPortBlock.Kind.STEAM);
         ACCESS_PORT = port("reactor_access_port", com.newreactors.block.ReactorPortBlock.Kind.ACCESS);
+        POWER_PORT = port("reactor_power_port", com.newreactors.block.ReactorPortBlock.Kind.POWER);
 
         CONTROLLER_MK1 = controller("reactor_controller_mk1", com.newreactors.sim.reactor.ReactorTier.MK1);
         CONTROLLER_MK2 = controller("reactor_controller_mk2", com.newreactors.sim.reactor.ReactorTier.MK2);

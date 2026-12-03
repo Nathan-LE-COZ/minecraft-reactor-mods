@@ -16,10 +16,11 @@ import net.minecraft.world.World;
  * Port de coque du réacteur (à la Big Reactors). Compte comme coque ; relié au contrôleur quand la structure
  * est valide. Eau : entrée eau déminéralisée + acide borique (MK3). Vapeur : sortie vapeur poussée aux voisins.
  * Accès : entrée / sortie des assemblages (hoppers, tuyaux d'objets).
+ * Électrique : sortie RF des turbines alimentées par ce réacteur (rôle d'alternateur) vers ligne HT / sous-station.
  */
 public class ReactorPortBlock extends FormedBlock implements ITileEntityProvider {
 
-    public enum Kind { WATER, STEAM, ACCESS }
+    public enum Kind { WATER, STEAM, ACCESS, POWER }
 
     private final Kind kind;
 
@@ -43,6 +44,9 @@ public class ReactorPortBlock extends FormedBlock implements ITileEntityProvider
             } else {
                 BlockPos c = r.getPos();
                 p.addChatMessage(new TextComponentTranslation("msg.newreactors.port_linked", c.getX(), c.getY(), c.getZ()));
+                if (kind == Kind.POWER) {
+                    p.addChatMessage(new TextComponentTranslation("msg.newreactors.power_port", r.getLastPortRf()));
+                }
             }
         }
         return true;

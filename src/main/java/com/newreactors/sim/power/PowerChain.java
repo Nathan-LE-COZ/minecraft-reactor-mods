@@ -19,6 +19,15 @@ public final class PowerChain {
 
     private PowerChain() {}
 
+    /** Port électrique de la cuve : rendement d'alternateur selon le palier (MK1 cuivre, MK2 électrum, MK3 supra). */
+    public static Coil portCoil(com.newreactors.sim.reactor.ReactorTier tier) {
+        switch (tier) {
+            case MK2: return Coil.ELECTRUM;
+            case MK3: return Coil.SUPERCONDUCTOR;
+            default: return Coil.COPPER;
+        }
+    }
+
     public static int alternatorOutput(int rfIn, Coil coil) {
         return (int) Math.floor(Math.max(0, rfIn) * coil.efficiency);
     }

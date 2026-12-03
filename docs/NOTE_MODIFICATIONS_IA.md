@@ -2,6 +2,26 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 3 décembre 2026 — Claude — Port électrique de la cuve
+
+- Demande de Nathan : l'électricité ne se branche pas. Il veut une sortie dédiée, comme pour l'eau et la vapeur. Il a choisi (2 questions) un port électrique sur la cuve, la turbine restant obligatoire. Montage : port de vapeur → tuyau → turbine, puis le courant de la turbine ressort par le port électrique → ligne HT → sous-station → câble BT. Unité : RF.
+- Bloc `reactor_power_port` : `ReactorPortBlock.Kind.POWER`, formé par palier comme les autres ports.
+  - Classé `ALTERNATOR` dans `EnergyNodes`.
+  - Capability énergie sans stock ni extraction. Reçoit seulement d'une turbine ou d'un arbre collés.
+- Liaison turbine → réacteur :
+  - `ReactorTile.pushSteam` et `pushSteamFromPort` posent `TurbineTile.sendingReactor` pendant leurs envois ;
+  - la turbine qui reçoit la vapeur retient ce contrôleur (`feeder`, valable 40 ticks) ;
+  - le RF que n'a pris aucun alternateur ni arbre collé part vers `ReactorTile.deliverPower`.
+- `deliverPower` :
+  - applique le rendement de bobine du palier (`PowerChain.portCoil` : 90 / 95 / 99 %) ;
+  - pousse vers les voisins des ports électriques acceptés par `EnergyRoute` après un alternateur (ligne HT, sous-station) ;
+  - compte les RF/t sortis, affichés au clic droit sur le port (`msg.newreactors.power_port`).
+- Recette provisoire : casing + bobine d'alternateur cuivre + cuivre. Textures provisoires (rouge).
+- Demande ChatGPT : §7 de `docs/DEMANDE_CHATGPT_RACCORDEMENTS.md` (4 textures + manuel).
+- Tests : `PowerChainPortTest` (2).
+- Docs : `DESIGN.md` §5 / §5.1, `TESTS_EN_JEU.md` §7 bis, `README.md`.
+- Vérifié : `gradlew clean test build`, 97 tests, 0 échec, aucun modèle manquant. Jar sur `dist-jar` : 482580 octets, MD5 `894b3bfa92a18efbf16c0d3d0ee09ec4`. **Non testé en jeu.**
+
 ## 3 décembre 2026 — Claude — Le réacteur sans eau ne chauffait pas ; boutons « Format error »
 
 - Retour de Nathan (GUI réacteur MK1 5×5×5) : « Actif », 112 RF, pas d'eau, et la température reste à 20 °C.

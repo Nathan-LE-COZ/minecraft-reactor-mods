@@ -7,7 +7,10 @@ import net.minecraft.util.EnumFacing;
 import net.minecraft.util.ITickable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
+import com.newreactors.sim.power.EnergyRoute;
 import net.minecraftforge.common.capabilities.Capability;
+import net.minecraftforge.energy.CapabilityEnergy;
+import net.minecraftforge.energy.IEnergyStorage;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.capability.CapabilityFluidHandler;
 import net.minecraftforge.fluids.capability.IFluidHandler;
@@ -85,14 +88,41 @@ public class ReactorPortTile extends TileEntity implements ITickable {
         }
     };
 
+    /**
+     * Port électrique : pas de stock. Reçoit seulement d'une turbine ou d'un arbre collés (renvoyé tout de suite
+     * vers la sortie par le contrôleur) ; la sortie vers ligne HT / sous-station est poussée par le contrôleur.
+     */
+    private final IEnergyStorage[] energy = new IEnergyStorage[7];
+
+    private IEnergyStorage energyFace(final EnumFacing side) {
+        int i = side == null ? 6 : side.ordinal();
+        if (energy[i] == null) {
+            energy[i] = new IEnergyStorage() {
+                @Override
+                public int receiveEnergy(int maxReceive, boolean simulate) {
+                    ReactorTile r = reactor();
+                    if (r == null || side == null || maxReceive <= 0) return 0;
+                    EnergyRoute.Node src = EnergyNodes.classify(getWorld().getTileEntity(getPos().offset(side)));
+                    if (src != EnergyRoute.Node.TURBINE && src != EnergyRoute.Node.SHAFT) return 0;
+                    return r.deliverPower(maxReceive, simulate);
+                }
+                @Override public int extractEnergy(int maxExtract, boolean simulate) { return 0; }
+                @Override public int getEnergyStored() { return 0; }
+                @Override public int getMaxEnergyStored() { return 0; }
+                @Override public boolean canExtract() { return false; }
+                @Override public boolean canReceive() { return reactor() != null; }
+            };
+        }
+        return energy[i];
+    }
+
     @Override
     public boolean hasCapability(Capability<?> capability, EnumFacing facing) {
         ReactorPortBlock.Kind k = getKind();
-        if (k == ReactorPortBlock.Kind.ACCESS) {
-            if (capability == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY) return true;
-        } else if (k != null && capability == CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY) {
-            return true;
-        }
+        if (k == ReactorPortBlock.Kind.ACCESS && capability == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY) return true;
+        if ((k == ReactorPortBlock.Kind.WATER || k == ReactorPortBlock.Kind.STEAM)
+                && capability == CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY) return true;
+        if (k == ReactorPortBlock.Kind.POWER && capability == CapabilityEnergy.ENERGY) return true;
         return super.hasCapability(capability, facing);
     }
 
@@ -105,9 +135,11 @@ public class ReactorPortTile extends TileEntity implements ITickable {
             IItemHandler h = r == null ? EmptyHandler.INSTANCE : r.getFuelHandler();
             return (T) h;
         }
-        if (k != null && k != ReactorPortBlock.Kind.ACCESS && capability == CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY) {
+        if ((k == ReactorPortBlock.Kind.WATER || k == ReactorPortBlock.Kind.STEAM)
+                && capability == CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY) {
             return (T) fluid;
         }
+        if (k == ReactorPortBlock.Kind.POWER && capability == CapabilityEnergy.ENERGY) return (T) energyFace(facing);
         return super.getCapability(capability, facing);
     }
 
