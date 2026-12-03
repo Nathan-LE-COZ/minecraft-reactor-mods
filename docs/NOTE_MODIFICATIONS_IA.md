@@ -2,6 +2,17 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 3 décembre 2026 — Claude — Revue des textures et manuels de `b5a0faa`
+
+- Aucune modification de code. J'ai vérifié le commit de ChatGPT :
+  - les 36 PNG font 16×16 et sont opaques, sauf le verre (alpha 0/255, avec des pixels transparents) et le seau ;
+  - `frame_h` est bien `frame_v` tourné de 90°, pour les trois paliers ;
+  - aperçu d'une face 5×5 pour MK1, MK2 et MK3 (coins, cadre, faces, verre, 3 ports) : raccords propres, aucun cadre répété ;
+  - manuels : JSON valides, structure FR et EN identique, tous les `newreactors:<id>` existent ;
+  - les trois phrases devenues fausses ont disparu.
+- Build : `gradlew clean test build`, 88 tests, 0 échec. Jar sur `dist-jar` : 465787 octets, MD5 `f6ae3ea513a9724e1145097e1b8b8cd4`.
+- Reste à faire : rendu en jeu (`docs/TESTS_EN_JEU.md` §7 bis).
+
 ## 3 décembre 2026 — Codex — Textures et manuel des raccordements
 
 - Import des 36 PNG 16 × 16 demandés. Le verre a été importé avec `--cutout`. Vérification pixel par pixel des bords des faces, de la rotation à 90° des cadres et de la répétition verticale des barres. Le verre a uniquement des pixels d’alpha 0 ou 255.
