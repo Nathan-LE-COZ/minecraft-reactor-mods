@@ -15,6 +15,7 @@ Pour chaque bug : étape, ce qui était attendu, ce qui s'est passé, capture, e
 - [ ] Le jeu démarre sans crash ; aucune ligne `ERROR` liée à `newreactors` dans `latest.log`
 - [ ] Onglets créatifs du mod présents, aucun nom brut (`tile.newreactors.xxx.name`) en FR et en EN
 - [ ] Textures placeholders affichées partout (pas de damier violet/noir), blocs **et** items en main
+- [ ] Textures lot 2 : arbre de transmission droit / coude / T (stries dans l'axe, collier au centre), tête de barre de contrôle lisible, vapeur détendue immobile ≠ en mouvement ; 10 lingots, 3 aubes, 3 poudres, 2 pastilles et 4 minerais distinguables d'un coup d'œil
 - [ ] Manuel de l'ingénieur donné à la 1re connexion ; pages, liens, recettes cliquables, retour arrière
 
 ## 2. Monde et minerais

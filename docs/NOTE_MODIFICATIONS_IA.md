@@ -2,6 +2,15 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 3 décembre 2026 — Claude — Vérification des textures lot 2 (Codex)
+
+- Commit Codex `1125592` vérifié : 29 PNG, tous RGBA 16×16 comme avant, aucun JSON ni blockstate modifié, aucun PNG aux pixels inchangés.
+- Arbre de transmission : bande A (lignes 6 à 9) = bande B (colonnes 6 à 9) transposée, pixel pour pixel ; reflet clair en haut / à gauche, ombre en bas / à droite ; carré central 6..9 = collier. Conforme au modèle `drive_shaft_core` (6..10).
+- Vapeur détendue : deux PNG 16×16, pas de `.mcmeta` avant ni après.
+- Build : 106 tests, 0 échec. Jar sur `dist-jar`.
+- Ajouté à `TESTS_EN_JEU.md` §1 : contrôle visuel du lot 2.
+- Reste : rendu en jeu ; fonds des ports non formés encore dans l'ancienne teinte de coque (signalé par Codex, hors lot).
+
 ## 3 décembre 2026 — Codex — Textures lot 2, priorités P1 à P3
 
 - Refonte de 29 PNG RGBA. P1 : arbre de transmission à stries axiales sur une section de 4 pixels, tête de barre de contrôle à six bras, et vapeur détendue à volutes rondes ou traînées verticales. Les deux PNG de vapeur conservent leur format 16 × 16.
