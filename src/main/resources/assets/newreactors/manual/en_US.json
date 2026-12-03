@@ -547,6 +547,7 @@
           ]
         },
         {"text": "Place the MK2 steam separator or the MK3 pressurizer directly above the controller. The MK3 core catcher goes directly underneath."},
+        {"text": "Use casing for all 12 edges and 8 corners. The tier-specific components around the controller are the only exceptions. Place glass and ports only on the faces, inside the frame."},
         {
           "items": [
             "newreactors:steam_separator",
@@ -556,7 +557,7 @@
         },
         {"pagebreak": true},
         {"h": "2. Connect cooling and steam"},
-        {"text": "Fill the controller with demineralized water. Keep the primary pump on for cooling and the secondary pump on for steam output. The primary pump consumes 1 mB/t whenever water is available."},
+        {"text": "Pour or pipe demineralized water into the water port. The primary pump cools the core and uses 1 mB/t when water is available. The secondary pump pushes steam to the turbine."},
         {"text": "Set the water input side and steam output side in the interface. In MK3, keep the pressurizer on and set a boric acid input if you want to reduce output."},
         {
           "link": "power",
@@ -648,7 +649,19 @@
         {
           "link": "safety",
           "text": "Measure radiation"
-        }
+        },
+        {"pagebreak": true},
+        {"h": "Glass and ports"},
+        {"text": "When the structure becomes valid, the casing and ports take on the tier's color. The frame follows the edges. Behind the glass, yellow fuel rods glow during production and gray control rods descend as they are inserted."},
+        {"text": "The water port accepts demineralized water. The steam port feeds the turbine. The access port transfers fuel assemblies via hoppers or other automation. Right-click a port with an empty hand to check its controller link."},
+        {"pagebreak": true},
+        {"h": "Port recipes"},
+        {"recipe": "newreactors:reactor_water_port"},
+        {"recipe": "newreactors:reactor_steam_port"},
+        {"pagebreak": true},
+        {"h": "Access and windows"},
+        {"recipe": "newreactors:reactor_access_port"},
+        {"recipe": "newreactors:reactor_glass"}
       ]
     },
     {
@@ -687,15 +700,27 @@
           ]
         },
         {"text": "Limits apply to each axis. A rectangular reactor works. Add two blocks to each interior dimension for a one-block-thick shell."},
-        {"text": "The example has 98 shell positions. Gather 97 casing blocks, a controller."},
+        {"text": "The model shows 98 shell positions: 97 casing blocks, one controller. Subtract one casing block for each port or window added to a face."},
         {"pagebreak": true},
         {"h": "Build order"},
         {"text": "1. Close all six faces and leave only air in the cavity. Replace a block in the middle of one vertical face with the controller."},
-        {"text": "2. Place the turbine directly opposite the controller on the outside."},
-        {"text": "3. Check that the structure is valid, add demineralized water, then load compatible fuel."},
+        {"text": "Use casing for all 12 edges and 8 corners. The tier-specific components around the controller are the only exceptions. Place glass and ports only on the faces, inside the frame."},
+        {"text": "2. Keep the entire MK1 frame in casing. This tier requires no special components."},
+        {"pagebreak": true},
+        {"h": "Ports and startup"},
+        {"text": "3. Replace casing inside the face frames with a water port, a steam port and an access port if needed. Add reactor glass to a face to see the rods. All 98 shell positions remain occupied."},
+        {"text": "Run a fluid pipe from the steam port to the turbine. Run a second pipe network from the condenser to the water port to return demineralized water."},
+        {"pagebreak": true},
+        {"h": "Check the structure"},
+        {"text": "When the structure becomes valid, the casing and ports take on the tier's color. The frame follows the edges. Behind the glass, yellow fuel rods glow during production and gray control rods descend as they are inserted."},
+        {"text": "Right-click the port with an empty hand to check its link. Add demineralized water, then load compatible fuel."},
+        {
+          "link": "reactor",
+          "text": "See port and glass recipes"
+        },
         {
           "link": "power",
-          "text": "Connect the alternator"
+          "text": "See conduit connections"
         },
         {"pagebreak": true},
         {"h": "Casing and controller"},
@@ -766,15 +791,27 @@
           ]
         },
         {"text": "Limits apply to each axis. A rectangular reactor works. Add two blocks to each interior dimension for a one-block-thick shell."},
-        {"text": "The example has 98 shell positions. Gather 96 casing blocks, a controller and a steam separator."},
+        {"text": "The model shows 98 shell positions: 96 casing blocks, one controller and a steam separator. Subtract one casing block for each port or window added to a face."},
         {"pagebreak": true},
         {"h": "Build order"},
         {"text": "1. Close all six faces and leave only air in the cavity. Replace a block in the middle of one vertical face with the controller."},
-        {"text": "2. Replace the casing directly above the controller with the steam separator. Place the turbine against the outside of the controller."},
-        {"text": "3. Check that the structure is valid, add demineralized water, then load compatible fuel."},
+        {"text": "Use casing for all 12 edges and 8 corners. The tier-specific components around the controller are the only exceptions. Place glass and ports only on the faces, inside the frame."},
+        {"text": "2. In MK2, replace the block directly above the controller with the steam separator."},
+        {"pagebreak": true},
+        {"h": "Ports and startup"},
+        {"text": "3. Replace casing inside the face frames with a water port, a steam port and an access port if needed. Add reactor glass to a face to see the rods. All 98 shell positions remain occupied."},
+        {"text": "Run a fluid pipe from the steam port to the turbine. Run a second pipe network from the condenser to the water port to return demineralized water."},
+        {"pagebreak": true},
+        {"h": "Check the structure"},
+        {"text": "When the structure becomes valid, the casing and ports take on the tier's color. The frame follows the edges. Behind the glass, yellow fuel rods glow during production and gray control rods descend as they are inserted."},
+        {"text": "Right-click the port with an empty hand to check its link. Add demineralized water, then load compatible fuel."},
+        {
+          "link": "reactor",
+          "text": "See port and glass recipes"
+        },
         {
           "link": "power",
-          "text": "Connect the alternator"
+          "text": "See conduit connections"
         },
         {"pagebreak": true},
         {"h": "Casing and controller"},
@@ -846,15 +883,27 @@
           ]
         },
         {"text": "Limits apply to each axis. A rectangular reactor works. Add two blocks to each interior dimension for a one-block-thick shell."},
-        {"text": "The example has 98 shell positions. Gather 95 casing blocks, a controller, a pressurizer and a core catcher."},
+        {"text": "The model shows 98 shell positions: 95 casing blocks, one controller, a pressurizer and a core catcher. Subtract one casing block for each port or window added to a face."},
         {"pagebreak": true},
         {"h": "Build order"},
         {"text": "1. Close all six faces and leave only air in the cavity. Replace a block in the middle of one vertical face with the controller."},
-        {"text": "2. Replace the blocks directly above and below with the pressurizer and core catcher. Place the turbine against the outside of the controller."},
-        {"text": "3. Check that the structure is valid, add demineralized water, then load compatible fuel."},
+        {"text": "Use casing for all 12 edges and 8 corners. The tier-specific components around the controller are the only exceptions. Place glass and ports only on the faces, inside the frame."},
+        {"text": "2. In MK3, put the pressurizer directly above the controller and the core catcher directly below."},
+        {"pagebreak": true},
+        {"h": "Ports and startup"},
+        {"text": "3. Replace casing inside the face frames with a water port, a steam port and an access port if needed. Add reactor glass to a face to see the rods. All 98 shell positions remain occupied."},
+        {"text": "Run a fluid pipe from the steam port to the turbine. Run a second pipe network from the condenser to the water port to return demineralized water."},
+        {"pagebreak": true},
+        {"h": "Check the structure"},
+        {"text": "When the structure becomes valid, the casing and ports take on the tier's color. The frame follows the edges. Behind the glass, yellow fuel rods glow during production and gray control rods descend as they are inserted."},
+        {"text": "Right-click the port with an empty hand to check its link. Add demineralized water, then load compatible fuel."},
+        {
+          "link": "reactor",
+          "text": "See port and glass recipes"
+        },
         {
           "link": "power",
-          "text": "Connect the alternator"
+          "text": "See conduit connections"
         },
         {"pagebreak": true},
         {"h": "Casing and controller"},
@@ -901,15 +950,17 @@
         {"h": "Connect the power chain"},
         {
           "items": [
-            "newreactors:reactor_controller_mk1",
             "newreactors:turbine_mk1",
+            "newreactors:drive_shaft",
             "newreactors:alternator_copper",
-            "newreactors:substation"
+            "newreactors:hv_cable",
+            "newreactors:substation",
+            "newreactors:lv_cable"
           ]
         },
-        {"text": "Connect the controller's steam output to the turbine directly or with a compatible fluid pipe. Place the alternator next to the turbine and the substation next to the alternator."},
-        {"text": "Connect your FE cable or machine to the substation. If the network stays empty, check the steam output side and the secondary pump."},
-        {"text": "For the first build, place the turbine directly against the controller's outer face. Make sure that face allows steam output. An adjacent pipe block can invalidate the shell."},
+        {"text": "Turbine → drive shaft → alternator → HV line → substation → LV cable → machines."},
+        {"text": "You can place a turbine against an alternator, an alternator against a substation, and a substation against a machine. Keep that order: an LV cable connected to the alternator receives no power."},
+        {"text": "Pipe steam from the steam port to the turbine. A direct connection to the controller is still possible. A pipe or cable may touch the controller."},
         {"pagebreak": true},
         {"h": "Turbines"},
         {
@@ -970,11 +1021,11 @@
             "newreactors:cooling_tower"
           ]
         },
-        {"text": "Place the condenser against the turbine. In MK2 and MK3, uncondensed steam produces half its full power. The MK1 keeps its full efficiency."},
+        {"text": "Route turbine exhaust steam to the condenser through a fluid pipe or direct contact. In MK2 and MK3, uncondensed steam delivers half its power. The MK1 keeps its full efficiency."},
         {"text": "Cool it with adjacent water source blocks, connected cooling tower blocks, or regular water delivered by pipe. These sources stack."},
         {"pagebreak": true},
         {"h": "Recycle water"},
-        {"text": "The condenser provides 1 mB of demineralized water per 1,000 mB of steam processed. Return it to the controller directly or through a pipe. At full MK1 output, this flow covers the reactor's consumption."},
+        {"text": "The condenser produces 1 mB of demineralized water for every 1,000 mB of steam processed. Pipe its output back to the water port. At full MK1 output, this flow covers the reactor's consumption."},
         {
           "table": [
             [
@@ -1001,7 +1052,31 @@
         {"recipe": "newreactors:alternator_copper"},
         {"recipe": "newreactors:substation"},
         {"recipe": "newreactors:condenser"},
-        {"recipe": "newreactors:cooling_tower"}
+        {"recipe": "newreactors:cooling_tower"},
+        {"pagebreak": true},
+        {"h": "Pipe and shaft"},
+        {"recipe": "newreactors:fluid_pipe"},
+        {"recipe": "newreactors:drive_shaft"},
+        {"pagebreak": true},
+        {"h": "HV and LV lines"},
+        {"recipe": "newreactors:hv_cable"},
+        {"recipe": "newreactors:lv_cable"},
+        {"pagebreak": true},
+        {"h": "Batteries"},
+        {
+          "items": [
+            "newreactors:battery",
+            "newreactors:creative_battery"
+          ]
+        },
+        {"text": "A battery starts empty. Charge it from a substation or LV cable. It stores 1,000,000 RF and outputs up to 10,000 RF/t to machines or the LV network."},
+        {"text": "Use the creative battery to power machines during tests. It is available in Creative mode and has no recipe."},
+        {"pagebreak": true},
+        {"h": "Battery recipe"},
+        {"recipe": "newreactors:battery"},
+        {"pagebreak": true},
+        {"h": "Troubleshooting"},
+        {"text": "Right-click the turbine with an empty hand to check steam and power. The condenser reports incoming steam, condensation and water output. A battery reports its charge and a port reports its controller link."}
       ]
     },
     {

@@ -547,6 +547,7 @@
           ]
         },
         {"text": "Place le séparateur de vapeur du MK2 ou le pressuriseur du MK3 juste au-dessus du contrôleur. Le récupérateur de corium du MK3 se place juste en dessous."},
+        {"text": "Les 12 arêtes et les 8 coins doivent être en blocs de coque. Les seules exceptions sont les accessoires de palier autour du contrôleur. Pose le verre et les ports uniquement sur les faces, à l'intérieur du cadre."},
         {
           "items": [
             "newreactors:steam_separator",
@@ -556,7 +557,7 @@
         },
         {"pagebreak": true},
         {"h": "2. Refroidir et brancher"},
-        {"text": "Remplis le contrôleur d'eau déminéralisée. Laisse la pompe primaire active pour refroidir le cœur et la pompe secondaire active pour pousser la vapeur. La pompe primaire consomme 1 mB/t quand elle a de l'eau."},
+        {"text": "Verse ou envoie l'eau déminéralisée au port d'eau. La pompe primaire refroidit le cœur et consomme 1 mB/t quand elle a de l'eau. La pompe secondaire pousse la vapeur vers la turbine."},
         {"text": "Les faces d'entrée d'eau et de sortie de vapeur se règlent dans l'interface. Sur le MK3, laisse le pressuriseur actif et réserve une entrée à l'acide borique si tu veux réduire la puissance."},
         {
           "link": "power",
@@ -648,7 +649,19 @@
         {
           "link": "safety",
           "text": "Mesurer la radioactivité"
-        }
+        },
+        {"pagebreak": true},
+        {"h": "Verre et ports"},
+        {"text": "Quand la structure est valide, la coque et les ports prennent la teinte du palier. Le cadre suit les arêtes. Derrière le verre, les barres de combustible jaunes brillent en production et les barres de contrôle grises descendent selon leur insertion."},
+        {"text": "Le port d'eau reçoit l'eau déminéralisée. Le port de vapeur alimente la turbine. Le port d'accès permet le transfert des assemblages avec une trémie ou un autre système d'automatisation. Clic droit main vide sur un port pour vérifier son lien au contrôleur."},
+        {"pagebreak": true},
+        {"h": "Recettes des ports"},
+        {"recipe": "newreactors:reactor_water_port"},
+        {"recipe": "newreactors:reactor_steam_port"},
+        {"pagebreak": true},
+        {"h": "Accès et hublots"},
+        {"recipe": "newreactors:reactor_access_port"},
+        {"recipe": "newreactors:reactor_glass"}
       ]
     },
     {
@@ -687,15 +700,27 @@
           ]
         },
         {"text": "Les limites s'appliquent par axe. Une cuve rectangulaire est possible. Pour une coque d'un bloc, ajoute deux blocs à chaque dimension intérieure."},
-        {"text": "L'exemple compte 98 positions de coque. Prévois 97 blocs de coque, un contrôleur."},
+        {"text": "La maquette montre 98 positions de coque : 97 blocs de coque, un contrôleur. Déduis un bloc de coque pour chaque port ou hublot ajouté sur une face."},
         {"pagebreak": true},
         {"h": "Ordre de montage"},
         {"text": "1. Ferme les six faces, avec uniquement de l'air dans la cavité. Au milieu d'une face verticale, remplace un bloc par le contrôleur."},
-        {"text": "2. Place la turbine du côté extérieur, dans l'axe du contrôleur."},
-        {"text": "3. Vérifie la structure, ajoute l'eau déminéralisée, puis charge le combustible compatible."},
+        {"text": "Les 12 arêtes et les 8 coins doivent être en blocs de coque. Les seules exceptions sont les accessoires de palier autour du contrôleur. Pose le verre et les ports uniquement sur les faces, à l'intérieur du cadre."},
+        {"text": "2. En MK1, garde le cadre entièrement en coque. Aucun accessoire de palier n'est requis."},
+        {"pagebreak": true},
+        {"h": "Ports et mise en service"},
+        {"text": "3. Remplace des blocs au milieu des faces par un port d'eau, un port de vapeur et, si besoin, un port d'accès. Ajoute du verre de réacteur sur une face pour voir les barres. Les 98 positions restent occupées."},
+        {"text": "Relie le port de vapeur à la turbine avec un tuyau. Tire un deuxième circuit du condenseur au port d'eau pour renvoyer l'eau déminéralisée."},
+        {"pagebreak": true},
+        {"h": "Vérifier la structure"},
+        {"text": "Quand la structure est valide, la coque et les ports prennent la teinte du palier. Le cadre suit les arêtes. Derrière le verre, les barres de combustible jaunes brillent en production et les barres de contrôle grises descendent selon leur insertion."},
+        {"text": "Clic droit main vide sur le port pour vérifier qu'il est relié. Ajoute l'eau déminéralisée, puis charge le combustible compatible."},
+        {
+          "link": "reactor",
+          "text": "Voir les recettes des ports et du verre"
+        },
         {
           "link": "power",
-          "text": "Raccorder l'alternateur"
+          "text": "Voir les raccordements"
         },
         {"pagebreak": true},
         {"h": "Coque et contrôleur"},
@@ -766,15 +791,27 @@
           ]
         },
         {"text": "Les limites s'appliquent par axe. Une cuve rectangulaire est possible. Pour une coque d'un bloc, ajoute deux blocs à chaque dimension intérieure."},
-        {"text": "L'exemple compte 98 positions de coque. Prévois 96 blocs de coque, un contrôleur et un séparateur."},
+        {"text": "La maquette montre 98 positions de coque : 96 blocs de coque, un contrôleur et un séparateur. Déduis un bloc de coque pour chaque port ou hublot ajouté sur une face."},
         {"pagebreak": true},
         {"h": "Ordre de montage"},
         {"text": "1. Ferme les six faces, avec uniquement de l'air dans la cavité. Au milieu d'une face verticale, remplace un bloc par le contrôleur."},
-        {"text": "2. Remplace le bloc juste au-dessus du contrôleur par le séparateur. Place la turbine contre le contrôleur, à l'extérieur."},
-        {"text": "3. Vérifie la structure, ajoute l'eau déminéralisée, puis charge le combustible compatible."},
+        {"text": "Les 12 arêtes et les 8 coins doivent être en blocs de coque. Les seules exceptions sont les accessoires de palier autour du contrôleur. Pose le verre et les ports uniquement sur les faces, à l'intérieur du cadre."},
+        {"text": "2. En MK2, remplace le bloc juste au-dessus du contrôleur par le séparateur de vapeur."},
+        {"pagebreak": true},
+        {"h": "Ports et mise en service"},
+        {"text": "3. Remplace des blocs au milieu des faces par un port d'eau, un port de vapeur et, si besoin, un port d'accès. Ajoute du verre de réacteur sur une face pour voir les barres. Les 98 positions restent occupées."},
+        {"text": "Relie le port de vapeur à la turbine avec un tuyau. Tire un deuxième circuit du condenseur au port d'eau pour renvoyer l'eau déminéralisée."},
+        {"pagebreak": true},
+        {"h": "Vérifier la structure"},
+        {"text": "Quand la structure est valide, la coque et les ports prennent la teinte du palier. Le cadre suit les arêtes. Derrière le verre, les barres de combustible jaunes brillent en production et les barres de contrôle grises descendent selon leur insertion."},
+        {"text": "Clic droit main vide sur le port pour vérifier qu'il est relié. Ajoute l'eau déminéralisée, puis charge le combustible compatible."},
+        {
+          "link": "reactor",
+          "text": "Voir les recettes des ports et du verre"
+        },
         {
           "link": "power",
-          "text": "Raccorder l'alternateur"
+          "text": "Voir les raccordements"
         },
         {"pagebreak": true},
         {"h": "Coque et contrôleur"},
@@ -846,15 +883,27 @@
           ]
         },
         {"text": "Les limites s'appliquent par axe. Une cuve rectangulaire est possible. Pour une coque d'un bloc, ajoute deux blocs à chaque dimension intérieure."},
-        {"text": "L'exemple compte 98 positions de coque. Prévois 95 blocs de coque, un contrôleur, un pressuriseur et un récupérateur de corium."},
+        {"text": "La maquette montre 98 positions de coque : 95 blocs de coque, un contrôleur, un pressuriseur et un récupérateur de corium. Déduis un bloc de coque pour chaque port ou hublot ajouté sur une face."},
         {"pagebreak": true},
         {"h": "Ordre de montage"},
         {"text": "1. Ferme les six faces, avec uniquement de l'air dans la cavité. Au milieu d'une face verticale, remplace un bloc par le contrôleur."},
-        {"text": "2. Remplace les blocs juste au-dessus et juste en dessous par le pressuriseur et le récupérateur. Place la turbine contre le contrôleur, à l'extérieur."},
-        {"text": "3. Vérifie la structure, ajoute l'eau déminéralisée, puis charge le combustible compatible."},
+        {"text": "Les 12 arêtes et les 8 coins doivent être en blocs de coque. Les seules exceptions sont les accessoires de palier autour du contrôleur. Pose le verre et les ports uniquement sur les faces, à l'intérieur du cadre."},
+        {"text": "2. En MK3, mets le pressuriseur juste au-dessus du contrôleur et le récupérateur de corium juste en dessous."},
+        {"pagebreak": true},
+        {"h": "Ports et mise en service"},
+        {"text": "3. Remplace des blocs au milieu des faces par un port d'eau, un port de vapeur et, si besoin, un port d'accès. Ajoute du verre de réacteur sur une face pour voir les barres. Les 98 positions restent occupées."},
+        {"text": "Relie le port de vapeur à la turbine avec un tuyau. Tire un deuxième circuit du condenseur au port d'eau pour renvoyer l'eau déminéralisée."},
+        {"pagebreak": true},
+        {"h": "Vérifier la structure"},
+        {"text": "Quand la structure est valide, la coque et les ports prennent la teinte du palier. Le cadre suit les arêtes. Derrière le verre, les barres de combustible jaunes brillent en production et les barres de contrôle grises descendent selon leur insertion."},
+        {"text": "Clic droit main vide sur le port pour vérifier qu'il est relié. Ajoute l'eau déminéralisée, puis charge le combustible compatible."},
+        {
+          "link": "reactor",
+          "text": "Voir les recettes des ports et du verre"
+        },
         {
           "link": "power",
-          "text": "Raccorder l'alternateur"
+          "text": "Voir les raccordements"
         },
         {"pagebreak": true},
         {"h": "Coque et contrôleur"},
@@ -901,15 +950,17 @@
         {"h": "Brancher la chaîne"},
         {
           "items": [
-            "newreactors:reactor_controller_mk1",
             "newreactors:turbine_mk1",
+            "newreactors:drive_shaft",
             "newreactors:alternator_copper",
-            "newreactors:substation"
+            "newreactors:hv_cable",
+            "newreactors:substation",
+            "newreactors:lv_cable"
           ]
         },
-        {"text": "Relie la sortie vapeur du contrôleur à la turbine, directement ou via un tuyau de fluide compatible. Colle l'alternateur à la turbine et la sous-station à l'alternateur."},
-        {"text": "Branche le câble FE ou la machine à alimenter sur la sous-station. Si le réseau reste vide, contrôle la face de sortie vapeur et la pompe secondaire."},
-        {"text": "Pour le premier montage, colle la turbine à la face extérieure du contrôleur. Vérifie que cette face est autorisée pour la vapeur. Un bloc de tuyau adjacent peut invalider la coque."},
+        {"text": "Turbine → arbre de transmission → alternateur → ligne HT → sous-station → câble BT → machines."},
+        {"text": "Tu peux coller directement la turbine à l'alternateur, l'alternateur à la sous-station et la sous-station à la machine. Respecte l'ordre : un câble BT branché à l'alternateur ne reçoit rien."},
+        {"text": "Branche le port de vapeur à la turbine par tuyau. Le raccordement direct au contrôleur reste possible. Un tuyau ou un câble adjacent au contrôleur est autorisé."},
         {"pagebreak": true},
         {"h": "Turbines"},
         {
@@ -970,11 +1021,11 @@
             "newreactors:cooling_tower"
           ]
         },
-        {"text": "Place le condenseur contre la turbine. En MK2 et MK3, la part de vapeur non condensée ne fournit que la moitié de sa puissance. La MK1 garde son rendement."},
+        {"text": "Dirige la vapeur détendue de la turbine vers le condenseur par tuyau ou par contact direct. En MK2 et MK3, la vapeur non condensée fournit la moitié de sa puissance. La MK1 garde son rendement."},
         {"text": "Refroidis-le avec des sources d'eau adjacentes, des blocs de tour reliés entre eux et au condenseur, ou de l'eau ordinaire amenée par tuyau. Ces apports se cumulent."},
         {"pagebreak": true},
         {"h": "Recycler l'eau"},
-        {"text": "Le condenseur fournit 1 mB d'eau déminéralisée pour 1 000 mB de vapeur traitée. Renvoie-la au contrôleur par un raccord direct ou un tuyau. En MK1 à pleine puissance, le débit couvre la consommation du réacteur."},
+        {"text": "Le condenseur fournit 1 mB d'eau déminéralisée pour 1 000 mB de vapeur traitée. Relie sa sortie au port d'eau par tuyau. En MK1 à pleine puissance, ce débit couvre la consommation du réacteur."},
         {
           "table": [
             [
@@ -1001,7 +1052,31 @@
         {"recipe": "newreactors:alternator_copper"},
         {"recipe": "newreactors:substation"},
         {"recipe": "newreactors:condenser"},
-        {"recipe": "newreactors:cooling_tower"}
+        {"recipe": "newreactors:cooling_tower"},
+        {"pagebreak": true},
+        {"h": "Tuyau et arbre"},
+        {"recipe": "newreactors:fluid_pipe"},
+        {"recipe": "newreactors:drive_shaft"},
+        {"pagebreak": true},
+        {"h": "Lignes HT et BT"},
+        {"recipe": "newreactors:hv_cable"},
+        {"recipe": "newreactors:lv_cable"},
+        {"pagebreak": true},
+        {"h": "Batteries"},
+        {
+          "items": [
+            "newreactors:battery",
+            "newreactors:creative_battery"
+          ]
+        },
+        {"text": "La batterie est vide à la pose. Charge-la depuis une sous-station ou un câble BT. Elle stocke 1 000 000 RF et débite jusqu'à 10 000 RF/t vers les machines ou le réseau BT."},
+        {"text": "La batterie créative fournit de l'énergie pour les tests. Elle est réservée au mode créatif et n'a pas de recette."},
+        {"pagebreak": true},
+        {"h": "Recette de la batterie"},
+        {"recipe": "newreactors:battery"},
+        {"pagebreak": true},
+        {"h": "Diagnostic"},
+        {"text": "Fais un clic droit main vide sur la turbine pour voir vapeur et production. Le condenseur indique la vapeur reçue, la condensation et l'eau produite. La batterie affiche sa charge et un port indique son lien au contrôleur."}
       ]
     },
     {

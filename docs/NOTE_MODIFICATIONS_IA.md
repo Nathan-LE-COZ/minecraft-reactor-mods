@@ -2,6 +2,12 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 3 décembre 2026 — Codex — Textures et manuel des raccordements
+
+- Import des 36 PNG 16 × 16 demandés. Le verre a été importé avec `--cutout`. Vérification pixel par pixel des bords des faces, de la rotation à 90° des cadres et de la répétition verticale des barres. Le verre a uniquement des pixels d’alpha 0 ou 255.
+- Manuels FR et EN mis à jour pour les trois paliers. Arêtes et coins obligatoires, verre et barres visibles, placement des ports, circuits vapeur et eau, chaîne électrique, batteries, diagnostics et neuf recettes vérifiées dans les deux livres.
+- Les 13 chapitres suivent la même structure dans les deux langues et les liens internes sont valides. À vérifier en jeu selon [TESTS_EN_JEU.md](TESTS_EN_JEU.md), section 7 bis.
+
 ## 3 décembre 2026 — Claude — Cadre obligatoire, barres visibles, demande ChatGPT revue
 
 - Demande de Nathan :
