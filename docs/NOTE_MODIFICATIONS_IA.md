@@ -2,6 +2,32 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 3 décembre 2026 — Claude — Raccordements par tuyaux et câbles, coque formée, batteries
+
+- Demande de Nathan : ne plus coller contrôleur, turbine, alternateur, etc. Relier par tuyaux et câbles comme Big Reactors. La coque change de texture quand le réacteur est complet. Ajouter des batteries : une créative, une de survie vide à la pose.
+- Nouveaux blocs (détail et règles : `docs/DESIGN.md` §5.1) :
+  - ports de coque `reactor_water_port`, `reactor_steam_port`, `reactor_access_port` (`ReactorPortBlock`/`ReactorPortTile`) ;
+  - conduits `fluid_pipe`, `drive_shaft`, `hv_cable`, `lv_cable` (`ConduitBlock`/`ConduitTile`, blockstates multipart faits à la main) ;
+  - `battery`, `creative_battery` (`BatteryBlock`/`BatteryTile`) ;
+  - fluide `exhaust_steam` (sortie turbine).
+- Coque formée : `FormedBlock` (propriété `formed`), basculée par `ReactorTile.updateFormed`. Remise à zéro quand le contrôleur est cassé ou à la fusion.
+- Chaîne d'énergie centralisée dans `sim/power/EnergyRoute` (4 tests). Elle est utilisée par la turbine, `PowerTile`, la batterie et les câbles. Les maillons collés restent permis.
+- Turbine : la vapeur détendue part par capability fluide (tuyau ou condenseur collé). `CondenserTile.accept` est maintenant simulable.
+- Contrôleur : un tuyau ou un câble peut le toucher sans casser la structure.
+- Recettes provisoires dans `ModRecipes.registerTransport()`. La batterie créative n'a pas de recette.
+- `tools/gen_content.py` :
+  - les fonds GUI ne sont régénérés qu'avec `--gui` (pour ne plus écraser le travail de ChatGPT) ;
+  - suppression de la clé `gui.newreactors.progress` en double ;
+  - ajout de `FORMED_BLOCKS` et `CONDUIT_BLOCKS`.
+- Textures provisoires (couleur unie, liseré vert pour la version formée). Demande pour ChatGPT : `docs/DEMANDE_CHATGPT_RACCORDEMENTS.md` (21 textures + manuel FR/EN).
+- Docs : `DESIGN.md` §5.1, `TESTS_EN_JEU.md` §7 bis, `README.md`.
+- Cause du test condenseur raté (captures de Nathan) : le réacteur n'avait aucun assemblage (« Attente », k_eff 0, 0 RF). Sans vapeur, le condenseur ne fait rien.
+- Vérifié : `gradlew clean test build`, 85 tests, 0 échec. Jar sur `dist-jar` : 431385 octets, MD5 `f55975b40297ad4a4c308a7e74693483`. Aucune référence de modèle ou de texture manquante (script de contrôle). **Rien testé en jeu** : rendu des conduits, rotations, liaison des ports, routage.
+
+### À vérifier en jeu
+
+- `docs/TESTS_EN_JEU.md` §7 bis.
+
 ## 3 décembre 2026 — Claude — Diagnostic condenseur et turbine
 
 - Contexte : test 7 de Nathan. Le condenseur « ne marche pas » et rien ne permet de le vérifier : ni le condenseur ni la turbine n'affichaient quoi que ce soit.

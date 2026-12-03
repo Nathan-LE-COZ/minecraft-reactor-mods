@@ -69,6 +69,22 @@ BLOCKS.append(("alternator_copper", "Alternator (Copper Coil)", "Alternateur (bo
 BLOCKS.append(("alternator_electrum", "Alternator (Electrum Coil)", "Alternateur (bobine électrum)", (230, 200, 110), 4.0, 2, "reactor", None))
 BLOCKS.append(("alternator_superconductor", "Alternator (Superconductor Coil)", "Alternateur (bobine supraconductrice)", (120, 200, 230), 4.0, 2, "reactor", None))
 BLOCKS.append(("substation", "Substation", "Sous-station électrique", (190, 120, 60), 4.0, 2, "reactor", None))
+# Ports du réacteur (dans la coque, reliés au contrôleur quand la structure est valide) : init/ModReactors.java
+BLOCKS.append(("reactor_water_port", "Reactor Water Port", "Port d'eau du réacteur", (60, 110, 200), 5.0, 2, "reactor", None))
+BLOCKS.append(("reactor_steam_port", "Reactor Steam Port", "Port de vapeur du réacteur", (210, 215, 225), 5.0, 2, "reactor", None))
+BLOCKS.append(("reactor_access_port", "Reactor Access Port", "Port d'accès du réacteur", (190, 150, 60), 5.0, 2, "reactor", None))
+# Raccordements (tuyau, arbre, câbles) et batteries : init/ModTransport.java
+BLOCKS.append(("fluid_pipe", "Fluid Pipe", "Tuyau", (150, 150, 160), 2.0, 1, "reactor", None))
+BLOCKS.append(("drive_shaft", "Drive Shaft", "Arbre de transmission", (120, 120, 130), 2.0, 1, "reactor", None))
+BLOCKS.append(("hv_cable", "High-Voltage Line", "Ligne haute tension", (60, 60, 70), 2.0, 1, "reactor", None))
+BLOCKS.append(("lv_cable", "Low-Voltage Cable", "Câble basse tension", (200, 110, 60), 1.0, 0, "reactor", None))
+BLOCKS.append(("battery", "Battery", "Batterie", (70, 140, 90), 3.0, 1, "reactor", None))
+BLOCKS.append(("creative_battery", "Creative Battery", "Batterie créative", (170, 60, 200), 3.0, 1, "reactor", None))
+
+# Blocs à deux états (coque normale / structure complète) : blockstate formed=false/true, textures <nom> et <nom>_formed
+FORMED_BLOCKS = {"reactor_casing", "reactor_water_port", "reactor_steam_port", "reactor_access_port"}
+# Blocs à connexions (modèles multipart écrits à la main dans resources, jamais régénérés)
+CONDUIT_BLOCKS = {"fluid_pipe", "drive_shaft", "hv_cable", "lv_cable"}
 
 # ---------------------------------------------------------------------------
 # Items basiques (name, en, fr, color, oredict or None)
@@ -177,6 +193,7 @@ FLUIDS = [
     ("demineralized_water", "Demineralized Water",      "Eau déminéralisée",            (60, 120, 230),  False,  1),
     ("clean_steam",         "Clean Steam",              "Vapeur propre",                (230, 240, 250), True,  -1),
     ("contaminated_steam",  "Contaminated Steam",       "Vapeur contaminée (radioactive)", (180, 230, 120), True, -1),
+    ("exhaust_steam",       "Exhaust Steam",            "Vapeur détendue (sortie turbine)", (205, 210, 215), True, -1),
 ]
 
 # ---------------------------------------------------------------------------
@@ -418,9 +435,12 @@ def gen_assets():
         "msg.newreactors.condenser_cooling": "Condenser cooling: %s tower blocks, %s water sources, capacity %s mB steam/t, piped water %s mB",
         "msg.newreactors.condenser_steam": "Condenser steam: offered %s mB, condensed %s mB (last second), demineralized water in tank %s mB",
         "msg.newreactors.turbine_status": "Turbine: steam %s / %s mB, output %s RF/t, steam to condenser %s mB",
+        "msg.newreactors.port_linked": "Port linked to the controller at %s, %s, %s",
+        "msg.newreactors.port_unlinked": "Port not linked: reactor structure incomplete",
+        "msg.newreactors.battery": "Battery: %s / %s RF",
+        "msg.newreactors.battery_creative": "Creative battery: unlimited, %s RF/t per side",
         "msg.newreactors.alert_damage": "\u00a7cReactor at %s, %s, %s: fuel cladding damaged (heat above 80 %%), output halved!",
         "gui.newreactors.energy": "Energy: %s / %s RF",
-        "gui.newreactors.progress": "Progress: %s %%",
         "gui.newreactors.tank_in": "In",
         "gui.newreactors.tank_out": "Out",
         "gui.newreactors.tank_tails": "Tails",
@@ -522,9 +542,12 @@ def gen_assets():
         "msg.newreactors.condenser_cooling": "Condenseur, refroidissement : %s blocs de tour, %s sources d'eau, capacité %s mB de vapeur/t, eau en tuyau %s mB",
         "msg.newreactors.condenser_steam": "Condenseur, vapeur : offerte %s mB, condensée %s mB (dernière seconde), eau déminéralisée en réservoir %s mB",
         "msg.newreactors.turbine_status": "Turbine : vapeur %s / %s mB, sortie %s RF/t, vapeur envoyée au condenseur %s mB",
+        "msg.newreactors.port_linked": "Port relié au contrôleur en %s, %s, %s",
+        "msg.newreactors.port_unlinked": "Port non relié : structure du réacteur incomplète",
+        "msg.newreactors.battery": "Batterie : %s / %s RF",
+        "msg.newreactors.battery_creative": "Batterie créative : illimitée, %s RF/t par face",
         "msg.newreactors.alert_damage": "\u00a7cRéacteur en %s, %s, %s : gaines endommagées (chaleur au-dessus de 80 %%), sortie divisée par deux !",
         "gui.newreactors.energy": "Énergie : %s / %s RF",
-        "gui.newreactors.progress": "Progression : %s %%",
         "gui.newreactors.tank_in": "Entrée",
         "gui.newreactors.tank_out": "Sortie",
         "gui.newreactors.tank_tails": "Queues",
@@ -570,12 +593,21 @@ def gen_assets():
             {"parent": "item/generated", "textures": {"layer0": f"{MODID}:items/{name}"}}, indent=2))
     for b in BLOCKS:
         name = b[0]
+        if name in CONDUIT_BLOCKS:
+            continue  # modèles multipart faits main
         write(os.path.join(RES, f"models/block/{name}.json"), json.dumps(
             {"parent": "block/cube_all", "textures": {"all": f"{MODID}:blocks/{name}"}}, indent=2))
         write(os.path.join(RES, f"models/item/{name}.json"), json.dumps(
             {"parent": f"{MODID}:block/{name}"}, indent=2))
-        write(os.path.join(RES, f"blockstates/{name}.json"), json.dumps(
-            {"variants": {"normal": {"model": f"{MODID}:{name}"}}}, indent=2))
+        if name in FORMED_BLOCKS:
+            write(os.path.join(RES, f"models/block/{name}_formed.json"), json.dumps(
+                {"parent": "block/cube_all", "textures": {"all": f"{MODID}:blocks/{name}_formed"}}, indent=2))
+            write(os.path.join(RES, f"blockstates/{name}.json"), json.dumps(
+                {"variants": {"formed=false": {"model": f"{MODID}:{name}"},
+                              "formed=true": {"model": f"{MODID}:{name}_formed"}}}, indent=2))
+        else:
+            write(os.path.join(RES, f"blockstates/{name}.json"), json.dumps(
+                {"variants": {"normal": {"model": f"{MODID}:{name}"}}}, indent=2))
     for f_ in FLUIDS:
         name = f_[0]
         write(os.path.join(RES, f"blockstates/{name}.json"), json.dumps(
@@ -603,6 +635,13 @@ def gen_assets():
     for b in BLOCKS:
         name, color = b[0], b[3]
         tex(os.path.join(RES, f"textures/blocks/{name}.png"), color, speckle=(b[6] == "ore"))
+    for name in sorted(FORMED_BLOCKS):
+        path = os.path.join(RES, f"textures/blocks/{name}_formed.png")
+        if not os.path.exists(path):
+            src = os.path.join(RES, f"textures/blocks/{name}.png")
+            img = Image.open(src).convert("RGBA").resize((16, 16), Image.NEAREST)
+            ImageDraw.Draw(img).rectangle([1, 1, 14, 14], outline=(80, 200, 120, 255))
+            img.save(path)
     for f_ in FLUIDS:
         name, color = f_[0], f_[3]
         tex(os.path.join(RES, f"textures/items/{name}_bucket.png"), color)
@@ -643,8 +682,11 @@ def gen_armor_textures():
         img.save(path)
 
 if __name__ == "__main__":
+    import sys
     gen_java()
     gen_assets()
-    gen_gui_texture()
+    # Fonds et sprites GUI (charte, retouchés par ChatGPT) : seulement à la demande, sinon ils seraient écrasés
+    if "--gui" in sys.argv:
+        gen_gui_texture()
     gen_armor_textures()
     print(f"OK : {len(ITEMS)} items, {len(BLOCKS)} blocs, {len(FLUIDS)} fluides, {len(WORLDGEN)} worldgen")

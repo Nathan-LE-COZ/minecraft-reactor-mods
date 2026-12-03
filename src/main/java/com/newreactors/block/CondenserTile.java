@@ -26,7 +26,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 /**
- * Condenseur : reçoit la vapeur détendue des turbines adjacentes (appel direct, pas de capability)
+ * Condenseur : reçoit la vapeur détendue des turbines (collées ou par tuyau, fluide exhaust_steam par capability)
  * dans la limite de sa capacité de refroidissement, et rend de l'eau déminéralisée aux voisins (réacteur, tuyaux).
  * Refroidissement : blocs de tour aéroréfrigérante connectés + sources d'eau adjacentes (prise d'eau)
  * + eau vanilla amenée par tuyau ou aspirée dans un réservoir collé (consommée, cf. CondenserModel).
@@ -67,28 +67,38 @@ public class CondenserTile extends TileEntity implements ITickable {
      * Appelé par TurbineTile ; le surplus d'eau quand le réservoir est plein est perdu (purge).
      */
     public int accept(int mb) {
+        return accept(mb, true);
+    }
+
+    /** Version simulable (remplissage par capability : turbine collée ou tuyau de vapeur détendue). */
+    public int accept(int mb, boolean doIt) {
         World w = getWorld();
         if (w == null || mb <= 0) return 0;
         long now = w.getTotalWorldTime();
-        lastOfferTick = now;
-        lastOffered = mb;
-        lastAccepted = 0;
+        long available = now != budgetTick ? CondenserModel.capacity(towers, sources) : budget;
+        int fixed = (int) Math.min(mb, available);
+        int take = fixed;
+        int used = 0;
+        if (take < mb) {
+            // complément par l'eau de refroidissement amenée par tuyau
+            used = CondenserModel.coolingWaterNeeded(mb - take, cooling.getFluidAmount());
+            take = (int) Math.min(mb, take + (long) used * CondenserModel.COOLING_WATER_RATIO);
+        }
+        if (!doIt) return take;
         if (now != budgetTick) {
             budgetTick = now;
             budget = CondenserModel.capacity(towers, sources);
         }
-        int take = (int) Math.min(mb, budget);
-        budget -= take;
-        if (take < mb) {
-            // complément par l'eau de refroidissement amenée par tuyau
-            int used = CondenserModel.coolingWaterNeeded(mb - take, cooling.getFluidAmount());
-            if (used > 0) {
-                cooling.drainInternal(used, true);
-                take = (int) Math.min(mb, take + (long) used * CondenserModel.COOLING_WATER_RATIO);
-            }
+        budget -= fixed;
+        if (used > 0) cooling.drainInternal(used, true);
+        if (lastOfferTick != now) {
+            lastOffered = 0;
+            lastAccepted = 0;
         }
+        lastOfferTick = now;
+        lastOffered += mb;
         if (take <= 0) return 0;
-        lastAccepted = take;
+        lastAccepted += take;
         long[] r = CondenserModel.condensate(remainder, take);
         remainder = r[1];
         if (r[0] > 0) {
@@ -186,7 +196,9 @@ public class CondenserTile extends TileEntity implements ITickable {
 
         @Override
         public int fill(FluidStack resource, boolean doFill) {
-            if (resource == null || resource.getFluid() != FluidRegistry.WATER) return 0;
+            if (resource == null) return 0;
+            if (resource.getFluid() == ModFluids.EXHAUST_STEAM) return accept(resource.amount, doFill);
+            if (resource.getFluid() != FluidRegistry.WATER) return 0;
             return cooling.fillInternal(resource, doFill);
         }
 

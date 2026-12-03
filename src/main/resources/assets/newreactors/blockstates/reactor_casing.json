@@ -1,7 +1,10 @@
 {
   "variants": {
-    "normal": {
+    "formed=false": {
       "model": "newreactors:reactor_casing"
+    },
+    "formed=true": {
+      "model": "newreactors:reactor_casing_formed"
     }
   }
 }

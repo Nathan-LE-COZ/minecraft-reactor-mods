@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "formed=false": {
+      "model": "newreactors:reactor_steam_port"
+    },
+    "formed=true": {
+      "model": "newreactors:reactor_steam_port_formed"
+    }
+  }
+}

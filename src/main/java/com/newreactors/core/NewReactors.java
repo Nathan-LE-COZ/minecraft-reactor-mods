@@ -53,6 +53,7 @@ public class NewReactors {
         ModItems.register();
         ModMachines.register();
         ModReactors.register();
+        com.newreactors.init.ModTransport.register();
         GameRegistry.registerWorldGenerator(new ModWorldGen(), 0);
         NetworkRegistry.INSTANCE.registerGuiHandler(this, new com.newreactors.gui.GuiHandler());
         // 1.10.2 : les modèles d'items doivent être déclarés en preInit, avant le baking

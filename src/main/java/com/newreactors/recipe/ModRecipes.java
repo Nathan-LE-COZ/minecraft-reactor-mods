@@ -28,6 +28,7 @@ public final class ModRecipes {
         registerStructure();
         registerReactorParts();
         registerPower();
+        registerTransport();
         registerTools();
         registerMachines();
     }
@@ -285,5 +286,33 @@ public final class ModRecipes {
                 Items.BOOK, new ItemStack(Items.COAL, 1, net.minecraftforge.oredict.OreDictionary.WILDCARD_VALUE)));
         GameRegistry.addRecipe(new ShapelessOreRecipe(new ItemStack(ModItems.POTASSIUM_IODIDE, 4),
                 Blocks.WATERLILY, Blocks.WATERLILY, Items.SUGAR, Items.PAPER));
+    }
+
+    /** Ports de coque, raccordements (tuyau, arbre, ligne HT, câble BT) et batterie. Batterie créative : aucune recette. */
+    private static void registerTransport() {
+        ItemStack casing = new ItemStack(com.newreactors.init.ModReactors.CASING);
+        ItemStack pipe = new ItemStack(com.newreactors.init.ModTransport.FLUID_PIPE);
+        // Tuyau ×4 : acier autour d'un verre
+        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(com.newreactors.init.ModTransport.FLUID_PIPE, 4),
+                "SGS", 'S', "ingotSteel", 'G', "blockGlass"));
+        // Arbre de transmission ×4 : barre d'acier
+        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(com.newreactors.init.ModTransport.DRIVE_SHAFT, 4),
+                "S", "S", "S", 'S', "ingotSteel"));
+        // Ligne haute tension ×6 : âme cuivre, isolateurs céramique
+        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(com.newreactors.init.ModTransport.HV_CABLE, 6),
+                "III", "CCC", "III", 'I', ModItems.CERAMIC_INSULATOR, 'C', "ingotCopper"));
+        // Câble basse tension ×6 : cuivre gainé de laine
+        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(com.newreactors.init.ModTransport.LV_CABLE, 6),
+                "WWW", "CCC", "WWW", 'W', Blocks.WOOL, 'C', "ingotCopper"));
+        // Batterie (vide) : plomb-acide, bornes cuivre
+        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(com.newreactors.init.ModTransport.BATTERY),
+                "LCL", "LRL", "LCL", 'L', "ingotLead", 'C', "ingotCopper", 'R', "dustRedstone"));
+        // Ports de coque
+        GameRegistry.addRecipe(new ShapelessOreRecipe(new ItemStack(com.newreactors.init.ModReactors.WATER_PORT),
+                casing, pipe, "ingotCopper"));
+        GameRegistry.addRecipe(new ShapelessOreRecipe(new ItemStack(com.newreactors.init.ModReactors.STEAM_PORT),
+                casing, pipe, "ingotSteel", "ingotSteel"));
+        GameRegistry.addRecipe(new ShapelessOreRecipe(new ItemStack(com.newreactors.init.ModReactors.ACCESS_PORT),
+                casing, new ItemStack(Blocks.HOPPER)));
     }
 }

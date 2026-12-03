@@ -17,6 +17,7 @@ public final class ModFluids {
     public static Fluid DEMINERALIZED_WATER;
     public static Fluid CLEAN_STEAM;
     public static Fluid CONTAMINATED_STEAM;
+    public static Fluid EXHAUST_STEAM;
 
     public static void register() {
         UF6_NATURAL = new NRFluid("uf6_natural", true, -1).register();
@@ -29,7 +30,8 @@ public final class ModFluids {
         DEMINERALIZED_WATER = new NRFluid("demineralized_water", false, 1).register();
         CLEAN_STEAM = new NRFluid("clean_steam", true, -1).register();
         CONTAMINATED_STEAM = new NRFluid("contaminated_steam", true, -1).register();
-        ALL = new Fluid[] {UF6_NATURAL, UF6_ENRICHED, UF6_DEPLETED, SULFURIC_ACID, HYDROFLUORIC_ACID, TBP_SOLVENT, BORIC_ACID, DEMINERALIZED_WATER, CLEAN_STEAM, CONTAMINATED_STEAM};
+        EXHAUST_STEAM = new NRFluid("exhaust_steam", true, -1).register();
+        ALL = new Fluid[] {UF6_NATURAL, UF6_ENRICHED, UF6_DEPLETED, SULFURIC_ACID, HYDROFLUORIC_ACID, TBP_SOLVENT, BORIC_ACID, DEMINERALIZED_WATER, CLEAN_STEAM, CONTAMINATED_STEAM, EXHAUST_STEAM};
     }
 
     /** Rempli dans register() : un tableau initialisé à la déclaration capturerait null. */

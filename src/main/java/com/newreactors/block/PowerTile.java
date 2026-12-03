@@ -1,5 +1,6 @@
 package com.newreactors.block;
 
+import com.newreactors.sim.power.EnergyRoute;
 import com.newreactors.sim.power.PowerChain;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
@@ -66,14 +67,8 @@ public class PowerTile extends TileEntity implements ITickable {
         for (EnumFacing f : EnumFacing.values()) {
             if (remaining <= 0) break;
             TileEntity te = w.getTileEntity(getPos().offset(f));
-            if (te == null || te instanceof TurbineTile) continue;
-            boolean toPower = te.getBlockType() instanceof PowerBlock;
-            if (role == PowerBlock.Role.ALTERNATOR) {
-                // alternateur -> sous-station uniquement
-                if (!toPower || ((PowerBlock) te.getBlockType()).getRole() != PowerBlock.Role.SUBSTATION) continue;
-            } else if (toPower) {
-                continue; // sous-station -> réseau (câbles, machines), jamais vers un autre bloc de la chaîne
-            }
+            // alternateur -> sous-station (collée ou par ligne HT) ; sous-station -> réseau BT, batteries, machines
+            if (!EnergyRoute.canFeed(node(role), EnergyNodes.classify(te))) continue;
             if (!te.hasCapability(CapabilityEnergy.ENERGY, f.getOpposite())) continue;
             IEnergyStorage target = te.getCapability(CapabilityEnergy.ENERGY, f.getOpposite());
             if (target != null) remaining -= target.receiveEnergy(remaining, false);
@@ -96,15 +91,20 @@ public class PowerTile extends TileEntity implements ITickable {
         @Override public boolean canReceive() { return false; }
     };
 
-    /** Entrée autorisée seulement depuis le maillon précédent : turbine pour l'alternateur, alternateur pour la sous-station. */
+    private static EnergyRoute.Node node(PowerBlock.Role role) {
+        return role == PowerBlock.Role.ALTERNATOR ? EnergyRoute.Node.ALTERNATOR : EnergyRoute.Node.SUBSTATION;
+    }
+
+    /**
+     * Entrée autorisée seulement depuis le maillon précédent : turbine ou arbre pour l'alternateur,
+     * alternateur ou ligne HT pour la sous-station.
+     */
     private boolean acceptsFrom(EnumFacing facing) {
         if (facing == null || getWorld() == null) return true;
         PowerBlock self = block();
         if (self == null) return false;
         TileEntity n = getWorld().getTileEntity(getPos().offset(facing));
-        if (self.getRole() == PowerBlock.Role.ALTERNATOR) return n instanceof TurbineTile;
-        return n != null && n.getBlockType() instanceof PowerBlock
-                && ((PowerBlock) n.getBlockType()).getRole() == PowerBlock.Role.ALTERNATOR;
+        return EnergyRoute.canFeed(EnergyNodes.classify(n), node(self.getRole()));
     }
 
     @Override
