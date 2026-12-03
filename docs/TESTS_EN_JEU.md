@@ -69,6 +69,10 @@ Pour chaque machine (concasseur → lixiviation → conversion → centrifugeuse
 - [ ] Cadre sur les 12 arêtes et les 8 coins, panneaux unis sur les faces ; idem sur une coque plus grande (ex. 7×5×9)
 - [ ] Contrôleurs MK1 / MK2 / MK3 : trois teintes différentes (graphite-vert / acier-cyan / clair-jaune), ports compris
 - [ ] Verre de réacteur sur une face : structure valide, on voit l'intérieur, pas de faces internes entre deux verres
+- [ ] Retirer un casing d'arête ou de coin (ou y mettre du verre / un port) : structure invalide, coque normale
+- [ ] Barres visibles à travers le verre : aucune sans assemblage ; jaunes avec assemblages ; lumineuses quand le réacteur produit
+- [ ] Barres de contrôle grises qui descendent du haut au SCRAM ; remontent au réarmement
+- [ ] Barres toujours visibles quand le contrôleur sort de l'écran (gros réacteur), et après déco/reco
 - [ ] Port d'eau / vapeur / accès à la place d'un bloc de coque : structure valide, clic droit main nue = « relié »
 - [ ] Tuyaux : connexions visuelles correctes dans les 6 directions, hitbox suit les bras
 - [ ] Port de vapeur → tuyau → turbine (turbine non collée au contrôleur) : RF produits

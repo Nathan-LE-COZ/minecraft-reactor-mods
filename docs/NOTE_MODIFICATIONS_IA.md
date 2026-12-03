@@ -2,6 +2,28 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 3 décembre 2026 — Claude — Cadre obligatoire, barres visibles, demande ChatGPT revue
+
+- Demande de Nathan :
+  - rendre les arêtes obligatoires ;
+  - voir les barres dans le réacteur, comme sur l'image de référence ;
+  - tout vérifier pour ChatGPT.
+- `ReactorTile.framesComplete` : les 12 arêtes et les 8 coins doivent être en casing. Tolérés : séparateur ou pressuriseur, et core catcher MK3. Verre et ports y sont interdits. Les manuels de ChatGPT comptent déjà 98 positions en 5×5×5, donc des arêtes pleines : rien n'y devient faux.
+- Barres visibles :
+  - `client/ReactorRenderer` : TESR du contrôleur, rendu global, boîte de rendu égale à la coque, distance 128 ;
+  - `sim/reactor/RodLayout` : colonnes tous les 2 blocs, du centre vers les bords, au prorata des assemblages (3 tests) ;
+  - synchro client dans `ReactorTile` : `getUpdateTag`, `handleUpdateTag`, `getUpdatePacket`, `onDataPacket`, et `syncVisual` qui envoie une mise à jour du bloc dès que l'état change ;
+  - textures provisoires `textures/models/fuel_rod.png` et `control_rod.png` ;
+  - enregistrement par `CommonProxy.registerRenderers()`.
+- `tools/import_texture.py` : nouvelle option `--cutout`, qui garde la transparence en alpha 0 ou 255. Sans elle, le verre aurait été importé opaque (les blocs étaient forcés en alpha 255).
+- `docs/DEMANDE_CHATGPT_RACCORDEMENTS.md` réécrit :
+  - 36 textures, avec des noms vérifiés un par un contre le code et les modèles (tous présents en placeholder) ;
+  - contraintes de raccord (face, frame_v, frame_h, corner) ;
+  - la liste des textes du manuel devenus faux (turbine collée, « un tuyau peut invalider la coque », alternateur collé) ;
+  - les ajouts au manuel et le tableau des recettes avec leurs id.
+- Docs : `DESIGN.md` §5.1, `TESTS_EN_JEU.md` §7 bis, `README.md`.
+- Vérifié : `gradlew clean test build`, 88 tests, 0 échec. Jar sur `dist-jar` : 459429 octets, MD5 `a9dbcf0ba5373af69ce7f059cf894eae`. **Rendu des barres non testé en jeu** : orientation des faces, lumière, synchro.
+
 ## 3 décembre 2026 — Claude — Coque formée par palier avec cadre sur les arêtes, verre de réacteur
 
 - Demande de Nathan, avec une image de référence (`docs/gui/mockups/reacteur_forme_reference.png`, cube 5×5×5 avec cadre, hublots et ports). Il veut une texture qui s'adapte à toutes les tailles et qui change selon le MK, un cadre sur les arêtes et un verre de réacteur.

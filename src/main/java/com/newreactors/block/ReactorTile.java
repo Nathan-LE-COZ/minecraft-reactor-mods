@@ -95,6 +95,7 @@ public class ReactorTile extends TileEntity implements ITickable {
             valid = validateStructure(w);
             updateFormed(w);
         }
+        syncVisual(w);
         // Arrêt d'urgence par redstone (signal reçu = SCRAM)
         if (w.isBlockPowered(getPos()) && !thermal.isScrammed()) {
             thermal.scram();
@@ -293,7 +294,36 @@ public class ReactorTile extends TileEntity implements ITickable {
         interiorVolume = interior.size();
         interiorMin = new BlockPos(minX, minY, minZ);
         interiorMax = new BlockPos(maxX, maxY, maxZ);
-        return StructureRules.isValidVolume(t, interiorVolume);
+        return StructureRules.isValidVolume(t, interiorVolume) && framesComplete(w, t);
+    }
+
+    /**
+     * Cadre (arêtes et coins de la boîte intérieur + 1) : casing obligatoire, comme Big Reactors.
+     * Tolérés : équipement au-dessus de la cuve (MK2/MK3) et core catcher (MK3). Pas de verre ni de port.
+     */
+    private boolean framesComplete(World w, ReactorTier t) {
+        int x0 = interiorMin.getX() - 1, y0 = interiorMin.getY() - 1, z0 = interiorMin.getZ() - 1;
+        int x1 = interiorMax.getX() + 1, y1 = interiorMax.getY() + 1, z1 = interiorMax.getZ() + 1;
+        for (int x = x0; x <= x1; x++) {
+            boolean bx = x == x0 || x == x1;
+            for (int y = y0; y <= y1; y++) {
+                boolean by = y == y0 || y == y1;
+                if (!bx && !by) { // ni X ni Y en bord : seuls z0 et z1 peuvent être des arêtes, et ils ne le sont pas
+                    continue;
+                }
+                for (int z = z0; z <= z1; z++) {
+                    boolean bz = z == z0 || z == z1;
+                    if ((bx ? 1 : 0) + (by ? 1 : 0) + (bz ? 1 : 0) < 2) continue;
+                    BlockPos p = new BlockPos(x, y, z);
+                    if (isCasing(w, p) || isAuxiliary(w, p, t)
+                            || (t.hasCoreCatcher() && w.getBlockState(p).getBlock() == ModReactors.CORE_CATCHER)) {
+                        continue;
+                    }
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     // ---- Coque formée et ports ---------------------------------------------
@@ -354,6 +384,97 @@ public class ReactorTile extends TileEntity implements ITickable {
         if (te instanceof ReactorPortTile) {
             ((ReactorPortTile) te).setController(form != FormedBlock.Form.NONE && port ? getPos() : null);
         }
+    }
+
+    // ---- Affichage : barres de combustible et de contrôle visibles à travers le verre ----------
+
+    /** Côté client : nombre d'assemblages, réacteur en production, insertion des barres de contrôle. */
+    private int visAssemblies;
+    private boolean visActive;
+    private float visInsertion;
+    private int visHash;
+
+    private int assemblyCount() {
+        int n = 0;
+        for (int i = 0; i < fuel.getSlots(); i++) {
+            if (fuel.getStackInSlot(i) != null) n++;
+        }
+        return n;
+    }
+
+    /** Envoie l'état visuel au client quand il change (bloc mis à jour, flag 2). */
+    private void syncVisual(World w) {
+        int h = java.util.Objects.hash(valid, interiorMin, interiorMax, assemblyCount(), lastOutput > 0,
+                (int) Math.round(thermal.getRodInsertion() * 32));
+        if (h == visHash) return;
+        visHash = h;
+        IBlockState st = w.getBlockState(getPos());
+        w.notifyBlockUpdate(getPos(), st, st, 2);
+    }
+
+    private NBTTagCompound writeVisual(NBTTagCompound tag) {
+        tag.setBoolean("vValid", valid && interiorMin != null);
+        if (interiorMin != null) {
+            tag.setLong("vMin", interiorMin.toLong());
+            tag.setLong("vMax", interiorMax.toLong());
+        }
+        tag.setInteger("vFuel", assemblyCount());
+        tag.setBoolean("vActive", lastOutput > 0);
+        tag.setFloat("vIns", (float) thermal.getRodInsertion());
+        return tag;
+    }
+
+    private void readVisual(NBTTagCompound tag) {
+        valid = tag.getBoolean("vValid");
+        if (tag.hasKey("vMin")) {
+            interiorMin = BlockPos.fromLong(tag.getLong("vMin"));
+            interiorMax = BlockPos.fromLong(tag.getLong("vMax"));
+        }
+        visAssemblies = tag.getInteger("vFuel");
+        visActive = tag.getBoolean("vActive");
+        visInsertion = tag.getFloat("vIns");
+    }
+
+    @Override
+    public NBTTagCompound getUpdateTag() {
+        return writeVisual(super.writeToNBT(new NBTTagCompound()));
+    }
+
+    @Override
+    public void handleUpdateTag(NBTTagCompound tag) {
+        super.readFromNBT(tag);
+        readVisual(tag);
+    }
+
+    @Override
+    public net.minecraft.network.play.server.SPacketUpdateTileEntity getUpdatePacket() {
+        return new net.minecraft.network.play.server.SPacketUpdateTileEntity(getPos(), 0, writeVisual(new NBTTagCompound()));
+    }
+
+    @Override
+    public void onDataPacket(net.minecraft.network.NetworkManager net, net.minecraft.network.play.server.SPacketUpdateTileEntity pkt) {
+        readVisual(pkt.getNbtCompound());
+    }
+
+    public BlockPos getInteriorMin() { return interiorMin; }
+    public BlockPos getInteriorMax() { return interiorMax; }
+    public int getVisualAssemblies() { return visAssemblies; }
+    public int getFuelSlots() { return SLOTS; }
+    public boolean isVisualActive() { return visActive; }
+    public float getVisualInsertion() { return visInsertion; }
+
+    @Override
+    @net.minecraftforge.fml.relauncher.SideOnly(net.minecraftforge.fml.relauncher.Side.CLIENT)
+    public net.minecraft.util.math.AxisAlignedBB getRenderBoundingBox() {
+        if (!valid || interiorMin == null) return super.getRenderBoundingBox();
+        return new net.minecraft.util.math.AxisAlignedBB(interiorMin.add(-1, -1, -1), interiorMax.add(2, 2, 2))
+                .union(new net.minecraft.util.math.AxisAlignedBB(getPos(), getPos().add(1, 1, 1)));
+    }
+
+    @Override
+    @net.minecraftforge.fml.relauncher.SideOnly(net.minecraftforge.fml.relauncher.Side.CLIENT)
+    public double getMaxRenderDistanceSquared() {
+        return 128.0 * 128.0;
     }
 
     /** Contrôleur cassé ou détruit : la coque redevient normale. */

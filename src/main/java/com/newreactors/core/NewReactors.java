@@ -58,6 +58,7 @@ public class NewReactors {
         NetworkRegistry.INSTANCE.registerGuiHandler(this, new com.newreactors.gui.GuiHandler());
         // 1.10.2 : les modèles d'items doivent être déclarés en preInit, avant le baking
         proxy.registerItemModels();
+        proxy.registerRenderers();
     }
 
     @EventHandler
