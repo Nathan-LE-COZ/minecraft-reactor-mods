@@ -82,6 +82,7 @@ Pour chaque machine (concasseur → lixiviation → conversion → centrifugeuse
 - [ ] Tuyaux : connexions visuelles correctes dans les 6 directions, hitbox suit les bras
 - [ ] Port de vapeur → tuyau → turbine (turbine non collée au contrôleur) : RF produits
 - [ ] Turbine → tuyau → condenseur → tuyau → port d'eau : la boucle se ferme
+- [ ] Distillateur collé à une source d'eau + RF → tuyau → port d'eau : l'eau déminéralisée du réacteur monte sans seau
 - [ ] **Port électrique** : port de vapeur → tuyau → turbine (seule, sans alternateur) ; port électrique → ligne HT → sous-station → câble BT → batterie : la batterie se charge ; clic droit main nue sur le port = RF/t
 - [ ] Port électrique sans turbine alimentée : 0 RF/t ; câble BT ou machine collés directement au port : rien
 - [ ] Turbine → arbre → alternateur → ligne HT → sous-station → câble BT → machine : machine alimentée

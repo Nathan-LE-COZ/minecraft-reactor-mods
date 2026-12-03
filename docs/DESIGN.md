@@ -119,6 +119,8 @@ Plus besoin de coller les blocs : tuyaux et câbles relient tout. Les maillons c
 | Port d'accès (`reactor_access_port`) | Remplace un bloc de coque | Items (assemblages) via capability item |
 | Port électrique (`reactor_power_port`) | Remplace un bloc de coque, rôle d'alternateur | RF des turbines alimentées par ce réacteur → ligne HT / sous-station |
 | Tuyau (`fluid_pipe`) | Conduit fluide | Tout fluide, livraison instantanée aux extrémités du réseau |
+
+- Machines → tuyaux : chaque machine **pousse** son produit fluide (`tankOut`, + queues de la centrifugeuse) vers les voisins de ses faces de sortie (tuyau, port d'eau, autre machine), 200 mB/t max (`MachineTile.PUSH_PER_TICK`). Les tuyaux restent passifs (aucune aspiration). Drapeau `pushing` : le fluide poussé ne peut pas revenir dans la même machine par le tuyau. Distillateur : pompe intégrée, +50 mB/t d'eau par source d'eau vanilla collée à une face d'entrée (`WATER_PER_SOURCE`, source non consommée).
 | Arbre de transmission (`drive_shaft`) | Turbine → alternateur | Énergie |
 | Ligne HT (`hv_cable`) | Alternateur → sous-station | Énergie |
 | Câble BT (`lv_cable`) | Sous-station → machines/batteries | Énergie |

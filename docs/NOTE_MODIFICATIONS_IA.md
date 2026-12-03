@@ -2,6 +2,15 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 3 décembre 2026 — Claude — Machines qui poussent leurs fluides, pompe du distillateur
+
+- Constat sur la capture de Nathan (distillateur → tuyau → port d'eau) : les machines ne poussaient rien et les tuyaux n'aspirent pas. L'eau déminéralisée restait dans le distillateur.
+- `MachineTile` : `pushFluids` pousse `tankOut` (+ queues de la centrifugeuse) vers les voisins des faces de sortie, 200 mB/t max. Le drapeau `pushing` empêche le fluide de revenir dans la même machine par le tuyau.
+- Distillateur : `pullWaterSources`, +50 mB/t d'eau par source vanilla collée à une face d'entrée (source non consommée).
+- Docs : `DESIGN.md` (§ raccordements), `TESTS_EN_JEU.md` §7 bis, `README.md`.
+- Build : 97 tests, 0 échec. Jar sur `dist-jar`.
+- Reste à faire : test en jeu (distillateur collé à l'eau → tuyau → port d'eau, sans seau).
+
 ## 3 décembre 2026 — Claude — Revue du port électrique de `ecd5114` et jar
 
 - Aucune modification de code. Commit de ChatGPT vérifié :
