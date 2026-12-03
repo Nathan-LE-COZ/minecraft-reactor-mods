@@ -2,6 +2,13 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 3 décembre 2026 — Codex — Tuyau, câbles et seaux
+
+- Refonte de 14 PNG RGBA 16 × 16. Tuyau clair, ligne HT à liseré jaune et câble BT à âme cuivre visible au raccord. Les bras lisent le même motif tourné de 90° entre les bandes A et B. Les 11 seaux ont le même corps et des contenus repérables par leur couleur, leurs volutes ou leurs marques.
+- Corrigé deux entrées par langue dans le manuel. La consommation d’eau suit la puissance et le condenseur ferme la boucle. La tenue NRBC ramène la dose à 10 %, puis à 2 % avec HEPA. Le manuel indique les sources d’exposition et le diagnostic par chat ou Geiger.
+- À revoir séparément : `drive_shaft.png` (motif quadrillé et stries coupées comme sur les anciens conduits), `control_rod_head.png` (silhouette sombre et difficile à lire) et les deux PNG `exhaust_steam_still.png` / `exhaust_steam_flow.png` (volutes qui se distinguent peu entre les deux états).
+- Contrôlé hors jeu : RGBA 16 × 16, rotation exacte des bandes et corps commun des seaux. Aperçu ×8 des conduits droits, des coudes, des T et des seaux livré avec le compte rendu. Rendu Minecraft encore à vérifier.
+
 ## 3 décembre 2026 — Claude — Eau proportionnelle, radioprotection, demande textures tuyaux et seaux
 
 - Nathan : écran du réacteur et 4 fonds « propres ». Eau du réacteur : « proportionnel ». Nausée « même avec armure quand le réacteur produit ». Tuyaux, câbles et seaux « moches ».

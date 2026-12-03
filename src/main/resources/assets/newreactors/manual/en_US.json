@@ -557,7 +557,7 @@
         },
         {"pagebreak": true},
         {"h": "2. Connect cooling and steam"},
-        {"text": "Pour or pipe demineralized water into the water port. The primary pump cools the core and uses 1 mB/t when water is available. The secondary pump pushes steam to the turbine."},
+        {"text": "Pour or pipe demineralized water into the water port. Coolant use scales with power: 1 mB of water per 1,000 mB of steam, exactly what the condenser returns. At full power: MK1 1 mB/t, MK2 5 mB/t, MK3 5,000 mB/t. Close the MK3 loop with a condenser. One distiller alone cannot keep up. The secondary pump pushes steam to the turbine."},
         {"text": "Set the water input side and steam output side in the interface. In MK3, keep the pressurizer on and set a boric acid input if you want to reduce output."},
         {
           "link": "power",
@@ -1167,7 +1167,7 @@
             "newreactors:filter_iodine"
           ]
         },
-        {"text": "Wear all four hazmat pieces to reduce the dose to 30%. A HEPA filter in your inventory brings it down to 10%. An active iodine filter or a tablet halves it again."},
+        {"text": "Wear all four hazmat pieces to reduce the dose to 10%. A HEPA filter in your inventory brings it down to 2%. An active iodine filter or a tablet halves it again. A running reactor does not irradiate you. Spent assemblies in your inventory and contaminated areas still contribute to your dose. When nausea starts, the chat identifies the main source. The Geiger counter shows it as well."},
         {"text": "A filter lasts for 30 minutes of exposure. A tablet lasts for 20 minutes in the game."},
         {"pagebreak": true},
         {"h": "Dose rate reference"},

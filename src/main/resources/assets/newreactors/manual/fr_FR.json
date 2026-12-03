@@ -557,7 +557,7 @@
         },
         {"pagebreak": true},
         {"h": "2. Refroidir et brancher"},
-        {"text": "Verse ou envoie l'eau déminéralisée au port d'eau. La pompe primaire refroidit le cœur et consomme 1 mB/t quand elle a de l'eau. La pompe secondaire pousse la vapeur vers la turbine."},
+        {"text": "Verse ou envoie l'eau déminéralisée au port d'eau. La consommation suit la puissance : 1 mB d'eau pour 1 000 mB de vapeur, exactement ce que rend le condenseur. À pleine puissance : MK1 1 mB/t, MK2 5 mB/t, MK3 5 000 mB/t. Pour le MK3, ferme la boucle avec un condenseur : un distillateur seul ne suffit pas. La pompe secondaire pousse la vapeur vers la turbine."},
         {"text": "Les faces d'entrée d'eau et de sortie de vapeur se règlent dans l'interface. Sur le MK3, laisse le pressuriseur actif et réserve une entrée à l'acide borique si tu veux réduire la puissance."},
         {
           "link": "power",
@@ -1167,7 +1167,7 @@
             "newreactors:filter_iodine"
           ]
         },
-        {"text": "Porte les quatre pièces de la tenue NRBC pour ramener la dose à 30 %. Avec la cartouche HEPA dans l'inventaire, elle tombe à 10 %. L'iode divise encore la dose par deux, via une cartouche active ou un comprimé."},
+        {"text": "Porte les quatre pièces de la tenue NRBC pour ramener la dose à 10 %. Avec la cartouche HEPA dans l'inventaire, elle tombe à 2 %. L'iode divise encore la dose par deux, via une cartouche active ou un comprimé. Un réacteur en marche ne t'irradie pas. Les assemblages usés dans ton inventaire et les zones contaminées restent des sources de dose. Au début des nausées, le chat indique la source principale. Le compteur Geiger l'affiche aussi."},
         {"text": "Une cartouche tient 30 minutes d'exposition. Un comprimé agit pendant 20 minutes de jeu."},
         {"pagebreak": true},
         {"h": "Repères de débit"},
