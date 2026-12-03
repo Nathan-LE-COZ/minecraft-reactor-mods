@@ -2,6 +2,12 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 3 décembre 2026 — Claude — Résolution de conflit de la note
+
+- Fusion de `main` (`59fb1bd`) dans `docs/refonte-manuel-ingenieur` (habillage du livre, Codex). Seul `docs/NOTE_MODIFICATIONS_IA.md` était en conflit : les deux entrées de Codex (« Habillage du livre » et « Refonte des interfaces du mod ») sont conservées, sans marqueurs de conflit.
+- Aucun changement de code par moi. Le code du livre (`GuiManual.java`) vient de la branche de Codex.
+- Vérifié : `gradlew clean test build` sur le résultat de la fusion.
+
 ## 3 décembre 2026 — Claude — Vérification du jar et des GUI de ChatGPT
 
 - Aucune modification du code. Vérification de `main` à `b0e0f66` (GUI machines et réacteur, ChatGPT) et du jar de la branche `dist-jar` (`65ddb17`, 369205 octets).
@@ -68,3 +74,9 @@ Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu
 - Vérifier les jauges vide et pleine, les commandes d’entrée et sortie, le survol du SCRAM et l’affichage du bore et du pressuriseur selon le palier.
 
 Distribution GitHub : build Forge 1.10.2 de la refonte sur main, 81 tests réussis. Fichier dist/newreactors-0.1.0.jar sur dist-jar, 369205 octets, SHA-256 47D2F84CBB65D8DA28FC88BAEE63C1A4D9D2DC100AEAC18F79A7517AB3B3614C.
+
+## 3 décembre 2026 — Codex — Habillage du livre
+
+- Palette inspirée du site NewReactors. Cadre en acier vert, papier crème, boutons en relief et cases d’inventaire assorties.
+- Ajout du [fond du livre](../src/main/resources/assets/newreactors/textures/gui/engineer_manual.png) et refonte de [l’icône dans l’inventaire](../src/main/resources/assets/newreactors/textures/items/engineer_manual.png).
+- Contrôler dans Minecraft la lisibilité des recettes, les survols et la navigation en français et en anglais, à plusieurs tailles d’interface.

@@ -10,6 +10,7 @@ import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.RenderHelper;
 import net.minecraft.client.resources.I18n;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import org.lwjgl.input.Keyboard;
@@ -38,10 +39,12 @@ public class GuiManual extends GuiScreen {
     private static final int CW = W - 2 * CX;
     private static final int CH = H - CY - 32;
 
-    private static final int COL_TEXT = 0x2B2B2B;
-    private static final int COL_HEAD = 0x1E4E79;
-    private static final int COL_MUTED = 0x6B5E48;
-    private static final int COL_LINK = 0x1A5FB4;
+    private static final ResourceLocation PANEL = new ResourceLocation(NewReactors.MODID, "textures/gui/engineer_manual.png");
+
+    private static final int COL_TEXT = 0x282D25;
+    private static final int COL_HEAD = 0x304834;
+    private static final int COL_MUTED = 0x615B49;
+    private static final int COL_LINK = 0x426038;
 
     /** Position mémorisée entre deux ouvertures. */
     private static int savedChapter;
@@ -371,6 +374,7 @@ public class GuiManual extends GuiScreen {
         for (int i = 0; i < c.length; i++) c[i] = cells.get(i).getAsString();
         return new Elem(head ? 12 : 10) {
             @Override void draw(GuiManual g, int x, int y, int mx, int my) {
+                if (head) drawRect(x, y, x + CW, y + 10, 0xFFE0E4CF);
                 int cx = x;
                 for (int i = 0; i < c.length && i < widths.length; i++) {
                     int w = widths[i];
@@ -378,7 +382,7 @@ public class GuiManual extends GuiScreen {
                     font.drawString(t, cx, y, head ? COL_HEAD : COL_TEXT);
                     cx += w;
                 }
-                if (head) drawRect(x, y + 10, x + CW, y + 11, 0xFF1E4E79);
+                if (head) drawRect(x, y + 10, x + CW, y + 11, 0xFF6D8559);
             }
         };
     }
@@ -386,14 +390,17 @@ public class GuiManual extends GuiScreen {
     private Elem link(final String label, final ItemStack icon, final int[] target) {
         return new Elem(icon == null ? 11 : 18) {
             @Override void draw(GuiManual g, int x, int y, int mx, int my) {
+                boolean hover = mx >= x && mx < x + CW && my >= y && my < y + h;
+                if (hover) drawRect(x, y, x + CW, y + h, 0xFFE2E8CE);
                 int tx = x;
                 if (icon != null) {
                     g.item(icon, x, y);
                     tx = x + 20;
                 }
                 int ty = icon == null ? y : y + 5;
-                boolean hover = mx >= x && mx < x + CW && my >= y && my < y + h;
-                g.fontRendererObj.drawString((hover ? "§n" : "") + "› " + label, tx, ty, COL_LINK);
+                String caption = (hover ? "§n" : "") + "› " + label;
+                g.fontRendererObj.drawString(g.fontRendererObj.trimStringToWidth(caption, x + CW - tx),
+                        tx, ty, COL_LINK);
                 g.hots.add(new Hot(x, y, CW, h, null, null, target));
             }
         };
@@ -402,7 +409,7 @@ public class GuiManual extends GuiScreen {
     private Elem itemHeader(final ItemStack s) {
         return new Elem(18) {
             @Override void draw(GuiManual g, int x, int y, int mx, int my) {
-                drawRect(x, y + 17, x + CW, y + 18, 0x401E4E79);
+                drawRect(x, y + 17, x + CW, y + 18, 0xFFB7AD95);
                 g.item(s, x, y);
                 g.fontRendererObj.drawString(g.fontRendererObj.trimStringToWidth("§l" + s.getDisplayName(), CW - 20),
                         x + 20, y + 4, COL_HEAD);
@@ -450,7 +457,7 @@ public class GuiManual extends GuiScreen {
                 for (Slot s : in) { g.slot(s, cx, y + 1); cx += 20; }
                 g.arrow(cx, y + 5);
                 cx += 16;
-                drawRect(cx - 1, y, cx + 19, y + 20, 0xFF1E4E79);
+                drawRect(cx - 1, y, cx + 19, y + 20, 0xFF6D8559);
                 g.slot(machine, cx, y + 1);
                 cx += 20;
                 g.arrow(cx, y + 5);
@@ -463,9 +470,9 @@ public class GuiManual extends GuiScreen {
     // ---- Primitives de rendu -------------------------------------------------
 
     private void slot(Slot s, int x, int y) {
-        drawRect(x, y, x + 18, y + 18, 0xFF373737);
-        drawRect(x + 1, y + 1, x + 18, y + 18, 0xFFFFFFFF);
-        drawRect(x + 1, y + 1, x + 17, y + 17, 0xFF8B8B8B);
+        drawRect(x, y, x + 18, y + 18, 0xFF505A4A);
+        drawRect(x + 1, y + 1, x + 18, y + 18, 0xFFE4DECD);
+        drawRect(x + 1, y + 1, x + 17, y + 17, 0xFFADB39D);
         ItemStack st = s.current();
         if (st != null) {
             item(st, x + 1, y + 1);
@@ -494,7 +501,7 @@ public class GuiManual extends GuiScreen {
     }
 
     private void arrow(int x, int y) {
-        int c = 0xFF6B5E48;
+        int c = 0xFF655A43;
         drawRect(x, y + 3, x + 8, y + 5, c);
         drawRect(x + 8, y, x + 9, y + 8, c);
         drawRect(x + 9, y + 1, x + 10, y + 7, c);
@@ -514,12 +521,34 @@ public class GuiManual extends GuiScreen {
         left = (width - W) / 2;
         top = (height - H) / 2;
         buttonList.clear();
-        prev = new GuiButton(0, left + 10, top + H - 26, 24, 20, "<");
-        next = new GuiButton(2, left + W - 34, top + H - 26, 24, 20, ">");
+        prev = new ManualButton(0, left + 10, top + H - 25, 24, 16, "<");
+        next = new ManualButton(2, left + W - 34, top + H - 25, 24, 16, ">");
         buttonList.add(prev);
-        buttonList.add(new GuiButton(1, left + W / 2 - 40, top + H - 26, 80, 20, I18n.format("gui.newreactors.manual.contents")));
+        buttonList.add(new ManualButton(1, left + W / 2 - 40, top + H - 25, 80, 16, I18n.format("gui.newreactors.manual.contents")));
         buttonList.add(next);
         Keyboard.enableRepeatEvents(true);
+    }
+
+    private static final class ManualButton extends GuiButton {
+        ManualButton(int id, int x, int y, int width, int height, String label) {
+            super(id, x, y, width, height, label);
+        }
+
+        @Override
+        public void drawButton(Minecraft mc, int mx, int my) {
+            if (!visible) return;
+            int x = xPosition;
+            int y = yPosition;
+            hovered = mx >= x && mx < x + width && my >= y && my < y + height;
+            boolean highlight = enabled && hovered;
+            drawRect(x, y, x + width, y + height, 0xFF121A15);
+            drawRect(x + 1, y + 1, x + width - 1, y + height - 2,
+                    highlight ? 0xFF566C4C : 0xFF363F37);
+            drawRect(x + 1, y + 1, x + width - 1, y + 2,
+                    highlight ? 0xFF9BAF7C : 0xFF626D5F);
+            drawCenteredString(mc.fontRendererObj, displayString, x + width / 2, y + 4,
+                    enabled ? 0xF6EDD8 : 0xA3AA9E);
+        }
     }
 
     @Override
@@ -537,22 +566,22 @@ public class GuiManual extends GuiScreen {
         prev.enabled = chapter > 0 || page > 0;
         next.enabled = chapter < chapters.size() - 1 || page < ch.pages.size() - 1;
 
-        drawRect(left, top, left + W, top + H, 0xFF2E2418);
-        drawRect(left + 2, top + 2, left + W - 2, top + H - 2, 0xFF8C7350);
-        drawRect(left + 4, top + 4, left + W - 4, top + H - 4, 0xFFF1E7CF);
-        drawRect(left + 4, top + 4, left + W - 4, top + 21, 0xFF1E4E79);
-        drawRect(left + 4, top + H - 31, left + W - 4, top + H - 30, 0x401E4E79);
+        GlStateManager.color(1f, 1f, 1f, 1f);
+        GlStateManager.enableBlend();
+        mc.getTextureManager().bindTexture(PANEL);
+        drawModalRectWithCustomSizedTexture(left, top, 0, 0, W, H, W, H);
+        GlStateManager.disableBlend();
 
-        int tx = left + 8;
+        int tx = left + 11;
         if (ch.icon != null) {
-            item(ch.icon, left + 6, top + 4);
+            item(ch.icon, left + 9, top + 5);
             tx = left + 25;
         }
         String title = chapter == 0 && !bookTitle.isEmpty() ? bookTitle : ch.title;
         String num = (page + 1) + "/" + ch.pages.size();
         int numW = fontRendererObj.getStringWidth(num);
-        fontRendererObj.drawString(fontRendererObj.trimStringToWidth(title, left + W - 12 - numW - tx), tx, top + 9, 0xFFFFFF);
-        fontRendererObj.drawString(num, left + W - 8 - numW, top + 9, 0xC8D8E8);
+        fontRendererObj.drawString(fontRendererObj.trimStringToWidth(title, left + W - 12 - numW - tx), tx, top + 10, 0xF5ECD7);
+        fontRendererObj.drawString(num, left + W - 11 - numW, top + 10, 0xBCD49F);
 
         int y = top + CY;
         for (Elem e : ch.pages.get(page)) {
