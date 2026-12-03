@@ -2,6 +2,23 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 3 décembre 2026 — Claude — Interface de la batterie ; pourquoi elle ne se charge pas
+
+- Retour de Nathan :
+  - montage contrôleur → câble BT → sous-station → batterie, la batterie reste à 0 RF ;
+  - les clics droits remplissent le chat de « Batterie : 0 / 1000000 RF ». Il veut une interface.
+- Pourquoi la batterie ne se charge pas : ce n'est pas un bug. Le contrôleur produit de la **vapeur**, pas des RF, et la sous-station n'avait aucune source. Chaîne attendue (DESIGN §5 / §5.1) : port de vapeur → tuyau → turbine → arbre → alternateur → ligne HT → sous-station → câble BT → batterie.
+- Interface batterie :
+  - `GuiBattery` + `ContainerBattery`, id `GuiHandler.BATTERY` = 2 ;
+  - charte `GUI_STYLE.md` : cadre biseauté, écran sombre, jauge énergie orange avec sprites, LED ;
+  - contenu : charge (RF et %), entrée et sortie en RF/t, « pleine dans » / « vide dans », état ;
+  - fond dessiné par le code, sans PNG : rien à faire pour ChatGPT, qui peut le restyler s'il le veut.
+- `BatteryTile` : suivi des flux `lastIn` / `lastOut` par tick.
+- `BatteryBlock` : le clic droit ouvre l'interface au lieu d'écrire dans le chat. Accroupi, il pose un bloc contre la batterie.
+- Lang : clés `gui.newreactors.battery.*` ajoutées dans `gen_content.py`. Supprimées : `msg.newreactors.battery*`, devenues inutiles.
+- Manuel : la phrase « La batterie affiche sa charge » reste juste (elle passe maintenant par l'interface) : pas de modification.
+- Vérifié : `gradlew clean test build`, 91 tests, 0 échec. Jar sur `dist-jar` : 474551 octets, MD5 `4ff0b28ace5d3851bbc29d1ca714a2cf`. **Interface non vue en jeu.**
+
 ## 3 décembre 2026 — Claude — Correctif : le réacteur ne s'assemblait pas avec de l'air devant le contrôleur
 
 - Symptôme (capture de Nathan) : coque 5×5×5 MK1, verre 3×3 sur la face avant, contrôleur au centre, rien devant. Pas de coque formée.

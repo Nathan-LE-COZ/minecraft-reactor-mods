@@ -11,7 +11,6 @@ import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumHand;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraft.world.World;
 
 /** Batterie (survie, vide à la pose) ou batterie créative (source infinie, sans recette). */
@@ -31,21 +30,13 @@ public class BatteryBlock extends Block implements ITileEntityProvider {
 
     public boolean isCreative() { return creative; }
 
-    /** Clic droit à main nue : charge dans le chat. */
+    /** Clic droit : ouvre l'interface (accroupi : pose un bloc contre la batterie). */
     @Override
     public boolean onBlockActivated(World w, BlockPos pos, IBlockState state, EntityPlayer p, EnumHand hand,
                                     ItemStack held, EnumFacing side, float hx, float hy, float hz) {
-        if (held != null) return false;
-        if (!w.isRemote) {
-            TileEntity te = w.getTileEntity(pos);
-            if (te instanceof BatteryTile) {
-                if (creative) {
-                    p.addChatMessage(new TextComponentTranslation("msg.newreactors.battery_creative", BatteryTile.CREATIVE_RATE));
-                } else {
-                    p.addChatMessage(new TextComponentTranslation("msg.newreactors.battery",
-                            ((BatteryTile) te).getEnergy(), BatteryTile.CAPACITY));
-                }
-            }
+        if (p.isSneaking()) return false;
+        if (!w.isRemote && w.getTileEntity(pos) instanceof BatteryTile) {
+            p.openGui(NewReactors.instance, com.newreactors.gui.GuiHandler.BATTERY, w, pos.getX(), pos.getY(), pos.getZ());
         }
         return true;
     }

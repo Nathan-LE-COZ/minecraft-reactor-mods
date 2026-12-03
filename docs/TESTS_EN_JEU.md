@@ -79,7 +79,7 @@ Pour chaque machine (concasseur → lixiviation → conversion → centrifugeuse
 - [ ] Turbine → tuyau → condenseur → tuyau → port d'eau : la boucle se ferme
 - [ ] Turbine → arbre → alternateur → ligne HT → sous-station → câble BT → machine : machine alimentée
 - [ ] Raccourcis refusés : câble BT sur alternateur, ligne HT sur machine, arbre sur sous-station
-- [ ] Batterie : vide à la pose, se charge sur le câble BT, alimente une machine ; clic droit = charge
+- [ ] Batterie : vide à la pose, se charge sur le câble BT, alimente une machine ; clic droit = interface (charge, entrée/sortie RF/t, temps avant plein/vide)
 - [ ] Batterie créative (inventaire créatif) → câble BT → machine : machine alimentée sans réacteur
 
 ## 8. MK2 / MK3
