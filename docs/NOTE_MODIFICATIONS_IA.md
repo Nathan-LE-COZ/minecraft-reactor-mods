@@ -2,6 +2,12 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 3 décembre 2026 — Claude — Demande lot 2 b : lingots et poudres façon vanilla
+
+- Nathan : lingots au gabarit du lingot de fer vanilla, poudres (graphite, UO2, carbure de bore) au gabarit de la redstone.
+- Demande écrite : `docs/DEMANDE_CHATGPT_TEXTURES_LOT2B.md`. Elle couvre un gabarit commun aux 17 lingots (palette seule, sans détail) et un gabarit commun aux 9 poudres, avec des paillettes de couleur différente pour les 3 noires. Le zirconium doit être gris, plus beige.
+- Pas de code modifié. À vérifier au retour : alpha identique au sein de chaque famille, 16×16 RGBA, aucun JSON.
+
 ## 3 décembre 2026 — Claude — Vérification des textures lot 2 (Codex)
 
 - Commit Codex `1125592` vérifié : 29 PNG, tous RGBA 16×16 comme avant, aucun JSON ni blockstate modifié, aucun PNG aux pixels inchangés.
