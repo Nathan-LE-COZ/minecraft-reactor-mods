@@ -372,6 +372,11 @@ def gen_assets():
         "gui.newreactors.state.1": "Active",
         "gui.newreactors.state.2": "Waiting",
         "gui.newreactors.state.3": "Blocked",
+        "gui.newreactors.io.input": "Input",
+        "gui.newreactors.io.outputs": "Outputs",
+        "gui.newreactors.progress": "Progress",
+        "gui.newreactors.fuel": "Fuel",
+        "gui.newreactors.equipment": "Equipment",
         "gui.newreactors.scr.state": "State",
         "gui.newreactors.scr.energy": "Energy",
         "gui.newreactors.scr.cycle": "Cycle",
@@ -468,6 +473,11 @@ def gen_assets():
         "gui.newreactors.state.1": "Actif",
         "gui.newreactors.state.2": "Attente",
         "gui.newreactors.state.3": "Bloqué",
+        "gui.newreactors.io.input": "Entrée",
+        "gui.newreactors.io.outputs": "Sorties",
+        "gui.newreactors.progress": "Progression",
+        "gui.newreactors.fuel": "Combustible",
+        "gui.newreactors.equipment": "Équipements",
         "gui.newreactors.scr.state": "État",
         "gui.newreactors.scr.energy": "Énergie",
         "gui.newreactors.scr.cycle": "Cycle",
@@ -595,7 +605,7 @@ def gen_assets():
 
 def gen_gui_texture():
     """Charte GUI commune (docs/GUI_STYLE.md, tools/gui_layouts.py) : un fond par machine
-    (textures/gui/machine_<id>.png, 176×222), le réacteur (reactor_controller.png, 256×240),
+    (textures/gui/machine_<id>.png), le réacteur (reactor_controller.png),
     la feuille de sprites partagée (gui_sprites.png) et GuiLayouts.java (positions pour le Java)."""
     import sys
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -603,7 +613,8 @@ def gen_gui_texture():
     gdir = os.path.join(RES, "textures/gui")
     os.makedirs(gdir, exist_ok=True)
     for mid, layout in G.LAYOUTS.items():
-        G.machine_background(layout).save(os.path.join(gdir, f"machine_{mid}.png"))
+        background = G.purex_background() if mid == "purex" else G.machine_background(layout)
+        background.save(os.path.join(gdir, f"machine_{mid}.png"))
     G.reactor_background().save(os.path.join(gdir, "reactor_controller.png"))
     G.sprites().save(os.path.join(gdir, "gui_sprites.png"))
     old = os.path.join(gdir, "machine.png")          # ancien fond commun, remplacé par machine_<id>.png

@@ -61,7 +61,7 @@ public class ContainerReactor extends Container {
         this.tile = tile;
         this.slotsCount = tile.getFuelHandler().getSlots();
         for (int i = 0; i < slotsCount; i++) {
-            addSlotToContainer(new SlotItemHandler(tile.getFuelHandler(), i, 16 + 18 * i, 24));
+            addSlotToContainer(new SlotItemHandler(tile.getFuelHandler(), i, GuiLayouts.R_FUEL_X + 18 * i, GuiLayouts.R_FUEL_Y));
         }
         for (int r = 0; r < 3; r++) {
             for (int c = 0; c < 9; c++) {

@@ -9,17 +9,18 @@ from PIL import Image, ImageDraw
 
 # ---- Palette ------------------------------------------------------------------------------
 P = {
-    "out": (8, 9, 11), "steel": (58, 63, 71), "hi": (108, 115, 126), "lo": (28, 31, 36),
-    "inset": (34, 38, 44), "inset_hi": (74, 80, 90), "inset_lo": (16, 18, 21),
-    "slot": (44, 48, 55), "screen": (14, 24, 18), "screen_line": (24, 38, 30),
-    "rack": (26, 29, 34), "header": (36, 40, 47), "inv": (48, 52, 60),
-    "gauge_frame": (200, 205, 212), "gauge_bg": (11, 12, 14), "tick": (122, 26, 26), "tick_major": (192, 48, 48),
-    "in": (51, 153, 255), "out_c": (230, 150, 46), "waste": (192, 80, 224), "cat": (80, 200, 120),
-    "hazard": (230, 180, 30), "arrow_empty": (24, 27, 32), "arrow_full": (90, 220, 120),
-    "btn": (42, 46, 53), "btn_hover": (56, 62, 72), "btn_dis": (34, 37, 42), "btn_hi": (74, 80, 90),
-    "ok": (85, 255, 85), "wait": (255, 170, 0), "err": (255, 85, 85), "off": (128, 128, 128),
+    "out": (15, 19, 20), "steel": (198, 198, 198), "hi": (238, 238, 238), "lo": (111, 115, 111),
+    "inset": (32, 39, 43), "inset_hi": (151, 156, 147), "inset_lo": (40, 47, 45),
+    "slot": (55, 62, 60), "screen": (38, 48, 47), "screen_line": (55, 68, 64),
+    "rack": (32, 39, 43), "header": (31, 39, 36), "inv": (73, 83, 78),
+    "gauge_frame": (104, 120, 120), "gauge_bg": (22, 32, 40),
+    "tick": (116, 135, 136), "tick_major": (172, 190, 186),
+    "in": (139, 189, 255), "out_c": (242, 188, 100), "waste": (209, 167, 239), "cat": (145, 210, 163),
+    "hazard": (224, 175, 87), "arrow_empty": (80, 105, 117), "arrow_full": (142, 229, 185),
+    "btn": (151, 157, 148), "btn_hover": (183, 190, 177), "btn_dis": (116, 122, 116),
+    "btn_hi": (205, 209, 198), "ok": (142, 229, 185), "wait": (255, 190, 90),
+    "err": (255, 119, 108), "off": (145, 153, 148),
 }
-
 
 def rgb_int(c):
     return (c[0] << 16) | (c[1] << 8) | c[2]
@@ -27,6 +28,12 @@ def rgb_int(c):
 
 # ---- Grille machine (176×222) --------------------------------------------------------------
 MW, MH = 176, 222
+PW, PH = 212, 240
+P_INV_TOP, P_CONTROL_Y = 156, 126
+P_BAR = (43, 69, 46, 5)
+P_GAUGE_Y, P_GAUGE_H, P_ICON_Y = 38, 36, 24
+P_GAUGE_X = (161, 185)
+P_LED_X = PW - 15
 HEADER = (5, 4, 170, 16)
 ZONE_PROCESS = (5, 19, 103, 79)
 ZONE_SCREEN = (5, 82, 103, 117)
@@ -46,18 +53,21 @@ ICON_Y = 21
 # ---- Grille réacteur (256×240) --------------------------------------------------------------
 RW, RH = 256, 240
 R_HEADER = (5, 4, 250, 16)
-R_FUEL = (5, 19, 170, 44)
-R_SCREEN = (5, 47, 170, 117)
-R_RACK = (173, 19, 250, 117)
-R_RACK_INNER = (174, 76)
-R_ROW_A, R_ROW_B = 120, 136
-R_INV_TOP = 158
-R_TOGGLES = (172, 155, 250, 235)
-R_SCREEN_COL_X = (9, 91)            # x des libellés des 2 colonnes ; valeurs alignées à droite à 85 / 166
-R_SCREEN_VAL_X = (85, 166)
-R_SCREEN_ROWS_Y = (50, 63, 76, 89, 102)
-R_SCREEN_SEPS_Y = (60, 73, 86, 99)
-R_TOGGLE_ROWS_Y = (160, 178, 196, 214)
+R_FUEL = (5, 47, 165, 75)
+R_FUEL_X, R_FUEL_Y = 11, 58
+R_SCREEN = (5, 78, 165, 116)
+R_RACK = (168, 47, 250, 116)
+R_METRIC_X = (5, 88, 171)
+R_GAUGE_X = (170, 186, 202, 218, 234)
+R_GAUGE_Y, R_GAUGE_H, R_ICON_Y = 64, 34, 51
+R_ROW_A, R_ROW_B = 119, 135
+R_INV_TOP = 160
+R_TOGGLES = (172, 155, 250, 237)
+R_SCREEN_COL_X = (9, 88)
+R_SCREEN_VAL_X = (79, 160)
+R_SCREEN_ROWS_Y = (82, 93, 104)
+R_SCREEN_SEPS_Y = (91, 102)
+R_TOGGLE_ROWS_Y = (170, 186, 202, 218)
 
 # ---- Icônes 9×9 ----------------------------------------------------------------------------
 ICONS = {
@@ -78,7 +88,7 @@ ICONS = {
 # Fluides attendus (couleur des icônes et des maquettes) ; en jeu la couleur suit le fluide réel
 FLUID = {"tbp": (200, 180, 120), "h2so4": (230, 210, 60), "hf": (160, 230, 230), "uf6n": (200, 230, 120),
          "uf6e": (180, 220, 90), "uf6d": (160, 200, 110), "water": (60, 120, 230), "steam": (230, 240, 250),
-         "boron": (230, 240, 250)}
+         "boron": (142, 229, 185)}
 ENERGY_ICON = (255, 200, 60)
 
 # ---- Layouts machines -------------------------------------------------------------------------
@@ -97,7 +107,7 @@ LAYOUTS = {
                                ("tails", "tails", FLUID["uf6d"])], line2="enrich"),
     "sinter":    dict(slots=SLOT_1TO1, arrow=(43, 42), gauges=[E, ("in", "fluid", FLUID["uf6d"])], line2="energy"),
     "pool":      dict(slots=SLOT_1TO1, arrow=(43, 42), gauges=[E], line2="burnup"),
-    "purex":     dict(slots=[(22, 41, "in"), (76, 23, "out"), (76, 41, "out"), (76, 59, "waste")], arrow=(45, 42),
+    "purex":     dict(slots=[(15, 49, "in"), (117, 33, "out"), (117, 51, "out"), (117, 69, "waste")], arrow=(0, 0),
                       gauges=[E, ("in", "fluid", FLUID["tbp"])], line2="tbp"),
     "distiller": dict(slots=[(22, 41, "cat"), None, None, None], arrow=(43, 42),
                       gauges=[E, ("in", "fluid", FLUID["h2so4"]), ("tails", "fluid", FLUID["water"]),
@@ -140,17 +150,17 @@ def panel(d, w, h):
 
 def header(d, box):
     inset(d, box, P["header"])
-    x0, y0 = box[0], box[1]
-    for x in range(x0 + 3, x0 + 9):
-        for y in range(y0 + 3, y0 + 10):
-            d.point((x, y), fill=P["hazard"] if ((x + y) // 2) % 2 == 0 else (25, 25, 25))
+    x, y = box[:2]
+    d.rectangle([x + 3, y + 3, x + 7, y + 9], fill=P["hazard"])
+    d.line([x + 3, y + 3, x + 3, y + 9], fill=(252, 216, 145))
 
 
 def slot(d, x, y, role=None):
     tint = {"in": P["in"], "out": P["out_c"], "waste": P["waste"], "cat": P["cat"]}.get(role)
-    lo = tuple(c // 2 for c in tint) if tint else P["inset_lo"]
-    hi = tint or P["inset_hi"]
-    bevel(d, x - 1, y - 1, x + 16, y + 16, P["slot"], lo, hi)
+    bevel(d, x - 1, y - 1, x + 16, y + 16, P["slot"], P["inset_lo"], P["inset_hi"])
+    if tint:
+        d.line([x, y + 15, x + 15, y + 15], fill=tint)
+        d.line([x, y, x + 3, y], fill=tint)
     if role == "waste":
         for i in range(3):
             d.point((x + 13 + i, y), fill=P["hazard"]); d.point((x + 15, y + i), fill=P["hazard"])
@@ -163,10 +173,12 @@ def icon(d, name, x, y, color):
                 d.point((x + i, y + j), fill=color)
 
 
-def gauge_frame(d, x0, icon_name, icon_color):
-    icon(d, icon_name, x0 + 1, ICON_Y, icon_color)
-    d.rectangle([x0, GAUGE_Y0, x0 + 11, GAUGE_Y1], fill=P["gauge_frame"])
-    d.rectangle([x0 + 1, GAUGE_Y0 + 1, x0 + 10, GAUGE_Y1 - 1], fill=P["gauge_bg"])
+def gauge_frame(d, x, icon_name, icon_color, fill_y=FILL_Y0, fill_h=FILL_H, icon_y=ICON_Y):
+    icon(d, icon_name, x + 1, icon_y, icon_color)
+    top, bottom = fill_y - 2, fill_y + fill_h + 1
+    bevel(d, x, top, x + 11, bottom, P["gauge_bg"], P["gauge_frame"], (53, 68, 73))
+    d.line([x, top, x + 2, top], fill=P["tick_major"])
+    d.line([x + 9, top, x + 11, top], fill=P["tick_major"])
 
 
 def arrow_shape(fill):
@@ -208,27 +220,53 @@ def machine_background(L):
     return img
 
 
+def purex_background():
+    img = Image.new("RGBA", (256, 256), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    panel(d, PW, PH)
+    header(d, (5, 4, PW - 6, 16))
+    inset(d, (5, 20, 145, 92))
+    d.line([(31, 57), (105, 57), (105, 41), (116, 41)], fill=P["arrow_empty"], width=2)
+    d.line([(105, 57), (105, 77), (116, 77)], fill=P["arrow_empty"], width=2)
+    d.line([105, 59, 116, 59], fill=P["arrow_empty"], width=2)
+    d.rectangle([104, 56, 106, 58], fill=P["arrow_full"])
+    for entry in LAYOUTS["purex"]["slots"]:
+        slot(d, *entry)
+    x, y, w, h = P_BAR
+    bevel(d, x, y, x + w - 1, y + h - 1, (46, 66, 75), P["inset_lo"], P["gauge_frame"])
+    inset(d, (149, 20, PW - 6, 92), P["rack"])
+    for x, (_, name, col) in zip(P_GAUGE_X, LAYOUTS["purex"]["gauges"]):
+        gauge_frame(d, x, name, col, P_GAUGE_Y, P_GAUGE_H, P_ICON_Y)
+    for x in (5, 107):
+        inset(d, (x, 97, x + 99, 122), P["screen"])
+        d.line([x + 4, 102, x + 4, 117], fill=P["gauge_frame"])
+    inventory(d, P_INV_TOP)
+    inset(d, (173, P_INV_TOP - 3, PW - 6, P_INV_TOP + 77), P["rack"])
+    for x in range(179, PW - 9, 7):
+        for y in range(P_INV_TOP + 4, P_INV_TOP + 73, 5):
+            d.line([x, y, x + 2, y], fill=P["gauge_frame"])
+    return img
+
+
 def reactor_background():
     img = Image.new("RGBA", (256, 256), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
     panel(d, RW, RH)
     header(d, R_HEADER)
-    inset(d, R_FUEL, (30, 34, 40))
-    for x in range(R_FUEL[0] + 2, R_FUEL[2] - 1):              # bande de danger au-dessus de la baie
-        for y in (R_FUEL[1] + 2, R_FUEL[1] + 3):
-            d.point((x, y), fill=P["hazard"] if ((x + y) // 3) % 2 == 0 else (25, 25, 25))
+    for x, accent in zip(R_METRIC_X, ("ok", "hazard", "gauge_frame")):
+        inset(d, (x, 20, x + 79, 43), P["screen"])
+        d.line([x + 4, 24, x + 4, 39], fill=P[accent])
+    inset(d, R_FUEL, (28, 43, 51))
     for i in range(8):
-        slot(d, 16 + 18 * i, 24, "in")
+        slot(d, R_FUEL_X + 18 * i, R_FUEL_Y, "in")
     inset(d, R_SCREEN, P["screen"])
     for y in R_SCREEN_SEPS_Y:
-        d.line([7, y, 168, y], fill=P["screen_line"])
-    d.line([88, 49, 88, 115], fill=P["screen_line"])           # séparateur de colonnes
+        d.line([8, y, 162, y], fill=P["screen_line"])
     inset(d, R_RACK, P["rack"])
-    n = len(REACTOR_GAUGES)
-    for i, (_, ic, col) in enumerate(REACTOR_GAUGES):
-        gauge_frame(d, rack_x0(i, n, R_RACK_INNER), ic, col)
+    for x, (_, name, col) in zip(R_GAUGE_X, REACTOR_GAUGES):
+        gauge_frame(d, x, name, col, R_GAUGE_Y, R_GAUGE_H, R_ICON_Y)
     inventory(d, R_INV_TOP)
-    inset(d, R_TOGGLES, P["inv"])
+    inset(d, R_TOGGLES, (28, 43, 51))
     return img
 
 
@@ -239,6 +277,7 @@ SPR_TOGGLE_ON, SPR_TOGGLE_OFF = (48, 0), (48, 8)
 SPR_FILL_ENERGY, SPR_FILL_HEAT, SPR_FILL_FLUID, SPR_FILL_RODS = (0, 16), (8, 16), (16, 16), (24, 16)
 SPR_TICKS, SPR_NA = (32, 16), (40, 16)
 SPR_BTN_Y = (100, 114, 128)  # normal, survol, désactivé : 200×14
+SPR_DANGER_Y = (142, 156, 170)
 
 
 def sprites():
@@ -250,36 +289,33 @@ def sprites():
         d.rectangle([x, 0, x + 5, 5], fill=P["out"])
         d.rectangle([x + 1, 1, x + 4, 4], fill=P[st])
         d.point((x + 1, 1), fill=(255, 255, 255))
-    # bascule à la Reactor Info : 2 cases ; marche = case droite verte, arrêt = case gauche rouge
     for (x, y), on in ((SPR_TOGGLE_ON, True), (SPR_TOGGLE_OFF, False)):
         d.rectangle([x, y, x + 15, y + 7], fill=P["out"])
-        d.rectangle([x + 1, y + 1, x + 7, y + 6], fill=(70, 74, 82) if on else (200, 60, 60))
-        d.rectangle([x + 8, y + 1, x + 14, y + 6], fill=(60, 170, 80) if on else (70, 74, 82))
-    for i in range(FILL_H):                                    # remplissages 8×80, segmentés (2 px)
+        d.rectangle([x + 1, y + 1, x + 14, y + 6], fill=(48, 94, 76) if on else (87, 52, 48))
+        knob = x + (8 if on else 2)
+        d.rectangle([knob, y + 2, knob + 5, y + 5], fill=P["ok"] if on else P["err"])
+    for i in range(FILL_H):
         y = SPR_FILL_ENERGY[1] + FILL_H - 1 - i
-        t = i / (FILL_H - 1)
-        dim = 0.82 if (i // 2) % 2 == 1 else 1.0
-
-        def c(rgb):
-            return tuple(int(v * dim) for v in rgb)
-        d.line([0, y, 7, y], fill=c((255, int(120 + 110 * t), int(20 + 40 * t))))                       # énergie
-        d.line([8, y, 15, y], fill=c((int(60 + 195 * min(1, t * 2)), int(200 - 170 * max(0, t * 2 - 1)), 40)))  # chaleur
-        g = 255 if dim == 1.0 else 210
-        d.line([16, y, 23, y], fill=(g, g, g))                                                            # fluide (teinté)
-        d.line([24, y, 31, y], fill=c((150, 156, 168)))                                                   # barres
-    for k in range(1, 8):                                      # graduations (par-dessus le remplissage)
-        y = SPR_TICKS[1] + FILL_H - 1 - 10 * k
-        major = k % 2 == 0
-        d.line([32, y, 32 + (4 if major else 2), y], fill=P["tick_major"] if major else P["tick"])
+        t = round(11 * i / (FILL_H - 1)) / 11
+        g = int(172 + 83 * t)
+        fills = [(255, int(124 + 92 * t), int(28 + 66 * t)),
+                 (int(216 + 39 * t), int(88 + 126 * t), int(40 + 54 * t)),
+                 (g, g, g), (int(119 + 83*t), int(133 + 82*t), int(145 + 80*t))]
+        for u, col in zip((0, 8, 16, 24), fills):
+            d.line([u, y, u + 7, y], fill=col)
+            d.point((u + 1, y), fill=tuple(min(255, v + 35) for v in col))
+    for k in range(1, 4):
+        y = SPR_TICKS[1] + FILL_H - 1 - 20 * k
+        d.line([38, y, 39, y], fill=P["tick_major"] if k == 2 else P["tick"])
     for x in range(8):                                         # hachures « non disponible »
         for y in range(FILL_H):
             if (x + y) % 4 < 2:
                 d.point((SPR_NA[0] + x, SPR_NA[1] + y), fill=(60, 64, 72, 200))
-    for y0, fill, hi in zip(SPR_BTN_Y, (P["btn"], P["btn_hover"], P["btn_dis"]),
-                            (P["btn_hi"], (110, 118, 130), (48, 52, 58))):
-        bevel(d, 0, y0, 199, y0 + 13, fill, hi, P["inset_lo"])
-        d.line([0, y0, 0, y0 + 13], fill=P["out"]); d.line([199, y0, 199, y0 + 13], fill=P["out"])
-        d.line([0, y0 + 13, 199, y0 + 13], fill=P["out"])
+    faces = (P["btn"], P["btn_hover"], P["btn_dis"], (145, 70, 66), (175, 81, 74), (100, 65, 62))
+    edges = (P["btn_hi"], (224, 227, 216), (151, 158, 148), (213, 128, 113), (234, 151, 134), (149, 109, 101))
+    for y0, fill, hi in zip(SPR_BTN_Y + SPR_DANGER_Y, faces, edges):
+        bevel(d, 1, y0 + 1, 198, y0 + 12, fill, hi, P["lo"])
+        d.rectangle([0, y0, 199, y0 + 13], outline=P["out"])
     return img
 
 
@@ -313,7 +349,14 @@ def java_layouts(fluids):
          f"    public static final int R_TOGGLE_X = {R_TOGGLES[0] + 4};",
          f"    /** x des cadres de jauge du réacteur : chaleur, barres, eau, vapeur, bore. */",
          "    public static final int[] R_GAUGE_X = {" + ", ".join(
-             str(rack_x0(i, len(REACTOR_GAUGES), R_RACK_INNER)) for i in range(len(REACTOR_GAUGES))) + "};",
+             map(str, R_GAUGE_X)) + "};",
+         f"    public static final int PUREX_W = {PW}, PUREX_H = {PH}, P_INV_TOP = {P_INV_TOP}, P_CONTROL_Y = {P_CONTROL_Y}, P_LED_X = {P_LED_X};",
+         f"    public static final int P_GAUGE_Y = {P_GAUGE_Y}, P_GAUGE_H = {P_GAUGE_H}, P_ICON_Y = {P_ICON_Y};",
+         f"    public static final int R_GAUGE_Y = {R_GAUGE_Y}, R_GAUGE_H = {R_GAUGE_H}, R_ICON_Y = {R_ICON_Y};",
+         f"    public static final int R_FUEL_X = {R_FUEL_X}, R_FUEL_Y = {R_FUEL_Y};",
+         "    public static final int[] R_METRIC_X = {" + ", ".join(map(str, R_METRIC_X)) + "};",
+         "    public static final int[] P_BAR = {" + ", ".join(map(str, P_BAR)) + "};",
+         "    public static final int[] SPR_DANGER_V = {" + ", ".join(map(str, SPR_DANGER_Y)) + "};",
          "    // sprites (gui_sprites.png)",
          f"    public static final int SPR_ARROW_U = {SPR_ARROW[0]}, SPR_ARROW_V = {SPR_ARROW[1]};",
          f"    public static final int SPR_LED_U = {SPR_LED[0]}, SPR_TOGGLE_U = {SPR_TOGGLE_ON[0]}, SPR_TOGGLE_ON_V = {SPR_TOGGLE_ON[1]}, SPR_TOGGLE_OFF_V = {SPR_TOGGLE_OFF[1]};",
@@ -338,7 +381,7 @@ def java_layouts(fluids):
         slots = ", ".join("{%d, %d, %d}" % (s[0], s[1], ROLE[s[2]]) if s else "{HIDDEN, HIDDEN, -1}" for s in Lm["slots"])
         n = len(Lm["gauges"])
         gs = ", ".join(str(GAUGE_SRC[g[0]]) for g in Lm["gauges"])
-        gx = ", ".join(str(rack_x0(i, n)) for i in range(n))
+        gx = ", ".join(map(str, P_GAUGE_X if mid == "purex" else [rack_x0(i, n) for i in range(n)]))
         L.append(f'            case "{mid}": return new Machine(new int[][] {{{slots}}}, {Lm["arrow"][0]}, {Lm["arrow"][1]},')
         L.append(f'                    new int[] {{{gs}}}, new int[] {{{gx}}}, {LINE2.index(Lm["line2"])});')
     L += ["            default: return machine(\"crusher\");",

@@ -18,11 +18,14 @@ public class GuiLayoutsTest {
     public void slotsDansLaZoneProcessSansChevauchement() {
         for (MachineType t : MachineType.values()) {
             GuiLayouts.Machine m = GuiLayouts.machine(t.id);
+            boolean purex = t == MachineType.PUREX;
+            int right = purex ? 144 : PX1;
+            int bottom = purex ? 91 : PY1;
             assertEquals(t.id, 4, m.slots.length);
             for (int i = 0; i < 4; i++) {
                 int[] s = m.slots[i];
                 if (s[0] == GuiLayouts.HIDDEN) continue;
-                assertTrue(t.id + " slot " + i, s[0] - 1 >= PX0 && s[0] + 16 <= PX1 && s[1] - 1 >= PY0 && s[1] + 16 <= PY1);
+                assertTrue(t.id + " slot " + i, s[0] - 1 >= PX0 && s[0] + 16 <= right && s[1] - 1 >= PY0 && s[1] + 16 <= bottom);
                 for (int j = i + 1; j < 4; j++) {
                     int[] o = m.slots[j];
                     if (o[0] == GuiLayouts.HIDDEN) continue;
@@ -30,7 +33,17 @@ public class GuiLayoutsTest {
                     assertFalse(t.id + " slots " + i + "/" + j, overlap);
                 }
             }
-            assertTrue(t.id + " flèche", m.arrowX >= PX0 && m.arrowX + 24 <= PX1 && m.arrowY >= PY0 && m.arrowY + 16 <= PY1);
+            if (purex) {
+                int[] bar = GuiLayouts.P_BAR;
+                assertTrue(bar[0] >= PX0 && bar[0] + bar[2] <= right);
+                assertTrue(bar[1] >= PY0 && bar[1] + bar[3] <= bottom);
+                for (int[] s : m.slots) {
+                    assertTrue("barre PUREX hors des slots", bar[0] >= s[0] + 17 || bar[0] + bar[2] <= s[0] - 1);
+                }
+            } else {
+                assertTrue(t.id + " flèche", m.arrowX >= PX0 && m.arrowX + 24 <= right
+                        && m.arrowY >= PY0 && m.arrowY + 16 <= bottom);
+            }
         }
     }
 
@@ -41,9 +54,12 @@ public class GuiLayoutsTest {
             assertTrue(t.id, m.gauges.length >= 1 && m.gauges.length <= 4);
             assertEquals(t.id, GuiLayouts.SRC_ENERGY, m.gauges[0]);
             assertEquals(m.gauges.length, m.gaugeX.length);
+            boolean purex = t == MachineType.PUREX;
+            int left = purex ? 150 : RX0;
+            int right = purex ? 205 : RX1;
             for (int i = 0; i < m.gaugeX.length; i++) {
-                assertTrue(t.id + " jauge " + i, m.gaugeX[i] >= RX0 && m.gaugeX[i] + 11 <= RX1);
-                if (i > 0) assertEquals(16, m.gaugeX[i] - m.gaugeX[i - 1]);
+                assertTrue(t.id + " jauge " + i, m.gaugeX[i] >= left && m.gaugeX[i] + 11 <= right);
+                if (i > 0) assertEquals(purex ? 24 : 16, m.gaugeX[i] - m.gaugeX[i - 1]);
             }
         }
     }
@@ -69,7 +85,10 @@ public class GuiLayoutsTest {
     public void reacteurJaugesDansLeRack() {
         int[] gx = GuiLayouts.R_GAUGE_X;
         assertEquals(5, gx.length);
-        assertTrue(gx[0] >= 174 && gx[4] + 11 <= 249);
+        assertTrue(gx[0] >= 169 && gx[4] + 11 <= 249);
+        for (int i = 1; i < gx.length; i++) assertEquals(16, gx[i] - gx[i - 1]);
+        assertTrue(GuiLayouts.R_GAUGE_Y > GuiLayouts.R_ICON_Y + 8);
+        assertTrue(GuiLayouts.R_GAUGE_Y + GuiLayouts.R_GAUGE_H < GuiLayouts.R_ROW_A);
     }
 
     @Test

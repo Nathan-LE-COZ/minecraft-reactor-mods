@@ -18,6 +18,7 @@ public class FlatButton extends GuiButton {
 
     /** Couleur de la puce (0xRRGGBB), 0 = pas de puce. */
     public int chip;
+    public boolean danger;
     /** Infobulle (texte déjà traduit), null = aucune. */
     public String tooltip;
 
@@ -31,7 +32,7 @@ public class FlatButton extends GuiButton {
         if (!visible) return;
         hovered = mouseX >= xPosition && mouseY >= yPosition && mouseX < xPosition + width && mouseY < yPosition + height;
         int state = !enabled ? 2 : hovered ? 1 : 0;
-        int v = GuiLayouts.SPR_BTN_V[state];
+        int v = (danger ? GuiLayouts.SPR_DANGER_V : GuiLayouts.SPR_BTN_V)[state];
         mc.getTextureManager().bindTexture(SPRITES);
         GlStateManager.color(1f, 1f, 1f, 1f);
         GlStateManager.enableBlend();
@@ -44,7 +45,7 @@ public class FlatButton extends GuiButton {
             textLeft += 5;
         }
         FontRenderer fr = mc.fontRendererObj;
-        int color = !enabled ? 0x707070 : packedFGColour != 0 ? packedFGColour : hovered ? 0xFFFFA0 : 0xFFFFFF;
+        int color = !enabled ? 0x343B37 : packedFGColour != 0 ? packedFGColour : danger ? 0xFFF4E8 : 0x202824;
         int areaW = xPosition + width - textLeft;
         fr.drawString(displayString, textLeft + (areaW - fr.getStringWidth(displayString)) / 2, yPosition + 3, color);
         GlStateManager.color(1f, 1f, 1f, 1f);

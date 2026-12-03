@@ -77,7 +77,7 @@ Un assemblage hors spécification (pureté/enrichissement insuffisants pour le r
 
 ### 3.4 Implémentation (état courant)
 
-- Équipement au-dessus de la cuve (`controller.up()`) : séparateur de vapeur (MK2), pressuriseur (MK3). Absent ou mauvais bloc = multiblock invalide.
+- Équipement au-dessus de la cuve (`controller.up()`) : séparateur de vapeur (MK2), pressuriseur (MK3). Absent ou mauvais bloc = multiblock invalide. Voisins du contrôleur : air, coque, équipement du palier, core catcher (MK3) ou turbine (sortie vapeur). **Non testé en jeu.**
 - Recettes : séparateur `AHA/HCH/AHA` (acier allié, acier HP, casing) ; pressuriseur `IXI/HCH/IXI` (Inconel, titane, acier HP, casing). **Provisoires**, à valider.
 - Refus hors spec à l'insertion (`ReactorTile.insertItem`) : seuils `ReactorTier.minPurity` / `maxEnrichment` (MK1 0,85 / 2,0 ; MK2 0,98 / 5,0 ; MK3 0,9999 / 20,0). **Seuils déduits de §2.2, à valider.**
 - Blindage : transmission = 0,5^(plomb / 1,0 + béton / 2,0) (demi-couches). Raycast centre→joueur, pas 0,25 bloc. Blocs comptés : plomb (`LEAD_BLOCK`, `SHIELDING_BLOCK`) et béton baryté (`BARYTE_CONCRETE`). **Valeurs HVL à valider, non testé en jeu.**

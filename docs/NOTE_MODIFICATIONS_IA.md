@@ -2,6 +2,53 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 3 décembre 2026 — Claude — Résolution de conflit de la note
+
+- Fusion de `main` (`59fb1bd`) dans `docs/refonte-manuel-ingenieur` (habillage du livre, Codex). Seul `docs/NOTE_MODIFICATIONS_IA.md` était en conflit : les deux entrées de Codex (« Habillage du livre » et « Refonte des interfaces du mod ») sont conservées, sans marqueurs de conflit.
+- Aucun changement de code par moi. Le code du livre (`GuiManual.java`) vient de la branche de Codex.
+- Vérifié : `gradlew clean test build` sur le résultat de la fusion.
+
+## 3 décembre 2026 — Claude — Vérification du jar et des GUI de ChatGPT
+
+- Aucune modification du code. Vérification de `main` à `b0e0f66` (GUI machines et réacteur, ChatGPT) et du jar de la branche `dist-jar` (`65ddb17`, 369205 octets).
+- `gradlew clean test build` sur `b0e0f66` : 81 tests, 0 échec.
+- Les 111 classes du jar de `dist-jar` sont identiques octet pour octet (MD5 de `GuiMachine`, `GuiReactor`, `ReactorTile`) à un build propre de `b0e0f66`. Le jar correspond donc au code de `main`.
+- Les ressources (JSON, `.lang`, `mcmod.info`) diffèrent entre les deux builds. Cause non vérifiée (fins de ligne Windows probable). Sans effet sur les classes.
+- La PR #9 (`dist-jar` vers `main`) ne doit pas être fusionnée : elle mettrait un binaire dans `main`. Le jar reste sur `dist-jar`.
+
+### À vérifier en jeu
+
+- Un seul `newreactors*.jar` de 369205 octets dans `.minecraft/mods`.
+- Test 4 : GUI des 9 machines avec la nouvelle charte (slots alignés, textes dans l'écran, LED, boutons).
+- GUI du réacteur : jauges, écran de valeurs, boutons.
+
+## 3 décembre 2026 — Claude — Distribution du jar et tests en jeu
+
+- Aucune modification du code du mod. `docs/TESTS_EN_JEU.md` : tests 0 à 3 validés par Nathan (chargement, minerais, recettes). Test 4 (machines) en cours.
+- Distribution : Nathan teste avec un jar dans `.minecraft/mods` (Forge 1.10.2-12.18.3.2511 installé dans le launcher) au lieu de `runClient`. Jar à jour sur la branche `dist-jar`, chemin `dist/newreactors-0.1.0.jar`. Build de main `71c11d8`, 367100 octets, MD5 `9b00b3ea528311adddb719ccebaee65b`. Régénérer et repousser à chaque correction.
+- Cause du crash `NullPointerException` dans `ModFluidBlocks.register` : `.minecraft/mods` contenait un ancien jar (191509 octets, build de `13fa201`). Le dépôt local de Nathan était resté sur `13fa201` car OneDrive verrouillait des dossiers et le `git reset --hard` échouait. Le code de main n'est pas en cause.
+- Vérifié : le jar envoyé par Nathan en retour a le même MD5 que celui construit ici. Build `gradlew test build` : 81 tests, 0 échec.
+
+### À vérifier en jeu
+
+- Un seul `newreactors*.jar` de 367100 octets dans `mods`, le jeu démarre sans `ERROR` lié à `newreactors`.
+- Reprendre le test 4 (machines).
+- Pour tout nouveau test : travailler hors OneDrive (`C:\dev`) ou OneDrive en pause, sinon `git` échoue sur des dossiers verrouillés.
+
+## 3 décembre 2026 — Claude — Validation de structure et fusion
+
+- `ReactorTile.validateStructure` : une turbine (`TurbineTile`) peut maintenant toucher le contrôleur (sortie vapeur directe). Avant, tout voisin non air et non coque invalidait le réacteur.
+- `ReactorTile.isShell` : le core catcher (MK3) compte comme coque. Avant, le poser sous le contrôleur ou dans le sol invalidait la structure.
+- Fusion de la branche `docs/refonte-manuel-ingenieur` (Codex) et du fix `RecipeSorter` pour `FuelAssemblyRecipe` (`b9a8f3c`).
+- Vérifié : `gradlew test build`, 81 tests, 0 échec. Aucun test unitaire ne couvre `validateStructure` (dépend du monde).
+
+### À vérifier en jeu
+
+- MK1 : turbine collée au contrôleur, structure reste « VALIDE », vapeur poussée vers la turbine.
+- MK3 : core catcher sous le contrôleur et dans le sol, structure valide ; fusion à 100 % : corium retenu, pas d'explosion.
+- Un bloc quelconque (hors turbine, coque, séparateur, pressuriseur) collé au contrôleur reste refusé.
+- Raccordement vapeur par tuyau (hors turbine) collé au contrôleur : pas couvert par ce fix, à tester.
+
 ## 3 décembre 2026 — Codex — Manuel de l’ingénieur
 
 - Réécriture des [livres français](../src/main/resources/assets/newreactors/manual/fr_FR.json) et [anglais](../src/main/resources/assets/newreactors/manual/en_US.json). Le parcours MK1 part du minage et mène au réseau FE. Les chapitres détaillent ensuite les paliers, le refroidissement, la radioprotection et le stockage des déchets.
@@ -13,6 +60,20 @@ Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu
 
 - Sur Forge 1.10.2, ouvrir le manuel en FR et EN. Vérifier la lisibilité à chaque taille d’interface, les renvois, le retour arrière et l’index des recettes. Voir la [checklist de validation](TESTS_EN_JEU.md).
 - Reproduire le montage du MK1. Dans [ReactorTile.java](../src/main/java/com/newreactors/block/ReactorTile.java), `validateStructure` examine les six voisins du contrôleur et peut rejeter un bloc de raccordement ou un récupérateur de corium. Le livre signale ce point. Tester le raccordement vapeur et la pose du récupérateur MK3 avant de valider la procédure.
+
+## 3 décembre 2026 — Codex — Refonte des interfaces du mod
+
+- Fond gris Minecraft `#C6C6C6`, cases biseautées et jauges continues avec pictogrammes et graduations latérales. La palette s’applique à toutes les machines.
+- PUREX passe à 212×240 avec un schéma entrée → trois sorties, une barre de progression, deux jauges et deux encarts de cycle. Le contrôleur reste à 256×240. La sortie, la température et la pression sont en tête. Le SCRAM a un bouton rouge et les bascules sont à droite des libellés. Les MK1/MK2 gardent le bore indisponible et le pressuriseur masqué.
+- Les sources de rendu sont [gui_layouts.py](../tools/gui_layouts.py), les classes [GUI](../src/main/java/com/newreactors/gui) et les traductions FR/EN. Les fonds, les sprites, `GuiLayouts.java` et les [maquettes](gui/mockups) ont été régénérés. Voir la [charte GUI](GUI_STYLE.md) pour les commandes de génération.
+- Vérifié hors jeu sur la copie locale, branche `reacteurs-gabarits-corium`. Compilation et assemblage Forge 1.10.2 réussis. Les 81 tests passent avec JUnit 4.12 fourni par Gradle et un réglage temporaire hors du projet. Les trois PNG principaux du JAR correspondent aux ressources générées. Cette note reprend l’historique de la branche `docs/refonte-manuel-ingenieur` pour faciliter la reprise des deux travaux.
+
+### À vérifier en jeu
+
+- Ouvrir PUREX et les contrôleurs MK1 à MK3 en français et en anglais, aux petites échelles d’interface. Vérifier la lisibilité et l’alignement des slots, de la barre rapide et des infobulles avec les objets présents.
+- Vérifier les jauges vide et pleine, les commandes d’entrée et sortie, le survol du SCRAM et l’affichage du bore et du pressuriseur selon le palier.
+
+Distribution GitHub : build Forge 1.10.2 de la refonte sur main, 81 tests réussis. Fichier dist/newreactors-0.1.0.jar sur dist-jar, 369205 octets, SHA-256 47D2F84CBB65D8DA28FC88BAEE63C1A4D9D2DC100AEAC18F79A7517AB3B3614C.
 
 ## 3 décembre 2026 — Codex — Habillage du livre
 

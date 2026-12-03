@@ -8,8 +8,8 @@ public final class GuiLayouts {
     private GuiLayouts() {}
 
     public static final int MACHINE_W = 176, MACHINE_H = 222, INV_TOP = 140, CONTROL_Y = 120;
-    public static final int REACTOR_W = 256, REACTOR_H = 240, R_INV_TOP = 158;
-    public static final int R_ROW_A = 120, R_ROW_B = 136;
+    public static final int REACTOR_W = 256, REACTOR_H = 240, R_INV_TOP = 160;
+    public static final int R_ROW_A = 119, R_ROW_B = 135;
     public static final int GAUGE_Y0 = 32, GAUGE_Y1 = 115, FILL_Y0 = 34, FILL_H = 80, ICON_Y = 21;
     /** Coordonnée des slots cachés (hors écran). */
     public static final int HIDDEN = -2000;
@@ -17,13 +17,20 @@ public final class GuiLayouts {
     public static final int ROLE_IN = 0, ROLE_OUT = 1, ROLE_WASTE = 2, ROLE_CAT = 3;
     public static final int LINE_ENERGY = 0, LINE_TBP = 1, LINE_ACID = 2, LINE_HF = 3, LINE_ENRICH = 4, LINE_BURNUP = 5;
     public static final int[] SCREEN_LINES_Y = {85, 96, 107};
-    public static final int[] R_SCREEN_ROWS_Y = {50, 63, 76, 89, 102};
-    public static final int[] R_SCREEN_COL_X = {9, 91};
-    public static final int[] R_SCREEN_VAL_X = {85, 166};
-    public static final int[] R_TOGGLE_ROWS_Y = {160, 178, 196, 214};
+    public static final int[] R_SCREEN_ROWS_Y = {82, 93, 104};
+    public static final int[] R_SCREEN_COL_X = {9, 88};
+    public static final int[] R_SCREEN_VAL_X = {79, 160};
+    public static final int[] R_TOGGLE_ROWS_Y = {170, 186, 202, 218};
     public static final int R_TOGGLE_X = 176;
     /** x des cadres de jauge du réacteur : chaleur, barres, eau, vapeur, bore. */
-    public static final int[] R_GAUGE_X = {174, 190, 206, 222, 238};
+    public static final int[] R_GAUGE_X = {170, 186, 202, 218, 234};
+    public static final int PUREX_W = 212, PUREX_H = 240, P_INV_TOP = 156, P_CONTROL_Y = 126, P_LED_X = 197;
+    public static final int P_GAUGE_Y = 38, P_GAUGE_H = 36, P_ICON_Y = 24;
+    public static final int R_GAUGE_Y = 64, R_GAUGE_H = 34, R_ICON_Y = 51;
+    public static final int R_FUEL_X = 11, R_FUEL_Y = 58;
+    public static final int[] R_METRIC_X = {5, 88, 171};
+    public static final int[] P_BAR = {43, 69, 46, 5};
+    public static final int[] SPR_DANGER_V = {142, 156, 170};
     // sprites (gui_sprites.png)
     public static final int SPR_ARROW_U = 0, SPR_ARROW_V = 0;
     public static final int SPR_LED_U = 24, SPR_TOGGLE_U = 48, SPR_TOGGLE_ON_V = 0, SPR_TOGGLE_OFF_V = 8;
@@ -57,8 +64,8 @@ public final class GuiLayouts {
                     new int[] {0, 1}, new int[] {124, 140}, 0);
             case "pool": return new Machine(new int[][] {{22, 41, 0}, {72, 41, 1}, {HIDDEN, HIDDEN, -1}, {HIDDEN, HIDDEN, -1}}, 43, 42,
                     new int[] {0}, new int[] {132}, 5);
-            case "purex": return new Machine(new int[][] {{22, 41, 0}, {76, 23, 1}, {76, 41, 1}, {76, 59, 2}}, 45, 42,
-                    new int[] {0, 1}, new int[] {124, 140}, 1);
+            case "purex": return new Machine(new int[][] {{15, 49, 0}, {117, 33, 1}, {117, 51, 1}, {117, 69, 2}}, 0, 0,
+                    new int[] {0, 1}, new int[] {161, 185}, 1);
             case "distiller": return new Machine(new int[][] {{22, 41, 3}, {HIDDEN, HIDDEN, -1}, {HIDDEN, HIDDEN, -1}, {HIDDEN, HIDDEN, -1}}, 43, 42,
                     new int[] {0, 1, 3, 2}, new int[] {108, 124, 140, 156}, 0);
             case "mixer": return new Machine(new int[][] {{22, 41, 3}, {HIDDEN, HIDDEN, -1}, {HIDDEN, HIDDEN, -1}, {HIDDEN, HIDDEN, -1}}, 43, 42,

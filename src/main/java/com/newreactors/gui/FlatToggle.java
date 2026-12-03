@@ -4,7 +4,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.renderer.GlStateManager;
 
-/** Bascule à 2 cases (style Reactor Info) + libellé : marche = case droite verte, arrêt = case gauche rouge. */
+/** Bascule avec libellé à gauche et curseur coloré à droite. */
 public class FlatToggle extends GuiButton {
 
     public boolean on;
@@ -20,9 +20,9 @@ public class FlatToggle extends GuiButton {
         hovered = mouseX >= xPosition && mouseY >= yPosition && mouseX < xPosition + width && mouseY < yPosition + height;
         mc.getTextureManager().bindTexture(FlatButton.SPRITES);
         GlStateManager.color(1f, 1f, 1f, 1f);
-        drawTexturedModalRect(xPosition, yPosition + 2, GuiLayouts.SPR_TOGGLE_U,
+        drawTexturedModalRect(xPosition + width - 18, yPosition + 2, GuiLayouts.SPR_TOGGLE_U,
                 on ? GuiLayouts.SPR_TOGGLE_ON_V : GuiLayouts.SPR_TOGGLE_OFF_V, 16, 8);
-        int color = !enabled ? 0x707070 : hovered ? 0xFFFFA0 : on ? 0x55FF55 : 0xFF5555;
-        mc.fontRendererObj.drawString(displayString, xPosition + 20, yPosition + 2, color);
+        int color = !enabled ? 0xA0A7A2 : hovered ? 0xB5E5D2 : GuiDraw.VALUE;
+        mc.fontRendererObj.drawString(displayString, xPosition + 2, yPosition + 2, color);
     }
 }
