@@ -19,7 +19,7 @@ public final class GuiLayouts {
     public static final int[] SCREEN_LINES_Y = {85, 96, 107};
     public static final int[] R_SCREEN_ROWS_Y = {82, 93, 104};
     public static final int[] R_SCREEN_COL_X = {9, 88};
-    public static final int[] R_SCREEN_VAL_X = {79, 160};
+    public static final int[] R_SCREEN_VAL_X = {86, 160};
     public static final int[] R_TOGGLE_ROWS_Y = {170, 186, 202, 218};
     public static final int R_TOGGLE_X = 176;
     /** x des cadres de jauge du réacteur : chaleur, barres, eau, vapeur, bore. */

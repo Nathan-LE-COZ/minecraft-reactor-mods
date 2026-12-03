@@ -64,7 +64,7 @@ R_ROW_A, R_ROW_B = 119, 135
 R_INV_TOP = 160
 R_TOGGLES = (172, 155, 250, 237)
 R_SCREEN_COL_X = (9, 88)
-R_SCREEN_VAL_X = (79, 160)
+R_SCREEN_VAL_X = (86, 160)
 R_SCREEN_ROWS_Y = (82, 93, 104)
 R_SCREEN_SEPS_Y = (91, 102)
 R_TOGGLE_ROWS_Y = (170, 186, 202, 218)
@@ -174,7 +174,8 @@ def icon(d, name, x, y, color):
 
 
 def gauge_frame(d, x, icon_name, icon_color, fill_y=FILL_Y0, fill_h=FILL_H, icon_y=ICON_Y):
-    icon(d, icon_name, x + 1, icon_y, icon_color)
+    if icon_name is not None:
+        icon(d, icon_name, x + 1, icon_y, icon_color)
     top, bottom = fill_y - 2, fill_y + fill_h + 1
     bevel(d, x, top, x + 11, bottom, P["gauge_bg"], P["gauge_frame"], (53, 68, 73))
     d.line([x, top, x + 2, top], fill=P["tick_major"])
@@ -267,6 +268,30 @@ def reactor_background():
         gauge_frame(d, x, name, col, R_GAUGE_Y, R_GAUGE_H, R_ICON_Y)
     inventory(d, R_INV_TOP)
     inset(d, R_TOGGLES, (28, 43, 51))
+    return img
+
+
+INFO_BACKGROUNDS = {
+    "info_turbine": (200, 112, 2, 46, 86),
+    "info_condenser": (200, 112, 2, 46, 86),
+    "info_power": (200, 112, 1, 30, 86),
+    "battery": (176, 92, 1, 28, 64),
+}
+
+
+def info_background(name):
+    w, h, count, screen_x, screen_height = INFO_BACKGROUNDS[name]
+    img = Image.new("RGBA", (256, 256), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    panel(d, w, h)
+    # Texte sombre dessiné à x=8 et voyant dessiné à x=W-14.
+    inset(d, (5, 5, w - 6, 16), P["steel"])
+    inset(d, (w - 15, 6, w - 8, 13), P["rack"])
+    inset(d, (screen_x, 20, w - 9, 19 + screen_height), (30, 37, 36))
+    for y in range(34, 57 if name == "battery" else 90, 11):
+        d.line((screen_x + 3, y, w - 12, y), fill=P["screen_line"])
+    for i in range(count):
+        gauge_frame(d, 10 + 16 * i, None, None, 22, screen_height - 4)
     return img
 
 

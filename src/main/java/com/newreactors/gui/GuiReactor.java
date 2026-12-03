@@ -155,7 +155,7 @@ public class GuiReactor extends GuiContainer {
         fontRendererObj.drawString(status, LED_X - 4 - fontRendererObj.getStringWidth(status),
                 6, GuiDraw.STATE_COLORS[state]);
         fontRendererObj.drawString(I18n.format("gui.newreactors.fuel"), 10, 48, GuiDraw.LABEL);
-        fontRendererObj.drawString(I18n.format("container.inventory"), 7, 151, 0x383838);
+        fontRendererObj.drawString(I18n.format("container.inventory"), 7, GuiLayouts.R_INV_TOP - 11, 0x383838);
         fontRendererObj.drawString(I18n.format("gui.newreactors.equipment"), GuiLayouts.R_TOGGLE_X + 2, 160, GuiDraw.LABEL);
 
         double k = container.getKEff();
@@ -170,7 +170,7 @@ public class GuiReactor extends GuiContainer {
 
         cell(0, 0, "keff", String.format("%.3f", k), kColor);
         cell(0, 1, "power", String.format(mw >= 100 ? "%.0f MW" : "%.2f MW", mw), GuiDraw.VALUE);
-        cell(0, 2, "purity", pur < 0 ? "-" : String.format("%.2f %%", pur), GuiDraw.VALUE);
+        cell(0, 2, "purity", pur < 0 ? "-" : String.format("%.2f%%", pur), GuiDraw.VALUE);
         cell(1, 0, "enrich", enr < 0 ? "-" : String.format("%.2f %%", enr), GuiDraw.VALUE);
         cell(1, 1, "burnup", bu < 0 ? "-" : String.format("%.1f", bu), GuiDraw.VALUE);
         cell(1, 2, "dose", String.format("%.1f", dose), dose >= 100 ? 0xFF5555 : dose >= 10 ? 0xFFFF55 : 0x55FF55);
@@ -187,8 +187,12 @@ public class GuiReactor extends GuiContainer {
 
     private void cell(int col, int row, String key, String value, int color) {
         int y = GuiLayouts.R_SCREEN_ROWS_Y[row];
-        fontRendererObj.drawString(I18n.format("gui.newreactors.r." + key), GuiLayouts.R_SCREEN_COL_X[col], y, GuiDraw.LABEL);
-        fontRendererObj.drawString(value, GuiLayouts.R_SCREEN_VAL_X[col] - fontRendererObj.getStringWidth(value), y, color);
+        int labelX = GuiLayouts.R_SCREEN_COL_X[col];
+        int valueX = GuiLayouts.R_SCREEN_VAL_X[col] - fontRendererObj.getStringWidth(value);
+        String label = I18n.format("gui.newreactors.r." + key);
+        int labelWidth = Math.max(0, valueX - labelX - 4);
+        fontRendererObj.drawString(fontRendererObj.trimStringToWidth(label, labelWidth), labelX, y, GuiDraw.LABEL);
+        fontRendererObj.drawString(value, valueX, y, color);
     }
 
     private static int heatColor(ReactorThermal.Alert alert) {

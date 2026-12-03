@@ -180,13 +180,13 @@ def reactor():
     t(18, 6, "Réacteur MK3", value)
     t(237, 6, "Actif", G.P["ok"], True, "ra")
     t(10, 48, "Combustible", label, True)
-    t(7, 151, "Inventaire", (56, 56, 56), True)
+    t(7, G.R_INV_TOP - 11, "Inventaire", (56, 56, 56), True)
     t(178, 160, "Équipements", label, True)
     metrics = [("Sortie", "4.20M RF", G.P["ok"]), ("Temp.", "1196 °C", (255, 192, 98)), ("Press.", "130 bar", value)]
     for x, (name, val, color) in zip(G.R_METRIC_X, metrics):
         t(x + 8, 23, name, label, True)
         t(x + 8, 34, val, color)
-    cells = [[("k_eff", "1.008", (255, 170, 0)), ("P th", "1890 MW", value), ("Pureté", "99.99 %", value)],
+    cells = [[("k_eff", "1.008", (255, 170, 0)), ("P th", "1890 MW", value), ("Pureté", "100.00%", value)],
              [("U-235", "4.50 %", value), ("GWj/t", "12.4", value), ("mSv/h", "38.2", (255, 255, 85))]]
     for col, entries in enumerate(cells):
         for row, (name, val, color) in enumerate(entries):
@@ -200,6 +200,39 @@ def reactor():
           (255, 244, 232) if danger else (32, 40, 36), True, "ma")
     for (name, _), y in zip(toggles, G.R_TOGGLE_ROWS_Y):
         t(178, y + 2, name, value, True)
+    return big
+
+
+INFO_SAMPLES = {
+    "info_turbine": ("Turbine MK2", [(16, .69, G.FLUID["steam"]), (0, .56, None)],
+        [("Palier", "MK2"), ("Vapeur en stock", "6.9k / 100k mB"), ("Débit", "5.6k / 10k mB/t"),
+         ("Sortie", "11.2k RF/t"), ("Vers condenseur", "5.6k mB/t"), ("Réacteur", "Relié")], "Active"),
+    "info_condenser": ("Condenseur", [(16, .48, G.FLUID["water"]), (16, .21, (106, 170, 239))],
+        [("Tours", "1"), ("Sources d’eau", "2"), ("Capacité", "104 000 mB/t"),
+         ("Vapeur reçue", "5 600 mB/t"), ("Vapeur condensée", "5 600 mB/t"), ("Condensat", "3 360 mB")], "Actif"),
+    "info_power": ("Alternateur cuivre", [(0, .9, None)],
+        [("Rôle", "Alternateur"), ("Bobine", "Cuivre"), ("Entrée", "11.2k RF/t"),
+         ("Sortie", "10.1k RF/t"), ("Pertes", "1.1k RF/t")], "Actif"),
+    "battery": ("Batterie", [(0, .72, None)],
+        [("Charge", "720 000 RF"), ("Entrée", "0 RF/t"), ("Sortie", "1 000 RF/t")], "Autonomie : 36 s"),
+}
+
+
+def info(name):
+    title, gauges, rows, status = INFO_SAMPLES[name]
+    w, h, _, screen_x, screen_height = G.INFO_BACKGROUNDS[name]
+    img = G.info_background(name).crop((0, 0, w, h))
+    for i, (fill, amount, tint) in enumerate(gauges):
+        gauge(img, 10 + 16 * i, fill, amount, tint, 22, screen_height - 4)
+    led(img, w - 14, 7, 1)
+    big = img.resize((w * SCALE, h * SCALE), Image.Resampling.NEAREST)
+    t = Text(big)
+    t(8, 7, title, (64, 64, 64))
+    for i, (label, value) in enumerate(rows):
+        y = 25 + i * 11
+        t(screen_x + 5, y, label, (190, 201, 195), True)
+        t(w - (10 if name == "battery" else 12), y, value, (244, 244, 233), True, "ra")
+    t(screen_x + 5, 62 if name == "battery" else 96, status, G.P["ok"], True)
     return big
 
 
@@ -223,4 +256,6 @@ if __name__ == "__main__":
         imgs.append(im)
     contact_sheet(imgs).save(os.path.join(OUT_DIR, "_toutes_machines.png"))
     reactor().save(os.path.join(OUT_DIR, "reactor.png"))
-    print(f"{len(imgs)} machines + réacteur -> {os.path.relpath(OUT_DIR, ROOT)}")
+    for name in G.INFO_BACKGROUNDS:
+        info(name).save(os.path.join(OUT_DIR, name + ".png"))
+    print(f"{len(imgs)} machines + réacteur + 4 interfaces de télémétrie -> {os.path.relpath(OUT_DIR, ROOT)}")

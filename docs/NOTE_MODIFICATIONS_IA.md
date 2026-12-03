@@ -2,6 +2,12 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 3 décembre 2026 — Codex — Fonds des interfaces de télémétrie
+
+- Quatre PNG RGBA 256 × 256 ajoutés pour la turbine, le condenseur, l’alternateur et la sous-station, ainsi que la batterie. Les fonds utilisent la charte des machines et laissent les textes, les jauges actives et les graduations au jeu.
+- Génération intégrée à `tools/gui_layouts.py` et `tools/gen_content.py`. Les maquettes et le tableau de `GUI_STYLE.md` sont à jour.
+- GUI réacteur : titre « Inventaire » remonté et espace réservé entre chaque libellé et sa valeur. La pureté garde deux décimales. Maquettes comparées au réacteur et au distillateur, dimensions vérifiées et classes du GUI compilées hors jeu sur la copie de test Forge 1.10.2. Vérifier la lisibilité et la superposition avec les slots dans Minecraft, en FR et EN.
+
 ## 3 décembre 2026 — Claude — Fonds texturés optionnels et demande GUI pour ChatGPT
 
 - Nathan : « pour les GUI, Chat va les faire pareil que les autres ». `GuiDraw.background(name, …)` dessine `textures/gui/{name}.png` s'il existe, sinon le fond par le code reste. Utilisé par `GuiInfo` (`info_turbine`, `info_condenser`, `info_power`) et `GuiBattery` (`battery`).

@@ -17,6 +17,11 @@ Les machines, PUREX et le contrôleur utilisent un cadre biseauté gris clair (`
 | [PUREX](gui/mockups/purex.png) | 212×240 | Un chemin relie l’entrée aux trois sorties. Le pourcentage de progression et ceux des deux jauges sont visibles. Le solvant par cycle et le temps restant ont chacun leur encart. |
 | [Contrôleur du réacteur](gui/mockups/reactor.png) | 256×240 | Sortie, température et pression dans trois encarts. En dessous, combustible, valeurs secondaires, jauges, commandes et inventaire. |
 
+| [Turbine](gui/mockups/info_turbine.png) | 200×112 | Puits de vapeur et de charge, télémétrie et état. |
+| [Condenseur](gui/mockups/info_condenser.png) | 200×112 | Puits de refroidissement et de condensat, six lignes de télémétrie et état. |
+| [Alternateur et sous-station](gui/mockups/info_power.png) | 200×112 | Rendement, entrée et sortie. |
+| [Batterie](gui/mockups/battery.png) | 176×92 | Puits de charge, flux entrant et sortant, autonomie. |
+
 Les MK1 et MK2 partagent la disposition du MK3. La jauge de bore y est hachurée, la commande de face de bore est désactivée et l’interrupteur de pressuriseur est masqué.
 
 ## Génération et contrôle

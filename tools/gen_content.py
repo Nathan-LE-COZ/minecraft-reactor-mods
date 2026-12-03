@@ -800,6 +800,8 @@ def gen_gui_texture():
         background = G.purex_background() if mid == "purex" else G.machine_background(layout)
         background.save(os.path.join(gdir, f"machine_{mid}.png"))
     G.reactor_background().save(os.path.join(gdir, "reactor_controller.png"))
+    for name in G.INFO_BACKGROUNDS:
+        G.info_background(name).save(os.path.join(gdir, name + ".png"))
     G.sprites().save(os.path.join(gdir, "gui_sprites.png"))
     old = os.path.join(gdir, "machine.png")          # ancien fond commun, remplacé par machine_<id>.png
     if os.path.exists(old):
