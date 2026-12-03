@@ -2,6 +2,29 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 3 décembre 2026 — Claude — Le réacteur sans eau ne chauffait pas ; boutons « Format error »
+
+- Retour de Nathan (GUI réacteur MK1 5×5×5) : « Actif », 112 RF, pas d'eau, et la température reste à 20 °C.
+- Cause :
+  - le refroidissement passif (0,01 %/tick) était toujours retiré ;
+  - à 112 RF/t, le gain n'est que de 0,05 × 112 / 2000 = 0,0028 %/tick ;
+  - la chaleur restait donc à 0. Un réacteur sous environ 20 % de puissance ne chauffait jamais sans eau.
+- Correctif (`ReactorThermal.step`) : le passif ne joue qu'à l'arrêt (sortie 0) ou avec de l'eau. Sans eau, un cœur qui produit chauffe toujours.
+- Effets :
+  - fusion sans eau à pleine puissance en 2 400 ticks au lieu de 3 333 ;
+  - avec eau, rien ne change.
+- Tests :
+  - `ReactorThermalTest` mis à jour ;
+  - 3 nouveaux tests : un petit réacteur sans eau chauffe, un petit réacteur avec eau reste froid, un réacteur arrêté sans eau refroidit ;
+  - `ReactorTierTest` (MK3) ajusté à 0,05 %/tick.
+- Boutons du GUI réacteur « Format error » : `gui.newreactors.rod_minus` / `rod_plus` valaient « -10% » / « +10% ». Or `I18n.format` passe par `String.format`, et un « % » seul y fait planter. Nouvelles valeurs : « -10 %% » / « +10 %% » dans `gen_content.py`, ce qui affiche « -10 % ».
+- Garde-fou : `LangFormatTest` (nouveau) échoue si une clé `gui.*` ou `msg.*` contient un « % » non échappé.
+- Défauts de mise en page du GUI réacteur vus sur la capture, **à faire par ChatGPT** (GUI) :
+  - « Pureté » chevauche sa valeur « 100,00 % » ;
+  - le titre « Inventaire » chevauche le haut des slots.
+- Docs : `DESIGN.md` §4 (bilan thermique), `TESTS_EN_JEU.md` §6 bis.
+- Vérifié : `gradlew clean test build`, 95 tests, 0 échec. Jar sur `dist-jar` : 474596 octets, MD5 `6c0153c75dca1f212df05895b296dfe8`.
+
 ## 3 décembre 2026 — Claude — Interface de la batterie ; pourquoi elle ne se charge pas
 
 - Retour de Nathan :

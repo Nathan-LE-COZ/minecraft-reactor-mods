@@ -63,6 +63,11 @@ Pour chaque machine (concasseur → lixiviation → conversion → centrifugeuse
 - [ ] Refroidissement par sources d'eau collées, par tour (blocs connectés), par **eau en tuyau** et par réservoir collé (aspiré)
 - [ ] L'eau déminéralisée produite repart vers le réacteur (boucle MK1)
 
+## 6 bis. Thermique et GUI réacteur
+
+- [ ] Réacteur qui produit, sans eau déminéralisée : la température monte (5×5×5 MK1 : environ +1,6 °C/s) ; avec eau : reste à 20 °C
+- [ ] Boutons de barres du GUI réacteur : « -10 % » et « +10 % » (plus de « Format error »)
+
 ## 7 bis. Raccordements (tuyaux, câbles, coque formée)
 
 - [ ] Coque 5×5×5 fermée + contrôleur avec **de l'air devant lui** (rien de collé) : toute la coque passe en texture « formée » ; casser un bloc → retour normal

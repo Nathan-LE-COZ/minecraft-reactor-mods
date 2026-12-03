@@ -17,7 +17,7 @@ public final class ReactorThermal {
     public static final double MELTDOWN_HEAT = 100.0;
     /** Gain de chaleur (%/tick) à la puissance max MK1 sans refroidissement. */
     public static final double GAIN_PER_TICK_AT_MAX = 0.05;
-    /** Refroidissement passif (%/tick). */
+    /** Refroidissement passif (%/tick) : à l'arrêt, ou en complément de l'eau. Nul sans eau quand le cœur produit. */
     public static final double PASSIVE_COOLING_PER_TICK = 0.01;
     /** Refroidissement ajouté par l'eau déminéralisée (%/tick). */
     public static final double COOLANT_COOLING_PER_TICK = 0.04;
@@ -68,7 +68,10 @@ public final class ReactorThermal {
         int out = scrammed ? 0 : (int) Math.round(rawRf * (1.0 - rodInsertion) * efficiency());
         double gain = GAIN_PER_TICK_AT_MAX * (double) out / maxRf;
         double cf = Math.max(0.0, Math.min(1.0, coolantFactor));
-        double cooling = PASSIVE_COOLING_PER_TICK + COOLANT_COOLING_PER_TICK * cf;
+        // Sans eau, un cœur qui produit n'évacue rien : le refroidissement passif ne joue qu'à l'arrêt ou avec de l'eau.
+        // (Avant : passif 0,01 %/tick > gain à faible puissance → un petit réacteur sans eau ne chauffait jamais.)
+        double passive = (out > 0 && cf <= 0.0) ? 0.0 : PASSIVE_COOLING_PER_TICK;
+        double cooling = passive + COOLANT_COOLING_PER_TICK * cf;
         heat = clamp(heat + gain - cooling, 0, MELTDOWN_HEAT);
         return out;
     }

@@ -90,6 +90,8 @@ Un assemblage hors spécification (pureté/enrichissement insuffisants pour le r
 
 ## 4. Thermique, sécurité et accidents
 
+Bilan par tick (`ReactorThermal`) : gain = 0,05 % × sortie / sortie max du palier. Refroidissement = 0,04 % × facteur eau + 0,01 % passif. **Le passif ne joue qu'à l'arrêt ou avec de l'eau** : sans eau, un cœur qui produit chauffe toujours, même à faible puissance. Exemples sans eau : pleine puissance → fusion en ~2 400 ticks (2 min) ; 5×5×5 MK1 (~112 RF/t) → environ +1,6 °C/s. Avec eau, la pleine puissance est stable.
+
 | Seuil de chaleur | Effet |
 |---|---|
 | 50 % | Alerte : message chat (joueurs à moins de 32 blocs) + son, une seule fois par franchissement. Baisse du rendement neutronique |
