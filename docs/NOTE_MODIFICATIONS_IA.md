@@ -2,6 +2,15 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 3 décembre 2026 — Claude — Eau proportionnelle, radioprotection, demande textures tuyaux et seaux
+
+- Nathan : écran du réacteur et 4 fonds « propres ». Eau du réacteur : « proportionnel ». Nausée « même avec armure quand le réacteur produit ». Tuyaux, câbles et seaux « moches ».
+- Eau : `ReactorThermal.coolantDemand` = 1 mB pour 1 000 mB de vapeur produite au tick précédent, reste reporté (NBT `coolantRest`), soit exactement le condensat du condenseur. MK1 1 mB/t, MK2 5, MK3 5 000 à pleine puissance. Réservoir selon le palier (`coolantCapacity` : 10 000 mB, 100 000 pour le MK3). Les capacités d'eau et de vapeur sont lues depuis le palier, donc identiques côté client (avant : 10 000 côté client).
+- Radioprotection : cause trouvée. Le réacteur en marche n'irradie pas. La dose vient de l'inventaire : un stack d'assemblages usés chauds fait ≈ 1 500 mSv/h à 60 GWj/t, et tenue sans HEPA ×0,3 avec 8 stacks donnait 1 750 mSv à l'équilibre. Changements : tenue complète ×0,1 (×0,02 avec HEPA), récupération 5 mSv/min + 10 %/min (avant 2 %). Message de chat au début des nausées (dose, débit, source principale, pièces NRBC, HEPA). Le Geiger affiche aussi la source principale.
+- Tests : `ReactorThermalTest` +3 (eau proportionnelle, égale au condensat, réservoir par palier). `RadiationModelTest` : facteurs mis à jour et +2 tests (8 stacks d'usés chauds sans nausée avec la tenue, 2 000 mSv redescendus en moins de 20 min). 105 tests, 0 échec.
+- `docs/DEMANDE_CHATGPT_TEXTURES_TUYAUX_SEAUX.md` : 3 conduits (zones UV réellement affichées par le modèle), 11 seaux sur une seule silhouette, 2 lignes du manuel devenues fausses (eau, facteurs NRBC).
+- Reste en jeu : boucle fermée MK2/MK3, nausées avec la tenue, message de chat.
+
 ## 3 décembre 2026 — Claude — Vérification du commit Codex des fonds de télémétrie
 
 - `12c05fc` vérifié : 4 PNG RGBA 256×256, cadres conformes à `DEMANDE_CHATGPT_GUI_INFO.md` (écran 146×86 ou 162×86 et 140×64 pour la batterie, puits 12×86 ou 12×64, logement de LED en W − 14). `gen_content.py --gui` régénère des textures identiques au pixel près.

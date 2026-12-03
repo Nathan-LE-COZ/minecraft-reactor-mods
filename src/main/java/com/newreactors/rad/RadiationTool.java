@@ -29,7 +29,7 @@ public class RadiationTool extends NRItem {
         switch (kind) {
             case GEIGER:
                 player.addChatMessage(new TextComponentTranslation("msg.newreactors.geiger",
-                        String.format("%.1f", RadiationHandler.totalRate(player))));
+                        String.format("%.1f", RadiationHandler.totalRate(player)), RadiationHandler.mainSource(player)));
                 break;
             case DOSIMETER:
                 player.addChatMessage(new TextComponentTranslation("msg.newreactors.dosimeter",

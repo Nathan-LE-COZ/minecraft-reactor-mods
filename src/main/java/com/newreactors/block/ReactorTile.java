@@ -85,6 +85,8 @@ public class ReactorTile extends TileEntity implements ITickable {
     private int interiorVolume;
     private int cooldown;
     private int lastOutput;
+    /** Vapeur produite pas encore comptée en eau consommée (mB, < CONDENSATE_RATIO). */
+    private long coolantRemainder;
     private ReactorThermal.Alert lastAlert = ReactorThermal.Alert.NORMAL;
 
     @Override
@@ -103,18 +105,23 @@ public class ReactorTile extends TileEntity implements ITickable {
             thermal.scram();
         }
 
-        // Eau déminéralisée : consommée à chaque tick de refroidissement, si la pompe primaire tourne
-        boolean water = primaryPump && coolant.getFluidAmount() >= ReactorThermal.COOLANT_MB_PER_TICK
-                && coolant.getFluid().getFluid() == ModFluids.DEMINERALIZED_WATER;
-        if (water) {
-            coolant.drainInternal(ReactorThermal.COOLANT_MB_PER_TICK, true);
-        }
-        double cooled = water ? ReactorTelemetry.coolantFactor(tier(), primaryPump, pressurizerOn) : 0.0;
         if (!thermalTiered) {
             thermal.setMaxRf(tier().maxRf);
-            steam.setCapacity(tier().maxRf / 2 + 1);
+            steam.setCapacity(getSteamCapacity());
+            coolant.setCapacity(getCoolantCapacity());
             thermalTiered = true;
         }
+        // Eau déminéralisée : proportionnelle à la sortie du tick précédent (= condensat rendu par le condenseur),
+        // si la pompe primaire tourne. À l'arrêt, il faut de l'eau présente mais rien n'est consommé.
+        long[] demand = ReactorThermal.coolantDemand(coolantRemainder, lastOutput);
+        int need = (int) Math.min(Integer.MAX_VALUE, demand[0]);
+        boolean water = primaryPump && coolant.getFluidAmount() >= Math.max(1, need)
+                && coolant.getFluid().getFluid() == ModFluids.DEMINERALIZED_WATER;
+        if (water) {
+            if (need > 0) coolant.drainInternal(need, true);
+            coolantRemainder = demand[1];
+        }
+        double cooled = water ? ReactorTelemetry.coolantFactor(tier(), primaryPump, pressurizerOn) : 0.0;
 
         // Assemblage actif = premier assemblage neuf (UO2/MOX) ; les usés restent dans leur slot (extraction par pipes)
         int slot = activeSlot();
@@ -673,9 +680,10 @@ public class ReactorTile extends TileEntity implements ITickable {
     public int getBoronMb() { return boron.getFluidAmount(); }
     public int getBoronCapacity() { return boron.getCapacity(); }
     public int getCoolantMb() { return coolant.getFluidAmount(); }
-    public int getCoolantCapacity() { return coolant.getCapacity(); }
+    /** Capacité selon le palier (même valeur côté client et serveur). */
+    public int getCoolantCapacity() { return ReactorThermal.coolantCapacity(tier().maxRf); }
     public int getSteamMb() { return steam.getFluidAmount(); }
-    public int getSteamCapacity() { return steam.getCapacity(); }
+    public int getSteamCapacity() { return tier().maxRf / 2 + 1; }
 
     /** 0 eau, 1 bore, 2 vapeur. Cycle : toutes → bas → haut → N → S → O → E → toutes. */
     public void cycleFace(int which) {
@@ -764,6 +772,7 @@ public class ReactorTile extends TileEntity implements ITickable {
         super.writeToNBT(tag);
         tag.setTag("fuel", fuel.serializeNBT());
         tag.setTag("coolant", coolant.writeToNBT(new NBTTagCompound()));
+        tag.setLong("coolantRest", coolantRemainder);
         tag.setTag("steam", steam.writeToNBT(new NBTTagCompound()));
         tag.setTag("boron", boron.writeToNBT(new NBTTagCompound()));
         tag.setBoolean("contained", contained);
@@ -785,6 +794,7 @@ public class ReactorTile extends TileEntity implements ITickable {
         super.readFromNBT(tag);
         fuel.deserializeNBT(tag.getCompoundTag("fuel"));
         coolant.readFromNBT(tag.getCompoundTag("coolant"));
+        coolantRemainder = tag.getLong("coolantRest");
         steam.readFromNBT(tag.getCompoundTag("steam"));
         boron.readFromNBT(tag.getCompoundTag("boron"));
         contained = tag.getBoolean("contained");

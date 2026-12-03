@@ -2,21 +2,21 @@ package com.newreactors.sim.rad;
 
 /**
  * Modèle de dose (pur Java). Débits en mSv/h, dose cumulée en mSv.
- * Blindage : combinaison NRBC complète ×0.1, iodure de potassium ×0.5 (effet temporaire).
+ * Blindage : combinaison NRBC complète ×0,1 (×0,02 avec cartouche HEPA), iodure de potassium ×0,5 (effet temporaire).
  */
 public final class RadiationModel {
 
     /** Combinaison complète avec cartouche HEPA en service. */
-    public static final double HAZMAT_FACTOR = 0.1;
+    public static final double HAZMAT_FACTOR = 0.02;
     /** Combinaison complète sans cartouche HEPA utilisable. */
-    public static final double HAZMAT_NO_FILTER_FACTOR = 0.3;
+    public static final double HAZMAT_NO_FILTER_FACTOR = 0.1;
     /** Durée de vie d'une cartouche filtrante : 1 usure par seconde de service, 30 min. */
     public static final int FILTER_DURABILITY = 1800;
     public static final double IODINE_FACTOR = 0.5;
     /** Récupération fixe (mSv retirés par minute). Avant : 0,5, soit 100 min de nausées pour 300 mSv. */
     public static final double RECOVERY_PER_MINUTE = 5.0;
-    /** Récupération proportionnelle : part de la dose retirée par minute (2 %). */
-    public static final double RECOVERY_FRACTION_PER_MINUTE = 0.02;
+    /** Récupération proportionnelle : part de la dose retirée par minute (10 %, constante de temps 10 min). */
+    public static final double RECOVERY_FRACTION_PER_MINUTE = 0.10;
     /** Réduction par pièce NRBC quand la tenue est incomplète (1 pièce ×0,85 … 3 pièces ×0,55). */
     public static final double PIECE_REDUCTION = 0.15;
     /** Seuil nausées (mSv). */
@@ -36,7 +36,7 @@ public final class RadiationModel {
         return exposure(rateMsvPerH, hazmat, hazmat, iodine, seconds);
     }
 
-    /** Idem avec l'état de la cartouche HEPA : combinaison seule ×0,3, avec HEPA ×0,1. */
+    /** Idem avec l'état de la cartouche HEPA : combinaison seule ×0,1, avec HEPA ×0,02. */
     public static double exposure(double rateMsvPerH, boolean hazmat, boolean hepa, boolean iodine, double seconds) {
         double suit = !hazmat ? 1.0 : hepa ? HAZMAT_FACTOR : HAZMAT_NO_FILTER_FACTOR;
         double f = suit * (iodine ? IODINE_FACTOR : 1.0);

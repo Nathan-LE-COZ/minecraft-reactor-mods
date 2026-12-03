@@ -104,11 +104,14 @@ Pour chaque machine (concasseur → lixiviation → conversion → centrifugeuse
 
 ## 10. Radioprotection
 
-- [ ] Dosimètre / Geiger : dose près du réacteur, des assemblages usés, du corium
+- [ ] Dosimètre / Geiger : dose près du réacteur, des assemblages usés, du corium ; le Geiger donne aussi la source principale
+- [ ] Le réacteur en marche n'irradie pas : seuls l'inventaire du joueur (assemblages usés surtout) et les zones de fusion comptent
+- [ ] Au début des nausées : message de chat avec dose, débit, source principale, pièces NRBC et état HEPA
 - [ ] Blindage plomb / béton baryté : la dose baisse
 - [ ] Pièces NRBC seules : 1 pièce ×0,85 … 3 pièces ×0,55 (dosimètre)
-- [ ] Nausées : disparaissent ≈ 5 min après être sorti de la zone (300 mSv → sous 250)
-- [ ] Tenue hazmat complète sans cartouche : dose ×0,3 ; avec cartouche HEPA dans l'inventaire : ×0,1
+- [ ] Nausées : disparaissent en moins d'1 min pour 300 mSv, ≈ 19 min pour 2 000 mSv
+- [ ] Tenue hazmat complète sans cartouche : dose ×0,1 ; avec cartouche HEPA dans l'inventaire : ×0,02
+- [ ] Tenue complète (même sans HEPA) + 8 stacks d'assemblages usés chauds dans l'inventaire : pas de nausée
 - [ ] Cartouche HEPA / iode : barre d'usure visible, s'use seulement en zone radioactive, disparaît à 30 min de service
 - [ ] Cartouche iode seule = effet du comprimé (×0,5) ; comprimé d'iodure de potassium 20 min ; effets cumulés
 

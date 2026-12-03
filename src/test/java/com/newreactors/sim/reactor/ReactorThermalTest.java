@@ -99,4 +99,33 @@ public class ReactorThermalTest {
         assertFalse(ReactorThermal.escalated(ReactorThermal.Alert.DAMAGE, ReactorThermal.Alert.WARNING));
         assertFalse(ReactorThermal.escalated(ReactorThermal.Alert.WARNING, ReactorThermal.Alert.WARNING));
     }
+
+    @Test
+    public void eauProportionnelleALaPuissance() {
+        assertEquals(0, ReactorThermal.coolantDemand(0, 0)[0]);
+        assertEquals(1, ReactorThermal.coolantDemand(0, ReactorTier.MK1.maxRf)[0]);
+        assertEquals(5, ReactorThermal.coolantDemand(0, ReactorTier.MK2.maxRf)[0]);
+        assertEquals(5000, ReactorThermal.coolantDemand(0, ReactorTier.MK3.maxRf)[0]);
+        // MK1 à mi-puissance : 500 mB/t de vapeur → 1 mB tous les 2 ticks, le reste est reporté
+        long[] r = ReactorThermal.coolantDemand(0, 1000);
+        assertEquals(0, r[0]);
+        r = ReactorThermal.coolantDemand(r[1], 1000);
+        assertEquals(1, r[0]);
+        assertEquals(0, r[1]);
+    }
+
+    @Test
+    public void eauConsommeeEgaleCondensatRendu() {
+        for (int rf : new int[] {1, 777, 2000, 12345, 10_000_000}) {
+            int steam = SteamCycle.steamForRf(rf);
+            assertArrayEquals(CondenserModel.condensate(0, steam), ReactorThermal.coolantDemand(0, rf));
+        }
+    }
+
+    @Test
+    public void reservoirEauSelonPalier() {
+        assertEquals(10_000, ReactorThermal.coolantCapacity(ReactorTier.MK1.maxRf));
+        assertEquals(10_000, ReactorThermal.coolantCapacity(ReactorTier.MK2.maxRf));
+        assertEquals(100_000, ReactorThermal.coolantCapacity(ReactorTier.MK3.maxRf));
+    }
 }

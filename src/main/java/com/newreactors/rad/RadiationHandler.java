@@ -10,6 +10,8 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionEffect;
+import net.minecraft.util.text.ITextComponent;
+import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 
@@ -18,6 +20,8 @@ public class RadiationHandler {
 
     public static final String DOSE_KEY = "nr_dose";
     public static final String IODINE_KEY = "nr_iodine";
+    /** Niveau de mal des rayons à la seconde précédente (pour prévenir le joueur une fois). */
+    public static final String SICK_KEY = "nr_sick";
     /** Durée de la protection iodure : 20 minutes. */
     public static final int IODINE_TICKS = 24000;
     private static final int PERIOD = 20;
@@ -46,6 +50,14 @@ public class RadiationHandler {
         data.setDouble(DOSE_KEY, dose);
 
         int level = RadiationModel.sicknessLevel(dose);
+        int prev = data.getInteger(SICK_KEY);
+        data.setInteger(SICK_KEY, level);
+        if (level > prev) {
+            // prévient le joueur de la cause : dose, débit, source principale, tenue, HEPA
+            p.addChatMessage(new TextComponentTranslation("msg.newreactors.irradiated",
+                    String.format("%.0f", dose), String.format("%.1f", rate), mainSource(p), pieces,
+                    new TextComponentTranslation(hepaF != null ? "msg.newreactors.hepa_on" : "msg.newreactors.hepa_off")));
+        }
         if (level >= 1) p.addPotionEffect(new PotionEffect(Potion.getPotionFromResourceLocation("nausea"), 200, 0));
         if (level >= 2) p.addPotionEffect(new PotionEffect(Potion.getPotionFromResourceLocation("wither"), 100, 0));
     }
@@ -67,6 +79,20 @@ public class RadiationHandler {
     /** Débit total reçu : inventaire + zones de contamination (mSv/h). Utilisé aussi par le compteur Geiger. */
     public static double totalRate(EntityPlayer p) {
         return inventoryRate(p) + ContaminationZones.rateAt(p.worldObj, p.worldObj.provider.getDimension(), p.posX, p.posY, p.posZ);
+    }
+
+    /** Nom de la source qui irradie le plus le joueur : stack de l'inventaire ou zone de contamination. */
+    public static ITextComponent mainSource(EntityPlayer p) {
+        ItemStack best = null;
+        double bestRate = 0;
+        for (ItemStack s : p.inventory.mainInventory) {
+            double r = itemRate(s);
+            if (r > bestRate) { bestRate = r; best = s; }
+        }
+        double zone = ContaminationZones.rateAt(p.worldObj, p.worldObj.provider.getDimension(), p.posX, p.posY, p.posZ);
+        if (zone > bestRate) return new TextComponentTranslation("msg.newreactors.source_zone");
+        if (best == null) return new TextComponentTranslation("msg.newreactors.source_none");
+        return new TextComponentTranslation(best.getUnlocalizedName() + ".name");
     }
 
     /** Somme des débits des stacks distincts de l'inventaire (mSv/h). */

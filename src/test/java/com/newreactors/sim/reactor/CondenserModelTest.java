@@ -38,7 +38,8 @@ public class CondenserModelTest {
     public void mk1BoucleFermeeAPleinePuissance() {
         // MK1 max 2 000 RF/t → 1 000 mB/t de vapeur → 1 mB/t d'eau = consommation du réacteur
         int steam = SteamCycle.steamForRf(ReactorTier.MK1.maxRf);
-        assertEquals(ReactorThermal.COOLANT_MB_PER_TICK, CondenserModel.condensate(0, steam)[0]);
+        assertEquals(1, CondenserModel.condensate(0, steam)[0]);
+        assertEquals(1, ReactorThermal.coolantDemand(0, ReactorTier.MK1.maxRf)[0]);
     }
 
     @Test
