@@ -2,6 +2,19 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 3 décembre 2026 — Claude — Distribution du jar et tests en jeu
+
+- Aucune modification du code du mod. `docs/TESTS_EN_JEU.md` : tests 0 à 3 validés par Nathan (chargement, minerais, recettes). Test 4 (machines) en cours.
+- Distribution : Nathan teste avec un jar dans `.minecraft/mods` (Forge 1.10.2-12.18.3.2511 installé dans le launcher) au lieu de `runClient`. Jar à jour sur la branche `dist-jar`, chemin `dist/newreactors-0.1.0.jar`. Build de main `71c11d8`, 367100 octets, MD5 `9b00b3ea528311adddb719ccebaee65b`. Régénérer et repousser à chaque correction.
+- Cause du crash `NullPointerException` dans `ModFluidBlocks.register` : `.minecraft/mods` contenait un ancien jar (191509 octets, build de `13fa201`). Le dépôt local de Nathan était resté sur `13fa201` car OneDrive verrouillait des dossiers et le `git reset --hard` échouait. Le code de main n'est pas en cause.
+- Vérifié : le jar envoyé par Nathan en retour a le même MD5 que celui construit ici. Build `gradlew test build` : 81 tests, 0 échec.
+
+### À vérifier en jeu
+
+- Un seul `newreactors*.jar` de 367100 octets dans `mods`, le jeu démarre sans `ERROR` lié à `newreactors`.
+- Reprendre le test 4 (machines).
+- Pour tout nouveau test : travailler hors OneDrive (`C:\dev`) ou OneDrive en pause, sinon `git` échoue sur des dossiers verrouillés.
+
 ## 3 décembre 2026 — Claude — Validation de structure et fusion
 
 - `ReactorTile.validateStructure` : une turbine (`TurbineTile`) peut maintenant toucher le contrôleur (sortie vapeur directe). Avant, tout voisin non air et non coque invalidait le réacteur.
