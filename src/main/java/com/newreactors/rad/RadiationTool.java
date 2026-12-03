@@ -33,7 +33,8 @@ public class RadiationTool extends NRItem {
                 break;
             case DOSIMETER:
                 player.addChatMessage(new TextComponentTranslation("msg.newreactors.dosimeter",
-                        String.format("%.1f", RadiationHandler.dose(player))));
+                        String.format("%.1f", RadiationHandler.dose(player)),
+                        String.format("%.0f", Math.ceil(com.newreactors.sim.rad.RadiationModel.minutesToRecover(RadiationHandler.dose(player))))));
                 break;
             case IODINE:
                 RadiationHandler.data(player).setInteger(RadiationHandler.IODINE_KEY, RadiationHandler.IODINE_TICKS);

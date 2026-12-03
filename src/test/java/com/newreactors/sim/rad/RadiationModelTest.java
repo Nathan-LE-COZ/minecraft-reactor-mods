@@ -100,4 +100,18 @@ public class RadiationModelTest {
     public void noNegativeExposure() {
         assertEquals(0.0, RadiationModel.exposure(-5, false, false, 10), 0.0);
     }
+
+    @Test
+    public void vieilleDoseEnormeBorneeEtRecuperable() {
+        assertEquals(RadiationModel.MAX_DOSE, RadiationModel.clampDose(50_000), 0.0);
+        assertEquals(0.0, RadiationModel.clampDose(-3), 0.0);
+        assertEquals(0.0, RadiationModel.minutesToRecover(200), 0.0);
+        double m = RadiationModel.minutesToRecover(50_000);
+        assertTrue("minutes : " + m, m > 18 && m < 20);
+        // cohérent avec la simulation seconde par seconde
+        double dose = RadiationModel.MAX_DOSE;
+        int s = 0;
+        while (RadiationModel.sicknessLevel(dose) >= 1) { dose -= RadiationModel.recovery(dose, 1); s++; }
+        assertEquals(m, s / 60.0, 0.2);
+    }
 }

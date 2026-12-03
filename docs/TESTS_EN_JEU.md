@@ -107,6 +107,8 @@ Pour chaque machine (concasseur → lixiviation → conversion → centrifugeuse
 - [ ] Dosimètre / Geiger : dose près du réacteur, des assemblages usés, du corium ; le Geiger donne aussi la source principale
 - [ ] Le réacteur en marche n'irradie pas : seuls l'inventaire du joueur (assemblages usés surtout) et les zones de fusion comptent
 - [ ] Au début des nausées : message de chat avec dose, débit, source principale, pièces NRBC et état HEPA
+- [ ] Pendant les nausées : barre d'action (dose, débit, source, minutes restantes) ; loin de tout, sans inventaire : nausées finies en ≤ 19 min
+- [ ] Mort : dose remise à 0 ; dosimètre : dose + minutes avant la fin des nausées
 - [ ] Blindage plomb / béton baryté : la dose baisse
 - [ ] Pièces NRBC seules : 1 pièce ×0,85 … 3 pièces ×0,55 (dosimètre)
 - [ ] Nausées : disparaissent en moins d'1 min pour 300 mSv, ≈ 19 min pour 2 000 mSv

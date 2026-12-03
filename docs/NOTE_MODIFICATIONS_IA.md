@@ -2,6 +2,13 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 3 décembre 2026 — Claude — Nausées sans source, demande textures lot 2
+
+- Nathan : « toujours nausée même avec rien dans l'inventaire loin du réacteur ». Cause : dose enregistrée sur le joueur (données « persisted », conservées même à la mort), accumulée avec l'ancienne récupération de 0,5 mSv/min. Sans limite, une vieille dose de 20 000 mSv donnait encore 40 min de nausées, et aucun message, puisque le niveau ne montait pas. Les zones de fusion plafonnent à 300 mSv/h et ne peuvent pas dépasser le seuil seules.
+- Corrigé : dose bornée à 2 000 mSv (`RadiationModel.MAX_DOSE`, `clampDose` à chaque lecture), donc au plus ≈ 19 min de nausées sans exposition. Remise à zéro à la mort (`PlayerEvent.Clone`). Barre d'action chaque seconde pendant les nausées (`msg.newreactors.sick_status`). Le dosimètre affiche les minutes restantes (`minutesToRecover`).
+- Test `vieilleDoseEnormeBorneeEtRecuperable`. 106 tests, 0 échec.
+- `docs/DEMANDE_CHATGPT_TEXTURES_LOT2.md` : P1 arbre, tête de grappe, vapeur détendue ; P2 lingots gris, aubes, poudres noires, pastilles ; P3 minerais proches, tour, béton baryté, casing non formé.
+
 ## 3 décembre 2026 — Claude — Vérification du commit Codex tuyaux et seaux
 
 - `749a76a` vérifié : 14 PNG 16×16 RGBA ; sur les 3 conduits, bande A = bande B tournée de 90° (contrôle au pixel) ; les 11 seaux ont la même emprise (volutes en plus pour les vapeurs).

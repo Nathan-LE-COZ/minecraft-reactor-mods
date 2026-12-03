@@ -5,6 +5,8 @@ import com.newreactors.material.MaterialNBT;
 import com.newreactors.sim.material.MaterialData;
 import com.newreactors.sim.rad.RadiationModel;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.network.play.server.SPacketChat;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
@@ -12,6 +14,7 @@ import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionEffect;
 import net.minecraft.util.text.ITextComponent;
 import net.minecraft.util.text.TextComponentTranslation;
+import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 
@@ -44,8 +47,8 @@ public class RadiationHandler {
         ItemStack iodF = !iodine && rate > 0 ? findFilter(p, FilterItem.Kind.IODINE) : null;
         if (hepaF != null) wear(p, hepaF);
         if (iodF != null) { wear(p, iodF); iodine = true; }
-        double dose = data.getDouble(DOSE_KEY);
-        dose = Math.max(0, dose - RadiationModel.recovery(dose, PERIOD / 20.0)
+        double dose = RadiationModel.clampDose(data.getDouble(DOSE_KEY));
+        dose = RadiationModel.clampDose(dose - RadiationModel.recovery(dose, PERIOD / 20.0)
                 + RadiationModel.exposure(rate, pieces, hepaF != null, iodine, PERIOD / 20.0));
         data.setDouble(DOSE_KEY, dose);
 
@@ -58,8 +61,23 @@ public class RadiationHandler {
                     String.format("%.0f", dose), String.format("%.1f", rate), mainSource(p), pieces,
                     new TextComponentTranslation(hepaF != null ? "msg.newreactors.hepa_on" : "msg.newreactors.hepa_off")));
         }
+        if (level >= 1 && p instanceof EntityPlayerMP) {
+            // barre d'action : dose, débit, source, temps de récupération (sans exposition)
+            ((EntityPlayerMP) p).connection.sendPacket(new SPacketChat(new TextComponentTranslation(
+                    "msg.newreactors.sick_status", String.format("%.0f", dose), String.format("%.1f", rate), mainSource(p),
+                    String.format("%.0f", Math.ceil(RadiationModel.minutesToRecover(dose)))), (byte) 2));
+        }
         if (level >= 1) p.addPotionEffect(new PotionEffect(Potion.getPotionFromResourceLocation("nausea"), 200, 0));
         if (level >= 2) p.addPotionEffect(new PotionEffect(Potion.getPotionFromResourceLocation("wither"), 100, 0));
+    }
+
+    /** Mort : la dose repart de zéro (les données « persisted » sont sinon copiées dans le nouveau joueur). */
+    @SubscribeEvent
+    public void onClone(PlayerEvent.Clone e) {
+        if (!e.isWasDeath()) return;
+        NBTTagCompound data = data(e.getEntityPlayer());
+        data.setDouble(DOSE_KEY, 0);
+        data.setInteger(SICK_KEY, 0);
     }
 
     // ---- Helpers statiques (utilisés aussi par les outils) ------------------

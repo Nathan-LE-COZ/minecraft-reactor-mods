@@ -23,6 +23,11 @@ public final class RadiationModel {
     public static final double SICKNESS_DOSE = 250.0;
     /** Seuil dégâts graves (mSv). */
     public static final double SEVERE_DOSE = 1000.0;
+    /**
+     * Dose maximale enregistrée (mSv). Au-delà, plus d'effet supplémentaire ; borne aussi les vieilles doses
+     * accumulées avec l'ancienne récupération (0,5 mSv/min), qui donnaient des heures de nausées.
+     */
+    public static final double MAX_DOSE = 2000.0;
 
     private RadiationModel() {}
 
@@ -60,6 +65,19 @@ public final class RadiationModel {
     public static double recovery(double doseMsv, double seconds) {
         double d = Math.max(0, doseMsv);
         return Math.min(d, (RECOVERY_PER_MINUTE + RECOVERY_FRACTION_PER_MINUTE * d) * seconds / 60.0);
+    }
+
+    /** Dose bornée à [0, MAX_DOSE]. */
+    public static double clampDose(double doseMsv) {
+        return Math.max(0, Math.min(MAX_DOSE, doseMsv));
+    }
+
+    /** Minutes sans exposition pour repasser sous le seuil des nausées (0 si déjà dessous). */
+    public static double minutesToRecover(double doseMsv) {
+        double d = clampDose(doseMsv);
+        if (d < SICKNESS_DOSE) return 0;
+        double a = RECOVERY_PER_MINUTE, k = RECOVERY_FRACTION_PER_MINUTE;
+        return Math.log((a + k * d) / (a + k * SICKNESS_DOSE)) / k;
     }
 
     /** 0 = aucun effet, 1 = nausées, 2 = dégâts graves. */
