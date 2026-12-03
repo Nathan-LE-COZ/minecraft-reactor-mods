@@ -19,7 +19,7 @@ import java.util.List;
 
 /**
  * GUI du contrôleur, charte commune (docs/GUI_STYLE.md) — 256×240 :
- * en-tête + LED, baie combustible, écran 2×5 valeurs, rack (chaleur, barres, eau, vapeur, bore),
+ * bandeau de télémétrie, baie combustible, écran secondaire et rack de jauges,
  * rangée A (SCRAM, réarmer, barres), rangée B (faces), bascules (marche, pompes, pressuriseur), inventaire.
  */
 public class GuiReactor extends GuiContainer {
@@ -43,12 +43,13 @@ public class GuiReactor extends GuiContainer {
     public void initGui() {
         super.initGui();
         int x = guiLeft, a = guiTop + GuiLayouts.R_ROW_A, b = guiTop + GuiLayouts.R_ROW_B;
-        btnScram = add(new FlatButton(ContainerReactor.BTN_SCRAM, x + 5, a, 60, I18n.format("gui.newreactors.scram"), 0xFF4040));
+        btnScram = add(new FlatButton(ContainerReactor.BTN_SCRAM, x + 5, a, 60, I18n.format("gui.newreactors.scram"), 0));
+        btnScram.danger = true;
         btnReset = add(new FlatButton(ContainerReactor.BTN_RESET, x + 67, a, 60, I18n.format("gui.newreactors.reset"), 0));
         btnRodsDown = add(new FlatButton(ContainerReactor.BTN_RODS_DOWN, x + 129, a, 60, I18n.format("gui.newreactors.rod_minus"), 0));
         btnRodsUp = add(new FlatButton(ContainerReactor.BTN_RODS_UP, x + 191, a, 60, I18n.format("gui.newreactors.rod_plus"), 0));
         btnCoolant = add(new FlatButton(ContainerReactor.BTN_FACE_COOLANT, x + 5, b, 81, "", 0x3C78E6));
-        btnBoron = add(new FlatButton(ContainerReactor.BTN_FACE_BORON, x + 88, b, 81, "", 0xE6F0FA));
+        btnBoron = add(new FlatButton(ContainerReactor.BTN_FACE_BORON, x + 88, b, 81, "", 0x8EE5B9));
         btnSteam = add(new FlatButton(ContainerReactor.BTN_FACE_STEAM, x + 171, b, 80, "", 0xB0B8C4));
         btnBoron.enabled = mk3;
         btnScram.tooltip = I18n.format("gui.newreactors.scram.tip");
@@ -126,17 +127,17 @@ public class GuiReactor extends GuiContainer {
         drawModalRectWithCustomSizedTexture(guiLeft, guiTop, 0, 0, xSize, ySize, 256, 256);
 
         int[] gx = GuiLayouts.R_GAUGE_X;
-        GuiDraw.gauge(this, guiLeft + gx[0], guiTop, GuiLayouts.SPR_FILL_HEAT_U, container.getHeatPercent100() / 10000.0, -1);
-        GuiDraw.gauge(this, guiLeft + gx[1], guiTop, GuiLayouts.SPR_FILL_RODS_U, container.getRodsPercent100() / 100.0, -1);
-        GuiDraw.gauge(this, guiLeft + gx[2], guiTop, GuiLayouts.SPR_FILL_FLUID_U,
+        GuiDraw.gauge(guiLeft + gx[0], guiTop + GuiLayouts.R_GAUGE_Y, GuiLayouts.R_GAUGE_H, GuiLayouts.SPR_FILL_HEAT_U, container.getHeatPercent100() / 10000.0, -1);
+        GuiDraw.gauge(guiLeft + gx[1], guiTop + GuiLayouts.R_GAUGE_Y, GuiLayouts.R_GAUGE_H, GuiLayouts.SPR_FILL_RODS_U, container.getRodsPercent100() / 100.0, -1);
+        GuiDraw.gauge(guiLeft + gx[2], guiTop + GuiLayouts.R_GAUGE_Y, GuiLayouts.R_GAUGE_H, GuiLayouts.SPR_FILL_FLUID_U,
                 container.getCoolantMb() / (double) container.getTile().getCoolantCapacity(), color(ModFluids.DEMINERALIZED_WATER));
-        GuiDraw.gauge(this, guiLeft + gx[3], guiTop, GuiLayouts.SPR_FILL_FLUID_U,
+        GuiDraw.gauge(guiLeft + gx[3], guiTop + GuiLayouts.R_GAUGE_Y, GuiLayouts.R_GAUGE_H, GuiLayouts.SPR_FILL_FLUID_U,
                 container.getSteamMb() / (double) container.getSteamCapacity(), color(ModFluids.CLEAN_STEAM));
         if (mk3) {
-            GuiDraw.gauge(this, guiLeft + gx[4], guiTop, GuiLayouts.SPR_FILL_FLUID_U,
-                    container.getBoronMb() / (double) container.getTile().getBoronCapacity(), color(ModFluids.BORIC_ACID));
+            GuiDraw.gauge(guiLeft + gx[4], guiTop + GuiLayouts.R_GAUGE_Y, GuiLayouts.R_GAUGE_H, GuiLayouts.SPR_FILL_FLUID_U,
+                    container.getBoronMb() / (double) container.getTile().getBoronCapacity(), 0x8EE5B9);
         } else {
-            GuiDraw.gaugeNA(this, guiLeft + gx[4], guiTop);
+            GuiDraw.gaugeNA(guiLeft + gx[4], guiTop + GuiLayouts.R_GAUGE_Y, GuiLayouts.R_GAUGE_H);
         }
         GuiDraw.led(this, guiLeft + LED_X, guiTop + LED_Y, state());
     }
@@ -148,13 +149,14 @@ public class GuiReactor extends GuiContainer {
     @Override
     protected void drawGuiContainerForegroundLayer(int mouseX, int mouseY) {
         fontRendererObj.drawString(I18n.format("gui.newreactors.reactor", container.getTile().getTier().name()), 18, 6, 0xFFFFFF);
-        if (!container.isValid()) {
-            String s = I18n.format("gui.newreactors.status.invalid");
-            fontRendererObj.drawString(s, LED_X - 4 - fontRendererObj.getStringWidth(s), 6, GuiDraw.STATE_COLORS[3]);
-        } else if (container.isScrammed()) {
-            String s = I18n.format("gui.newreactors.scram");
-            fontRendererObj.drawString(s, LED_X - 4 - fontRendererObj.getStringWidth(s), 6, GuiDraw.STATE_COLORS[3]);
-        }
+        int state = state();
+        String status = I18n.format(!container.isValid() ? "gui.newreactors.status.invalid"
+                : container.isScrammed() ? "gui.newreactors.scram" : "gui.newreactors.state." + state);
+        fontRendererObj.drawString(status, LED_X - 4 - fontRendererObj.getStringWidth(status),
+                6, GuiDraw.STATE_COLORS[state]);
+        fontRendererObj.drawString(I18n.format("gui.newreactors.fuel"), 10, 48, GuiDraw.LABEL);
+        fontRendererObj.drawString(I18n.format("container.inventory"), 7, 151, 0x383838);
+        fontRendererObj.drawString(I18n.format("gui.newreactors.equipment"), GuiLayouts.R_TOGGLE_X + 2, 160, GuiDraw.LABEL);
 
         double k = container.getKEff();
         int kColor = k <= 0 ? GuiDraw.LABEL : k > 1.0005 ? 0xFFAA00 : k >= 0.9995 ? 0x55FF55 : 0x55FFFF;
@@ -162,16 +164,25 @@ public class GuiReactor extends GuiContainer {
         int alert = heatColor(ReactorThermal.Alert.values()[Math.max(0, Math.min(3, container.getAlertOrdinal()))]);
         double pur = container.getPurityPercent(), enr = container.getEnrichment(), bu = container.getBurnup();
         double dose = container.getDoseRate();
-        cell(0, 0, "output", GuiDraw.compact(container.getOutput()) + " RF", GuiDraw.VALUE);
-        cell(0, 1, "keff", String.format("%.3f", k), kColor);
-        cell(0, 2, "power", String.format(mw >= 100 ? "%.0f MW" : "%.2f MW", mw), GuiDraw.VALUE);
-        cell(0, 3, "temp", String.format("%.0f °C", container.getCoreTemperature()), alert);
-        cell(0, 4, "pressure", String.format("%.0f bar", container.getPressure()), GuiDraw.VALUE);
-        cell(1, 0, "purity", pur < 0 ? "-" : String.format("%.2f %%", pur), GuiDraw.VALUE);
-        cell(1, 1, "enrich", enr < 0 ? "-" : String.format("%.2f %%", enr), GuiDraw.VALUE);
-        cell(1, 2, "burnup", bu < 0 ? "-" : String.format("%.1f", bu), GuiDraw.VALUE);
-        cell(1, 3, "dose", String.format("%.1f", dose), dose >= 100 ? 0xFF5555 : dose >= 10 ? 0xFFFF55 : 0x55FF55);
-        cell(1, 4, "boron", mk3 ? container.getBoronMb() + " mB" : "-", 0x55FFFF);
+        metric(0, "output", GuiDraw.compact(container.getOutput()) + " RF", GuiDraw.STATE_COLORS[1]);
+        metric(1, "temp", String.format("%.0f °C", container.getCoreTemperature()), alert);
+        metric(2, "pressure", String.format("%.0f bar", container.getPressure()), GuiDraw.VALUE);
+
+        cell(0, 0, "keff", String.format("%.3f", k), kColor);
+        cell(0, 1, "power", String.format(mw >= 100 ? "%.0f MW" : "%.2f MW", mw), GuiDraw.VALUE);
+        cell(0, 2, "purity", pur < 0 ? "-" : String.format("%.2f %%", pur), GuiDraw.VALUE);
+        cell(1, 0, "enrich", enr < 0 ? "-" : String.format("%.2f %%", enr), GuiDraw.VALUE);
+        cell(1, 1, "burnup", bu < 0 ? "-" : String.format("%.1f", bu), GuiDraw.VALUE);
+        cell(1, 2, "dose", String.format("%.1f", dose), dose >= 100 ? 0xFF5555 : dose >= 10 ? 0xFFFF55 : 0x55FF55);
+        String boron = mk3 ? container.getBoronMb() + " mB" : "-";
+        fontRendererObj.drawString(I18n.format("gui.newreactors.r.boron"), 173, 104, GuiDraw.LABEL);
+        fontRendererObj.drawString(boron, 246 - fontRendererObj.getStringWidth(boron), 104, 0x8EE5B9);
+    }
+
+    private void metric(int index, String key, String value, int color) {
+        int x = GuiLayouts.R_METRIC_X[index] + 8;
+        fontRendererObj.drawString(I18n.format("gui.newreactors.r." + key), x, 23, GuiDraw.LABEL);
+        fontRendererObj.drawString(value, x, 34, color);
     }
 
     private void cell(int col, int row, String key, String value, int color) {
@@ -208,9 +219,9 @@ public class GuiReactor extends GuiContainer {
 
     private List<String> gaugeTip(int mx, int my) {
         int[] gx = GuiLayouts.R_GAUGE_X;
-        int h = GuiLayouts.GAUGE_Y1 - GuiLayouts.ICON_Y + 1;
+        int h = GuiLayouts.R_GAUGE_Y + GuiLayouts.R_GAUGE_H + 2 - GuiLayouts.R_ICON_Y;
         for (int i = 0; i < gx.length; i++) {
-            if (!GuiDraw.in(mx, my, guiLeft, guiTop, gx[i], GuiLayouts.ICON_Y, 12, h)) continue;
+            if (!GuiDraw.in(mx, my, guiLeft, guiTop, gx[i], GuiLayouts.R_ICON_Y, 12, h)) continue;
             switch (i) {
                 case 0: return Collections.singletonList(I18n.format("gui.newreactors.heat", String.format("%.1f", container.getHeatPercent100() / 100.0)));
                 case 1: return Collections.singletonList(I18n.format("gui.newreactors.rods", String.valueOf(container.getRodsPercent100())));

@@ -35,7 +35,7 @@ public class ContainerMachine extends Container {
         addSlotToContainer(new SlotItemHandler(tile.getItemHandler(), 0, s[0][0], s[0][1]));
         // sorties 1..3 : on n'insère pas à la main
         for (int i = 1; i <= 3; i++) addSlotToContainer(outputSlot(tile, i, s[i][0], s[i][1]));
-        int top = GuiLayouts.INV_TOP;
+        int top = "purex".equals(tile.getMachineType().id) ? GuiLayouts.P_INV_TOP : GuiLayouts.INV_TOP;
         for (int r = 0; r < 3; r++) {
             for (int c = 0; c < 9; c++) {
                 addSlotToContainer(new Slot(playerInv, c + r * 9 + 9, 8 + c * 18, top + r * 18));

@@ -14,7 +14,10 @@ import gui_layouts as G  # noqa: E402
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT_DIR = os.path.join(ROOT, "docs", "gui", "mockups")
 SCALE = 4
-FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"
+FONT = os.environ.get("GUI_MOCKUP_FONT") or (
+    os.path.join(os.environ.get("WINDIR", "C:/Windows"), "Fonts", "consola.ttf")
+    if os.name == "nt" else "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"
+)
 SPR = G.sprites()
 STATE_TXT = {0: ("Arrêt", G.P["off"]), 1: ("Actif", G.P["ok"]), 2: ("Attente", G.P["wait"]), 3: ("Bloqué", G.P["err"])}
 TITLES = {"crusher": "Concasseur", "leacher": "Unité de lixiviation", "converter": "Unité de conversion UF6",
@@ -46,17 +49,21 @@ def tinted(img, rgb):
     return Image.merge("RGBA", (r, g, b, a))
 
 
-def gauge(img, frame_x, fill_u, frac, tint=None):
-    h = int(round(G.FILL_H * max(0.0, min(1.0, frac))))
-    x, y = frame_x + 2, G.FILL_Y0
-    if h > 0:
-        part = sprite(fill_u, 16 + G.FILL_H - h, 8, h)
+def gauge(img, frame_x, fill_u, frac, tint=None, y=G.FILL_Y0, height=G.FILL_H):
+    h = round(height * max(0.0, min(1.0, frac)))
+    x = frame_x + 2
+    d = ImageDraw.Draw(img)
+    if h:
+        src_h = max(1, round(h * G.FILL_H / height))
+        part = sprite(fill_u, G.SPR_FILL_ENERGY[1] + G.FILL_H - src_h, 8, src_h)
         if tint:
             part = tinted(part, tint)
-        img.alpha_composite(part, (x, y + G.FILL_H - h))
+        img.alpha_composite(part.resize((8, h), Image.Resampling.NEAREST), (x, y + height - h))
         if h > 1:
-            ImageDraw.Draw(img).line([x, y + G.FILL_H - h, x + 7, y + G.FILL_H - h], fill=(255, 255, 255))
-    img.alpha_composite(sprite(32, 16, 8, G.FILL_H), (x, y))
+            d.line([x, y + height - h, x + 7, y + height - h], fill=(238, 242, 240))
+    for step in (1, 2, 3):
+        tick_y = y + height - 1 - height * step // 4
+        d.line([x + 6, tick_y, x + 8, tick_y], fill=G.P["tick_major" if step == 2 else "tick"])
 
 
 def gauge_na(img, frame_x):
@@ -67,8 +74,8 @@ def led(img, x, y, state):
     img.alpha_composite(sprite(24 + 6 * state, 0, 6, 6), (x, y))
 
 
-def button(img, x, y, w, chip, state=0):
-    v = G.SPR_BTN_Y[state]
+def button(img, x, y, w, chip, state=0, danger=False):
+    v = (G.SPR_DANGER_Y if danger else G.SPR_BTN_Y)[state]
     half = w // 2
     img.alpha_composite(sprite(0, v, half, 14), (x, y))
     img.alpha_composite(sprite(200 - (w - half), v, w - half, 14), (x + half, y))
@@ -87,6 +94,8 @@ class Text:
 
 
 def machine(mid):
+    if mid == "purex":
+        return purex()
     L = G.LAYOUTS[mid]
     st, prog, fills, line2, cycle = SAMPLES[mid]
     img = G.machine_background(L).crop((0, 0, G.MW, G.MH))
@@ -112,54 +121,96 @@ def machine(mid):
         y = G.SCREEN_LINES_Y[i] - 1
         t(9, y, lab, (160, 166, 176), True)
         t(100, y, val, col, True, "ra")
-    t(5 + 5 + 44 / 2, G.CONTROL_Y + 2.5, "E : Bas", (255, 255, 255), True, "ma")       # centré après la puce
-    t(56 + 5 + 44 / 2, G.CONTROL_Y + 2.5, "S : Tous", (255, 255, 160), True, "ma")
+    t(5 + 5 + 44 / 2, G.CONTROL_Y + 2.5, "E : Bas", (32, 40, 36), True, "ma")       # centré après la puce
+    t(56 + 5 + 44 / 2, G.CONTROL_Y + 2.5, "S : Tous", (32, 40, 36), True, "ma")
+    return big
+
+
+def purex():
+    img = G.purex_background().crop((0, 0, G.PW, G.PH))
+    x, y, w, h = G.P_BAR
+    ImageDraw.Draw(img).rectangle([x + 1, y + 1, x + round((w - 2) * 0.46), y + h - 2], fill=G.P["arrow_full"])
+    gauge(img, G.P_GAUGE_X[0], 0, .72, y=G.P_GAUGE_Y, height=G.P_GAUGE_H)
+    gauge(img, G.P_GAUGE_X[1], 16, .60, G.FLUID["tbp"], G.P_GAUGE_Y, G.P_GAUGE_H)
+    led(img, G.P_LED_X, 7, 1)
+    for x in (5, 107):
+        button(img, x, G.P_CONTROL_Y, 99, None)
+    big = img.resize((G.PW * SCALE, G.PH * SCALE), Image.Resampling.NEAREST)
+    t = Text(big)
+    value, label = (244, 244, 233), (190, 201, 195)
+    t(18, 6, TITLES["purex"], value)
+    t(G.P_LED_X - 4, 6, "Actif", G.P["ok"], True, "ra")
+    t(12, 25, "Entrée", G.P["in"], True)
+    t(99, 23, "Sorties", G.P["out_c"], True)
+    t(66, 46, "46 %", value, False, "ma")
+    t(66, 78, "Progression", label, True, "ma")
+    for x, pct in zip(G.P_GAUGE_X, (72, 60)):
+        t(x + 6, 79, f"{pct}%", value, True, "ma")
+    for x, name, val, color in [(5, "TBP/cycle", "1000 mB", value), (107, "Cycle", "16 s", G.P["ok"])]:
+        t(x + 8, 100, name, label, True)
+        t(x + 8, 111, val, color)
+    for x, name in [(5, "Entrée : Bas"), (107, "Sortie : Tous")]:
+        t(x + 49.5, G.P_CONTROL_Y + 2.5, name, (32, 40, 36), True, "ma")
+    t(7, 144, "Inventaire", (56, 56, 56), True)
     return big
 
 
 def reactor():
     img = G.reactor_background().crop((0, 0, G.RW, G.RH))
-    xs = [G.rack_x0(i, 5, G.R_RACK_INNER) for i in range(5)]
-    gauge(img, xs[0], 8, 0.42)
-    gauge(img, xs[1], 24, 0.3)
-    gauge(img, xs[2], 16, 0.8, G.FLUID["water"])
-    gauge(img, xs[3], 16, 0.35, G.FLUID["steam"])
-    gauge(img, xs[4], 16, 0.12, G.FLUID["boron"])
+    fills = [(8, .42, None), (24, .30, None), (16, .80, G.FLUID["water"]),
+             (16, .35, G.FLUID["steam"]), (16, .12, G.FLUID["boron"])]
+    for x, (u, amount, tint) in zip(G.R_GAUGE_X, fills):
+        gauge(img, x, u, amount, tint, G.R_GAUGE_Y, G.R_GAUGE_H)
     led(img, 241, 7, 1)
-    a, b = G.R_ROW_A, G.R_ROW_B
-    button(img, 5, a, 60, (255, 64, 64)); button(img, 67, a, 60, None)
-    button(img, 129, a, 60, None); button(img, 191, a, 60, None, 1)
-    button(img, 5, b, 81, (60, 120, 230)); button(img, 88, b, 81, (230, 240, 250)); button(img, 171, b, 80, (176, 184, 196))
+    controls = [
+        (5, G.R_ROW_A, 60, "SCRAM", None, True), (67, G.R_ROW_A, 60, "Réarmer", None, False),
+        (129, G.R_ROW_A, 60, "-10%", None, False), (191, G.R_ROW_A, 60, "+10%", None, False),
+        (5, G.R_ROW_B, 81, "Eau : Tous", G.FLUID["water"], False),
+        (88, G.R_ROW_B, 81, "Bore : Haut", G.FLUID["boron"], False),
+        (171, G.R_ROW_B, 80, "Vap : N", (176, 184, 196), False),
+    ]
+    for x, y, w, _, chip, danger in controls:
+        button(img, x, y, w, chip, danger=danger)
     toggles = [("Réacteur", True), ("Pompe I", True), ("Pompe II", False), ("Pressur.", True)]
-    for (lab, on), y in zip(toggles, G.R_TOGGLE_ROWS_Y):
-        img.alpha_composite(sprite(48, 0 if on else 8, 16, 8), (G.R_TOGGLES[0] + 4, y + 2))
-    big = img.resize((G.RW * SCALE, G.RH * SCALE), Image.NEAREST)
+    for (_, on), y in zip(toggles, G.R_TOGGLE_ROWS_Y):
+        img.alpha_composite(sprite(48, 0 if on else 8, 16, 8), (G.R_TOGGLES[0] + 58, y + 2))
+    big = img.resize((G.RW * SCALE, G.RH * SCALE), Image.Resampling.NEAREST)
     t = Text(big)
-    t(18, 6, "Réacteur MK3", (255, 255, 255))
-    cells = [[("Sortie", "4.20M RF", None), ("k_eff", "1.008", (255, 170, 0)), ("P th", "1890 MW", None),
-              ("Temp.", "1196 °C", (85, 255, 85)), ("Press.", "130 bar", None)],
-             [("Pureté", "99.99 %", None), ("U-235", "4.50 %", None), ("GWj/t", "12.4", None),
-              ("mSv/h", "38.2", (255, 255, 85)), ("Bore", "480 mB", (85, 255, 255))]]
-    for c, col in enumerate(cells):
-        for r, (lab, val, color) in enumerate(col):
-            y = G.R_SCREEN_ROWS_Y[r] - 1
-            t(G.R_SCREEN_COL_X[c], y, lab, (160, 166, 176), True)
-            t(G.R_SCREEN_VAL_X[c], y, val, color or (255, 255, 255), True, "ra")
-    for x, w, s in [(5, 60, "SCRAM"), (67, 60, "Réarmer"), (129, 60, "-10%"), (191, 60, "+10%")]:
-        t(x + 5 + (w - 5) / 2, a + 2.5, s, (255, 255, 255), True, "ma")
-    for x, w, s in [(5, 81, "Eau : Tous"), (88, 81, "Bore : Haut"), (171, 80, "Vapeur : N")]:
-        t(x + 5 + (w - 5) / 2, b + 2.5, s, (255, 255, 255), True, "ma")
-    for (lab, on), y in zip(toggles, G.R_TOGGLE_ROWS_Y):
-        t(G.R_TOGGLES[0] + 24, y + 1.5, lab, (85, 255, 85) if on else (255, 85, 85), True)
+    value, label = (244, 244, 233), (190, 201, 195)
+    t(18, 6, "Réacteur MK3", value)
+    t(237, 6, "Actif", G.P["ok"], True, "ra")
+    t(10, 48, "Combustible", label, True)
+    t(7, 151, "Inventaire", (56, 56, 56), True)
+    t(178, 160, "Équipements", label, True)
+    metrics = [("Sortie", "4.20M RF", G.P["ok"]), ("Temp.", "1196 °C", (255, 192, 98)), ("Press.", "130 bar", value)]
+    for x, (name, val, color) in zip(G.R_METRIC_X, metrics):
+        t(x + 8, 23, name, label, True)
+        t(x + 8, 34, val, color)
+    cells = [[("k_eff", "1.008", (255, 170, 0)), ("P th", "1890 MW", value), ("Pureté", "99.99 %", value)],
+             [("U-235", "4.50 %", value), ("GWj/t", "12.4", value), ("mSv/h", "38.2", (255, 255, 85))]]
+    for col, entries in enumerate(cells):
+        for row, (name, val, color) in enumerate(entries):
+            y = G.R_SCREEN_ROWS_Y[row]
+            t(G.R_SCREEN_COL_X[col], y, name, label, True)
+            t(G.R_SCREEN_VAL_X[col], y, val, color, True, "ra")
+    t(173, 104, "Bore", label, True)
+    t(246, 104, "480 mB", G.FLUID["boron"], True, "ra")
+    for x, y, w, name, chip, danger in controls:
+        t(x + w / 2 + (2.5 if chip else 0), y + 2.5, name,
+          (255, 244, 232) if danger else (32, 40, 36), True, "ma")
+    for (name, _), y in zip(toggles, G.R_TOGGLE_ROWS_Y):
+        t(178, y + 2, name, value, True)
     return big
 
 
 def contact_sheet(images, cols=3):
-    w, h = images[0].size
+    w = max(im.width for im in images)
+    h = max(im.height for im in images)
     rows = (len(images) + cols - 1) // cols
     sheet = Image.new("RGBA", (cols * (w + 16) + 16, rows * (h + 16) + 16), (20, 22, 26, 255))
     for i, im in enumerate(images):
-        sheet.alpha_composite(im, (16 + (i % cols) * (w + 16), 16 + (i // cols) * (h + 16)))
+        left = 16 + (i % cols) * (w + 16) + (w - im.width) // 2
+        sheet.alpha_composite(im, (left, 16 + (i // cols) * (h + 16)))
     return sheet.resize((sheet.width // 2, sheet.height // 2), Image.NEAREST)
 
 

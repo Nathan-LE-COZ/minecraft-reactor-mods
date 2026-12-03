@@ -40,3 +40,17 @@ Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu
 
 - Sur Forge 1.10.2, ouvrir le manuel en FR et EN. Vérifier la lisibilité à chaque taille d’interface, les renvois, le retour arrière et l’index des recettes. Voir la [checklist de validation](TESTS_EN_JEU.md).
 - Reproduire le montage du MK1. Dans [ReactorTile.java](../src/main/java/com/newreactors/block/ReactorTile.java), `validateStructure` examine les six voisins du contrôleur et peut rejeter un bloc de raccordement ou un récupérateur de corium. Le livre signale ce point. Tester le raccordement vapeur et la pose du récupérateur MK3 avant de valider la procédure.
+
+## 3 décembre 2026 — Codex — Refonte des interfaces du mod
+
+- Fond gris Minecraft `#C6C6C6`, cases biseautées et jauges continues avec pictogrammes et graduations latérales. La palette s’applique à toutes les machines.
+- PUREX passe à 212×240 avec un schéma entrée → trois sorties, une barre de progression, deux jauges et deux encarts de cycle. Le contrôleur reste à 256×240. La sortie, la température et la pression sont en tête. Le SCRAM a un bouton rouge et les bascules sont à droite des libellés. Les MK1/MK2 gardent le bore indisponible et le pressuriseur masqué.
+- Les sources de rendu sont [gui_layouts.py](../tools/gui_layouts.py), les classes [GUI](../src/main/java/com/newreactors/gui) et les traductions FR/EN. Les fonds, les sprites, `GuiLayouts.java` et les [maquettes](gui/mockups) ont été régénérés. Voir la [charte GUI](GUI_STYLE.md) pour les commandes de génération.
+- Vérifié hors jeu sur la copie locale, branche `reacteurs-gabarits-corium`. Compilation et assemblage Forge 1.10.2 réussis. Les 81 tests passent avec JUnit 4.12 fourni par Gradle et un réglage temporaire hors du projet. Les trois PNG principaux du JAR correspondent aux ressources générées. Cette note reprend l’historique de la branche `docs/refonte-manuel-ingenieur` pour faciliter la reprise des deux travaux.
+
+### À vérifier en jeu
+
+- Ouvrir PUREX et les contrôleurs MK1 à MK3 en français et en anglais, aux petites échelles d’interface. Vérifier la lisibilité et l’alignement des slots, de la barre rapide et des infobulles avec les objets présents.
+- Vérifier les jauges vide et pleine, les commandes d’entrée et sortie, le survol du SCRAM et l’affichage du bore et du pressuriseur selon le palier.
+
+Distribution GitHub : build Forge 1.10.2 de la refonte sur main, 81 tests réussis. Fichier dist/newreactors-0.1.0.jar sur dist-jar, 369205 octets, SHA-256 47D2F84CBB65D8DA28FC88BAEE63C1A4D9D2DC100AEAC18F79A7517AB3B3614C.

@@ -10,20 +10,15 @@ import net.minecraftforge.fluids.FluidRegistry;
 public final class GuiDraw {
 
     /** Couleurs d'état (texte) : arrêt, actif, attente, bloqué — même ordre que MachineStatus et les LED. */
-    public static final int[] STATE_COLORS = {0x808080, 0x55FF55, 0xFFAA00, 0xFF5555};
-    public static final int LABEL = 0xA0A6B0, VALUE = 0xFFFFFF;
+    public static final int[] STATE_COLORS = {0x919994, 0x8EE5B9, 0xFFBE5A, 0xFF776C};
+    public static final int LABEL = 0xBEC9C3, VALUE = 0xF4F4E9;
 
     private GuiDraw() {}
 
-    /**
-     * Remplissage d'une jauge (cadre déjà dans le fond) : sprite 8×80 rempli par le bas, ménisque, graduations.
-     * @param frameX x absolu du cadre (12 px) ; frameTop y absolu du haut du GUI
-     * @param fillU  colonne du sprite (GuiLayouts.SPR_FILL_*_U)
-     * @param tint   0xRRGGBB pour le sprite fluide (gris), -1 sinon
-     */
-    public static void gauge(Gui gui, int frameX, int guiTop, int fillU, double fraction, int tint) {
-        int h = (int) Math.round(GuiLayouts.FILL_H * Math.max(0, Math.min(1, fraction)));
-        int x = frameX + 2, y = guiTop + GuiLayouts.FILL_Y0;
+    /** Jauge compacte ou pleine hauteur, alimentée par la même feuille de sprites. */
+    public static void gauge(int frameX, int y, int height, int fillU, double fraction, int tint) {
+        int h = (int) Math.round(height * Math.max(0, Math.min(1, fraction)));
+        int x = frameX + 2;
         Minecraft.getMinecraft().getTextureManager().bindTexture(FlatButton.SPRITES);
         GlStateManager.enableBlend();
         if (h > 0) {
@@ -32,22 +27,26 @@ public final class GuiDraw {
             } else {
                 GlStateManager.color(1f, 1f, 1f, 1f);
             }
-            gui.drawTexturedModalRect(x, y + GuiLayouts.FILL_H - h, fillU,
-                    GuiLayouts.SPR_FILL_V + GuiLayouts.FILL_H - h, 8, h);
+            int sourceHeight = Math.max(1, Math.round(h * GuiLayouts.FILL_H / (float) height));
+            int top = y + height - h;
+            Gui.drawScaledCustomSizeModalRect(x, top, fillU, GuiLayouts.SPR_FILL_V + GuiLayouts.FILL_H - sourceHeight,
+                    8, sourceHeight, 8, h, 256, 256);
             GlStateManager.color(1f, 1f, 1f, 1f);
-            if (h > 1) Gui.drawRect(x, y + GuiLayouts.FILL_H - h, x + 8, y + GuiLayouts.FILL_H - h + 1, 0xC0FFFFFF);
-            Minecraft.getMinecraft().getTextureManager().bindTexture(FlatButton.SPRITES);
+            if (h > 1) Gui.drawRect(x, top, x + 8, top + 1, 0xC0FFFFFF);
         }
-        GlStateManager.color(1f, 1f, 1f, 1f);
-        gui.drawTexturedModalRect(x, y, GuiLayouts.SPR_TICKS_U, GuiLayouts.SPR_FILL_V, 8, GuiLayouts.FILL_H);
+        for (int step = 1; step <= 3; step++) {
+            int tickY = y + height - 1 - height * step / 4;
+            Gui.drawRect(x + 6, tickY, x + 9, tickY + 1, step == 2 ? 0xFFACBEBA : 0xFF748788);
+        }
     }
 
     /** Hachures « indisponible » sur une jauge. */
-    public static void gaugeNA(Gui gui, int frameX, int guiTop) {
+    public static void gaugeNA(int frameX, int y, int height) {
         Minecraft.getMinecraft().getTextureManager().bindTexture(FlatButton.SPRITES);
         GlStateManager.enableBlend();
         GlStateManager.color(1f, 1f, 1f, 1f);
-        gui.drawTexturedModalRect(frameX + 2, guiTop + GuiLayouts.FILL_Y0, GuiLayouts.SPR_NA_U, GuiLayouts.SPR_FILL_V, 8, GuiLayouts.FILL_H);
+        Gui.drawScaledCustomSizeModalRect(frameX + 2, y, GuiLayouts.SPR_NA_U, GuiLayouts.SPR_FILL_V,
+                8, GuiLayouts.FILL_H, 8, height, 256, 256);
     }
 
     /** LED 6×6 : 0 arrêt, 1 actif, 2 attente, 3 bloqué. */
