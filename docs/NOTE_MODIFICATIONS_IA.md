@@ -2,6 +2,14 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 3 décembre 2026 — Claude — Revue du port électrique de `ecd5114` et jar
+
+- Aucune modification de code. Commit de ChatGPT vérifié :
+  - les 4 PNG font 16×16, opaques, et sont cohérents avec les autres ports (aperçu : voyant rouge, fonds MK1 à MK3) ;
+  - manuels : JSON valides, même structure en FR et EN, tous les identifiants `newreactors:` existent, recette et rendements 90/95/99 % cités.
+- Build : `gradlew clean test build`, 97 tests, 0 échec. Jar sur `dist-jar` : 484022 octets, MD5 `6d59067570fa810fdaa13fdb25a01dfb`.
+- Reste à faire : test en jeu (`docs/TESTS_EN_JEU.md` §7 bis, port électrique).
+
 ## 3 décembre 2026 — Codex — Port électrique de la cuve
 
 - Import des quatre textures 16 × 16 du port électrique. Les trois variantes formées reprennent les fonds de coque MK1 à MK3 et leur voyant rouge est allumé.
