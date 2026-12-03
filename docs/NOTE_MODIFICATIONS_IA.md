@@ -2,6 +2,14 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 3 décembre 2026 — Codex — Textures lot 2, priorités P1 à P3
+
+- Refonte de 29 PNG RGBA. P1 : arbre de transmission à stries axiales sur une section de 4 pixels, tête de barre de contrôle à six bras, et vapeur détendue à volutes rondes ou traînées verticales. Les deux PNG de vapeur conservent leur format 16 × 16.
+- P2 : 10 lingots, 3 aubes, 3 poudres et 2 pastilles différenciés. Les silhouettes des lingots, aubes et poudres ont été conservées. Les pastilles prennent une forme cylindrique de trois quarts.
+- P3 : 4 minerais sur une pierre commune, béton de tour plus contrasté, béton baryté à granulats et joints de banche, coque non formée boulonnée dans la palette MK1.
+- Vérifié hors jeu : noms, dimensions et transparence des PNG, rotation exacte des bandes de l’arbre. Comparatifs avant/après à ×8, avec l’arbre droit, en coude et en T, livrés avec le compte rendu. Rendu Minecraft encore à vérifier.
+- À revoir séparément si besoin : les fonds des ports non formés utilisent encore l’ancienne teinte de coque. Ils restent hors du périmètre de ce lot.
+
 ## 3 décembre 2026 — Claude — Nausées sans source, demande textures lot 2
 
 - Nathan : « toujours nausée même avec rien dans l'inventaire loin du réacteur ». Cause : dose enregistrée sur le joueur (données « persisted », conservées même à la mort), accumulée avec l'ancienne récupération de 0,5 mSv/min. Sans limite, une vieille dose de 20 000 mSv donnait encore 40 min de nausées, et aucun message, puisque le niveau ne montait pas. Les zones de fusion plafonnent à 300 mSv/h et ne peuvent pas dépasser le seuil seules.
