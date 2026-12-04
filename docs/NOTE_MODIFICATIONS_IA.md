@@ -2,6 +2,11 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 4 décembre 2026 — Claude — Ménage du dépôt
+
+- `dist/newreactors-0.1.0.jar` retiré de la branche de travail (périmé) et `/dist/` ignoré : le jar se publie uniquement sur la branche `dist-jar`. Disparaîtra de main à la fusion de `textures-lot4`.
+- Branches périmées identifiées, toutes déjà dans main ou dépassées : `Textures` (09f7fe4), `claude/sweet-fermi-gdnikj` (0d31815), `docs/refonte-manuel-ingenieur` (43f0da3), `reacteurs-gabarits-corium` (15cf3fe), `textures-lot3` (9c9a36d), `docs/maquettes-reacteurs` (9aed71a : 2 commits hors main, rendus obsolètes — libellés ±10 % corrigés autrement, la turbine ouvre désormais son propre GUI). Suppression distante bloquée côté Claude : à faire par Nathan.
+
 ## 4 décembre 2026 — Claude — Lot 4, étape D vérifiée : lot 4 terminé
 
 - Commit `f36bd9d` : 8 PNG + note, rien d'autre.
