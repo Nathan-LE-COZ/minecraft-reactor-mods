@@ -2,6 +2,19 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 4 décembre 2026 — Codex — Lot 3, textures approuvées sur planches
+
+- Nathan a donné son accord après la seconde revue des planches. Les 113 PNG ont été redessinés en 16 × 16 à partir de la branche `textures-lot3` au commit `df77099`. Le lot comprend 81 faces de machines MK1 à MK3, 26 faces de blocs énergie et annexes, 4 ports non formés et 2 objets (tube de zircaloy et arbre de turbine).
+- Les 113 PNG correspondent pixel pour pixel aux cartes de la revue. Les 111 faces de blocs sont opaques et les 2 objets ont un fond transparent. Les mécanismes des façades tiennent dans x = 3..12 et y = 3..10. Les voyants de palier sont centrés sur la ligne 12.
+- Vérification de 40 faces de raccord contre les modèles du dépôt. Les brides de tuyau occupent 4..11 sur chaque axe et leur ouverture 5..10. Le tuyau et le câble HT remplissent ces 6 × 6 pixels. Le câble BT, centré, laisse 1 pixel de chaque côté. Les moyeux des turbines et alternateurs occupent 6..9, soit les 4 × 4 pixels de l’arbre.
+- Contrôle exécuté depuis la racine du dépôt avec `python3 tools/check_lot3.py src/main/resources/assets/newreactors/textures/blocks`. Sortie exacte, code de retour 0.
+
+```text
+111/111 OK
+```
+
+Le rendu des raccords et la lisibilité des neuf façades restent à vérifier dans Minecraft.
+
 ## 4 décembre 2026 — Claude — Lot 3 : règle de lisibilité, on reste en 16×16
 
 - Nathan : « trop fouillis, on comprend rien en regardant un bloc, passer en 32×32 ou 64×64 ? ». Décision proposée : rester en 16×16. Le jeu, les lots 1 à 2 b et les modèles des conduits sont en 16×16, et une densité de pixels mélangée jure à côté des blocs vanilla. Plus de résolution, c'est plus de détails, donc plus de fouillis.
