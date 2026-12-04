@@ -2,6 +2,12 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 4 décembre 2026 — ChatGPT — Import des textures IA : en attente des fichiers source
+
+- Nathan demande de committer les nouvelles textures sur GitHub et de tenir ces notes à jour pour Claude. Le dossier source indiqué précédemment est `C:\Users\Nathan LC\OneDrive\ChatGPT\textures`, organisé par familles (`blocks`, `items`, `fluids`, `models/armor`).
+- Vérification : dépôt `main` accessible en écriture ; les notes existantes documentent déjà les lots 2 et 2b, validés en jeu. Aucun nouveau PNG ni ZIP source du lot demandé n'est accessible dans cette conversation ; seul le document de prompts est retrouvé. Aucun fichier de texture, modèle JSON ou code Java n'a été modifié lors de cette reprise.
+- À reprendre quand les images seront disponibles : comparer les fichiers aux ressources actuelles et aux identifiants du mod, sans écraser les lots déjà validés ; utiliser `textures_ia/` et `python3 tools/import_folder.py --dry-run` pour identifier les correspondances avant import (GUI hors de cet importateur). Vérifier les dimensions, le canal alpha, les textures animées et les armures selon leur format, puis contrôler le diff, construire et tester en jeu. Consigner les PNG réellement changés et le résultat des vérifications dans ces notes. Ne pas considérer le lot comme intégré avant son commit effectif.
+
 ## 4 décembre 2026 — Claude — Lots 2 et 2 b validés en jeu
 
 - Nathan : « tout good » sur le jar `1aef592` (lingots, poudres et textures lot 2). Lignes cochées dans `TESTS_EN_JEU.md` §1.
