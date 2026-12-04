@@ -15,11 +15,19 @@ import net.minecraft.client.resources.I18n;
 public class GuiInfo extends GuiContainer {
 
     public enum Kind {
-        TURBINE(8), CONDENSER(9), POWER(4);
+        TURBINE(8), CONDENSER(9), POWER(4),
+        PRESSURIZER(7, "pressurizer"), SEPARATOR(7, "steam_separator"), CORE_CATCHER(7, "core_catcher");
 
         public final int count;
+        /** Titre fixe (GUI d'équipement ouverte sur le contrôleur), null = nom du bloc. */
+        public final String titleKey;
 
-        Kind(int count) { this.count = count; }
+        Kind(int count) { this(count, null); }
+
+        Kind(int count, String block) {
+            this.count = count;
+            this.titleKey = block == null ? null : "tile.newreactors." + block + ".name";
+        }
     }
 
     // ---- Indices des valeurs (ordre de InfoTile.guiValues) ----
@@ -28,6 +36,11 @@ public class GuiInfo extends GuiContainer {
     public static final int C_TOWERS = 0, C_SOURCES = 1, C_CAPACITY = 2, C_COOL = 3, C_COOL_CAP = 4, C_WATER = 5,
             C_WATER_CAP = 6, C_OFFERED = 7, C_ACCEPTED = 8;
     public static final int P_ROLE = 0, P_COIL = 1, P_IN = 2, P_OUT = 3;
+    /** Équipement réacteur : valeurs communes en fin de tableau (palier, structure valide). */
+    public static final int R_TIER = 5, R_VALID = 6;
+    public static final int PZ_BAR10 = 0, PZ_NOMINAL10 = 1, PZ_ON = 2, PZ_HEAT10 = 3, PZ_TEMP = 4;
+    public static final int SP_STEAM = 0, SP_STEAM_CAP = 1, SP_FLOW = 2, SP_RF = 3, SP_HEAT10 = 4;
+    public static final int CC_CORIUM = 0, CC_HEAT10 = 1, CC_TEMP = 2, CC_CONTAINED = 3, CC_RUNNING = 4;
 
     private static final int W = 200, H = 112;
     private static final int GAUGE_Y = 22, GAUGE_H = 82, LINE = 11;
@@ -76,6 +89,24 @@ public class GuiInfo extends GuiContainer {
                 g.add(new Gauge(frac(v(C_WATER), v(C_WATER_CAP)), GuiLayouts.SPR_FILL_FLUID_U, GuiLayouts.fluidColor("demineralized_water"),
                         t("condensate"), String.format("%,d / %,d mB", v(C_WATER), v(C_WATER_CAP))));
                 break;
+            case PRESSURIZER:
+                g.add(new Gauge(frac(v(PZ_BAR10), 2 * v(PZ_NOMINAL10)), GuiLayouts.SPR_FILL_ENERGY_U, -1,
+                        t("pressure"), String.format("%.1f / %.0f bar", v(PZ_BAR10) / 10.0, 2 * v(PZ_NOMINAL10) / 10.0)));
+                g.add(new Gauge(v(PZ_HEAT10) / 1000.0, GuiLayouts.SPR_FILL_ENERGY_U, 0xD04020,
+                        t("heat"), String.format("%.1f %%", v(PZ_HEAT10) / 10.0)));
+                break;
+            case SEPARATOR:
+                g.add(new Gauge(frac(v(SP_STEAM), v(SP_STEAM_CAP)), GuiLayouts.SPR_FILL_FLUID_U, GuiLayouts.fluidColor("clean_steam"),
+                        t("steam_tank"), String.format("%,d / %,d mB", v(SP_STEAM), v(SP_STEAM_CAP))));
+                g.add(new Gauge(v(SP_HEAT10) / 1000.0, GuiLayouts.SPR_FILL_ENERGY_U, 0xD04020,
+                        t("heat"), String.format("%.1f %%", v(SP_HEAT10) / 10.0)));
+                break;
+            case CORE_CATCHER:
+                g.add(new Gauge(v(CC_HEAT10) / 1000.0, GuiLayouts.SPR_FILL_ENERGY_U, 0xD04020,
+                        t("heat"), String.format("%.1f %%", v(CC_HEAT10) / 10.0)));
+                g.add(new Gauge(v(CC_CORIUM) / 4.0, GuiLayouts.SPR_FILL_ENERGY_U, 0x8A3A1A,
+                        t("corium"), String.valueOf(v(CC_CORIUM))));
+                break;
             case POWER:
                 g.add(new Gauge(frac(v(P_OUT), v(P_IN)), GuiLayouts.SPR_FILL_ENERGY_U, -1,
                         t("efficiency"), v(P_IN) > 0 ? String.format("%.1f %%", 100.0 * v(P_OUT) / v(P_IN)) : "-"));
@@ -113,6 +144,25 @@ public class GuiInfo extends GuiContainer {
                 r.add(new String[] {t("output"), GuiDraw.compact(v(P_OUT)) + " RF/t"});
                 r.add(new String[] {t("losses"), GuiDraw.compact(Math.max(0, v(P_IN) - v(P_OUT))) + " RF/t"});
                 break;
+            case PRESSURIZER:
+                r.add(new String[] {t("reactor"), "MK" + (v(R_TIER) + 1)});
+                r.add(new String[] {t("pressure"), String.format("%.1f bar", v(PZ_BAR10) / 10.0)});
+                r.add(new String[] {t("nominal"), String.format("%.0f bar", v(PZ_NOMINAL10) / 10.0)});
+                r.add(new String[] {t("regulation"), t(v(PZ_ON) != 0 ? "on" : "off")});
+                r.add(new String[] {t("core_temp"), v(PZ_TEMP) + " °C"});
+                break;
+            case SEPARATOR:
+                r.add(new String[] {t("reactor"), "MK" + (v(R_TIER) + 1)});
+                r.add(new String[] {t("steam_tank"), GuiDraw.compact(v(SP_STEAM)) + " / " + GuiDraw.compact(v(SP_STEAM_CAP)) + " mB"});
+                r.add(new String[] {t("steam_out"), GuiDraw.compact(v(SP_FLOW)) + " mB/t"});
+                r.add(new String[] {t("output"), GuiDraw.compact(v(SP_RF)) + " RF/t"});
+                break;
+            case CORE_CATCHER:
+                r.add(new String[] {t("reactor"), "MK" + (v(R_TIER) + 1)});
+                r.add(new String[] {t("heat"), String.format("%.1f %%", v(CC_HEAT10) / 10.0)});
+                r.add(new String[] {t("core_temp"), v(CC_TEMP) + " °C"});
+                r.add(new String[] {t("corium"), String.valueOf(v(CC_CORIUM))});
+                break;
             default: break;
         }
         return r;
@@ -134,6 +184,20 @@ public class GuiInfo extends GuiContainer {
                 if (v(P_IN) <= 0) return new Object[] {0, t("power_idle")};
                 if (v(P_OUT) <= 0) return new Object[] {3, t("power_blocked")};
                 return new Object[] {1, t("running")};
+            case PRESSURIZER:
+                if (v(R_VALID) == 0) return new Object[] {3, t("reactor_invalid")};
+                if (v(PZ_ON) == 0) return new Object[] {2, t("pressurizer_off")};
+                if (v(PZ_BAR10) > 15 * v(PZ_NOMINAL10) / 10) return new Object[] {3, t("pressure_high")};
+                return new Object[] {1, t("pressure_regulated")};
+            case SEPARATOR:
+                if (v(R_VALID) == 0) return new Object[] {3, t("reactor_invalid")};
+                if (v(SP_FLOW) <= 0) return new Object[] {0, t("separator_idle")};
+                if (v(SP_STEAM) >= v(SP_STEAM_CAP)) return new Object[] {3, t("separator_full")};
+                return new Object[] {1, t("running")};
+            case CORE_CATCHER:
+                if (v(CC_CONTAINED) != 0) return new Object[] {3, t("corium_retained")};
+                if (v(R_VALID) == 0) return new Object[] {3, t("reactor_invalid")};
+                return new Object[] {v(CC_RUNNING) != 0 ? 1 : 0, t("catcher_ready")};
             default:
                 return new Object[] {0, ""};
         }

@@ -12,6 +12,10 @@ public class GuiHandler implements IGuiHandler {
     public static final int TURBINE = 3;
     public static final int CONDENSER = 4;
     public static final int POWER = 5;
+    /** Équipement du réacteur : GUI ouverte sur la position du contrôleur. */
+    public static final int PRESSURIZER = 6;
+    public static final int SEPARATOR = 7;
+    public static final int CORE_CATCHER = 8;
 
     @Override
     public Object getServerGuiElement(int id, EntityPlayer player, World world, int x, int y, int z) {
@@ -27,7 +31,7 @@ public class GuiHandler implements IGuiHandler {
         GuiInfo.Kind k = infoKind(id);
         if (k != null) {
             net.minecraft.tileentity.TileEntity te = world.getTileEntity(new net.minecraft.util.math.BlockPos(x, y, z));
-            return te instanceof InfoTile ? new ContainerInfo(te, k.count) : null;
+            return te instanceof InfoTile ? new ContainerInfo(te, k) : null;
         }
         return null;
     }
@@ -51,8 +55,8 @@ public class GuiHandler implements IGuiHandler {
             net.minecraft.util.math.BlockPos p = new net.minecraft.util.math.BlockPos(x, y, z);
             net.minecraft.tileentity.TileEntity te = world.getTileEntity(p);
             if (!(te instanceof InfoTile)) return null;
-            String title = world.getBlockState(p).getBlock().getUnlocalizedName() + ".name";
-            return new GuiInfo(new ContainerInfo(te, k.count), k, title);
+            String title = k.titleKey != null ? k.titleKey : world.getBlockState(p).getBlock().getUnlocalizedName() + ".name";
+            return new GuiInfo(new ContainerInfo(te, k), k, title);
         }
         return null;
     }
@@ -62,6 +66,9 @@ public class GuiHandler implements IGuiHandler {
             case TURBINE: return GuiInfo.Kind.TURBINE;
             case CONDENSER: return GuiInfo.Kind.CONDENSER;
             case POWER: return GuiInfo.Kind.POWER;
+            case PRESSURIZER: return GuiInfo.Kind.PRESSURIZER;
+            case SEPARATOR: return GuiInfo.Kind.SEPARATOR;
+            case CORE_CATCHER: return GuiInfo.Kind.CORE_CATCHER;
             default: return null;
         }
     }

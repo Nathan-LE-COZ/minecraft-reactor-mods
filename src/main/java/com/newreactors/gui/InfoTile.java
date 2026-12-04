@@ -4,4 +4,7 @@ package com.newreactors.gui;
 public interface InfoTile {
     /** Valeurs à afficher ; l'ordre est fixé par le type de GUI (voir GuiInfo). */
     int[] guiValues();
+
+    /** Valeurs pour un type de GUI donné (le contrôleur du réacteur sert plusieurs GUI d'équipement). */
+    default int[] guiValues(GuiInfo.Kind kind) { return guiValues(); }
 }

@@ -49,7 +49,7 @@ import java.util.Map;
  * Contrôleur MK1 : valide le gabarit (casing autour d'un intérieur d'air), consomme les assemblages
  * de l'inventaire (slot 0 = assemblage actif) et fournit la sortie RF/t en direct.
  */
-public class ReactorTile extends TileEntity implements ITickable {
+public class ReactorTile extends TileEntity implements ITickable, com.newreactors.gui.InfoTile {
 
     private static final int VALIDATE_EVERY_TICKS = 20;
     private static final int SLOTS = 8;
@@ -695,6 +695,36 @@ public class ReactorTile extends TileEntity implements ITickable {
         return sum;
     }
     public ReactorThermal getThermal() { return thermal; }
+
+    // ---- GUI d'équipement (pressuriseur, séparateur, core catcher), ordre fixé par GuiInfo ----
+
+    @Override
+    public int[] guiValues() { return new int[0]; }
+
+    @Override
+    public int[] guiValues(com.newreactors.gui.GuiInfo.Kind kind) {
+        double heat = thermal.getHeat();
+        int heat10 = (int) Math.round(heat * 10);
+        int temp = (int) Math.round(ReactorTelemetry.coreTemperature(heat));
+        int t = tier().ordinal(), v = valid ? 1 : 0;
+        switch (kind) {
+            case PRESSURIZER:
+                return new int[] {(int) Math.round(getPressure() * 10), (int) Math.round(ReactorTelemetry.nominalPressure(tier()) * 10),
+                        pressurizerOn ? 1 : 0, heat10, temp, t, v};
+            case SEPARATOR:
+                return new int[] {steam.getFluidAmount(), steam.getCapacity(), SteamCycle.steamForRf(lastOutput), lastOutput, heat10, t, v};
+            case CORE_CATCHER: {
+                int corium = 0;
+                for (int i = 0; i < fuel.getSlots(); i++) {
+                    ItemStack s = fuel.getStackInSlot(i);
+                    if (s != null && s.getItem() == ModItems.CORIUM) corium += s.stackSize;
+                }
+                return new int[] {corium, heat10, temp, contained ? 1 : 0, lastOutput > 0 ? 1 : 0, t, v};
+            }
+            default:
+                return new int[0];
+        }
+    }
 
     // ---- Config de faces : -1 = toutes, sinon EnumFacing.ordinal() ----------
     private int faceCoolant = -1;

@@ -16,13 +16,17 @@ import net.minecraft.world.World;
 
 /**
  * Équipement du réacteur sans GUI propre (séparateur de vapeur, pressuriseur, core catcher) :
- * un clic main vide ouvre le pupitre du contrôleur voisin, où se trouvent ses commandes
- * (bouton pressuriseur, corium retenu dans les emplacements de combustible).
+ * un clic main vide ouvre sa GUI d'information (pression, vapeur, corium), lue sur le contrôleur voisin.
+ * Les commandes (bouton pressuriseur, retrait du corium) restent sur le pupitre du contrôleur.
  */
 public class ReactorAuxBlock extends NRBlock {
 
-    public ReactorAuxBlock(String name, float hardness) {
+    private final int guiId;
+
+    /** @param guiId GUI d'information ouverte sur le contrôleur voisin (GuiHandler.PRESSURIZER, SEPARATOR, CORE_CATCHER). */
+    public ReactorAuxBlock(String name, float hardness, int guiId) {
         super(Material.IRON, name, hardness, 2);
+        this.guiId = guiId;
     }
 
     @Override
@@ -38,7 +42,7 @@ public class ReactorAuxBlock extends NRBlock {
         if (controller == null) {
             p.addChatMessage(new TextComponentTranslation("msg.newreactors.aux_unlinked"));
         } else {
-            p.openGui(NewReactors.instance, GuiHandler.REACTOR, w, controller.getX(), controller.getY(), controller.getZ());
+            p.openGui(NewReactors.instance, guiId, w, controller.getX(), controller.getY(), controller.getZ());
         }
         return true;
     }

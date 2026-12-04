@@ -2,6 +2,14 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 4 décembre 2026 — Claude — GUI d'équipement du réacteur + demande de refonte des GUI
+
+- Pressuriseur, séparateur, core catcher : GUI d'information dédiées (`GuiInfo` types `PRESSURIZER`, `SEPARATOR`, `CORE_CATCHER`, ids 6 à 8 dans `GuiHandler`), ouvertes sur la position du contrôleur voisin. `ReactorTile` implémente `InfoTile` ; `InfoTile.guiValues(Kind)` (méthode par défaut) permet à un même TileEntity de servir plusieurs GUI ; `ContainerInfo` prend le `Kind`.
+- Valeurs : pression ×10, nominale ×10, pressuriseur on/off, chaleur ×10, temp. cœur ; vapeur, débit de vapeur, RF/t ; corium dans le contrôleur, état contenu. Palier et validité en indices 5 et 6.
+- Fonds provisoires `info_pressurizer/separator/core_catcher.png` générés par `gui_layouts.info_background` (ancien style). Lang EN/FR via `gen_content.py`.
+- Demande ChatGPT `docs/DEMANDE_CHATGPT_GUI_REFONTE.md` : refaire toutes les GUI dans la DA des blocs (carrosserie, rivets), coordonnées et `GuiLayouts.java` inchangés, étapes A (DA) puis B.
+- Build OK, 109 tests, 0 échec. **Non testé en jeu.**
+
 ## 4 décembre 2026 — Claude — Correctifs : GUI qui se ferme, équipement réacteur, acide borique, corium
 
 - **Interface du distillateur qui se ferme** (toutes les machines en fait) : Forge 1.10.2 recrée le TileEntity moddé à **chaque** changement d'état (`TileEntity.shouldRefresh` : `oldState != newState` hors vanilla). Le passage ACTIVE introduit avec la face allumée recréait la machine : GUI fermée, inventaire et progression perdus. `shouldRefresh` surchargé dans `MachineTile` et `ReactorPortTile` (formation du réacteur : même perte des tampons) → recréé seulement au changement de bloc.

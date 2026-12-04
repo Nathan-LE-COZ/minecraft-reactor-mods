@@ -139,7 +139,7 @@ Pour chaque machine (concasseur → lixiviation → conversion → centrifugeuse
 
 ## Correctifs du 4 décembre (retours de Nathan)
 
-- [ ] Pressuriseur, séparateur de vapeur, core catcher : clic main vide = pupitre du réacteur ; seul = message « Aucun contrôleur… »
+- [ ] Pressuriseur, séparateur de vapeur, core catcher : clic main vide = GUI d'information (pression / vapeur / corium, valeurs du réacteur voisin) ; seul = message « Aucun contrôleur… »
 - [ ] Acide borique au seau sur le contrôleur MK3, n'importe quelle face : accepté ; sur MK1/MK2 : message « réacteur MK3 uniquement »
 - [ ] Seau refusé (mauvais fluide, réservoir plein) : message explicite au lieu de rien
 - [ ] Fusion MK3 avec core catcher : pas d'explosion, pupitre « CORIUM RETENU », 4 corium dans les emplacements ; les retirer → le réacteur redémarre après réarmement

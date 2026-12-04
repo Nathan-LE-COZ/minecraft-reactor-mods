@@ -275,6 +275,9 @@ INFO_BACKGROUNDS = {
     "info_turbine": (200, 112, 2, 46, 86),
     "info_condenser": (200, 112, 2, 46, 86),
     "info_power": (200, 112, 1, 30, 86),
+    "info_pressurizer": (200, 112, 2, 46, 86),
+    "info_separator": (200, 112, 2, 46, 86),
+    "info_core_catcher": (200, 112, 2, 46, 86),
     "battery": (176, 92, 1, 28, 64),
 }
 

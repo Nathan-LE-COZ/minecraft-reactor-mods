@@ -20,6 +20,9 @@ Les machines, PUREX et le contrôleur utilisent un cadre biseauté gris clair (`
 | [Condenseur](gui/mockups/info_condenser.png) | 200×112 | Puits de refroidissement et de condensat, six lignes de télémétrie et état. |
 | [Alternateur et sous-station](gui/mockups/info_power.png) | 200×112 | Rendement, entrée et sortie. |
 | [Batterie](gui/mockups/battery.png) | 176×92 | Puits de charge, flux entrant et sortant, autonomie. |
+| Pressuriseur (MK3) | 200×112 | Pression / 2 × nominale et chaleur du cœur ; pression, nominale, régulation, température. Lu sur le contrôleur voisin. |
+| Séparateur de vapeur (MK2) | 200×112 | Vapeur en réservoir et chaleur du cœur ; vapeur, sortie mB/t, RF/t. |
+| Core catcher (MK3) | 200×112 | Chaleur du cœur et corium retenu (0 à 4) ; état « Corium retenu : vider le contrôleur ». |
 
 Les MK1 et MK2 partagent la disposition du MK3. La jauge de bore y est hachurée, la commande de face de bore est désactivée et l’interrupteur de pressuriseur est masqué.
 
@@ -28,3 +31,5 @@ Les MK1 et MK2 partagent la disposition du MK3. La jauge de bore y est hachurée
 - `tools/gui_layouts.py` décrit la palette, les fonds, les sprites et les coordonnées communes. `tools/gen_content.py` produit les PNG 256×256 de `textures/gui/` et `GuiLayouts.java`. Pour régénérer uniquement les GUI, exécuter `python -c "import sys; sys.path.insert(0, 'tools'); import gen_content; gen_content.gen_gui_texture()"` à la racine.
 - `python tools/gui_mockup.py` produit les [maquettes de contrôle](gui/mockups/_toutes_machines.png) avec des valeurs d’exemple et une police système. La variable `GUI_MOCKUP_FONT` permet d’indiquer un autre fichier de police.
 - Après une modification de disposition, vérifier en jeu la superposition des textures et des objets, la barre rapide, les infobulles, les commandes et la lisibilité en FR et EN. Voir la [checklist de validation](TESTS_EN_JEU.md).
+
+Refonte dans la DA des blocs (lots 3 et 4) : demande `docs/DEMANDE_CHATGPT_GUI_REFONTE.md`.
