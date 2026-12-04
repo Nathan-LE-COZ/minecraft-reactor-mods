@@ -2,11 +2,13 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
-## 4 décembre 2026 — ChatGPT — Import des textures IA : en attente des fichiers source
+## 4 décembre 2026 — Codex — Vérification de l’archive de textures
 
-- Nathan demande de committer les nouvelles textures sur GitHub et de tenir ces notes à jour pour Claude. Le dossier source indiqué précédemment est `C:\Users\Nathan LC\OneDrive\ChatGPT\textures`, organisé par familles (`blocks`, `items`, `fluids`, `models/armor`).
-- Vérification : dépôt `main` accessible en écriture ; les notes existantes documentent déjà les lots 2 et 2b, validés en jeu. Aucun nouveau PNG ni ZIP source du lot demandé n'est accessible dans cette conversation ; seul le document de prompts est retrouvé. Aucun fichier de texture, modèle JSON ou code Java n'a été modifié lors de cette reprise.
-- À reprendre quand les images seront disponibles : comparer les fichiers aux ressources actuelles et aux identifiants du mod, sans écraser les lots déjà validés ; utiliser `textures_ia/` et `python3 tools/import_folder.py --dry-run` pour identifier les correspondances avant import (GUI hors de cet importateur). Vérifier les dimensions, le canal alpha, les textures animées et les armures selon leur format, puis contrôler le diff, construire et tester en jeu. Consigner les PNG réellement changés et le résultat des vérifications dans ces notes. Ne pas considérer le lot comme intégré avant son commit effectif.
+- Les 155 PNG de `textures.zip` correspondent octet pour octet à l’import initial `adf6286`. Leurs identifiants sont uniques et correspondent tous à une ressource de `main`. Sur `7acab23`, 118 fichiers sont identiques et 37 ont évolué depuis l’import initial : 26 textures du lot 2, 10 seaux et l’icône du manuel.
+- Le ZIP couvre 26 des 29 PNG du lot 2. Il ne contient ni `drive_shaft.png` ni les deux PNG `exhaust_steam_*`. Les 26 identifiants du lot 2b figurent dans le ZIP, dont 13 avec un PNG de repli plus ancien que celui de `main`. Le rendu recoloré à l’exécution et les PNG de repli restent en place.
+- Les PNG sont tous en RGBA 8 bits par canal. Les 60 blocs et les 20 sprites de fluides sont opaques et mesurent 16 × 16. Les 73 objets font 16 × 16 et les 2 couches d’armure 64 × 32, avec des pixels transparents. Aucun pixel semi-transparent ni fichier `.mcmeta` dans le ZIP.
+- Seule cette note est modifiée. Le ZIP n’apporte aucune ressource nouvelle. Les scripts `tools/import_folder.py` et `tools/import_texture.py` recalculent les palettes et peuvent modifier la transparence, donc la vérification s’est faite directement sur les PNG.
+- Vérifié hors jeu sur Forge 1.10.2 avec Java 8 : `clean test build` réussi, 108 tests passés, 0 échec. Gradle a utilisé JUnit 4.12 et Hamcrest 1.3 fournis localement via une configuration temporaire hors dépôt. Les 155 ressources du JAR correspondent octet pour octet aux fichiers actuels de `main`. Aucun essai en jeu supplémentaire.
 
 ## 4 décembre 2026 — Claude — Lots 2 et 2 b validés en jeu
 
