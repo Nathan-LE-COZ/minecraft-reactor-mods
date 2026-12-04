@@ -450,6 +450,10 @@ def gen_assets():
         "msg.newreactors.hepa_off": "none",
         "msg.newreactors.dosimeter": "Accumulated dose: %s mSv (below the nausea threshold in %s min without exposure)",
         "msg.newreactors.sick_status": "Radiation sickness: %s mSv | %s mSv/h (%s) | better in ~%s min",
+        "subtitles.newreactors.item.geiger.click": "Geiger counter clicks",
+        "subtitles.newreactors.block.reactor.alarm": "Reactor alarm",
+        "subtitles.newreactors.block.turbine.run": "Turbine spins",
+        "subtitles.newreactors.block.crusher.run": "Crusher grinds",
         "msg.newreactors.iodine": "Iodine protection active for 20 min",
         "msg.newreactors.alert_warning": "\u00a7eReactor at %s, %s, %s: heat above 50 %%.",
         "msg.newreactors.condenser_cooling": "Condenser cooling: %s tower blocks, %s water sources, capacity %s mB steam/t, piped water %s mB",
@@ -605,6 +609,10 @@ def gen_assets():
         "msg.newreactors.hepa_off": "aucune",
         "msg.newreactors.dosimeter": "Dose cumulée : %s mSv (sous le seuil des nausées dans %s min sans exposition)",
         "msg.newreactors.sick_status": "Mal des rayons : %s mSv | %s mSv/h (%s) | fini dans ~%s min",
+        "subtitles.newreactors.item.geiger.click": "Crépitement du compteur Geiger",
+        "subtitles.newreactors.block.reactor.alarm": "Alarme du réacteur",
+        "subtitles.newreactors.block.turbine.run": "Turbine en rotation",
+        "subtitles.newreactors.block.crusher.run": "Concasseur en marche",
         "msg.newreactors.iodine": "Protection à l'iode active pendant 20 min",
         "msg.newreactors.alert_warning": "\u00a7eRéacteur en %s, %s, %s : chaleur au-dessus de 50 %%.",
         "msg.newreactors.condenser_cooling": "Condenseur, refroidissement : %s blocs de tour, %s sources d'eau, capacité %s mB de vapeur/t, eau en tuyau %s mB",
@@ -728,9 +736,18 @@ def gen_assets():
         write(os.path.join(RES, f"models/item/{name}.json"), json.dumps(
             {"parent": f"{MODID}:block/{name}"}, indent=2))
         if b[6] == "machine":
-            write(os.path.join(RES, f"blockstates/{name}.json"), json.dumps({"variants": {
-                f"facing={f}": ({"model": f"{MODID}:{name}", "y": y} if y else {"model": f"{MODID}:{name}"})
-                for f, y in (("north", 0), ("east", 90), ("south", 180), ("west", 270))}}, indent=2))
+            # Variante allumée (machine en marche) : même modèle, face avant <nom>_front_on
+            on = dict(model["textures"], front=tp + "_front_on")
+            write(os.path.join(RES, f"models/block/{name}_on.json"), json.dumps(
+                {"parent": "block/orientable", "textures": on}, indent=2))
+            variants = {}
+            for active, suffix in (("false", ""), ("true", "_on")):
+                for f, y in (("north", 0), ("east", 90), ("south", 180), ("west", 270)):
+                    v = {"model": f"{MODID}:{name}{suffix}"}
+                    if y:
+                        v["y"] = y
+                    variants[f"active={active},facing={f}"] = v
+            write(os.path.join(RES, f"blockstates/{name}.json"), json.dumps({"variants": variants}, indent=2))
         elif name == "reactor_casing":
             variants = {}
             for part in CASING_PARTS:
@@ -791,7 +808,7 @@ def gen_assets():
     for b in BLOCKS:
         name, color = b[0], b[3]
         if b[6] == "machine":
-            faces = ("front", "side", "top")
+            faces = ("front", "front_on", "side", "top")
         elif name in COLUMN_BLOCKS:
             faces = ("side", "top")
         else:

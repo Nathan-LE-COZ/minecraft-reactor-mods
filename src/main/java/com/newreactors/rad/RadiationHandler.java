@@ -28,11 +28,25 @@ public class RadiationHandler {
     /** Durée de la protection iodure : 20 minutes. */
     public static final int IODINE_TICKS = 24000;
     private static final int PERIOD = 20;
+    /** Débit (mSv/h) de la dernière seconde, par joueur : sert au crépitement du Geiger à chaque tick. */
+    private final java.util.Map<EntityPlayer, Double> lastRate = new java.util.WeakHashMap<>();
+    /** Bruit de fond du Geiger (clics par tick) et clics par tick ajoutés par mSv/h. */
+    static final double GEIGER_BACKGROUND = 0.02;
+    static final double GEIGER_PER_MSV_H = 0.015;
+
+    /** Probabilité d'au moins un clic pendant un tick (processus de Poisson), plafonnée à 1. */
+    static double geigerClickChance(double rateMsvH) {
+        return 1.0 - Math.exp(-(GEIGER_BACKGROUND + GEIGER_PER_MSV_H * Math.max(0, rateMsvH)));
+    }
 
     @SubscribeEvent
     public void onPlayerTick(TickEvent.PlayerTickEvent e) {
         if (e.phase != TickEvent.Phase.END || e.player.worldObj.isRemote) return;
         EntityPlayer p = e.player;
+        if (holdsGeiger(p) && p.worldObj.rand.nextDouble() < geigerClickChance(lastRate.getOrDefault(p, 0.0))) {
+            p.worldObj.playSound(null, p.posX, p.posY, p.posZ, com.newreactors.init.ModSounds.GEIGER_CLICK,
+                    net.minecraft.util.SoundCategory.PLAYERS, 0.5f, 0.9f + 0.2f * p.worldObj.rand.nextFloat());
+        }
         if (p.ticksExisted % PERIOD != 0) return;
 
         NBTTagCompound data = data(p);
@@ -41,6 +55,7 @@ public class RadiationHandler {
         data.setInteger(IODINE_KEY, Math.max(0, iodineLeft - PERIOD));
 
         double rate = totalRate(p);
+        lastRate.put(p, rate);
         int pieces = hazmatPieces(p);
         boolean hazmat = pieces == 4;
         ItemStack hepaF = hazmat && rate > 0 ? findFilter(p, FilterItem.Kind.HEPA) : null;
@@ -169,5 +184,13 @@ public class RadiationHandler {
             if (s != null && s.getItem() instanceof HazmatArmor) n++;
         }
         return n;
+    }
+
+    private static boolean holdsGeiger(EntityPlayer p) {
+        for (net.minecraft.util.EnumHand h : net.minecraft.util.EnumHand.values()) {
+            ItemStack s = p.getHeldItem(h);
+            if (s != null && s.getItem() == com.newreactors.init.ModItems.GEIGER_COUNTER) return true;
+        }
+        return false;
     }
 }

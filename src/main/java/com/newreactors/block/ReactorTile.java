@@ -157,6 +157,7 @@ public class ReactorTile extends TileEntity implements ITickable {
         if (secondaryPump) pushSteam(w);
 
         notifyAlert(w);
+        soundAlarm(w);
         if (thermal.alert() == ReactorThermal.Alert.MELTDOWN) {
             if (tier().hasCoreCatcher() && w.getBlockState(getPos().down()).getBlock() == ModReactors.CORE_CATCHER) {
                 thermal.contain(); // corium retenu par le Core Catcher
@@ -170,6 +171,16 @@ public class ReactorTile extends TileEntity implements ITickable {
         double burnPerTick = MaterialData.MAX_BURNUP / ReactorPhysics.durationTicks(tier(), d.getPurity());
         MaterialNBT.set(active, d.irradiate(burnPerTick));
         markDirty();
+    }
+
+    /** Alarme sonore tant que la chaleur dépasse un seuil : toutes les 3 s à 50 %, chaque seconde à 80 %. */
+    private void soundAlarm(World w) {
+        ReactorThermal.Alert a = thermal.alert();
+        if (a == ReactorThermal.Alert.NORMAL || a == ReactorThermal.Alert.MELTDOWN) return;
+        boolean damage = a == ReactorThermal.Alert.DAMAGE;
+        if (w.getTotalWorldTime() % (damage ? 20 : 60) != 0) return;
+        w.playSound(null, getPos(), com.newreactors.init.ModSounds.REACTOR_ALARM,
+                net.minecraft.util.SoundCategory.BLOCKS, damage ? 3.0f : 2.0f, damage ? 1.25f : 1.0f);
     }
 
     /** Prévient les joueurs proches (chat + son) quand la chaleur franchit un seuil d'alerte. */

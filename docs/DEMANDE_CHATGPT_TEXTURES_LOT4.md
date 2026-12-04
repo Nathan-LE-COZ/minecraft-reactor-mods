@@ -75,6 +75,15 @@ Branche **`textures-lot4`**, partie de `textures-lot3` : elle contient les lots 
 - Les sections ont été vérifiées dans les modèles : `fluid_pipe_core` et `hv_cable_core` vont de 5 à 11, `lv_cable_core` et `drive_shaft_core` de 6 à 10.
 - Les brides du lot 3 font 5 à 10 : le tuyau et le câble HT doivent tomber pile dedans.
 
+## 5 bis. Étape E : faces avant allumées (27)
+
+- `blocks/<machine>_<palier>_front_on.png` pour les 9 machines × 3 paliers. C'est la face avant **quand la machine tourne**, comme le four vanilla allumé. Code fait par Claude.
+- **Même carte de pixels** que le `_front` du lot 3. Seuls changent :
+  - le mécanisme : four rougeoyant, eau de la piscine plus lumineuse, cuve qui bouillonne… ;
+  - les voyants de palier, plus vifs.
+- Le reste de la carrosserie est identique au pixel près. Les placeholders actuels sont un `_front` éclairci automatiquement : remplace-les.
+- Vérification : diff `_front` / `_front_on` limité à la zone x 3..12, y 3..10 et à la ligne 12.
+
 ## 6. Livraison, étape par étape
 
 1. Fais **une étape (A, B, C ou D) par réponse**. Pour chaque étape :

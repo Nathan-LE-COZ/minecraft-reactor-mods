@@ -5,6 +5,7 @@ import com.newreactors.sim.chem.MachineType;
 import com.newreactors.sim.chem.Tier;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockHorizontal;
+import net.minecraft.block.properties.PropertyBool;
 import net.minecraft.block.properties.PropertyDirection;
 import net.minecraft.block.state.BlockStateContainer;
 import net.minecraft.entity.EntityLivingBase;
@@ -26,6 +27,8 @@ public class MachineBlock extends Block implements ITileEntityProvider {
 
     /** Face avant (écran) tournée vers le joueur à la pose. Purement visuel : les faces E/S restent absolues. */
     public static final PropertyDirection FACING = BlockHorizontal.FACING;
+    /** Machine en marche : face avant allumée (variante _front_on). Meta bit 2. */
+    public static final PropertyBool ACTIVE = PropertyBool.create("active");
 
     private final MachineType type;
     private final Tier tier;
@@ -39,28 +42,44 @@ public class MachineBlock extends Block implements ITileEntityProvider {
         setResistance(17.0f);
         setHarvestLevel("pickaxe", 1);
         setCreativeTab(NewReactors.TAB);
-        setDefaultState(blockState.getBaseState().withProperty(FACING, EnumFacing.NORTH));
+        setDefaultState(blockState.getBaseState().withProperty(FACING, EnumFacing.NORTH).withProperty(ACTIVE, false));
     }
 
     @Override
     protected BlockStateContainer createBlockState() {
-        return new BlockStateContainer(this, FACING);
+        return new BlockStateContainer(this, FACING, ACTIVE);
     }
 
     @Override
     public IBlockState getStateFromMeta(int meta) {
-        return getDefaultState().withProperty(FACING, EnumFacing.getHorizontal(meta));
+        return getDefaultState().withProperty(FACING, EnumFacing.getHorizontal(meta & 3)).withProperty(ACTIVE, (meta & 4) != 0);
     }
 
     @Override
     public int getMetaFromState(IBlockState state) {
-        return state.getValue(FACING).getHorizontalIndex();
+        return state.getValue(FACING).getHorizontalIndex() | (state.getValue(ACTIVE) ? 4 : 0);
     }
 
     @Override
     public IBlockState onBlockPlaced(World world, BlockPos pos, EnumFacing side, float hx, float hy, float hz,
                                      int meta, EntityLivingBase placer) {
         return getDefaultState().withProperty(FACING, placer.getHorizontalFacing().getOpposite());
+    }
+
+    /** Four de frittage allumé : éclaire comme un four vanilla. */
+    @Override
+    public int getLightValue(IBlockState state, net.minecraft.world.IBlockAccess world, BlockPos pos) {
+        // lire l'état passé (pas le monde) : World.setBlockState compare l'ancien et le nouvel état pour relancer l'éclairage
+        if (state.getBlock() == this && state.getValue(ACTIVE) && type == MachineType.SINTER) return 13;
+        return super.getLightValue(state, world, pos);
+    }
+
+    /** Change uniquement l'état visuel : le TileEntity est conservé (même bloc). */
+    public static void setActive(World world, BlockPos pos, boolean active) {
+        IBlockState s = world.getBlockState(pos);
+        if (s.getBlock() instanceof MachineBlock && s.getValue(ACTIVE) != active) {
+            world.setBlockState(pos, s.withProperty(ACTIVE, active), 3);
+        }
     }
 
     @Override

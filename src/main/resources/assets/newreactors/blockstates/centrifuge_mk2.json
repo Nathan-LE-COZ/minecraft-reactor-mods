@@ -1,18 +1,33 @@
 {
   "variants": {
-    "facing=north": {
+    "active=false,facing=north": {
       "model": "newreactors:centrifuge_mk2"
     },
-    "facing=east": {
+    "active=false,facing=east": {
       "model": "newreactors:centrifuge_mk2",
       "y": 90
     },
-    "facing=south": {
+    "active=false,facing=south": {
       "model": "newreactors:centrifuge_mk2",
       "y": 180
     },
-    "facing=west": {
+    "active=false,facing=west": {
       "model": "newreactors:centrifuge_mk2",
+      "y": 270
+    },
+    "active=true,facing=north": {
+      "model": "newreactors:centrifuge_mk2_on"
+    },
+    "active=true,facing=east": {
+      "model": "newreactors:centrifuge_mk2_on",
+      "y": 90
+    },
+    "active=true,facing=south": {
+      "model": "newreactors:centrifuge_mk2_on",
+      "y": 180
+    },
+    "active=true,facing=west": {
+      "model": "newreactors:centrifuge_mk2_on",
       "y": 270
     }
   }

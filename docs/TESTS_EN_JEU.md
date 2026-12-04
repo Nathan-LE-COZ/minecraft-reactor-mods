@@ -37,6 +37,8 @@ Pour chaque bug : étape, ce qui était attendu, ce qui s'est passé, capture, e
 
 Pour chaque machine (concasseur → lixiviation → conversion → centrifugeuse → frittage → piscine → PUREX → distillateur → mélangeur) :
 
+- [ ] En marche : face avant allumée (variante `_front_on`), éteinte ~1 s après l'arrêt ; four de frittage allumé = éclaire (niveau 13) ; aucun clignotement quand l'énergie est juste
+- [ ] Sons : concasseur qui broie en marche ; turbine qui ronronne en continu quand elle produit ; alarme du réacteur toutes les 3 s à 50 % de chaleur, chaque seconde à 80 % ; Geiger en main : quelques clics loin de tout, crépitement continu près d'assemblages usés chauds ; sous-titres FR / EN
 - [ ] Pose : la face avant regarde le joueur ; machines déjà posées avant le lot 3 = face avant au sud ; faces E/S inchangées
 - [ ] GUI : slots alignés sur le fond, flèche, jauges, LED, titre lisible, textes dans l'écran
 - [ ] Shift-clic inventaire ↔ machine ; centrifugeuse : aucun slot cliquable

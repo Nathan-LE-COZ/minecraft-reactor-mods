@@ -2,6 +2,18 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 4 décembre 2026 — Claude — Face avant allumée et sons
+
+- `MachineBlock` : propriété `ACTIVE`. Meta = index horizontal | 4 si active, donc les anciens blocs (meta 0..3) restent éteints. Variantes `active=…,facing=…` et modèles `<machine>_on` (`_front_on`) générés par `gen_content.py`.
+- `MachineTile` : allumée tant qu'il y a eu un tick ACTIVE dans les 20 derniers ticks, pour ne pas clignoter quand l'énergie est juste. `setBlockState` seulement au changement, et le TileEntity est conservé (même bloc). Four de frittage allumé = lumière 13 : `getLightValue` lit l'état passé, sinon `World.setBlockState` ne relance pas l'éclairage.
+- Sons (`ModSounds`, `sounds.json`, sous-titres FR/EN) synthétisés par `tools/gen_sounds.py` (numpy + ffmpeg libvorbis, mono 44,1 kHz, graine fixe, aucun échantillon externe) :
+  - concasseur : 1,5 s, rejoué toutes les 30 ticks en marche ;
+  - turbine : 2 s, toutes les 40 ticks si elle produit, plus grave en MK2/MK3 ;
+  - alarme du réacteur : bitonale, toutes les 60 ticks à 50 % de chaleur, toutes les 20 ticks à 80 % ;
+  - Geiger : 3 clics tenu en main, processus de Poisson à chaque tick à partir du débit de la dernière seconde (0,02 clic/tick de fond + 0,015 par mSv/h).
+- Placeholders `_front_on` : `_front` éclairci dans la zone x 3..12, y 3..10 et sur la ligne 12. Vraies textures demandées à ChatGPT (lot 4, étape E).
+- Test `GeigerClickTest`. Build : 109 tests, 0 échec. `TESTS_EN_JEU.md` §4 : lignes « en marche » et « sons ».
+
 ## 4 décembre 2026 — Claude — Minerais sur la pierre vanilla (2 couches)
 
 - Nathan : « les minerais avec comme fond la texture de base de stone de Minecraft ».
