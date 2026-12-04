@@ -2,6 +2,13 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 4 décembre 2026 — Codex — Lot 4, étape D validée sur planches
+
+- Huit PNG RGBA de 16 × 16. Le verre blindé a un cadre acier de 1 px et trois reflets. Son alpha est binaire (184 pixels transparents et 72 opaques).
+- Les trois contrôleurs reprennent la carrosserie, les rivets et les voyants de leur palier avec un écran à deux lignes de LED et trois boutons. La fonction de contrôle des faces avant de `tools/check_lot3.py` donne 3/3 OK. Contrastes MK1, MK2 et MK3 respectivement de 129, 144 et 175. Le script donne `111/111 OK` sur sa liste habituelle.
+- Le tuyau à fluides et le câble HT occupent les pixels 5 à 10. Le câble BT et l’arbre occupent les pixels 6 à 9. Pour les quatre conduits, les deux bandes sont identiques après rotation de 90°, carré central inclus. Les sept PNG des contrôleurs et conduits sont entièrement opaques.
+- Aperçus validés sur planches pour les raccords droits, en coude et en T, le moyeu de la turbine MK1 et le verre devant la pierre vanilla. Rendu en jeu à vérifier.
+
 ## 4 décembre 2026 — Claude — Lot 4, étapes B, C et E vérifiées
 
 - Commit `c3f3dc4` : 56 PNG + note, aucun JSON ni Java.
