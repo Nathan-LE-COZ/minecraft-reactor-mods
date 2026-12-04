@@ -1,6 +1,8 @@
 {
-  "parent": "block/cube_all",
+  "parent": "block/cube_column",
   "textures": {
-    "all": "newreactors:blocks/turbine_mk3"
+    "end": "newreactors:blocks/turbine_mk3_top",
+    "side": "newreactors:blocks/turbine_mk3_side",
+    "particle": "newreactors:blocks/turbine_mk3_side"
   }
 }

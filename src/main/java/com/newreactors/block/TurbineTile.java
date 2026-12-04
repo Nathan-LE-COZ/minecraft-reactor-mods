@@ -68,6 +68,11 @@ public class TurbineTile extends TileEntity implements ITickable, com.newreactor
         lastMb = mb;
         lastRf = CondenserModel.turbineRf(tier(), mb, condensed);
         pushEnergy(w, lastRf);
+        // ronronnement : son de 2 s rejoué toutes les 40 ticks tant que la turbine produit
+        if (lastRf > 0 && (w.getTotalWorldTime() + getPos().hashCode()) % 40 == 0) {
+            w.playSound(null, getPos(), com.newreactors.init.ModSounds.TURBINE_RUN,
+                    net.minecraft.util.SoundCategory.BLOCKS, 0.8f, 1.0f - 0.08f * tier().ordinal());
+        }
         markDirty();
     }
 

@@ -2,6 +2,135 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 4 décembre 2026 — Claude — Lot 4, étape D vérifiée : lot 4 terminé
+
+- Commit `f36bd9d` : 8 PNG + note, rien d'autre.
+- Verre 16×16 alpha {0, 255}. Contrôleurs : `check_lot3.check(..., "front")` OK ×3. Conduits opaques.
+- Bande A = bande B tournée de 90° (sens horaire) : 0 pixel de différence sur `fluid_pipe`, `hv_cable` (5..10), `lv_cable`, `drive_shaft` (6..9).
+- `check_lot3.py` 111/111 OK. Build OK, 109 tests, 0 échec. Jar publié sur `dist-jar`.
+- Lot 4 complet (A à E). Reste : rendu en jeu (`TESTS_EN_JEU.md`), puis fusion de `textures-lot3` et `textures-lot4` dans main par Nathan.
+
+## 4 décembre 2026 — Codex — Lot 4, étape D validée sur planches
+
+- Huit PNG RGBA de 16 × 16. Le verre blindé a un cadre acier de 1 px et trois reflets. Son alpha est binaire (184 pixels transparents et 72 opaques).
+- Les trois contrôleurs reprennent la carrosserie, les rivets et les voyants de leur palier avec un écran à deux lignes de LED et trois boutons. La fonction de contrôle des faces avant de `tools/check_lot3.py` donne 3/3 OK. Contrastes MK1, MK2 et MK3 respectivement de 129, 144 et 175. Le script donne `111/111 OK` sur sa liste habituelle.
+- Le tuyau à fluides et le câble HT occupent les pixels 5 à 10. Le câble BT et l’arbre occupent les pixels 6 à 9. Pour les quatre conduits, les deux bandes sont identiques après rotation de 90°, carré central inclus. Les sept PNG des contrôleurs et conduits sont entièrement opaques.
+- Aperçus validés sur planches pour les raccords droits, en coude et en T, le moyeu de la turbine MK1 et le verre devant la pierre vanilla. Rendu en jeu à vérifier.
+
+## 4 décembre 2026 — Claude — Lot 4, étapes B, C et E vérifiées
+
+- Commit `c3f3dc4` : 56 PNG + note, aucun JSON ni Java.
+- Objets B et C : 16×16, alpha binaire. Armure `hazmat_layer_1/2` : 64×32, alpha identique au pixel près à l'ancienne (0 diff).
+- Étape E : 27 `_front_on` opaques ; diff avec `_front` limité à x 3..12, y 3..10 et ligne 12 (0 pixel hors zone).
+- `tools/check_lot3.py` : 111/111 OK (pas de régression lot 3).
+- Build OK, 109 tests, 0 échec. Jar publié sur `dist-jar`. Ligne lot 4 ajoutée dans `TESTS_EN_JEU.md`. Reste : étape D, puis rendu en jeu.
+
+## 4 décembre 2026 — Codex — Lot 4, étapes B, C et E
+
+- B — 16 objets. Les 4 assemblages ont une silhouette de 8 × 14 px. Le fût ouvert, les 3 bobines et les 3 pales ont été corrigés. Les 5 autres PNG sont identiques octet pour octet à la proposition approuvée. Les variantes de chaque famille d’assemblages, de bobines et de pales partagent leur masque.
+- C — 11 icônes de radioprotection et d’équipement en RGBA 16 × 16, centrées et à transparence binaire. Les 2 couches d’armure de 64 × 32 conservent le canal alpha d’origine pixel par pixel.
+- E — 27 façades allumées opaques de 16 × 16. La comparaison avec les faces éteintes limite les écarts au mécanisme (x 3..12, y 3..10) et aux voyants du palier (y 12).
+- Contrôles sur fichiers et planches réussis, 0 KO. Le lot comprend 56 PNG. Build et essai en jeu non effectués pour cette livraison.
+
+## 4 décembre 2026 — Claude — Lot 4, étape A : extraction des éclats et vérification
+
+- Vérification du commit `ef21d2b` : uniquement les 19 PNG et la note ; minerais 16×16 opaques ; 6 objets en alpha binaire (0/255).
+- `python3 tools/ore_overlay.py` relancé : 13 `<minerai>_overlay.png` régénérés, 26 à 32 px d'éclats par minerai, cohérent avec la livraison.
+- Contrôle visuel des overlays composés sur `stone.png` vanilla 1.10.2 : aucun résidu de la pierre du mod.
+- Build OK, 109 tests, 0 échec. Jar publié sur `dist-jar`. Rendu en jeu à vérifier par Nathan.
+
+## 4 décembre 2026 — Codex — Lot 4, étape A corrigée et approuvée sur planches
+
+- Livraison des 13 PNG de minerais complets et des 6 matières. Chaque minerai présente quatre amas de 6 à 8 pixels sur la même pierre à quatre tons. Argent, cuivre et plomb forment des veines diagonales. Le plomb conserve les faces cubiques de la galène. Les trois bruts sont des morceaux facettés, l’uraninite concassée forme un tas et le verre ambré des déchets occupe 63 pixels. Nathan a conservé le corium de la première proposition.
+- Contrôles sur les fichiers livrés : 19/19 en RGBA 16 × 16, 13/13 minerais opaques, 52 amas hors bord avec ombre et éclat. Les 6 objets ont un alpha binaire, un contour sombre et une silhouette centrée de 12 à 14 pixels par axe. Résultat : 0 KO.
+- Reprise pour Claude (§2.1) : extraire les éclats de ces PNG avec `tools/ore_overlay.py`. En jeu, ils se superposent à `minecraft:blocks/stone`, qui suit le pack de ressources du joueur. Le rendu en jeu reste à vérifier après extraction.
+
+## 4 décembre 2026 — Claude — Face avant allumée et sons
+
+- `MachineBlock` : propriété `ACTIVE`. Meta = index horizontal | 4 si active, donc les anciens blocs (meta 0..3) restent éteints. Variantes `active=…,facing=…` et modèles `<machine>_on` (`_front_on`) générés par `gen_content.py`.
+- `MachineTile` : allumée tant qu'il y a eu un tick ACTIVE dans les 20 derniers ticks, pour ne pas clignoter quand l'énergie est juste. `setBlockState` seulement au changement, et le TileEntity est conservé (même bloc). Four de frittage allumé = lumière 13 : `getLightValue` lit l'état passé, sinon `World.setBlockState` ne relance pas l'éclairage.
+- Sons (`ModSounds`, `sounds.json`, sous-titres FR/EN) synthétisés par `tools/gen_sounds.py` (numpy + ffmpeg libvorbis, mono 44,1 kHz, graine fixe, aucun échantillon externe) :
+  - concasseur : 1,5 s, rejoué toutes les 30 ticks en marche ;
+  - turbine : 2 s, toutes les 40 ticks si elle produit, plus grave en MK2/MK3 ;
+  - alarme du réacteur : bitonale, toutes les 60 ticks à 50 % de chaleur, toutes les 20 ticks à 80 % ;
+  - Geiger : 3 clics tenu en main, processus de Poisson à chaque tick à partir du débit de la dernière seconde (0,02 clic/tick de fond + 0,015 par mSv/h).
+- Placeholders `_front_on` : `_front` éclairci dans la zone x 3..12, y 3..10 et sur la ligne 12. Vraies textures demandées à ChatGPT (lot 4, étape E).
+- Test `GeigerClickTest`. Build : 109 tests, 0 échec. `TESTS_EN_JEU.md` §4 : lignes « en marche » et « sons ».
+
+## 4 décembre 2026 — Claude — Minerais sur la pierre vanilla (2 couches)
+
+- Nathan : « les minerais avec comme fond la texture de base de stone de Minecraft ».
+- Modèles des 13 minerais (`gen_content.py`, type `ore`) : 2 cubes superposés, `minecraft:blocks/stone` puis `newreactors:blocks/<minerai>_overlay`, comme l'herbe vanilla. Particule = `<minerai>.png`. Rien de Mojang dans le dépôt, et la pierre suit le pack de ressources.
+- `NRBlock` : rendu `CUTOUT_MIPPED` pour les blocs `*_ore`.
+- `tools/ore_overlay.py` : la pierre de référence est le pixel majoritaire des 13 minerais, tout pixel qui s'en écarte de plus de 18 est un éclat, et le reste devient transparent. À relancer après chaque retouche. Overlays générés à partir des minerais actuels (22 à 26 px d'éclats chacun), rendu vérifié sur `stone.png` 1.10.2.
+- Demande lot 4 : §2.1 ajouté (ChatGPT livre toujours les PNG complets).
+- Build : 108 tests, 0 échec.
+
+## 4 décembre 2026 — Claude — Demande lot 4 (minerais, objets, armure, verre, contrôleurs, conduits)
+
+- Branche `textures-lot4` depuis `textures-lot3`. Demande : `docs/DEMANDE_CHATGPT_TEXTURES_LOT4.md`, 56 textures en 4 étapes livrées une par une :
+  - A : 13 minerais, 4 bruts, corium, déchets vitrifiés ;
+  - B : assemblages, fûts, tête de barre, roulement, bobines, enroulement, isolateur, pales ;
+  - C : cartouches, Geiger, dosimètre, clé, iodure, manuel, armure (icônes et couches 64×32 avec alpha conservé) ;
+  - D : verre (CUTOUT, alpha binaire), 3 contrôleurs, 4 conduits.
+- Sections relevées dans les modèles : `fluid_pipe` et `hv_cable` 5..11 (bandes 5..10), `lv_cable` et `drive_shaft` 6..10 (bandes 6..9).
+- Pas de commit ChatGPT avant le « go » de Nathan.
+
+## 4 décembre 2026 — Claude — Vérification du lot 3 (ChatGPT `ab4f972`)
+
+- 113 PNG uniquement (111 blocs + 2 items) et la note. Aucun JSON ni Java modifié.
+- `check_lot3.py` relancé : 111/111 OK. Les 2 items sont en RGBA 16×16 avec un alpha binaire. Le tube de zircaloy, fin et vert pâle, se distingue bien de l'arbre de turbine, épais et à bride.
+- Build : 108 tests, 0 échec. Jar sur `dist-jar`. Ligne lot 3 ajoutée à `TESTS_EN_JEU.md` §1.
+- Remarques mineures, à revoir après le test en jeu : lixiviateur et convertisseur proches à ×1, bride du port de vapeur peu contrastée, résistance du pressuriseur.
+
+## 4 décembre 2026 — Codex — Lot 3, textures approuvées sur planches
+
+- Nathan a donné son accord après la seconde revue des planches. Les 113 PNG ont été redessinés en 16 × 16 à partir de la branche `textures-lot3` au commit `df77099`. Le lot comprend 81 faces de machines MK1 à MK3, 26 faces de blocs énergie et annexes, 4 ports non formés et 2 objets (tube de zircaloy et arbre de turbine).
+- Les 113 PNG correspondent pixel pour pixel aux cartes de la revue. Les 111 faces de blocs sont opaques et les 2 objets ont un fond transparent. Les mécanismes des façades tiennent dans x = 3..12 et y = 3..10. Les voyants de palier sont centrés sur la ligne 12.
+- Vérification de 40 faces de raccord contre les modèles du dépôt. Les brides de tuyau occupent 4..11 sur chaque axe et leur ouverture 5..10. Le tuyau et le câble HT remplissent ces 6 × 6 pixels. Le câble BT, centré, laisse 1 pixel de chaque côté. Les moyeux des turbines et alternateurs occupent 6..9, soit les 4 × 4 pixels de l’arbre.
+- Contrôle exécuté depuis la racine du dépôt avec `python3 tools/check_lot3.py src/main/resources/assets/newreactors/textures/blocks`. Sortie exacte, code de retour 0.
+
+```text
+111/111 OK
+```
+
+Le rendu des raccords et la lisibilité des neuf façades restent à vérifier dans Minecraft.
+
+## 4 décembre 2026 — Claude — Lot 3 : règle de lisibilité, on reste en 16×16
+
+- Nathan : « trop fouillis, on comprend rien en regardant un bloc, passer en 32×32 ou 64×64 ? ». Décision proposée : rester en 16×16. Le jeu, les lots 1 à 2 b et les modèles des conduits sont en 16×16, et une densité de pixels mélangée jure à côté des blocs vanilla. Plus de résolution, c'est plus de détails, donc plus de fouillis.
+- Ajout du §2.3 à la demande : une idée par face, 3 matières au maximum, carrosserie calme, `_side` et `_top` plus simples, test du coup d'œil sur une planche ×1 / ×2.
+
+## 4 décembre 2026 — Claude — Lot 3 : 1re livraison ChatGPT refusée, grille imposée
+
+- Nathan, sur les planches machines : « les ports des tuyaux pas centrés, pas ouf, pas d'effort ». Retours précédents : MK3 kaki, faces avant trop sombres, piscine en bois, dessus du distillateur et du mélangeur ratés, convertisseur illisible.
+- `DEMANDE_CHATGPT_TEXTURES_LOT3.md` §2.2 :
+  - repartir de zéro, avec une carte ASCII 16×16 par texture ;
+  - coordonnées imposées : zone du mécanisme, voyants, rivets, brides de tuyau x 4..11 avec ouverture 5..10 = section du `fluid_pipe`, moyeu d'arbre 6..9 ;
+  - motifs symétriques.
+- Nouveau `tools/check_lot3.py` : taille, opacité, barycentre du détail centré (± 1 px), moins de 45 % de pixels très sombres sur les faces avant et côtés, contraste. Exigé : 0 KO. Ce n'est qu'un filet de sécurité, la planche ×16 avec la grille reste à relire.
+
+## 4 décembre 2026 — Claude — Lot 3 : rappel de l'existant dans la demande
+
+- Nathan : ChatGPT n'est pas à jour. Ajout du §0 bis à `DEMANDE_CHATGPT_TEXTURES_LOT3.md` : lingots, poudres et seaux déjà faits et validés en jeu. Les PNG des lingots et des poudres ne servent que de repli à `VanillaItemPalettes`. Liste de ce qu'il ne faut pas toucher, et consigne de repartir de la dernière version de `textures-lot3`.
+
+## 4 décembre 2026 — Claude — Lot 3 : préparation des machines orientées, demande ChatGPT
+
+- Branche `textures-lot3` depuis `main`. Nathan : « refaire les textures des machines en général ».
+- `MachineBlock` : propriété `FACING` horizontale, face avant vers le joueur à la pose, meta = index horizontal (les anciens blocs meta 0 → sud), `withRotation` / `withMirror`. Les faces E/S restent absolues.
+- `gen_content.py` :
+  - machines → `block/orientable` (`_front`, `_side`, `_top`), blockstates `facing=` avec rotation y ;
+  - 13 blocs énergie et annexes (`COLUMN_BLOCKS`) → `block/cube_column` (`_side`, `_top`) ;
+  - placeholders générés sous ces noms.
+- PNG migrés :
+  - 27 machines : `git mv` vers `_front`, copies vers `_side` et `_top` ;
+  - 13 blocs en colonne : `git mv` vers `_side`, copie vers `_top`.
+  
+  Rendu identique à avant tant que ChatGPT n'a pas livré.
+- Contrôles : toutes les textures référencées par les modèles existent ; build OK, 108 tests, 0 échec.
+- Demande : `docs/DEMANDE_CHATGPT_TEXTURES_LOT3.md` (81 PNG machines, 26 blocs en colonne, 4 ports non formés, `zircaloy_tube` et `turbine_shaft`). ChatGPT ne committe qu'après le « go » de Nathan.
+- `TESTS_EN_JEU.md` §4 : ligne d'orientation à la pose.
+
 ## 4 décembre 2026 — Codex — Vérification de l’archive de textures
 
 - Les 155 PNG de `textures.zip` correspondent octet pour octet à l’import initial `adf6286`. Leurs identifiants sont uniques et correspondent tous à une ressource de `main`. Sur `7acab23`, 118 fichiers sont identiques et 37 ont évolué depuis l’import initial : 26 textures du lot 2, 10 seaux et l’icône du manuel.

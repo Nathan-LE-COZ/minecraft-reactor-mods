@@ -47,6 +47,7 @@ public class NewReactors {
     public void preInit(FMLPreInitializationEvent event) {
         logger = LogManager.getLogger(MODID);
         NRConfig.load(event.getModConfigurationDirectory());
+        com.newreactors.init.ModSounds.register();
         ModFluids.register();
         com.newreactors.init.ModFluidBlocks.register();
         ModBlocks.register();

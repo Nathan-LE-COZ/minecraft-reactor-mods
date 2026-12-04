@@ -1,0 +1,22 @@
+{
+  "item.geiger.click": {
+    "category": "player",
+    "subtitle": "subtitles.newreactors.item.geiger.click",
+    "sounds": ["newreactors:item/geiger_click1", "newreactors:item/geiger_click2", "newreactors:item/geiger_click3"]
+  },
+  "block.reactor.alarm": {
+    "category": "block",
+    "subtitle": "subtitles.newreactors.block.reactor.alarm",
+    "sounds": ["newreactors:block/reactor_alarm"]
+  },
+  "block.turbine.run": {
+    "category": "block",
+    "subtitle": "subtitles.newreactors.block.turbine.run",
+    "sounds": ["newreactors:block/turbine_run"]
+  },
+  "block.crusher.run": {
+    "category": "block",
+    "subtitle": "subtitles.newreactors.block.crusher.run",
+    "sounds": ["newreactors:block/crusher_run"]
+  }
+}

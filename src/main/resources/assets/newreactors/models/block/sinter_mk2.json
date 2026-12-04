@@ -1,6 +1,9 @@
 {
-  "parent": "block/cube_all",
+  "parent": "block/orientable",
   "textures": {
-    "all": "newreactors:blocks/sinter_mk2"
+    "front": "newreactors:blocks/sinter_mk2_front",
+    "side": "newreactors:blocks/sinter_mk2_side",
+    "top": "newreactors:blocks/sinter_mk2_top",
+    "particle": "newreactors:blocks/sinter_mk2_side"
   }
 }

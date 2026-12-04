@@ -76,6 +76,9 @@ public class MachineTile extends TileEntity implements ITickable {
 
     // ---- État pour la GUI (recalculé à chaque tick, non sauvegardé) ----------
     private MachineStatus status = MachineStatus.OFF;
+    /** Ticks restants d'affichage « allumé » : lisse les coupures d'énergie d'un tick. */
+    private int litTicks;
+    private static final int LIT_HOLD = 20;
     private int remainingTicks = -1;
 
     public MachineStatus getStatus() { return status; }
@@ -165,6 +168,8 @@ public class MachineTile extends TileEntity implements ITickable {
             energy.configure(tier.rfPerTick * ENERGY_CAPACITY_TICKS, tier.rfPerTick * 2);
             energyConfigured = true;
         }
+        if (litTicks > 0) litTicks--;
+        MachineBlock.setActive(getWorld(), getPos(), litTicks > 0);
         if (type == MachineType.DISTILLER) pullWaterSources(getWorld());
         pushFluids(getWorld(), type);
         if (!canRun(type, tier)) {
@@ -182,6 +187,11 @@ public class MachineTile extends TileEntity implements ITickable {
             return;
         }
         status = MachineStatus.ACTIVE;
+        litTicks = LIT_HOLD;
+        if (type == MachineType.CRUSHER && (getWorld().getTotalWorldTime() + getPos().hashCode()) % 30 == 0) {
+            getWorld().playSound(null, getPos(), com.newreactors.init.ModSounds.CRUSHER_RUN,
+                    net.minecraft.util.SoundCategory.BLOCKS, 0.6f, 0.9f + 0.1f * tier.ordinal());
+        }
         progress += tier.speed;
         if (progress >= type.baseTicks) {
             progress = 0;

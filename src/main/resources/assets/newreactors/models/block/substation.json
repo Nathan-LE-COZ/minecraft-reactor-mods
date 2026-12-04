@@ -1,6 +1,8 @@
 {
-  "parent": "block/cube_all",
+  "parent": "block/cube_column",
   "textures": {
-    "all": "newreactors:blocks/substation"
+    "end": "newreactors:blocks/substation_top",
+    "side": "newreactors:blocks/substation_side",
+    "particle": "newreactors:blocks/substation_side"
   }
 }

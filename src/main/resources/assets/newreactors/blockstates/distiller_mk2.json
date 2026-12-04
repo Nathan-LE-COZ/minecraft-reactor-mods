@@ -1,7 +1,34 @@
 {
   "variants": {
-    "normal": {
+    "active=false,facing=north": {
       "model": "newreactors:distiller_mk2"
+    },
+    "active=false,facing=east": {
+      "model": "newreactors:distiller_mk2",
+      "y": 90
+    },
+    "active=false,facing=south": {
+      "model": "newreactors:distiller_mk2",
+      "y": 180
+    },
+    "active=false,facing=west": {
+      "model": "newreactors:distiller_mk2",
+      "y": 270
+    },
+    "active=true,facing=north": {
+      "model": "newreactors:distiller_mk2_on"
+    },
+    "active=true,facing=east": {
+      "model": "newreactors:distiller_mk2_on",
+      "y": 90
+    },
+    "active=true,facing=south": {
+      "model": "newreactors:distiller_mk2_on",
+      "y": 180
+    },
+    "active=true,facing=west": {
+      "model": "newreactors:distiller_mk2_on",
+      "y": 270
     }
   }
 }

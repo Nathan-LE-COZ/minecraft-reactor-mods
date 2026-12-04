@@ -94,6 +94,11 @@ TIER_COLORS = {"mk1": ((70, 72, 78), (80, 200, 120)), "mk2": ((80, 92, 110), (90
                "mk3": ((175, 178, 182), (230, 190, 50))}
 # Blocs à connexions (modèles multipart écrits à la main dans resources, jamais régénérés)
 CONDUIT_BLOCKS = {"fluid_pipe", "drive_shaft", "hv_cable", "lv_cable"}
+# Machines orientées (FACING horizontal, face avant vers le joueur à la pose) : textures <nom>_{front,side,top}
+# Blocs énergie / annexes en colonne (dessus et dessous = top, 4 côtés = side) : textures <nom>_{top,side}
+COLUMN_BLOCKS = {"turbine_mk1", "turbine_mk2", "turbine_mk3", "condenser", "alternator_copper",
+                 "alternator_electrum", "alternator_superconductor", "substation", "battery", "creative_battery",
+                 "steam_separator", "pressurizer", "core_catcher"}
 
 # ---------------------------------------------------------------------------
 # Items basiques (name, en, fr, color, oredict or None)
@@ -445,6 +450,10 @@ def gen_assets():
         "msg.newreactors.hepa_off": "none",
         "msg.newreactors.dosimeter": "Accumulated dose: %s mSv (below the nausea threshold in %s min without exposure)",
         "msg.newreactors.sick_status": "Radiation sickness: %s mSv | %s mSv/h (%s) | better in ~%s min",
+        "subtitles.newreactors.item.geiger.click": "Geiger counter clicks",
+        "subtitles.newreactors.block.reactor.alarm": "Reactor alarm",
+        "subtitles.newreactors.block.turbine.run": "Turbine spins",
+        "subtitles.newreactors.block.crusher.run": "Crusher grinds",
         "msg.newreactors.iodine": "Iodine protection active for 20 min",
         "msg.newreactors.alert_warning": "\u00a7eReactor at %s, %s, %s: heat above 50 %%.",
         "msg.newreactors.condenser_cooling": "Condenser cooling: %s tower blocks, %s water sources, capacity %s mB steam/t, piped water %s mB",
@@ -600,6 +609,10 @@ def gen_assets():
         "msg.newreactors.hepa_off": "aucune",
         "msg.newreactors.dosimeter": "Dose cumulée : %s mSv (sous le seuil des nausées dans %s min sans exposition)",
         "msg.newreactors.sick_status": "Mal des rayons : %s mSv | %s mSv/h (%s) | fini dans ~%s min",
+        "subtitles.newreactors.item.geiger.click": "Crépitement du compteur Geiger",
+        "subtitles.newreactors.block.reactor.alarm": "Alarme du réacteur",
+        "subtitles.newreactors.block.turbine.run": "Turbine en rotation",
+        "subtitles.newreactors.block.crusher.run": "Concasseur en marche",
         "msg.newreactors.iodine": "Protection à l'iode active pendant 20 min",
         "msg.newreactors.alert_warning": "\u00a7eRéacteur en %s, %s, %s : chaleur au-dessus de 50 %%.",
         "msg.newreactors.condenser_cooling": "Condenseur, refroidissement : %s blocs de tour, %s sources d'eau, capacité %s mB de vapeur/t, eau en tuyau %s mB",
@@ -700,11 +713,42 @@ def gen_assets():
         name = b[0]
         if name in CONDUIT_BLOCKS:
             continue  # modèles multipart faits main
-        write(os.path.join(RES, f"models/block/{name}.json"), json.dumps(
-            {"parent": "block/cube_all", "textures": {"all": f"{MODID}:blocks/{name}"}}, indent=2))
+        tp = f"{MODID}:blocks/{name}"
+        if b[6] == "machine":
+            model = {"parent": "block/orientable",
+                     "textures": {"front": tp + "_front", "side": tp + "_side", "top": tp + "_top",
+                                  "particle": tp + "_side"}}
+        elif name in COLUMN_BLOCKS:
+            model = {"parent": "block/cube_column",
+                     "textures": {"end": tp + "_top", "side": tp + "_side", "particle": tp + "_side"}}
+        elif b[6] == "ore":
+            # Pierre du jeu (pack de ressources compris) + éclats du mod par-dessus, comme l'herbe vanilla.
+            # Overlay produit par tools/ore_overlay.py ; rendu CUTOUT_MIPPED (NRBlock).
+            faces = ("down", "up", "north", "south", "west", "east")
+            model = {"parent": "block/block",
+                     "textures": {"particle": tp, "stone": "minecraft:blocks/stone", "overlay": tp + "_overlay"},
+                     "elements": [{"from": [0, 0, 0], "to": [16, 16, 16],
+                                   "faces": {f: {"texture": t, "cullface": f} for f in faces}}
+                                  for t in ("#stone", "#overlay")]}
+        else:
+            model = {"parent": "block/cube_all", "textures": {"all": tp}}
+        write(os.path.join(RES, f"models/block/{name}.json"), json.dumps(model, indent=2))
         write(os.path.join(RES, f"models/item/{name}.json"), json.dumps(
             {"parent": f"{MODID}:block/{name}"}, indent=2))
-        if name == "reactor_casing":
+        if b[6] == "machine":
+            # Variante allumée (machine en marche) : même modèle, face avant <nom>_front_on
+            on = dict(model["textures"], front=tp + "_front_on")
+            write(os.path.join(RES, f"models/block/{name}_on.json"), json.dumps(
+                {"parent": "block/orientable", "textures": on}, indent=2))
+            variants = {}
+            for active, suffix in (("false", ""), ("true", "_on")):
+                for f, y in (("north", 0), ("east", 90), ("south", 180), ("west", 270)):
+                    v = {"model": f"{MODID}:{name}{suffix}"}
+                    if y:
+                        v["y"] = y
+                    variants[f"active={active},facing={f}"] = v
+            write(os.path.join(RES, f"blockstates/{name}.json"), json.dumps({"variants": variants}, indent=2))
+        elif name == "reactor_casing":
             variants = {}
             for part in CASING_PARTS:
                 variants[f"formed=none,part={part}"] = {"model": f"{MODID}:{name}"}
@@ -763,7 +807,17 @@ def gen_assets():
         tex(os.path.join(RES, f"textures/items/{name}.png"), color)
     for b in BLOCKS:
         name, color = b[0], b[3]
-        tex(os.path.join(RES, f"textures/blocks/{name}.png"), color, speckle=(b[6] == "ore"))
+        if b[6] == "machine":
+            faces = ("front", "front_on", "side", "top")
+        elif name in COLUMN_BLOCKS:
+            faces = ("side", "top")
+        else:
+            faces = None
+        if faces:
+            for face in faces:
+                tex(os.path.join(RES, f"textures/blocks/{name}_{face}.png"), color)
+        else:
+            tex(os.path.join(RES, f"textures/blocks/{name}.png"), color, speckle=(b[6] == "ore"))
     # Coque formée (placeholders) : face unie raccordable, cadre sur coins et arêtes, liseré du palier
     for t in FORMED_TIERS:
         bg, accent = TIER_COLORS[t]
