@@ -2,6 +2,14 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 4 décembre 2026 — Claude — Lot 4, étape D vérifiée : lot 4 terminé
+
+- Commit `f36bd9d` : 8 PNG + note, rien d'autre.
+- Verre 16×16 alpha {0, 255}. Contrôleurs : `check_lot3.check(..., "front")` OK ×3. Conduits opaques.
+- Bande A = bande B tournée de 90° (sens horaire) : 0 pixel de différence sur `fluid_pipe`, `hv_cable` (5..10), `lv_cable`, `drive_shaft` (6..9).
+- `check_lot3.py` 111/111 OK. Build OK, 109 tests, 0 échec. Jar publié sur `dist-jar`.
+- Lot 4 complet (A à E). Reste : rendu en jeu (`TESTS_EN_JEU.md`), puis fusion de `textures-lot3` et `textures-lot4` dans main par Nathan.
+
 ## 4 décembre 2026 — Codex — Lot 4, étape D validée sur planches
 
 - Huit PNG RGBA de 16 × 16. Le verre blindé a un cadre acier de 1 px et trois reflets. Son alpha est binaire (184 pixels transparents et 72 opaques).
