@@ -28,6 +28,12 @@ Branche **`textures-lot4`**, partie de `textures-lot3` : elle contient les lots 
 | `items/corium` | Coulée solidifiée : croûte noire craquelée avec des fissures orange incandescentes. |
 | `items/vitrified_waste` | Bloc de verre sombre ambré coulé dans un conteneur en acier, vu de 3/4. |
 
+### 2.1 Minerais sur la pierre vanilla (Nathan, après l'étape A)
+
+- En jeu, les minerais sont maintenant composés de **2 couches** : la pierre de Minecraft (`minecraft:blocks/stone`, qui suit le pack de ressources) et, par-dessus, les éclats du mod. C'est le même principe que l'herbe vanilla. Code et modèles faits par Claude.
+- Tu continues à livrer `blocks/<minerai>.png` complet, avec la **même pierre pour les 13**. Claude en extrait les éclats avec `tools/ore_overlay.py`, ce qui produit `<minerai>_overlay.png`. Ne livre pas les overlays toi-même.
+- Conséquence : seuls les éclats comptent. Ils doivent rester lisibles sur la pierre vanilla, gris moyen à 4 tons. Le contour sombre de chaque amas fait partie de l'éclat.
+
 ## 3. Étape B : combustible et mécanique (16)
 
 | Fichier | Attendu |

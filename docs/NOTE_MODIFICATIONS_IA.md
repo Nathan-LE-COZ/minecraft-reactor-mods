@@ -2,6 +2,15 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 4 décembre 2026 — Claude — Minerais sur la pierre vanilla (2 couches)
+
+- Nathan : « les minerais avec comme fond la texture de base de stone de Minecraft ».
+- Modèles des 13 minerais (`gen_content.py`, type `ore`) : 2 cubes superposés, `minecraft:blocks/stone` puis `newreactors:blocks/<minerai>_overlay`, comme l'herbe vanilla. Particule = `<minerai>.png`. Rien de Mojang dans le dépôt, et la pierre suit le pack de ressources.
+- `NRBlock` : rendu `CUTOUT_MIPPED` pour les blocs `*_ore`.
+- `tools/ore_overlay.py` : la pierre de référence est le pixel majoritaire des 13 minerais, tout pixel qui s'en écarte de plus de 18 est un éclat, et le reste devient transparent. À relancer après chaque retouche. Overlays générés à partir des minerais actuels (22 à 26 px d'éclats chacun), rendu vérifié sur `stone.png` 1.10.2.
+- Demande lot 4 : §2.1 ajouté (ChatGPT livre toujours les PNG complets).
+- Build : 108 tests, 0 échec.
+
 ## 4 décembre 2026 — Claude — Demande lot 4 (minerais, objets, armure, verre, contrôleurs, conduits)
 
 - Branche `textures-lot4` depuis `textures-lot3`. Demande : `docs/DEMANDE_CHATGPT_TEXTURES_LOT4.md`, 56 textures en 4 étapes livrées une par une :

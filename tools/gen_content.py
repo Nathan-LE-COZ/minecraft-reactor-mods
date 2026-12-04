@@ -713,6 +713,15 @@ def gen_assets():
         elif name in COLUMN_BLOCKS:
             model = {"parent": "block/cube_column",
                      "textures": {"end": tp + "_top", "side": tp + "_side", "particle": tp + "_side"}}
+        elif b[6] == "ore":
+            # Pierre du jeu (pack de ressources compris) + éclats du mod par-dessus, comme l'herbe vanilla.
+            # Overlay produit par tools/ore_overlay.py ; rendu CUTOUT_MIPPED (NRBlock).
+            faces = ("down", "up", "north", "south", "west", "east")
+            model = {"parent": "block/block",
+                     "textures": {"particle": tp, "stone": "minecraft:blocks/stone", "overlay": tp + "_overlay"},
+                     "elements": [{"from": [0, 0, 0], "to": [16, 16, 16],
+                                   "faces": {f: {"texture": t, "cullface": f} for f in faces}}
+                                  for t in ("#stone", "#overlay")]}
         else:
             model = {"parent": "block/cube_all", "textures": {"all": tp}}
         write(os.path.join(RES, f"models/block/{name}.json"), json.dumps(model, indent=2))
