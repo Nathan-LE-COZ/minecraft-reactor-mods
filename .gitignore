@@ -18,3 +18,6 @@ bin/
 .DS_Store
 Thumbs.db
 __pycache__/
+
+# Jar publié uniquement sur la branche dist-jar
+/dist/
