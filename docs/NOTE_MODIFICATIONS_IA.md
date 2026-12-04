@@ -2,6 +2,14 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 4 décembre 2026 — Claude — Lot 4, étapes B, C et E vérifiées
+
+- Commit `c3f3dc4` : 56 PNG + note, aucun JSON ni Java.
+- Objets B et C : 16×16, alpha binaire. Armure `hazmat_layer_1/2` : 64×32, alpha identique au pixel près à l'ancienne (0 diff).
+- Étape E : 27 `_front_on` opaques ; diff avec `_front` limité à x 3..12, y 3..10 et ligne 12 (0 pixel hors zone).
+- `tools/check_lot3.py` : 111/111 OK (pas de régression lot 3).
+- Build OK, 109 tests, 0 échec. Jar publié sur `dist-jar`. Ligne lot 4 ajoutée dans `TESTS_EN_JEU.md`. Reste : étape D, puis rendu en jeu.
+
 ## 4 décembre 2026 — Codex — Lot 4, étapes B, C et E
 
 - B — 16 objets. Les 4 assemblages ont une silhouette de 8 × 14 px. Le fût ouvert, les 3 bobines et les 3 pales ont été corrigés. Les 5 autres PNG sont identiques octet pour octet à la proposition approuvée. Les variantes de chaque famille d’assemblages, de bobines et de pales partagent leur masque.
