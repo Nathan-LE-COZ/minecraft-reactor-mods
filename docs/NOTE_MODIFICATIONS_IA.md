@@ -2,6 +2,13 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 4 décembre 2026 — Claude — Lot 4, étape A : extraction des éclats et vérification
+
+- Vérification du commit `ef21d2b` : uniquement les 19 PNG et la note ; minerais 16×16 opaques ; 6 objets en alpha binaire (0/255).
+- `python3 tools/ore_overlay.py` relancé : 13 `<minerai>_overlay.png` régénérés, 26 à 32 px d'éclats par minerai, cohérent avec la livraison.
+- Contrôle visuel des overlays composés sur `stone.png` vanilla 1.10.2 : aucun résidu de la pierre du mod.
+- Build OK, 109 tests, 0 échec. Jar publié sur `dist-jar`. Rendu en jeu à vérifier par Nathan.
+
 ## 4 décembre 2026 — Codex — Lot 4, étape A corrigée et approuvée sur planches
 
 - Livraison des 13 PNG de minerais complets et des 6 matières. Chaque minerai présente quatre amas de 6 à 8 pixels sur la même pierre à quatre tons. Argent, cuivre et plomb forment des veines diagonales. Le plomb conserve les faces cubiques de la galène. Les trois bruts sont des morceaux facettés, l’uraninite concassée forme un tas et le verre ambré des déchets occupe 63 pixels. Nathan a conservé le corium de la première proposition.
