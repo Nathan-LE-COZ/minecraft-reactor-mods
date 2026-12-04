@@ -29,7 +29,7 @@ public class ReactorTierTest {
         mk3.setMaxRf(ReactorTier.MK3.maxRf);
         // Pleine puissance MK3 sans refroidissement : même vitesse de montée que MK1
         for (int i = 0; i < 100; i++) mk3.step(ReactorTier.MK3.maxRf, false);
-        assertTrue(mk3.getHeat() > 3.5 && mk3.getHeat() < 4.5); // 0.04 %/tick × 100
+        assertTrue(mk3.getHeat() > 4.5 && mk3.getHeat() < 5.5); // 0.05 %/tick × 100 (pas de passif sans eau)
     }
 
     @Test

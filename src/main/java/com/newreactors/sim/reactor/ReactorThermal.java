@@ -17,12 +17,14 @@ public final class ReactorThermal {
     public static final double MELTDOWN_HEAT = 100.0;
     /** Gain de chaleur (%/tick) à la puissance max MK1 sans refroidissement. */
     public static final double GAIN_PER_TICK_AT_MAX = 0.05;
-    /** Refroidissement passif (%/tick). */
+    /** Refroidissement passif (%/tick) : à l'arrêt, ou en complément de l'eau. Nul sans eau quand le cœur produit. */
     public static final double PASSIVE_COOLING_PER_TICK = 0.01;
     /** Refroidissement ajouté par l'eau déminéralisée (%/tick). */
     public static final double COOLANT_COOLING_PER_TICK = 0.04;
-    /** Eau déminéralisée consommée par tick actif (mB). */
-    public static final int COOLANT_MB_PER_TICK = 1;
+    /** Réservoir d'eau minimal du réacteur (mB). */
+    public static final int COOLANT_MIN_CAPACITY = 10_000;
+    /** Réservoir d'eau : au moins 20 ticks de consommation à pleine puissance. */
+    public static final int COOLANT_BUFFER_TICKS = 20;
     /** Rendement de la sortie quand le combustible est endommagé (80 %+). */
     public static final double DAMAGED_EFFICIENCY = 0.5;
     /** Chaleur sous laquelle le SCRAM peut être réarmé. */
@@ -35,6 +37,22 @@ public final class ReactorThermal {
     private double maxRf = ReactorPhysics.MK1_MAX_RF;
 
     public ReactorThermal() {}
+
+    /**
+     * Eau déminéralisée consommée pour une sortie de {@code rfOut} RF/t : 1 mB pour
+     * {@link CondenserModel#CONDENSATE_RATIO} mB de vapeur produite, soit exactement le condensat rendu par
+     * le condenseur (boucle fermée à toute puissance). MK1 2 000 RF/t → 1 mB/t, MK2 10 000 → 5 mB/t,
+     * MK3 10 M → 5 000 mB/t. Retourne {mB à consommer, reste de vapeur reporté au tick suivant}.
+     */
+    public static long[] coolantDemand(long remainder, int rfOut) {
+        return CondenserModel.condensate(remainder, SteamCycle.steamForRf(rfOut));
+    }
+
+    /** Capacité du réservoir d'eau du réacteur selon sa sortie max (RF/t). */
+    public static int coolantCapacity(int maxRf) {
+        long perTick = coolantDemand(0, maxRf)[0];
+        return (int) Math.max(COOLANT_MIN_CAPACITY, Math.min(Integer.MAX_VALUE, perTick * COOLANT_BUFFER_TICKS));
+    }
 
     public void setMaxRf(double maxRf) {
         this.maxRf = Math.max(1.0, maxRf);
@@ -68,7 +86,10 @@ public final class ReactorThermal {
         int out = scrammed ? 0 : (int) Math.round(rawRf * (1.0 - rodInsertion) * efficiency());
         double gain = GAIN_PER_TICK_AT_MAX * (double) out / maxRf;
         double cf = Math.max(0.0, Math.min(1.0, coolantFactor));
-        double cooling = PASSIVE_COOLING_PER_TICK + COOLANT_COOLING_PER_TICK * cf;
+        // Sans eau, un cœur qui produit n'évacue rien : le refroidissement passif ne joue qu'à l'arrêt ou avec de l'eau.
+        // (Avant : passif 0,01 %/tick > gain à faible puissance → un petit réacteur sans eau ne chauffait jamais.)
+        double passive = (out > 0 && cf <= 0.0) ? 0.0 : PASSIVE_COOLING_PER_TICK;
+        double cooling = passive + COOLANT_COOLING_PER_TICK * cf;
         heat = clamp(heat + gain - cooling, 0, MELTDOWN_HEAT);
         return out;
     }

@@ -15,6 +15,10 @@ public final class EnergyNodes {
         if (te == null) return null;
         if (te instanceof TurbineTile) return Node.TURBINE;
         if (te instanceof BatteryTile) return Node.BATTERY;
+        if (te instanceof ReactorPortTile) {
+            // port électrique de la cuve : joue le rôle d'alternateur ; les autres ports ne sont pas des nœuds énergie
+            return ((ReactorPortTile) te).getKind() == ReactorPortBlock.Kind.POWER ? Node.ALTERNATOR : null;
+        }
         if (te instanceof ConduitTile) {
             ConduitBlock.Kind k = ((ConduitTile) te).getKind();
             return k == null ? null : k.node;

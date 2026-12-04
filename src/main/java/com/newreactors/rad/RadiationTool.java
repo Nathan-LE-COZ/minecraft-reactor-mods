@@ -29,11 +29,12 @@ public class RadiationTool extends NRItem {
         switch (kind) {
             case GEIGER:
                 player.addChatMessage(new TextComponentTranslation("msg.newreactors.geiger",
-                        String.format("%.1f", RadiationHandler.totalRate(player))));
+                        String.format("%.1f", RadiationHandler.totalRate(player)), RadiationHandler.mainSource(player)));
                 break;
             case DOSIMETER:
                 player.addChatMessage(new TextComponentTranslation("msg.newreactors.dosimeter",
-                        String.format("%.1f", RadiationHandler.dose(player))));
+                        String.format("%.1f", RadiationHandler.dose(player)),
+                        String.format("%.0f", Math.ceil(com.newreactors.sim.rad.RadiationModel.minutesToRecover(RadiationHandler.dose(player))))));
                 break;
             case IODINE:
                 RadiationHandler.data(player).setInteger(RadiationHandler.IODINE_KEY, RadiationHandler.IODINE_TICKS);

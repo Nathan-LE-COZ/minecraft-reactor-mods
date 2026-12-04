@@ -5,9 +5,11 @@ import com.newreactors.init.ModItems;
 import com.newreactors.sim.reactor.BoronPoison;
 import com.newreactors.sim.reactor.ReactorThermal;
 import com.newreactors.sim.reactor.ReactorTier;
+import com.newreactors.sim.reactor.InteriorScan;
 import com.newreactors.sim.reactor.SteamCycle;
 import net.minecraft.util.EnumFacing;
 import net.minecraftforge.fluids.capability.IFluidHandler;
+import net.minecraftforge.energy.CapabilityEnergy;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.FluidTank;
 import net.minecraftforge.fluids.capability.CapabilityFluidHandler;
@@ -83,6 +85,8 @@ public class ReactorTile extends TileEntity implements ITickable {
     private int interiorVolume;
     private int cooldown;
     private int lastOutput;
+    /** Vapeur produite pas encore comptée en eau consommée (mB, < CONDENSATE_RATIO). */
+    private long coolantRemainder;
     private ReactorThermal.Alert lastAlert = ReactorThermal.Alert.NORMAL;
 
     @Override
@@ -101,18 +105,23 @@ public class ReactorTile extends TileEntity implements ITickable {
             thermal.scram();
         }
 
-        // Eau déminéralisée : consommée à chaque tick de refroidissement, si la pompe primaire tourne
-        boolean water = primaryPump && coolant.getFluidAmount() >= ReactorThermal.COOLANT_MB_PER_TICK
-                && coolant.getFluid().getFluid() == ModFluids.DEMINERALIZED_WATER;
-        if (water) {
-            coolant.drainInternal(ReactorThermal.COOLANT_MB_PER_TICK, true);
-        }
-        double cooled = water ? ReactorTelemetry.coolantFactor(tier(), primaryPump, pressurizerOn) : 0.0;
         if (!thermalTiered) {
             thermal.setMaxRf(tier().maxRf);
-            steam.setCapacity(tier().maxRf / 2 + 1);
+            steam.setCapacity(getSteamCapacity());
+            coolant.setCapacity(getCoolantCapacity());
             thermalTiered = true;
         }
+        // Eau déminéralisée : proportionnelle à la sortie du tick précédent (= condensat rendu par le condenseur),
+        // si la pompe primaire tourne. À l'arrêt, il faut de l'eau présente mais rien n'est consommé.
+        long[] demand = ReactorThermal.coolantDemand(coolantRemainder, lastOutput);
+        int need = (int) Math.min(Integer.MAX_VALUE, demand[0]);
+        boolean water = primaryPump && coolant.getFluidAmount() >= Math.max(1, need)
+                && coolant.getFluid().getFluid() == ModFluids.DEMINERALIZED_WATER;
+        if (water) {
+            if (need > 0) coolant.drainInternal(need, true);
+            coolantRemainder = demand[1];
+        }
+        double cooled = water ? ReactorTelemetry.coolantFactor(tier(), primaryPump, pressurizerOn) : 0.0;
 
         // Assemblage actif = premier assemblage neuf (UO2/MOX) ; les usés restent dans leur slot (extraction par pipes)
         int slot = activeSlot();
@@ -259,41 +268,18 @@ public class ReactorTile extends TileEntity implements ITickable {
             return false;
         }
 
-        Set<BlockPos> interior = new HashSet<>();
-        Deque<BlockPos> queue = new ArrayDeque<>();
-        for (EnumFacing f : EnumFacing.values()) {
-            BlockPos n = c.offset(f);
-            if (w.isAirBlock(n)) queue.add(n);
-        }
-        if (queue.isEmpty()) return false;
+        // Le contrôleur est sur la coque : un voisin d'air est l'intérieur, un autre peut être l'extérieur.
+        // Chaque côté est essayé séparément (avant : tous ensemble, l'air extérieur faisait échouer la validation).
+        InteriorScan.Result r = InteriorScan.find((x, y, z) -> {
+            BlockPos q = new BlockPos(x, y, z);
+            if (w.isAirBlock(q)) return InteriorScan.Cell.AIR;
+            return isShell(w, q, t) ? InteriorScan.Cell.SHELL : InteriorScan.Cell.OTHER;
+        }, t, c.getX(), c.getY(), c.getZ());
+        if (r == null) return false;
 
-        int minX = Integer.MAX_VALUE, maxX = Integer.MIN_VALUE;
-        int minY = Integer.MAX_VALUE, maxY = Integer.MIN_VALUE;
-        int minZ = Integer.MAX_VALUE, maxZ = Integer.MIN_VALUE;
-
-        while (!queue.isEmpty()) {
-            BlockPos p = queue.poll();
-            if (!interior.add(p)) continue;
-            if (!StructureRules.isValidVolume(t, interior.size())) return false;
-
-            minX = Math.min(minX, p.getX()); maxX = Math.max(maxX, p.getX());
-            minY = Math.min(minY, p.getY()); maxY = Math.max(maxY, p.getY());
-            minZ = Math.min(minZ, p.getZ()); maxZ = Math.max(maxZ, p.getZ());
-            if (!StructureRules.isWithinLimits(t, maxX - minX + 1, maxY - minY + 1, maxZ - minZ + 1)) return false;
-
-            for (EnumFacing f : EnumFacing.values()) {
-                BlockPos n = p.offset(f);
-                if (w.isAirBlock(n)) {
-                    if (!interior.contains(n)) queue.add(n);
-                } else if (!n.equals(c) && !isShell(w, n, t)) {
-                    return false; // trou dans la coque
-                }
-            }
-        }
-
-        interiorVolume = interior.size();
-        interiorMin = new BlockPos(minX, minY, minZ);
-        interiorMax = new BlockPos(maxX, maxY, maxZ);
+        interiorVolume = r.volume;
+        interiorMin = new BlockPos(r.minX, r.minY, r.minZ);
+        interiorMax = new BlockPos(r.maxX, r.maxY, r.maxZ);
         return StructureRules.isValidVolume(t, interiorVolume) && framesComplete(w, t);
     }
 
@@ -486,6 +472,15 @@ public class ReactorTile extends TileEntity implements ITickable {
     /** Port de vapeur : pousse la vapeur du contrôleur vers les voisins du port (tuyau, turbine). */
     public void pushSteamFromPort(World w, BlockPos port) {
         if (!secondaryPump) return;
+        TurbineTile.sendingReactor = getPos();
+        try {
+            pushSteamFromPortInner(w, port);
+        } finally {
+            TurbineTile.sendingReactor = null;
+        }
+    }
+
+    private void pushSteamFromPortInner(World w, BlockPos port) {
         for (EnumFacing f : EnumFacing.values()) {
             FluidStack s = steam.getFluid();
             if (s == null || s.amount <= 0) return;
@@ -532,6 +527,70 @@ public class ReactorTile extends TileEntity implements ITickable {
 
     /** Pousse la vapeur vers les voisins qui acceptent du fluide (turbine). */
     private void pushSteam(World w) {
+        TurbineTile.sendingReactor = getPos();
+        try {
+            pushSteamInner(w);
+        } finally {
+            TurbineTile.sendingReactor = null;
+        }
+    }
+
+    // ---- Port électrique : sortie du RF des turbines alimentées par ce réacteur ---------------------
+
+    private int portRfAcc, lastPortRf;
+    private long portRfTick;
+
+    /** RF/t sortis par les ports électriques au dernier tick complet. */
+    public int getLastPortRf() {
+        World w = getWorld();
+        if (w == null) return 0;
+        long now = w.getTotalWorldTime();
+        if (portRfTick == now) return lastPortRf;      // tick en cours : total du tick précédent
+        if (portRfTick == now - 1) return portRfAcc;   // dernier tick complet
+        return 0;
+    }
+
+    /**
+     * RF d'une turbine (ou d'un arbre) vers les ports électriques : rendement d'alternateur du palier, puis poussée
+     * vers les voisins des ports qui acceptent un alternateur (ligne HT, sous-station). Renvoie le RF d'entrée consommé.
+     */
+    public int deliverPower(int rfIn, boolean simulate) {
+        World w = getWorld();
+        if (w == null || !valid || rfIn <= 0) return 0;
+        double eff = com.newreactors.sim.power.PowerChain.portCoil(tier()).efficiency;
+        int budget = com.newreactors.sim.power.PowerChain.alternatorOutput(rfIn, com.newreactors.sim.power.PowerChain.portCoil(tier()));
+        int sent = 0;
+        for (BlockPos port : ports) {
+            if (sent >= budget) break;
+            if (!w.isBlockLoaded(port)) continue;
+            TileEntity pt = w.getTileEntity(port);
+            if (!(pt instanceof ReactorPortTile) || ((ReactorPortTile) pt).getKind() != ReactorPortBlock.Kind.POWER) continue;
+            for (EnumFacing f : EnumFacing.values()) {
+                if (sent >= budget) break;
+                BlockPos n = port.offset(f);
+                if (!w.isBlockLoaded(n)) continue;
+                TileEntity te = w.getTileEntity(n);
+                if (te == null || te instanceof ReactorTile || te instanceof ReactorPortTile) continue;
+                if (!com.newreactors.sim.power.EnergyRoute.canFeed(com.newreactors.sim.power.EnergyRoute.Node.ALTERNATOR,
+                        EnergyNodes.classify(te))) continue;
+                if (!te.hasCapability(CapabilityEnergy.ENERGY, f.getOpposite())) continue;
+                net.minecraftforge.energy.IEnergyStorage target = te.getCapability(CapabilityEnergy.ENERGY, f.getOpposite());
+                if (target != null) sent += target.receiveEnergy(budget - sent, simulate);
+            }
+        }
+        if (!simulate && sent > 0) {
+            long now = w.getTotalWorldTime();
+            if (now != portRfTick) {
+                lastPortRf = portRfTick == now - 1 ? portRfAcc : 0;
+                portRfAcc = 0;
+                portRfTick = now;
+            }
+            portRfAcc += sent;
+        }
+        return sent >= budget ? rfIn : (int) Math.min(rfIn, Math.ceil(sent / eff));
+    }
+
+    private void pushSteamInner(World w) {
         FluidStack s = steam.getFluid();
         if (s == null || s.amount <= 0) return;
         for (EnumFacing f : EnumFacing.values()) {
@@ -621,9 +680,10 @@ public class ReactorTile extends TileEntity implements ITickable {
     public int getBoronMb() { return boron.getFluidAmount(); }
     public int getBoronCapacity() { return boron.getCapacity(); }
     public int getCoolantMb() { return coolant.getFluidAmount(); }
-    public int getCoolantCapacity() { return coolant.getCapacity(); }
+    /** Capacité selon le palier (même valeur côté client et serveur). */
+    public int getCoolantCapacity() { return ReactorThermal.coolantCapacity(tier().maxRf); }
     public int getSteamMb() { return steam.getFluidAmount(); }
-    public int getSteamCapacity() { return steam.getCapacity(); }
+    public int getSteamCapacity() { return tier().maxRf / 2 + 1; }
 
     /** 0 eau, 1 bore, 2 vapeur. Cycle : toutes → bas → haut → N → S → O → E → toutes. */
     public void cycleFace(int which) {
@@ -712,6 +772,7 @@ public class ReactorTile extends TileEntity implements ITickable {
         super.writeToNBT(tag);
         tag.setTag("fuel", fuel.serializeNBT());
         tag.setTag("coolant", coolant.writeToNBT(new NBTTagCompound()));
+        tag.setLong("coolantRest", coolantRemainder);
         tag.setTag("steam", steam.writeToNBT(new NBTTagCompound()));
         tag.setTag("boron", boron.writeToNBT(new NBTTagCompound()));
         tag.setBoolean("contained", contained);
@@ -733,6 +794,7 @@ public class ReactorTile extends TileEntity implements ITickable {
         super.readFromNBT(tag);
         fuel.deserializeNBT(tag.getCompoundTag("fuel"));
         coolant.readFromNBT(tag.getCompoundTag("coolant"));
+        coolantRemainder = tag.getLong("coolantRest");
         steam.readFromNBT(tag.getCompoundTag("steam"));
         boron.readFromNBT(tag.getCompoundTag("boron"));
         contained = tag.getBoolean("contained");

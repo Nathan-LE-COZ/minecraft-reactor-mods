@@ -31,7 +31,7 @@ import java.util.Set;
  * Refroidissement : blocs de tour aéroréfrigérante connectés + sources d'eau adjacentes (prise d'eau)
  * + eau vanilla amenée par tuyau ou aspirée dans un réservoir collé (consommée, cf. CondenserModel).
  */
-public class CondenserTile extends TileEntity implements ITickable {
+public class CondenserTile extends TileEntity implements ITickable, com.newreactors.gui.InfoTile {
 
     private static final int SCAN_EVERY_TICKS = 20;
     /** Eau aspirée par tick dans chaque réservoir voisin, au plus. */
@@ -170,6 +170,14 @@ public class CondenserTile extends TileEntity implements ITickable {
     public int getLastAccepted() { return lastAccepted; }
 
     public int getTowers() { return towers; }
+
+    @Override
+    public int[] guiValues() {
+        boolean recent = getWorld() != null && lastOfferTick >= 0 && getWorld().getTotalWorldTime() - lastOfferTick <= 40;
+        return new int[] {towers, sources, (int) Math.min(Integer.MAX_VALUE, getCapacity()),
+                cooling.getFluidAmount(), cooling.getCapacity(), water.getFluidAmount(), water.getCapacity(),
+                recent ? lastOffered : 0, recent ? lastAccepted : 0};
+    }
     public int getSources() { return sources; }
     public long getCapacity() { return CondenserModel.capacity(towers, sources); }
     public FluidTank getWaterTank() { return water; }

@@ -5,6 +5,11 @@ import net.minecraft.block.Block;
 import net.minecraft.block.ITileEntityProvider;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.EnumFacing;
+import net.minecraft.util.EnumHand;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.World;
 import com.newreactors.sim.power.PowerChain;
@@ -30,6 +35,16 @@ public class PowerBlock extends Block implements ITileEntityProvider {
 
     public Role getRole() { return role; }
     public PowerChain.Coil getCoil() { return coil; }
+
+    @Override
+    public boolean onBlockActivated(World w, BlockPos pos, IBlockState state, EntityPlayer p, EnumHand hand,
+                                    ItemStack held, EnumFacing side, float hx, float hy, float hz) {
+        if (held != null || p.isSneaking()) return false;
+        if (!w.isRemote && w.getTileEntity(pos) instanceof PowerTile) {
+            p.openGui(NewReactors.instance, com.newreactors.gui.GuiHandler.POWER, w, pos.getX(), pos.getY(), pos.getZ());
+        }
+        return true;
+    }
 
     @Override
     public boolean hasTileEntity(IBlockState state) {

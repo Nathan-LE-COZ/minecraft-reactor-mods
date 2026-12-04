@@ -8,6 +8,10 @@ import net.minecraftforge.fml.common.network.IGuiHandler;
 public class GuiHandler implements IGuiHandler {
     public static final int REACTOR = 0;
     public static final int MACHINE = 1;
+    public static final int BATTERY = 2;
+    public static final int TURBINE = 3;
+    public static final int CONDENSER = 4;
+    public static final int POWER = 5;
 
     @Override
     public Object getServerGuiElement(int id, EntityPlayer player, World world, int x, int y, int z) {
@@ -16,6 +20,14 @@ public class GuiHandler implements IGuiHandler {
         }
         if (id == MACHINE) {
             return new ContainerMachine(player.inventory, (com.newreactors.block.MachineTile) world.getTileEntity(new net.minecraft.util.math.BlockPos(x, y, z)));
+        }
+        if (id == BATTERY) {
+            return new ContainerBattery((com.newreactors.block.BatteryTile) world.getTileEntity(new net.minecraft.util.math.BlockPos(x, y, z)));
+        }
+        GuiInfo.Kind k = infoKind(id);
+        if (k != null) {
+            net.minecraft.tileentity.TileEntity te = world.getTileEntity(new net.minecraft.util.math.BlockPos(x, y, z));
+            return te instanceof InfoTile ? new ContainerInfo(te, k.count) : null;
         }
         return null;
     }
@@ -30,6 +42,27 @@ public class GuiHandler implements IGuiHandler {
             com.newreactors.block.MachineTile tile = (com.newreactors.block.MachineTile) world.getTileEntity(new net.minecraft.util.math.BlockPos(x, y, z));
             return new GuiMachine(new ContainerMachine(player.inventory, tile), tile.getMachineType());
         }
+        if (id == BATTERY) {
+            com.newreactors.block.BatteryTile tile = (com.newreactors.block.BatteryTile) world.getTileEntity(new net.minecraft.util.math.BlockPos(x, y, z));
+            return new GuiBattery(new ContainerBattery(tile));
+        }
+        GuiInfo.Kind k = infoKind(id);
+        if (k != null) {
+            net.minecraft.util.math.BlockPos p = new net.minecraft.util.math.BlockPos(x, y, z);
+            net.minecraft.tileentity.TileEntity te = world.getTileEntity(p);
+            if (!(te instanceof InfoTile)) return null;
+            String title = world.getBlockState(p).getBlock().getUnlocalizedName() + ".name";
+            return new GuiInfo(new ContainerInfo(te, k.count), k, title);
+        }
         return null;
+    }
+
+    private static GuiInfo.Kind infoKind(int id) {
+        switch (id) {
+            case TURBINE: return GuiInfo.Kind.TURBINE;
+            case CONDENSER: return GuiInfo.Kind.CONDENSER;
+            case POWER: return GuiInfo.Kind.POWER;
+            default: return null;
+        }
     }
 }

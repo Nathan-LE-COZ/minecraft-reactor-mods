@@ -9,7 +9,7 @@ public class ReactorThermalTest {
     private static final int MAX = ReactorPhysics.MK1_MAX_RF;
 
     @Test
-    public void noCoolantAtFullPowerMeltsDownAfterAbout3333Ticks() {
+    public void noCoolantAtFullPowerMeltsDownAfterAbout2400Ticks() {
         ReactorThermal t = new ReactorThermal();
         int ticks = 0;
         while (t.alert() != ReactorThermal.Alert.MELTDOWN && ticks < 10000) {
@@ -17,9 +17,31 @@ public class ReactorThermalTest {
             ticks++;
         }
         assertEquals(ReactorThermal.Alert.MELTDOWN, t.alert());
-        // 0→80 % : gain 0.05 − 0.01 = 0.04 %/tick → 2000 ticks
-        // 80→100 % : sortie ÷2 → gain 0.025 − 0.01 = 0.015 %/tick → 1333 ticks
-        assertEquals(3333, ticks, 5);
+        // sans eau, pas de refroidissement passif tant que le cœur produit
+        // 0→80 % : gain 0.05 %/tick → 1600 ticks ; 80→100 % : sortie ÷2 → 0.025 %/tick → 800 ticks
+        assertEquals(2400, ticks, 5);
+    }
+
+    @Test
+    public void petitReacteurSansEauChauffeQuandMeme() {
+        // 5×5×5 MK1 : ~112 RF/t (5,6 % de la puissance max)
+        ReactorThermal t = new ReactorThermal();
+        for (int i = 0; i < 1200; i++) t.step(112, false);
+        assertTrue(t.getHeat() > 3.0);
+    }
+
+    @Test
+    public void petitReacteurAvecEauResteFroid() {
+        ReactorThermal t = new ReactorThermal();
+        for (int i = 0; i < 1200; i++) t.step(112, true);
+        assertEquals(0.0, t.getHeat(), 1e-9);
+    }
+
+    @Test
+    public void reacteurArreteSansEauRefroidit() {
+        ReactorThermal t = new ReactorThermal(40, 0, false);
+        for (int i = 0; i < 100; i++) t.step(0, false);
+        assertEquals(39.0, t.getHeat(), 1e-6);
     }
 
     @Test
@@ -76,5 +98,34 @@ public class ReactorThermalTest {
         assertTrue(ReactorThermal.escalated(ReactorThermal.Alert.WARNING, ReactorThermal.Alert.DAMAGE));
         assertFalse(ReactorThermal.escalated(ReactorThermal.Alert.DAMAGE, ReactorThermal.Alert.WARNING));
         assertFalse(ReactorThermal.escalated(ReactorThermal.Alert.WARNING, ReactorThermal.Alert.WARNING));
+    }
+
+    @Test
+    public void eauProportionnelleALaPuissance() {
+        assertEquals(0, ReactorThermal.coolantDemand(0, 0)[0]);
+        assertEquals(1, ReactorThermal.coolantDemand(0, ReactorTier.MK1.maxRf)[0]);
+        assertEquals(5, ReactorThermal.coolantDemand(0, ReactorTier.MK2.maxRf)[0]);
+        assertEquals(5000, ReactorThermal.coolantDemand(0, ReactorTier.MK3.maxRf)[0]);
+        // MK1 à mi-puissance : 500 mB/t de vapeur → 1 mB tous les 2 ticks, le reste est reporté
+        long[] r = ReactorThermal.coolantDemand(0, 1000);
+        assertEquals(0, r[0]);
+        r = ReactorThermal.coolantDemand(r[1], 1000);
+        assertEquals(1, r[0]);
+        assertEquals(0, r[1]);
+    }
+
+    @Test
+    public void eauConsommeeEgaleCondensatRendu() {
+        for (int rf : new int[] {1, 777, 2000, 12345, 10_000_000}) {
+            int steam = SteamCycle.steamForRf(rf);
+            assertArrayEquals(CondenserModel.condensate(0, steam), ReactorThermal.coolantDemand(0, rf));
+        }
+    }
+
+    @Test
+    public void reservoirEauSelonPalier() {
+        assertEquals(10_000, ReactorThermal.coolantCapacity(ReactorTier.MK1.maxRf));
+        assertEquals(10_000, ReactorThermal.coolantCapacity(ReactorTier.MK2.maxRf));
+        assertEquals(100_000, ReactorThermal.coolantCapacity(ReactorTier.MK3.maxRf));
     }
 }

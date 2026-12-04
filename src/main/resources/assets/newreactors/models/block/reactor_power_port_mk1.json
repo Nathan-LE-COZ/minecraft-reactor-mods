@@ -1,0 +1,6 @@
+{
+  "parent": "block/cube_all",
+  "textures": {
+    "all": "newreactors:blocks/reactor_power_port_mk1"
+  }
+}

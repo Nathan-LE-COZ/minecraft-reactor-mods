@@ -159,7 +159,7 @@ public class ContainerReactor extends Container {
     @Override
     public boolean canInteractWith(EntityPlayer player) {
         return tile.getWorld() != null && tile.getWorld().getTileEntity(tile.getPos()) == tile
-                && player.getDistanceSq(tile.getPos().getX() + 0.5, tile.getPos().getY() + 0.5, tile.getPos().getZ() + 0.5) <= 64.0;
+                && player.getDistanceSq(tile.getPos().getX() + 0.5, tile.getPos().getY() + 0.5, tile.getPos().getZ() + 0.5) <= 1024.0; // 32 blocs : GUI ouvert aussi depuis un port
     }
 
     @Override

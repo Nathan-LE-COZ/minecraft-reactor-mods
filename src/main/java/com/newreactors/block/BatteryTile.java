@@ -23,6 +23,11 @@ public class BatteryTile extends TileEntity implements ITickable {
     public static final int CREATIVE_RATE = 100_000;
 
     private int energy;
+    /** Flux du dernier tick complet (RF/t), pour le GUI. */
+    private int accIn, accOut, lastIn, lastOut;
+
+    public int getLastIn() { return lastIn; }
+    public int getLastOut() { return lastOut; }
 
     public boolean isCreative() {
         if (getWorld() == null) return false;
@@ -36,6 +41,10 @@ public class BatteryTile extends TileEntity implements ITickable {
     public void update() {
         World w = getWorld();
         if (w == null || w.isRemote) return;
+        lastIn = accIn;
+        lastOut = accOut;
+        accIn = 0;
+        accOut = 0;
         boolean creative = isCreative();
         int budget = creative ? CREATIVE_RATE : Math.min(RATE, energy);
         for (EnumFacing f : EnumFacing.values()) {
@@ -47,6 +56,7 @@ public class BatteryTile extends TileEntity implements ITickable {
             if (target == null) continue;
             int sent = target.receiveEnergy(budget, false);
             budget -= sent;
+            accOut += sent;
             if (!creative && sent > 0) {
                 energy -= sent;
                 markDirty();
@@ -68,6 +78,7 @@ public class BatteryTile extends TileEntity implements ITickable {
             int n = Math.min(Math.min(RATE, maxReceive), CAPACITY - energy);
             if (!simulate && n > 0) {
                 energy += n;
+                accIn += n;
                 markDirty();
             }
             return n;
@@ -75,10 +86,15 @@ public class BatteryTile extends TileEntity implements ITickable {
 
         @Override
         public int extractEnergy(int maxExtract, boolean simulate) {
-            if (isCreative()) return Math.min(maxExtract, CREATIVE_RATE);
+            if (isCreative()) {
+                int c = Math.min(maxExtract, CREATIVE_RATE);
+                if (!simulate) accOut += c;
+                return c;
+            }
             int n = Math.min(Math.min(RATE, maxExtract), energy);
             if (!simulate && n > 0) {
                 energy -= n;
+                accOut += n;
                 markDirty();
             }
             return n;

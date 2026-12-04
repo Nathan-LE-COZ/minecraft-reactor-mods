@@ -15,12 +15,14 @@ import net.minecraftforge.energy.IEnergyStorage;
  * - alternateur -> sous-station uniquement ;
  * - sous-station -> réseau (voisins énergie qui ne sont pas des alternateurs/sous-stations).
  */
-public class PowerTile extends TileEntity implements ITickable {
+public class PowerTile extends TileEntity implements ITickable, com.newreactors.gui.InfoTile {
 
     /** Débit max traité par tick (RF/t). */
     public static final int MAX_THROUGHPUT = 20_000_000;
 
     private int pending;
+    /** Dernier tick traité : RF reçus et RF réellement transmis (GUI). */
+    private int lastIn, lastOut;
 
     private final IEnergyStorage input = new IEnergyStorage() {
         @Override
@@ -58,11 +60,13 @@ public class PowerTile extends TileEntity implements ITickable {
         int out = block.getRole() == PowerBlock.Role.ALTERNATOR
                 ? PowerChain.alternatorOutput(pending, block.getCoil())
                 : PowerChain.substationOutput(pending);
+        lastIn = pending;
         pending = 0;
-        if (out > 0) push(w, out, block.getRole());
+        lastOut = out > 0 ? out - push(w, out, block.getRole()) : 0;
     }
 
-    private void push(World w, int rf, PowerBlock.Role role) {
+    /** Pousse {@code rf} aux voisins autorisés ; renvoie le reste non transmis. */
+    private int push(World w, int rf, PowerBlock.Role role) {
         int remaining = rf;
         for (EnumFacing f : EnumFacing.values()) {
             if (remaining <= 0) break;
@@ -73,6 +77,14 @@ public class PowerTile extends TileEntity implements ITickable {
             IEnergyStorage target = te.getCapability(CapabilityEnergy.ENERGY, f.getOpposite());
             if (target != null) remaining -= target.receiveEnergy(remaining, false);
         }
+        return remaining;
+    }
+
+    @Override
+    public int[] guiValues() {
+        PowerBlock b = block();
+        boolean alt = b == null || b.getRole() == PowerBlock.Role.ALTERNATOR;
+        return new int[] {alt ? 0 : 1, b == null || b.getCoil() == null ? 0 : b.getCoil().ordinal(), lastIn, lastOut};
     }
 
     private PowerBlock block() {

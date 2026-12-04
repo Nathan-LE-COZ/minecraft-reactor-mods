@@ -9,6 +9,7 @@ import net.minecraftforge.client.model.ModelLoader;
 public class ClientProxy extends CommonProxy {
     @Override
     public void registerItemModels() {
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new VanillaItemPalettes());
         for (Item item : Item.REGISTRY) {
             if (item.getRegistryName() != null && NewReactors.MODID.equals(item.getRegistryName().getResourceDomain())) {
                 ModelLoader.setCustomModelResourceLocation(item, 0,

@@ -314,6 +314,9 @@ public final class ModRecipes {
                 casing, pipe, "ingotSteel", "ingotSteel"));
         GameRegistry.addRecipe(new ShapelessOreRecipe(new ItemStack(com.newreactors.init.ModReactors.ACCESS_PORT),
                 casing, new ItemStack(Blocks.HOPPER)));
+        // Port électrique : casing + bobine d'alternateur cuivre + cuivre (rôle d'alternateur sur la cuve)
+        GameRegistry.addRecipe(new ShapelessOreRecipe(new ItemStack(ModReactors.POWER_PORT),
+                casing, ModItems.ALTERNATOR_COIL_COPPER, "ingotCopper"));
         // Verre de réacteur ×2 : casing + 2 verres
         GameRegistry.addRecipe(new ShapelessOreRecipe(new ItemStack(ModReactors.GLASS, 2),
                 casing, "blockGlass", "blockGlass"));

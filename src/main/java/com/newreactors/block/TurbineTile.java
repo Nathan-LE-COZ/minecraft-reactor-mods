@@ -20,12 +20,18 @@ import net.minecraftforge.fluids.capability.IFluidTankProperties;
 /**
  * Turbine : vapeur propre -> RF, vapeur détendue -> condenseurs adjacents (MK2/MK3 : 50 % sans condenseur). Débit max 1000 mB/t. Le RF est poussé vers les voisins énergie.
  */
-public class TurbineTile extends TileEntity implements ITickable {
+public class TurbineTile extends TileEntity implements ITickable, com.newreactors.gui.InfoTile {
 
     private final FluidTank steam = new FluidTank(10000);
     private int lastRf;
     private int lastCondensed;
+    private int lastMb;
     private boolean sized;
+    /** Contrôleur qui pousse sa vapeur en ce moment (posé par ReactorTile autour de ses envois, thread serveur). */
+    static BlockPos sendingReactor;
+    /** Réacteur qui a fourni la vapeur, et tick monde du dernier apport : le RF part vers ses ports électriques. */
+    private BlockPos feeder;
+    private long feederTick;
 
     private com.newreactors.sim.reactor.TurbineTier tier() {
         if (getWorld() == null) return com.newreactors.sim.reactor.TurbineTier.MK1;
@@ -59,6 +65,7 @@ public class TurbineTile extends TileEntity implements ITickable {
             if (h != null) condensed += h.fill(new FluidStack(ModFluids.EXHAUST_STEAM, mb - condensed), true);
         }
         lastCondensed = condensed;
+        lastMb = mb;
         lastRf = CondenserModel.turbineRf(tier(), mb, condensed);
         pushEnergy(w, lastRf);
         markDirty();
@@ -78,9 +85,29 @@ public class TurbineTile extends TileEntity implements ITickable {
                 remaining -= target.receiveEnergy(remaining, false);
             }
         }
+        // Reste : port électrique de la cuve qui a fourni la vapeur (par tuyau ou collée), s'il est récent
+        if (remaining > 0 && feeder != null && w.getTotalWorldTime() - feederTick <= 40 && w.isBlockLoaded(feeder)) {
+            TileEntity te = w.getTileEntity(feeder);
+            if (te instanceof ReactorTile && ((ReactorTile) te).isValid()) {
+                remaining -= ((ReactorTile) te).deliverPower(remaining, false);
+            }
+        }
+    }
+
+    /** Réacteur qui alimente cette turbine (null si aucun depuis 2 s). */
+    public BlockPos getFeeder() {
+        World w = getWorld();
+        return feeder != null && w != null && w.getTotalWorldTime() - feederTick <= 40 ? feeder : null;
     }
 
     public int getLastRf() { return lastRf; }
+
+    @Override
+    public int[] guiValues() {
+        com.newreactors.sim.reactor.TurbineTier t = tier();
+        return new int[] {steam.getFluidAmount(), steam.getCapacity(), lastMb, t.maxSteamPerTick, lastRf, lastCondensed,
+                t.ordinal(), getFeeder() != null ? 1 : 0};
+    }
     public int getLastCondensed() { return lastCondensed; }
     public FluidTank getSteamTank() { return steam; }
 
@@ -107,7 +134,12 @@ public class TurbineTile extends TileEntity implements ITickable {
         @Override
         public int fill(FluidStack resource, boolean doFill) {
             if (resource == null || resource.getFluid() != ModFluids.CLEAN_STEAM) return 0;
-            return steam.fill(resource, doFill);
+            int n = steam.fill(resource, doFill);
+            if (doFill && n > 0 && sendingReactor != null && getWorld() != null) {
+                feeder = sendingReactor;
+                feederTick = getWorld().getTotalWorldTime();
+            }
+            return n;
         }
 
         @Override

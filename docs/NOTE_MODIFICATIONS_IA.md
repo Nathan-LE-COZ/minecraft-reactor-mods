@@ -2,6 +2,215 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 4 décembre 2026 — Claude — Lots 2 et 2 b validés en jeu
+
+- Nathan : « tout good » sur le jar `1aef592` (lingots, poudres et textures lot 2). Lignes cochées dans `TESTS_EN_JEU.md` §1.
+- Reste à confirmer : nausées (plafond 2 000 mSv, barre d'action), tests 4 à 11.
+
+## 4 décembre 2026 — Claude — Vérification du lot 2 b (Codex)
+
+- Commit Codex `e6dabe3` relu : recoloration à l'exécution des sprites `minecraft:items/iron_ingot` et `redstone_dust` dans l'atlas (`TextureStitchEvent.Pre`), et modèles d'items remplacés au `ModelBakeEvent`. Rien de Mojang dans le dépôt. Le retour de `TextureAtlasSprite.load` a été vérifié dans les sources Forge 12.18.3.2511 : `false` = sprite assemblé, `true` = ignoré, le modèle d'origine reste alors en place. La javadoc dit l'inverse, mais le code de `TextureMap` fait foi.
+- Corrigé : le tableau des niveaux de mipmap était dimensionné d'après la taille du sprite. `TextureUtil.generateMipmapData` lit jusqu'au niveau réglé dans les options, donc un pack 8×8 avec mipmap 4 aurait planté (`ArrayIndexOutOfBounds`). Il est maintenant dimensionné au maximum des deux.
+- Ajouté : `VanillaItemPalettesTest` (bornes de palette, alpha conservé, transparence intacte, même luminosité = même couleur). Build : 108 tests, 0 échec. Jar sur `dist-jar`.
+- Docs : README, `TESTS_EN_JEU.md` §1.
+- Les PNG lot 2 des 17 lingots et 9 poudres ne servent plus que de repli.
+
+## 4 décembre 2026 — Codex — Lot 2b, palettes sur les sprites vanilla
+
+- Les 17 lingots et les 9 poudres réutilisent au chargement client les sprites du fer et de la redstone de Minecraft. Seules les couleurs RVB sont remappées, avec les positions, les nuances et l’alpha de la texture source. Aucun PNG vanilla n’est ajouté au dépôt. Les JSON et les anciens PNG du mod sont conservés.
+- Aperçu avant/après et planches à ×8 livrés avec le compte rendu. L’alpha des 26 aperçus correspond à leur référence pixel pour pixel. Les classes modifiées compilent sur la copie de test Forge 1.10.2. Vérifier en jeu l’inventaire, les objets en main et le rechargement des ressources.
+- À envisager dans un autre lot : différencier le tube de zircaloy et l’arbre de turbine, dont les silhouettes d’objets en inventaire sont proches.
+
+## 3 décembre 2026 — Claude — Demande lot 2 b : lingots et poudres façon vanilla
+
+- Nathan : lingots au gabarit du lingot de fer vanilla, poudres (graphite, UO2, carbure de bore) au gabarit de la redstone.
+- Demande écrite : `docs/DEMANDE_CHATGPT_TEXTURES_LOT2B.md`. Elle couvre un gabarit commun aux 17 lingots (palette seule, sans détail) et un gabarit commun aux 9 poudres, avec des paillettes de couleur différente pour les 3 noires. Le zirconium doit être gris, plus beige.
+- Pas de code modifié. À vérifier au retour : alpha identique au sein de chaque famille, 16×16 RGBA, aucun JSON.
+
+## 3 décembre 2026 — Claude — Vérification des textures lot 2 (Codex)
+
+- Commit Codex `1125592` vérifié : 29 PNG, tous RGBA 16×16 comme avant, aucun JSON ni blockstate modifié, aucun PNG aux pixels inchangés.
+- Arbre de transmission : bande A (lignes 6 à 9) = bande B (colonnes 6 à 9) transposée, pixel pour pixel ; reflet clair en haut / à gauche, ombre en bas / à droite ; carré central 6..9 = collier. Conforme au modèle `drive_shaft_core` (6..10).
+- Vapeur détendue : deux PNG 16×16, pas de `.mcmeta` avant ni après.
+- Build : 106 tests, 0 échec. Jar sur `dist-jar`.
+- Ajouté à `TESTS_EN_JEU.md` §1 : contrôle visuel du lot 2.
+- Reste : rendu en jeu ; fonds des ports non formés encore dans l'ancienne teinte de coque (signalé par Codex, hors lot).
+
+## 3 décembre 2026 — Codex — Textures lot 2, priorités P1 à P3
+
+- Refonte de 29 PNG RGBA. P1 : arbre de transmission à stries axiales sur une section de 4 pixels, tête de barre de contrôle à six bras, et vapeur détendue à volutes rondes ou traînées verticales. Les deux PNG de vapeur conservent leur format 16 × 16.
+- P2 : 10 lingots, 3 aubes, 3 poudres et 2 pastilles différenciés. Les silhouettes des lingots, aubes et poudres ont été conservées. Les pastilles prennent une forme cylindrique de trois quarts.
+- P3 : 4 minerais sur une pierre commune, béton de tour plus contrasté, béton baryté à granulats et joints de banche, coque non formée boulonnée dans la palette MK1.
+- Vérifié hors jeu : noms, dimensions et transparence des PNG, rotation exacte des bandes de l’arbre. Comparatifs avant/après à ×8, avec l’arbre droit, en coude et en T, livrés avec le compte rendu. Rendu Minecraft encore à vérifier.
+- À revoir séparément si besoin : les fonds des ports non formés utilisent encore l’ancienne teinte de coque. Ils restent hors du périmètre de ce lot.
+
+## 3 décembre 2026 — Claude — Nausées sans source, demande textures lot 2
+
+- Nathan : « toujours nausée même avec rien dans l'inventaire loin du réacteur ». Cause : dose enregistrée sur le joueur (données « persisted », conservées même à la mort), accumulée avec l'ancienne récupération de 0,5 mSv/min. Sans limite, une vieille dose de 20 000 mSv donnait encore 40 min de nausées, et aucun message, puisque le niveau ne montait pas. Les zones de fusion plafonnent à 300 mSv/h et ne peuvent pas dépasser le seuil seules.
+- Corrigé : dose bornée à 2 000 mSv (`RadiationModel.MAX_DOSE`, `clampDose` à chaque lecture), donc au plus ≈ 19 min de nausées sans exposition. Remise à zéro à la mort (`PlayerEvent.Clone`). Barre d'action chaque seconde pendant les nausées (`msg.newreactors.sick_status`). Le dosimètre affiche les minutes restantes (`minutesToRecover`).
+- Test `vieilleDoseEnormeBorneeEtRecuperable`. 106 tests, 0 échec.
+- `docs/DEMANDE_CHATGPT_TEXTURES_LOT2.md` : P1 arbre, tête de grappe, vapeur détendue ; P2 lingots gris, aubes, poudres noires, pastilles ; P3 minerais proches, tour, béton baryté, casing non formé.
+
+## 3 décembre 2026 — Claude — Vérification du commit Codex tuyaux et seaux
+
+- `749a76a` vérifié : 14 PNG 16×16 RGBA ; sur les 3 conduits, bande A = bande B tournée de 90° (contrôle au pixel) ; les 11 seaux ont la même emprise (volutes en plus pour les vapeurs).
+- Manuel FR/EN : la phrase sur la pompe primaire avait disparu, remise.
+- À faire plus tard (relevé par Codex) : arbre de transmission, tête de barre de contrôle, vapeur détendue immobile/en mouvement.
+
+## 3 décembre 2026 — Codex — Tuyau, câbles et seaux
+
+- Refonte de 14 PNG RGBA 16 × 16. Tuyau clair, ligne HT à liseré jaune et câble BT à âme cuivre visible au raccord. Les bras lisent le même motif tourné de 90° entre les bandes A et B. Les 11 seaux ont le même corps et des contenus repérables par leur couleur, leurs volutes ou leurs marques.
+- Corrigé deux entrées par langue dans le manuel. La consommation d’eau suit la puissance et le condenseur ferme la boucle. La tenue NRBC ramène la dose à 10 %, puis à 2 % avec HEPA. Le manuel indique les sources d’exposition et le diagnostic par chat ou Geiger.
+- À revoir séparément : `drive_shaft.png` (motif quadrillé et stries coupées comme sur les anciens conduits), `control_rod_head.png` (silhouette sombre et difficile à lire) et les deux PNG `exhaust_steam_still.png` / `exhaust_steam_flow.png` (volutes qui se distinguent peu entre les deux états).
+- Contrôlé hors jeu : RGBA 16 × 16, rotation exacte des bandes et corps commun des seaux. Aperçu ×8 des conduits droits, des coudes, des T et des seaux livré avec le compte rendu. Rendu Minecraft encore à vérifier.
+
+## 3 décembre 2026 — Claude — Eau proportionnelle, radioprotection, demande textures tuyaux et seaux
+
+- Nathan : écran du réacteur et 4 fonds « propres ». Eau du réacteur : « proportionnel ». Nausée « même avec armure quand le réacteur produit ». Tuyaux, câbles et seaux « moches ».
+- Eau : `ReactorThermal.coolantDemand` = 1 mB pour 1 000 mB de vapeur produite au tick précédent, reste reporté (NBT `coolantRest`), soit exactement le condensat du condenseur. MK1 1 mB/t, MK2 5, MK3 5 000 à pleine puissance. Réservoir selon le palier (`coolantCapacity` : 10 000 mB, 100 000 pour le MK3). Les capacités d'eau et de vapeur sont lues depuis le palier, donc identiques côté client (avant : 10 000 côté client).
+- Radioprotection : cause trouvée. Le réacteur en marche n'irradie pas. La dose vient de l'inventaire : un stack d'assemblages usés chauds fait ≈ 1 500 mSv/h à 60 GWj/t, et tenue sans HEPA ×0,3 avec 8 stacks donnait 1 750 mSv à l'équilibre. Changements : tenue complète ×0,1 (×0,02 avec HEPA), récupération 5 mSv/min + 10 %/min (avant 2 %). Message de chat au début des nausées (dose, débit, source principale, pièces NRBC, HEPA). Le Geiger affiche aussi la source principale.
+- Tests : `ReactorThermalTest` +3 (eau proportionnelle, égale au condensat, réservoir par palier). `RadiationModelTest` : facteurs mis à jour et +2 tests (8 stacks d'usés chauds sans nausée avec la tenue, 2 000 mSv redescendus en moins de 20 min). 105 tests, 0 échec.
+- `docs/DEMANDE_CHATGPT_TEXTURES_TUYAUX_SEAUX.md` : 3 conduits (zones UV réellement affichées par le modèle), 11 seaux sur une seule silhouette, 2 lignes du manuel devenues fausses (eau, facteurs NRBC).
+- Reste en jeu : boucle fermée MK2/MK3, nausées avec la tenue, message de chat.
+
+## 3 décembre 2026 — Claude — Vérification du commit Codex des fonds de télémétrie
+
+- `12c05fc` vérifié : 4 PNG RGBA 256×256, cadres conformes à `DEMANDE_CHATGPT_GUI_INFO.md` (écran 146×86 ou 162×86 et 140×64 pour la batterie, puits 12×86 ou 12×64, logement de LED en W − 14). `gen_content.py --gui` régénère des textures identiques au pixel près.
+- Corrigé : la colonne de droite de l'écran du réacteur passe de x = 88 à x = 94 (`R_SCREEN_COL_X`), car « 100.00% » et « 1890 MW » touchaient « mSv/h » et « GWj/t ». Maquette `reactor.png` régénérée.
+- Corrigé : ligne vide qui coupait le tableau « Dispositions » de `GUI_STYLE.md` en deux.
+- `GuiLayouts.java` régénéré : ajout de la couleur `exhaust_steam`, qui manquait par rapport au générateur.
+- Reste à vérifier en jeu : lisibilité de l'écran du réacteur en FR et EN, rendu des 4 fonds.
+
+## 3 décembre 2026 — Codex — Fonds des interfaces de télémétrie
+
+- Quatre PNG RGBA 256 × 256 ajoutés pour la turbine, le condenseur, l’alternateur et la sous-station, ainsi que la batterie. Les fonds utilisent la charte des machines et laissent les textes, les jauges actives et les graduations au jeu.
+- Génération intégrée à `tools/gui_layouts.py` et `tools/gen_content.py`. Les maquettes et le tableau de `GUI_STYLE.md` sont à jour.
+- GUI réacteur : titre « Inventaire » remonté et espace réservé entre chaque libellé et sa valeur. La pureté garde deux décimales. Maquettes comparées au réacteur et au distillateur, dimensions vérifiées et classes du GUI compilées hors jeu sur la copie de test Forge 1.10.2. Vérifier la lisibilité et la superposition avec les slots dans Minecraft, en FR et EN.
+
+## 3 décembre 2026 — Claude — Fonds texturés optionnels et demande GUI pour ChatGPT
+
+- Nathan : « pour les GUI, Chat va les faire pareil que les autres ». `GuiDraw.background(name, …)` dessine `textures/gui/{name}.png` s'il existe, sinon le fond par le code reste. Utilisé par `GuiInfo` (`info_turbine`, `info_condenser`, `info_power`) et `GuiBattery` (`battery`).
+- `docs/DEMANDE_CHATGPT_GUI_INFO.md` : fichiers, coordonnées exactes, ce que le code dessine par-dessus, et les chevauchements du GUI réacteur (« Pureté », « Inventaire »).
+- Texture du port électrique jugée moche par Nathan : sa capture montre l'ancien placeholder (carré rouge bordé de vert). La texture de ChatGPT (`ecd5114`, éclair) est dans le jar actuel.
+- Build : 100 tests, 0 échec. Jar sur `dist-jar`.
+
+## 3 décembre 2026 — Claude — GUI manquants et radioprotection
+
+- Demande de Nathan : « faire toutes les interfaces manquantes » et « radioactivité : nausée même avec armure ».
+- GUI : `GuiInfo` / `ContainerInfo` / `InfoTile` (ids 3 à 5) pour turbine, condenseur, alternateur, sous-station. Ils remplacent les messages de chat. `PowerTile` mémorise l'entrée et la sortie du dernier tick, `TurbineTile` le débit de vapeur. Les ports de réacteur ouvrent le GUI du contrôleur (portée 32 blocs). Fond dessiné par le code : ChatGPT peut le restyler (charte `GUI_STYLE.md`).
+- Pas de GUI (normal) : tuyaux, câbles, ligne HT, arbre, tour, casing, verre, blocs passifs (séparateur, pressuriseur, récupérateur).
+- Radioprotection : la cause était la récupération à 0,5 mSv/min (100 min de nausées pour 300 mSv, même avec la tenue mise après coup), plus la tenue en tout ou rien. Maintenant : récupération 5 mSv/min + 2 %/min, et chaque pièce NRBC compte (×0,85 à ×0,55, tenue complète ×0,3 / ×0,1 avec HEPA).
+- Lang via `gen_content.py` (`gui.newreactors.info.*`, `%%` respectés). Tests : +3 (`RadiationModelTest`). Build : 100 tests, 0 échec. Jar sur `dist-jar`.
+- Reste à faire : test en jeu (`TESTS_EN_JEU.md` §10 et §10 bis).
+
+## 3 décembre 2026 — Claude — Machines qui poussent leurs fluides, pompe du distillateur
+
+- Constat sur la capture de Nathan (distillateur → tuyau → port d'eau) : les machines ne poussaient rien et les tuyaux n'aspirent pas. L'eau déminéralisée restait dans le distillateur.
+- `MachineTile` : `pushFluids` pousse `tankOut` (+ queues de la centrifugeuse) vers les voisins des faces de sortie, 200 mB/t max. Le drapeau `pushing` empêche le fluide de revenir dans la même machine par le tuyau.
+- Distillateur : `pullWaterSources`, +50 mB/t d'eau par source vanilla collée à une face d'entrée (source non consommée).
+- Docs : `DESIGN.md` (§ raccordements), `TESTS_EN_JEU.md` §7 bis, `README.md`.
+- Build : 97 tests, 0 échec. Jar sur `dist-jar`.
+- Reste à faire : test en jeu (distillateur collé à l'eau → tuyau → port d'eau, sans seau).
+
+## 3 décembre 2026 — Claude — Revue du port électrique de `ecd5114` et jar
+
+- Aucune modification de code. Commit de ChatGPT vérifié :
+  - les 4 PNG font 16×16, opaques, et sont cohérents avec les autres ports (aperçu : voyant rouge, fonds MK1 à MK3) ;
+  - manuels : JSON valides, même structure en FR et EN, tous les identifiants `newreactors:` existent, recette et rendements 90/95/99 % cités.
+- Build : `gradlew clean test build`, 97 tests, 0 échec. Jar sur `dist-jar` : 484022 octets, MD5 `6d59067570fa810fdaa13fdb25a01dfb`.
+- Reste à faire : test en jeu (`docs/TESTS_EN_JEU.md` §7 bis, port électrique).
+
+## 3 décembre 2026 — Codex — Port électrique de la cuve
+
+- Import des quatre textures 16 × 16 du port électrique. Les trois variantes formées reprennent les fonds de coque MK1 à MK3 et leur voyant rouge est allumé.
+- Manuels FR et EN mis à jour avec la recette, le montage via turbine et port électrique, les rendements par palier et le diagnostic au clic droit. Les deux chaînes électriques sont décrites.
+- Vérifié hors jeu. Les bordures des textures formées correspondent à leur coque et les deux livres conservent les mêmes 13 chapitres. Le rendu et la sortie RF/t restent à vérifier dans Minecraft.
+
+## 3 décembre 2026 — Claude — Port électrique de la cuve
+
+- Demande de Nathan : l'électricité ne se branche pas. Il veut une sortie dédiée, comme pour l'eau et la vapeur. Il a choisi (2 questions) un port électrique sur la cuve, la turbine restant obligatoire. Montage : port de vapeur → tuyau → turbine, puis le courant de la turbine ressort par le port électrique → ligne HT → sous-station → câble BT. Unité : RF.
+- Bloc `reactor_power_port` : `ReactorPortBlock.Kind.POWER`, formé par palier comme les autres ports.
+  - Classé `ALTERNATOR` dans `EnergyNodes`.
+  - Capability énergie sans stock ni extraction. Reçoit seulement d'une turbine ou d'un arbre collés.
+- Liaison turbine → réacteur :
+  - `ReactorTile.pushSteam` et `pushSteamFromPort` posent `TurbineTile.sendingReactor` pendant leurs envois ;
+  - la turbine qui reçoit la vapeur retient ce contrôleur (`feeder`, valable 40 ticks) ;
+  - le RF que n'a pris aucun alternateur ni arbre collé part vers `ReactorTile.deliverPower`.
+- `deliverPower` :
+  - applique le rendement de bobine du palier (`PowerChain.portCoil` : 90 / 95 / 99 %) ;
+  - pousse vers les voisins des ports électriques acceptés par `EnergyRoute` après un alternateur (ligne HT, sous-station) ;
+  - compte les RF/t sortis, affichés au clic droit sur le port (`msg.newreactors.power_port`).
+- Recette provisoire : casing + bobine d'alternateur cuivre + cuivre. Textures provisoires (rouge).
+- Demande ChatGPT : §7 de `docs/DEMANDE_CHATGPT_RACCORDEMENTS.md` (4 textures + manuel).
+- Tests : `PowerChainPortTest` (2).
+- Docs : `DESIGN.md` §5 / §5.1, `TESTS_EN_JEU.md` §7 bis, `README.md`.
+- Vérifié : `gradlew clean test build`, 97 tests, 0 échec, aucun modèle manquant. Jar sur `dist-jar` : 482580 octets, MD5 `894b3bfa92a18efbf16c0d3d0ee09ec4`. **Non testé en jeu.**
+
+## 3 décembre 2026 — Claude — Le réacteur sans eau ne chauffait pas ; boutons « Format error »
+
+- Retour de Nathan (GUI réacteur MK1 5×5×5) : « Actif », 112 RF, pas d'eau, et la température reste à 20 °C.
+- Cause :
+  - le refroidissement passif (0,01 %/tick) était toujours retiré ;
+  - à 112 RF/t, le gain n'est que de 0,05 × 112 / 2000 = 0,0028 %/tick ;
+  - la chaleur restait donc à 0. Un réacteur sous environ 20 % de puissance ne chauffait jamais sans eau.
+- Correctif (`ReactorThermal.step`) : le passif ne joue qu'à l'arrêt (sortie 0) ou avec de l'eau. Sans eau, un cœur qui produit chauffe toujours.
+- Effets :
+  - fusion sans eau à pleine puissance en 2 400 ticks au lieu de 3 333 ;
+  - avec eau, rien ne change.
+- Tests :
+  - `ReactorThermalTest` mis à jour ;
+  - 3 nouveaux tests : un petit réacteur sans eau chauffe, un petit réacteur avec eau reste froid, un réacteur arrêté sans eau refroidit ;
+  - `ReactorTierTest` (MK3) ajusté à 0,05 %/tick.
+- Boutons du GUI réacteur « Format error » : `gui.newreactors.rod_minus` / `rod_plus` valaient « -10% » / « +10% ». Or `I18n.format` passe par `String.format`, et un « % » seul y fait planter. Nouvelles valeurs : « -10 %% » / « +10 %% » dans `gen_content.py`, ce qui affiche « -10 % ».
+- Garde-fou : `LangFormatTest` (nouveau) échoue si une clé `gui.*` ou `msg.*` contient un « % » non échappé.
+- Défauts de mise en page du GUI réacteur vus sur la capture, **à faire par ChatGPT** (GUI) :
+  - « Pureté » chevauche sa valeur « 100,00 % » ;
+  - le titre « Inventaire » chevauche le haut des slots.
+- Docs : `DESIGN.md` §4 (bilan thermique), `TESTS_EN_JEU.md` §6 bis.
+- Vérifié : `gradlew clean test build`, 95 tests, 0 échec. Jar sur `dist-jar` : 474596 octets, MD5 `6c0153c75dca1f212df05895b296dfe8`.
+
+## 3 décembre 2026 — Claude — Interface de la batterie ; pourquoi elle ne se charge pas
+
+- Retour de Nathan :
+  - montage contrôleur → câble BT → sous-station → batterie, la batterie reste à 0 RF ;
+  - les clics droits remplissent le chat de « Batterie : 0 / 1000000 RF ». Il veut une interface.
+- Pourquoi la batterie ne se charge pas : ce n'est pas un bug. Le contrôleur produit de la **vapeur**, pas des RF, et la sous-station n'avait aucune source. Chaîne attendue (DESIGN §5 / §5.1) : port de vapeur → tuyau → turbine → arbre → alternateur → ligne HT → sous-station → câble BT → batterie.
+- Interface batterie :
+  - `GuiBattery` + `ContainerBattery`, id `GuiHandler.BATTERY` = 2 ;
+  - charte `GUI_STYLE.md` : cadre biseauté, écran sombre, jauge énergie orange avec sprites, LED ;
+  - contenu : charge (RF et %), entrée et sortie en RF/t, « pleine dans » / « vide dans », état ;
+  - fond dessiné par le code, sans PNG : rien à faire pour ChatGPT, qui peut le restyler s'il le veut.
+- `BatteryTile` : suivi des flux `lastIn` / `lastOut` par tick.
+- `BatteryBlock` : le clic droit ouvre l'interface au lieu d'écrire dans le chat. Accroupi, il pose un bloc contre la batterie.
+- Lang : clés `gui.newreactors.battery.*` ajoutées dans `gen_content.py`. Supprimées : `msg.newreactors.battery*`, devenues inutiles.
+- Manuel : la phrase « La batterie affiche sa charge » reste juste (elle passe maintenant par l'interface) : pas de modification.
+- Vérifié : `gradlew clean test build`, 91 tests, 0 échec. Jar sur `dist-jar` : 474551 octets, MD5 `4ff0b28ace5d3851bbc29d1ca714a2cf`. **Interface non vue en jeu.**
+
+## 3 décembre 2026 — Claude — Correctif : le réacteur ne s'assemblait pas avec de l'air devant le contrôleur
+
+- Symptôme (capture de Nathan) : coque 5×5×5 MK1, verre 3×3 sur la face avant, contrôleur au centre, rien devant. Pas de coque formée.
+- Cause : `validateStructure` lançait **un seul** parcours depuis tous les voisins d'air du contrôleur, intérieur **et** extérieur. L'air extérieur touchait le sol, donc « trou dans la coque », donc structure invalide. Avant, ça passait uniquement parce que la turbine collée devant le contrôleur bouchait l'extérieur. Le bug est présent depuis le début ; il est devenu visible quand les tuyaux ont rendu la turbine collée inutile.
+- Correctif : `sim/reactor/InteriorScan` (pur Java, 3 tests). Chaque voisin d'air est essayé séparément, et le premier volume fermé dans les limites du palier est l'intérieur. `ReactorTile.validateStructure` l'utilise.
+- Docs : `DESIGN.md` §5.1, `TESTS_EN_JEU.md` §7 bis.
+- Vérifié : `gradlew clean test build`, 91 tests, 0 échec. Jar sur `dist-jar` : 469680 octets, MD5 `7849f63b46ea23962733e13ec78a840b`. **À revalider en jeu.**
+
+## 3 décembre 2026 — Claude — Revue des textures et manuels de `b5a0faa`
+
+- Aucune modification de code. J'ai vérifié le commit de ChatGPT :
+  - les 36 PNG font 16×16 et sont opaques, sauf le verre (alpha 0/255, avec des pixels transparents) et le seau ;
+  - `frame_h` est bien `frame_v` tourné de 90°, pour les trois paliers ;
+  - aperçu d'une face 5×5 pour MK1, MK2 et MK3 (coins, cadre, faces, verre, 3 ports) : raccords propres, aucun cadre répété ;
+  - manuels : JSON valides, structure FR et EN identique, tous les `newreactors:<id>` existent ;
+  - les trois phrases devenues fausses ont disparu.
+- Build : `gradlew clean test build`, 88 tests, 0 échec. Jar sur `dist-jar` : 465787 octets, MD5 `f6ae3ea513a9724e1145097e1b8b8cd4`.
+- Reste à faire : rendu en jeu (`docs/TESTS_EN_JEU.md` §7 bis).
+
+## 3 décembre 2026 — Codex — Textures et manuel des raccordements
+
+- Import des 36 PNG 16 × 16 demandés. Le verre a été importé avec `--cutout`. Vérification pixel par pixel des bords des faces, de la rotation à 90° des cadres et de la répétition verticale des barres. Le verre a uniquement des pixels d’alpha 0 ou 255.
+- Manuels FR et EN mis à jour pour les trois paliers. Arêtes et coins obligatoires, verre et barres visibles, placement des ports, circuits vapeur et eau, chaîne électrique, batteries, diagnostics et neuf recettes vérifiées dans les deux livres.
+- Les 13 chapitres suivent la même structure dans les deux langues et les liens internes sont valides. À vérifier en jeu selon [TESTS_EN_JEU.md](TESTS_EN_JEU.md), section 7 bis.
+
 ## 3 décembre 2026 — Claude — Cadre obligatoire, barres visibles, demande ChatGPT revue
 
 - Demande de Nathan :

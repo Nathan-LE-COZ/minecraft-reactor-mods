@@ -165,6 +165,8 @@ public class MachineTile extends TileEntity implements ITickable {
             energy.configure(tier.rfPerTick * ENERGY_CAPACITY_TICKS, tier.rfPerTick * 2);
             energyConfigured = true;
         }
+        if (type == MachineType.DISTILLER) pullWaterSources(getWorld());
+        pushFluids(getWorld(), type);
         if (!canRun(type, tier)) {
             status = MachineStatus.of(hasInput(), false, false, outputFull());
             remainingTicks = -1;
@@ -186,6 +188,72 @@ public class MachineTile extends TileEntity implements ITickable {
             finish(type, tier);
         }
         markDirty();
+    }
+
+    // ---- Fluides automatiques ---------------------------------------------
+
+    /** mB/tick poussés au maximum vers les voisins (tuyaux, ports réacteur, machines). */
+    public static final int PUSH_PER_TICK = 200;
+    /** mB/tick d'eau pris par source d'eau vanilla collée au distillateur (pompe intégrée, source non consommée). */
+    public static final int WATER_PER_SOURCE = 50;
+    /** Vrai pendant pushFluids : empêche le fluide de revenir dans cette machine par un tuyau. */
+    private boolean pushing;
+
+    /** Pousse le produit (tankOut, + queues de la centrifugeuse) vers les voisins des faces de sortie. */
+    private void pushFluids(World w, MachineType type) {
+        if (tankOut.getFluidAmount() <= 0
+                && !(type == MachineType.CENTRIFUGE && tankTails.getFluidAmount() > 0)) return;
+        pushing = true;
+        try {
+            int budget = PUSH_PER_TICK;
+            for (EnumFacing f : EnumFacing.values()) {
+                if (budget <= 0) break;
+                if (!faceOk(faceOut, f)) continue;
+                TileEntity te = w.getTileEntity(getPos().offset(f));
+                if (te == null || !te.hasCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, f.getOpposite())) continue;
+                IFluidHandler h = te.getCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, f.getOpposite());
+                if (h == null) continue;
+                budget -= pushTank(tankOut, h, budget);
+                if (type == MachineType.CENTRIFUGE && budget > 0) budget -= pushTank(tankTails, h, budget);
+            }
+        } finally {
+            pushing = false;
+        }
+    }
+
+    private int pushTank(FluidTank tank, IFluidHandler h, int max) {
+        FluidStack fs = tank.getFluid();
+        if (fs == null || fs.amount <= 0) return 0;
+        FluidStack offer = fs.copy();
+        offer.amount = Math.min(fs.amount, max);
+        int n = h.fill(offer, true);
+        if (n > 0) {
+            tank.drainInternal(n, true);
+            markDirty();
+        }
+        return n;
+    }
+
+    /** Distillateur : aspire l'eau des sources vanilla collées sur ses faces d'entrée. */
+    private void pullWaterSources(World w) {
+        int room = tankIn.getCapacity() - tankIn.getFluidAmount();
+        if (room <= 0) return;
+        FluidStack cur = tankIn.getFluid();
+        if (cur != null && cur.amount > 0 && cur.getFluid() != FluidRegistry.WATER) return;
+        int got = 0;
+        for (EnumFacing f : EnumFacing.values()) {
+            if (!faceOk(faceIn, f)) continue;
+            net.minecraft.block.state.IBlockState s = w.getBlockState(getPos().offset(f));
+            if (s.getMaterial() == net.minecraft.block.material.Material.WATER
+                    && s.getBlock() instanceof net.minecraft.block.BlockLiquid
+                    && s.getValue(net.minecraft.block.BlockLiquid.LEVEL) == 0) {
+                got += WATER_PER_SOURCE;
+            }
+        }
+        if (got > 0) {
+            tankIn.fillInternal(new FluidStack(FluidRegistry.WATER, Math.min(room, got)), true);
+            markDirty();
+        }
     }
 
     // ---- Produits (calculés à l'identique dans canRun et finish) ---------
@@ -549,7 +617,7 @@ public class MachineTile extends TileEntity implements ITickable {
 
         @Override
         public int fill(FluidStack resource, boolean doFill) {
-            if (resource == null || resource.getFluid() == null || !faceOk(faceIn, side)) return 0;
+            if (pushing || resource == null || resource.getFluid() == null || !faceOk(faceIn, side)) return 0;
             MachineType type = getMachineType();
             int n = 0;
             if (acceptsIn(type, resource.getFluid())) n = mergeFill(tankIn, resource, doFill);

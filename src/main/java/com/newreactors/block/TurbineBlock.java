@@ -11,7 +11,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumHand;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraft.world.World;
 
 /** Turbine MK1 : reçoit la vapeur propre du réacteur adjacent, pousse le RF vers les voisins. */
@@ -45,15 +44,9 @@ public class TurbineBlock extends Block implements ITileEntityProvider {
     @Override
     public boolean onBlockActivated(World w, BlockPos pos, IBlockState state, EntityPlayer p, EnumHand hand,
                                     ItemStack held, EnumFacing side, float hx, float hy, float hz) {
-        if (held != null) return false;
-        if (!w.isRemote) {
-            TileEntity te = w.getTileEntity(pos);
-            if (te instanceof TurbineTile) {
-                TurbineTile t = (TurbineTile) te;
-                p.addChatMessage(new TextComponentTranslation("msg.newreactors.turbine_status",
-                        t.getSteamTank().getFluidAmount(), t.getSteamTank().getCapacity(),
-                        t.getLastRf(), t.getLastCondensed()));
-            }
+        if (held != null || p.isSneaking()) return false;
+        if (!w.isRemote && w.getTileEntity(pos) instanceof TurbineTile) {
+            p.openGui(NewReactors.instance, com.newreactors.gui.GuiHandler.TURBINE, w, pos.getX(), pos.getY(), pos.getZ());
         }
         return true;
     }

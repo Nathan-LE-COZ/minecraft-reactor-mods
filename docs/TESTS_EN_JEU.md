@@ -15,6 +15,8 @@ Pour chaque bug : étape, ce qui était attendu, ce qui s'est passé, capture, e
 - [ ] Le jeu démarre sans crash ; aucune ligne `ERROR` liée à `newreactors` dans `latest.log`
 - [ ] Onglets créatifs du mod présents, aucun nom brut (`tile.newreactors.xxx.name`) en FR et en EN
 - [ ] Textures placeholders affichées partout (pas de damier violet/noir), blocs **et** items en main
+- [x] Textures lot 2 : arbre de transmission droit / coude / T (stries dans l'axe, collier au centre), tête de barre de contrôle lisible, vapeur détendue immobile ≠ en mouvement ; 3 aubes, 2 pastilles et 4 minerais distinguables d'un coup d'œil
+- [x] Lot 2 b : les 17 lingots ont la forme du lingot de fer, les 9 poudres celle de la redstone, chacun dans sa couleur (inventaire, main, au sol) ; toujours bons après F3+T et avec mipmap 0 et 4 ; graphite / UO2 / carbure de bore distinguables
 - [ ] Manuel de l'ingénieur donné à la 1re connexion ; pages, liens, recettes cliquables, retour arrière
 
 ## 2. Monde et minerais
@@ -63,9 +65,14 @@ Pour chaque machine (concasseur → lixiviation → conversion → centrifugeuse
 - [ ] Refroidissement par sources d'eau collées, par tour (blocs connectés), par **eau en tuyau** et par réservoir collé (aspiré)
 - [ ] L'eau déminéralisée produite repart vers le réacteur (boucle MK1)
 
+## 6 bis. Thermique et GUI réacteur
+
+- [ ] Réacteur qui produit, sans eau déminéralisée : la température monte (5×5×5 MK1 : environ +1,6 °C/s) ; avec eau : reste à 20 °C
+- [ ] Boutons de barres du GUI réacteur : « -10 % » et « +10 % » (plus de « Format error »)
+
 ## 7 bis. Raccordements (tuyaux, câbles, coque formée)
 
-- [ ] Coque 5×5×5 fermée + contrôleur : toute la coque passe en texture « formée » ; casser un bloc → retour normal
+- [ ] Coque 5×5×5 fermée + contrôleur avec **de l'air devant lui** (rien de collé) : toute la coque passe en texture « formée » ; casser un bloc → retour normal
 - [ ] Cadre sur les 12 arêtes et les 8 coins, panneaux unis sur les faces ; idem sur une coque plus grande (ex. 7×5×9)
 - [ ] Contrôleurs MK1 / MK2 / MK3 : trois teintes différentes (graphite-vert / acier-cyan / clair-jaune), ports compris
 - [ ] Verre de réacteur sur une face : structure valide, on voit l'intérieur, pas de faces internes entre deux verres
@@ -77,9 +84,12 @@ Pour chaque machine (concasseur → lixiviation → conversion → centrifugeuse
 - [ ] Tuyaux : connexions visuelles correctes dans les 6 directions, hitbox suit les bras
 - [ ] Port de vapeur → tuyau → turbine (turbine non collée au contrôleur) : RF produits
 - [ ] Turbine → tuyau → condenseur → tuyau → port d'eau : la boucle se ferme
+- [ ] Distillateur collé à une source d'eau + RF → tuyau → port d'eau : l'eau déminéralisée du réacteur monte sans seau
+- [ ] **Port électrique** : port de vapeur → tuyau → turbine (seule, sans alternateur) ; port électrique → ligne HT → sous-station → câble BT → batterie : la batterie se charge ; clic droit main nue sur le port = RF/t
+- [ ] Port électrique sans turbine alimentée : 0 RF/t ; câble BT ou machine collés directement au port : rien
 - [ ] Turbine → arbre → alternateur → ligne HT → sous-station → câble BT → machine : machine alimentée
 - [ ] Raccourcis refusés : câble BT sur alternateur, ligne HT sur machine, arbre sur sous-station
-- [ ] Batterie : vide à la pose, se charge sur le câble BT, alimente une machine ; clic droit = charge
+- [ ] Batterie : vide à la pose, se charge sur le câble BT, alimente une machine ; clic droit = interface (charge, entrée/sortie RF/t, temps avant plein/vide)
 - [ ] Batterie créative (inventaire créatif) → câble BT → machine : machine alimentée sans réacteur
 
 ## 8. MK2 / MK3
@@ -96,11 +106,25 @@ Pour chaque machine (concasseur → lixiviation → conversion → centrifugeuse
 
 ## 10. Radioprotection
 
-- [ ] Dosimètre / Geiger : dose près du réacteur, des assemblages usés, du corium
+- [ ] Dosimètre / Geiger : dose près du réacteur, des assemblages usés, du corium ; le Geiger donne aussi la source principale
+- [ ] Le réacteur en marche n'irradie pas : seuls l'inventaire du joueur (assemblages usés surtout) et les zones de fusion comptent
+- [ ] Au début des nausées : message de chat avec dose, débit, source principale, pièces NRBC et état HEPA
+- [ ] Pendant les nausées : barre d'action (dose, débit, source, minutes restantes) ; loin de tout, sans inventaire : nausées finies en ≤ 19 min
+- [ ] Mort : dose remise à 0 ; dosimètre : dose + minutes avant la fin des nausées
 - [ ] Blindage plomb / béton baryté : la dose baisse
-- [ ] Tenue hazmat complète sans cartouche : dose ×0,3 ; avec cartouche HEPA dans l'inventaire : ×0,1
+- [ ] Pièces NRBC seules : 1 pièce ×0,85 … 3 pièces ×0,55 (dosimètre)
+- [ ] Nausées : disparaissent en moins d'1 min pour 300 mSv, ≈ 19 min pour 2 000 mSv
+- [ ] Tenue hazmat complète sans cartouche : dose ×0,1 ; avec cartouche HEPA dans l'inventaire : ×0,02
+- [ ] Tenue complète (même sans HEPA) + 8 stacks d'assemblages usés chauds dans l'inventaire : pas de nausée
 - [ ] Cartouche HEPA / iode : barre d'usure visible, s'use seulement en zone radioactive, disparaît à 30 min de service
 - [ ] Cartouche iode seule = effet du comprimé (×0,5) ; comprimé d'iodure de potassium 20 min ; effets cumulés
+
+## 10 bis. GUI d'information
+
+- [ ] Turbine, condenseur, alternateur, sous-station : clic droit main vide = GUI, valeurs qui bougent en marche
+- [ ] Turbine MK2 sans condenseur : LED orange « Sans condenseur : rendement 50 % »
+- [ ] Condenseur sans tour ni eau : LED rouge « Saturé »
+- [ ] Port eau / vapeur / accès / élec : clic droit = GUI du réacteur
 
 ## 11. Serveur dédié
 
