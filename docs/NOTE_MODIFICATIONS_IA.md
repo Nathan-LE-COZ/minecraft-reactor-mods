@@ -2,6 +2,15 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 4 décembre 2026 — Claude — Lot 3 : 1re livraison ChatGPT refusée, grille imposée
+
+- Nathan, sur les planches machines : « les ports des tuyaux pas centrés, pas ouf, pas d'effort ». Retours précédents : MK3 kaki, faces avant trop sombres, piscine en bois, dessus du distillateur et du mélangeur ratés, convertisseur illisible.
+- `DEMANDE_CHATGPT_TEXTURES_LOT3.md` §2.2 :
+  - repartir de zéro, avec une carte ASCII 16×16 par texture ;
+  - coordonnées imposées : zone du mécanisme, voyants, rivets, brides de tuyau x 4..11 avec ouverture 5..10 = section du `fluid_pipe`, moyeu d'arbre 6..9 ;
+  - motifs symétriques.
+- Nouveau `tools/check_lot3.py` : taille, opacité, barycentre du détail centré (± 1 px), moins de 45 % de pixels très sombres sur les faces avant et côtés, contraste. Exigé : 0 KO. Ce n'est qu'un filet de sécurité, la planche ×16 avec la grille reste à relire.
+
 ## 4 décembre 2026 — Claude — Lot 3 : rappel de l'existant dans la demande
 
 - Nathan : ChatGPT n'est pas à jour. Ajout du §0 bis à `DEMANDE_CHATGPT_TEXTURES_LOT3.md` : lingots, poudres et seaux déjà faits et validés en jeu. Les PNG des lingots et des poudres ne servent que de repli à `VanillaItemPalettes`. Liste de ce qu'il ne faut pas toucher, et consigne de repartir de la dernière version de `textures-lot3`.

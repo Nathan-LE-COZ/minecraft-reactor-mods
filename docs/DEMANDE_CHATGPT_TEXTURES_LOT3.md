@@ -53,6 +53,29 @@ Validé en jeu par Nathan (inventaire créatif). Ce lot ne concerne **que les bl
 - Le palier se lit aussi par **1, 2 ou 3 voyants** du liseré, au même endroit sur toutes les faces avant.
 - Pour une machine donnée, les 3 paliers ont le même dessin : seuls la carrosserie, le liseré et les voyants changent. Le MK3 peut avoir un détail de finition en plus (vis, plaque).
 
+### 2.2 Grille obligatoire (retour de Nathan : « pas centré, pas ouf, pas d'effort »)
+
+**La 1re livraison est refusée.** Repars de zéro, ne retouche pas. Dans le script, **chaque texture est une carte ASCII de 16 lignes de 16 caractères**, un caractère par pixel et une palette par palier. Pas de rectangles générés à la volée : c'est ce qui donnait des détails décalés et des faces vides.
+
+Coordonnées en pixels, de 0 à 15. L'axe central passe entre les pixels 7 et 8.
+
+| Élément | Position exacte |
+|---|---|
+| Contour | ligne/colonne 0 et 15, ton le plus sombre |
+| Biseau | ligne 1 et colonne 1 claires ; ligne 14 et colonne 14 sombres |
+| Rivets | (2,2) (13,2) (2,13) (13,13), sur toutes les faces |
+| **Face avant : zone du mécanisme** | x 3..12, y 3..10 (10×8, centrée). La carrosserie reste visible autour : cadre + rivets + ligne des voyants |
+| Voyants de palier, ligne 12 | MK1 : x 7..8 ; MK2 : x 5..6 et 9..10 ; MK3 : x 4..5, 7..8 et 10..11 (symétriques) |
+| **Raccords de tuyau / câble** (côtés des machines, condenseur, sous-station, ports) | Bride x 4..11, y 4..11 ; ouverture x 5..10, y 5..10, **exactement la section du tuyau et des câbles**. Un tuyau posé contre le bloc doit tomber pile dans la bride |
+| **Raccords d'arbre** (turbines, alternateurs : `_top`) | Moyeu x 6..9, y 6..9, **section de l'arbre de transmission**, bride x 5..10 |
+| Dessus `_top` des machines | Barre d'accent du palier ligne 1, x 2..13 (côté avant) ; détail centré dans x 4..11, y 4..11 |
+| Motifs répétés (grilles, nervures, tubes, cylindres) | Nombre et espacement symétriques par rapport à l'axe central. Pas de barre isolée d'un seul côté |
+
+- Lumière en haut à gauche : c'est la seule asymétrie permise.
+- 4 tons au moins par matière, aucune grande surface unie de plus de 6×6 px.
+- Avant de livrer : lance `python3 tools/check_lot3.py <dossier>` et colle la sortie. **0 KO exigé.** Le script vérifie la taille, l'opacité, le centrage du détail, les faces trop sombres et le contraste.
+- Ajoute aux aperçus une planche ×16 avec la grille de pixels et l'axe central tracés, pour 3 machines MK1, la turbine MK1 et un port.
+
 ## 3. P1 : les 9 machines × 3 paliers (81 PNG, `textures/blocks/`)
 
 | Machine | `_front` | `_side` | `_top` |
