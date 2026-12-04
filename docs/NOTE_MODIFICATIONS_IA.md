@@ -2,6 +2,16 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 4 décembre 2026 — Claude — Demande lot 4 (minerais, objets, armure, verre, contrôleurs, conduits)
+
+- Branche `textures-lot4` depuis `textures-lot3`. Demande : `docs/DEMANDE_CHATGPT_TEXTURES_LOT4.md`, 56 textures en 4 étapes livrées une par une :
+  - A : 13 minerais, 4 bruts, corium, déchets vitrifiés ;
+  - B : assemblages, fûts, tête de barre, roulement, bobines, enroulement, isolateur, pales ;
+  - C : cartouches, Geiger, dosimètre, clé, iodure, manuel, armure (icônes et couches 64×32 avec alpha conservé) ;
+  - D : verre (CUTOUT, alpha binaire), 3 contrôleurs, 4 conduits.
+- Sections relevées dans les modèles : `fluid_pipe` et `hv_cable` 5..11 (bandes 5..10), `lv_cable` et `drive_shaft` 6..10 (bandes 6..9).
+- Pas de commit ChatGPT avant le « go » de Nathan.
+
 ## 4 décembre 2026 — Claude — Vérification du lot 3 (ChatGPT `ab4f972`)
 
 - 113 PNG uniquement (111 blocs + 2 items) et la note. Aucun JSON ni Java modifié.
