@@ -41,6 +41,7 @@ Pour chaque machine (concasseur → lixiviation → conversion → centrifugeuse
 - [ ] En marche : face avant allumée (variante `_front_on`), éteinte ~1 s après l'arrêt ; four de frittage allumé = éclaire (niveau 13) ; aucun clignotement quand l'énergie est juste
 - [ ] Sons : concasseur qui broie en marche ; turbine qui ronronne en continu quand elle produit ; alarme du réacteur toutes les 3 s à 50 % de chaleur, chaque seconde à 80 % ; Geiger en main : quelques clics loin de tout, crépitement continu près d'assemblages usés chauds ; sous-titres FR / EN
 - [ ] Pose : la face avant regarde le joueur ; machines déjà posées avant le lot 3 = face avant au sud ; faces E/S inchangées
+- [ ] Machine en marche (face allumée) : l'interface reste ouverte, l'inventaire et la progression sont conservés au passage marche / arrêt (distillateur en particulier)
 - [ ] GUI : slots alignés sur le fond, flèche, jauges, LED, titre lisible, textes dans l'écran
 - [ ] Shift-clic inventaire ↔ machine ; centrifugeuse : aucun slot cliquable
 - [ ] Sans énergie : LED orange « Attente » ; avec énergie + entrée : verte « Actif », flèche qui avance, temps restant
@@ -135,3 +136,10 @@ Pour chaque machine (concasseur → lixiviation → conversion → centrifugeuse
 
 - [ ] Le serveur démarre (aucune classe client chargée côté serveur)
 - [ ] GUI synchronisés (valeurs, boutons) avec 2 joueurs
+
+## Correctifs du 4 décembre (retours de Nathan)
+
+- [ ] Pressuriseur, séparateur de vapeur, core catcher : clic main vide = pupitre du réacteur ; seul = message « Aucun contrôleur… »
+- [ ] Acide borique au seau sur le contrôleur MK3, n'importe quelle face : accepté ; sur MK1/MK2 : message « réacteur MK3 uniquement »
+- [ ] Seau refusé (mauvais fluide, réservoir plein) : message explicite au lieu de rien
+- [ ] Fusion MK3 avec core catcher : pas d'explosion, pupitre « CORIUM RETENU », 4 corium dans les emplacements ; les retirer → le réacteur redémarre après réarmement

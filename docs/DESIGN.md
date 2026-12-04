@@ -77,6 +77,7 @@ Un assemblage hors spécification (pureté/enrichissement insuffisants pour le r
 
 ### 3.4 Implémentation (état courant)
 
+- Séparateur, pressuriseur et core catcher : clic main vide = pupitre du contrôleur voisin (`ReactorAuxBlock`).
 - Équipement au-dessus de la cuve (`controller.up()`) : séparateur de vapeur (MK2), pressuriseur (MK3). Absent ou mauvais bloc = multiblock invalide. Voisins du contrôleur : air, coque, équipement du palier, core catcher (MK3) ou turbine (sortie vapeur). **Non testé en jeu.**
 - Recettes : séparateur `AHA/HCH/AHA` (acier allié, acier HP, casing) ; pressuriseur `IXI/HCH/IXI` (Inconel, titane, acier HP, casing). **Provisoires**, à valider.
 - Refus hors spec à l'insertion (`ReactorTile.insertItem`) : seuils `ReactorTier.minPurity` / `maxEnrichment` (MK1 0,85 / 2,0 ; MK2 0,98 / 5,0 ; MK3 0,9999 / 20,0). **Seuils déduits de §2.2, à valider.**
@@ -97,7 +98,7 @@ Bilan par tick (`ReactorThermal`) : gain = 0,05 % × sortie / sortie max du pali
 |---|---|
 | 50 % | Alerte : message chat (joueurs à moins de 32 blocs) + son, une seule fois par franchissement. Baisse du rendement neutronique |
 | 80 % | Endommagement des gaines → fuite radioactive dans le primaire. Risque de surpression (vapeur ou H₂) si non évacuée |
-| 100 % | Fusion du cœur (**corium**). MK1/MK2 : explosion, 4 items corium au sol, zone de contamination (rayon 24 blocs, 300 mSv/h au centre décroissant, 30 min). MK3 : Core Catcher retient le corium, pas d'explosion ni de zone |
+| 100 % | Fusion du cœur (**corium**). MK1/MK2 : explosion, 4 items corium au sol, zone de contamination (rayon 24 blocs, 300 mSv/h au centre décroissant, 30 min). MK3 : Core Catcher retient le corium, pas d'explosion ni de zone ; le combustible devient 4 corium dans les emplacements du pupitre (état « CORIUM RETENU »), le réacteur redevient utilisable une fois le corium retiré |
 
 - **SCRAM** : insertion immédiate de toutes les control rods.
 - Déchets : assemblages usés sortent chauds et radioactifs → **piscine obligatoire** avant PUREX ou stockage plomb. Extraction auto via pipes/hoppers sur Access Port, mais l'objet sort chaud.

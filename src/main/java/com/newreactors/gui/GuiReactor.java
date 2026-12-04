@@ -151,6 +151,7 @@ public class GuiReactor extends GuiContainer {
         fontRendererObj.drawString(I18n.format("gui.newreactors.reactor", container.getTile().getTier().name()), 18, 6, 0xFFFFFF);
         int state = state();
         String status = I18n.format(!container.isValid() ? "gui.newreactors.status.invalid"
+                : container.isContained() ? "gui.newreactors.status.contained"
                 : container.isScrammed() ? "gui.newreactors.scram" : "gui.newreactors.state." + state);
         fontRendererObj.drawString(status, LED_X - 4 - fontRendererObj.getStringWidth(status),
                 6, GuiDraw.STATE_COLORS[state]);

@@ -54,6 +54,10 @@ public final class BucketHelper {
                 h.fill(fs, true);
                 if (!p.capabilities.isCreativeMode) p.setHeldItem(hand, new ItemStack(Items.BUCKET));
                 w.playSound(null, pos, SoundEvents.ITEM_BUCKET_EMPTY, SoundCategory.BLOCKS, 1f, 1f);
+            } else {
+                // refus explicite : fluide non accepté ici, ou réservoir plein
+                p.addChatMessage(new net.minecraft.util.text.TextComponentTranslation("msg.newreactors.fluid_refused",
+                        new net.minecraft.util.text.TextComponentTranslation(full.getUnlocalizedName())));
             }
             return true;
         }

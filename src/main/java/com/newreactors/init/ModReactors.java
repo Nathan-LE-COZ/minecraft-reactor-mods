@@ -54,17 +54,17 @@ public final class ModReactors {
         CONTROLLER_MK2 = controller("reactor_controller_mk2", com.newreactors.sim.reactor.ReactorTier.MK2);
         CONTROLLER_MK3 = controller("reactor_controller_mk3", com.newreactors.sim.reactor.ReactorTier.MK3);
 
-        CORE_CATCHER = new NRBlock(Material.IRON, "core_catcher", 8.0f, 2);
+        CORE_CATCHER = new com.newreactors.block.ReactorAuxBlock("core_catcher", 8.0f);
         CORE_CATCHER.setRegistryName(NewReactors.MODID, "core_catcher");
         GameRegistry.register(CORE_CATCHER);
         GameRegistry.register(new NRItemBlock(CORE_CATCHER).setRegistryName(NewReactors.MODID, "core_catcher"));
 
-        STEAM_SEPARATOR = new NRBlock(Material.IRON, "steam_separator", 5.0f, 2);
+        STEAM_SEPARATOR = new com.newreactors.block.ReactorAuxBlock("steam_separator", 5.0f);
         STEAM_SEPARATOR.setRegistryName(NewReactors.MODID, "steam_separator");
         GameRegistry.register(STEAM_SEPARATOR);
         GameRegistry.register(new NRItemBlock(STEAM_SEPARATOR).setRegistryName(NewReactors.MODID, "steam_separator"));
 
-        PRESSURIZER = new NRBlock(Material.IRON, "pressurizer", 5.0f, 2);
+        PRESSURIZER = new com.newreactors.block.ReactorAuxBlock("pressurizer", 5.0f);
         PRESSURIZER.setRegistryName(NewReactors.MODID, "pressurizer");
         GameRegistry.register(PRESSURIZER);
         GameRegistry.register(new NRItemBlock(PRESSURIZER).setRegistryName(NewReactors.MODID, "pressurizer"));

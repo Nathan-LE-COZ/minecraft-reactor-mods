@@ -34,7 +34,14 @@ public class ReactorControllerBlock extends Block implements ITileEntityProvider
     public boolean onBlockActivated(World world, BlockPos pos, IBlockState state, EntityPlayer player,
                                     EnumHand hand, net.minecraft.item.ItemStack heldItem, EnumFacing side, float hx, float hy, float hz) {
         if (player.isSneaking()) return false; // permet de poser un bloc contre la machine
-        if (com.newreactors.core.BucketHelper.interact(world, pos, player, hand, heldItem, side)) return true;
+        // Seau à la main : toutes les faces acceptent (la config des faces ne vaut que pour les tuyaux)
+        if (heldItem != null && heldItem.getItem().getRegistryName() != null
+                && "newreactors:boric_acid_bucket".equals(heldItem.getItem().getRegistryName().toString())
+                && tier != com.newreactors.sim.reactor.ReactorTier.MK3) {
+            if (!world.isRemote) player.addChatMessage(new net.minecraft.util.text.TextComponentTranslation("msg.newreactors.boron_mk3_only"));
+            return true;
+        }
+        if (com.newreactors.core.BucketHelper.interact(world, pos, player, hand, heldItem, null)) return true;
         if (!world.isRemote) {
             player.openGui(NewReactors.instance, GuiHandler.REACTOR, world, pos.getX(), pos.getY(), pos.getZ());
         }
