@@ -22,6 +22,15 @@ import net.minecraftforge.items.wrapper.EmptyHandler;
 /** Port de coque : délègue au contrôleur qui l'a enregistré à la dernière validation. */
 public class ReactorPortTile extends TileEntity implements ITickable {
 
+    /** Forge recrée par défaut le TileEntity moddé à chaque changement d'état (ACTIVE, FACING, FORMED) :
+     *  inventaire, fluides et progression seraient perdus. On ne le recrée qu'au changement de bloc. */
+    @Override
+    public boolean shouldRefresh(World world, BlockPos pos, net.minecraft.block.state.IBlockState oldState,
+                                 net.minecraft.block.state.IBlockState newState) {
+        return oldState.getBlock() != newState.getBlock();
+    }
+
+
     private BlockPos controller;
 
     public ReactorPortBlock.Kind getKind() {

@@ -124,6 +124,8 @@ public class ReactorTile extends TileEntity implements ITickable {
         double cooled = water ? ReactorTelemetry.coolantFactor(tier(), primaryPump, pressurizerOn) : 0.0;
 
         // Assemblage actif = premier assemblage neuf (UO2/MOX) ; les usés restent dans leur slot (extraction par pipes)
+        // Fusion contenue : le réacteur redevient utilisable une fois tout le corium retiré
+        if (contained && !hasCorium()) { contained = false; markDirty(); }
         int slot = activeSlot();
         ItemStack active = slot < 0 ? null : fuel.getStackInSlot(slot);
         if (!valid || active == null || !running) {
@@ -162,6 +164,12 @@ public class ReactorTile extends TileEntity implements ITickable {
             if (tier().hasCoreCatcher() && w.getBlockState(getPos().down()).getBlock() == ModReactors.CORE_CATCHER) {
                 thermal.contain(); // corium retenu par le Core Catcher
                 contained = true;
+                // le combustible fond en corium, retenu dans le contrôleur : à retirer par le pupitre
+                for (int i = 0; i < fuel.getSlots(); i++) fuel.setStackInSlot(i, null);
+                fuel.setStackInSlot(0, new ItemStack(ModItems.CORIUM, ContaminationModel.CORIUM_PER_MELTDOWN));
+                lastOutput = 0;
+                markDirty();
+                return;
             } else {
                 meltdown(w);
                 return;
@@ -219,6 +227,14 @@ public class ReactorTile extends TileEntity implements ITickable {
     }
 
     /** Premier slot contenant un assemblage neuf (UO2 ou MOX) conforme au palier, -1 si aucun. */
+    private boolean hasCorium() {
+        for (int i = 0; i < fuel.getSlots(); i++) {
+            ItemStack s = fuel.getStackInSlot(i);
+            if (s != null && s.getItem() == ModItems.CORIUM) return true;
+        }
+        return false;
+    }
+
     private int activeSlot() {
         for (int i = 0; i < fuel.getSlots(); i++) {
             ItemStack s = fuel.getStackInSlot(i);
@@ -645,12 +661,12 @@ public class ReactorTile extends TileEntity implements ITickable {
     private boolean secondaryPump = true;
     private boolean pressurizerOn = true;
 
-    public static final int FLAG_RUNNING = 1, FLAG_PRIMARY = 2, FLAG_SECONDARY = 4, FLAG_PRESSURIZER = 8;
+    public static final int FLAG_RUNNING = 1, FLAG_PRIMARY = 2, FLAG_SECONDARY = 4, FLAG_PRESSURIZER = 8, FLAG_CONTAINED = 16;
 
     /** Bits FLAG_* pour la synchro GUI. */
     public int getControlFlags() {
         return (running ? FLAG_RUNNING : 0) | (primaryPump ? FLAG_PRIMARY : 0)
-                | (secondaryPump ? FLAG_SECONDARY : 0) | (pressurizerOn ? FLAG_PRESSURIZER : 0);
+                | (secondaryPump ? FLAG_SECONDARY : 0) | (pressurizerOn ? FLAG_PRESSURIZER : 0) | (contained ? FLAG_CONTAINED : 0);
     }
 
     // ---- Télémétrie (côté serveur, envoyée par ContainerReactor) -----------

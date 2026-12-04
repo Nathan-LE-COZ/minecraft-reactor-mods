@@ -2,6 +2,14 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 4 décembre 2026 — Claude — Correctifs : GUI qui se ferme, équipement réacteur, acide borique, corium
+
+- **Interface du distillateur qui se ferme** (toutes les machines en fait) : Forge 1.10.2 recrée le TileEntity moddé à **chaque** changement d'état (`TileEntity.shouldRefresh` : `oldState != newState` hors vanilla). Le passage ACTIVE introduit avec la face allumée recréait la machine : GUI fermée, inventaire et progression perdus. `shouldRefresh` surchargé dans `MachineTile` et `ReactorPortTile` (formation du réacteur : même perte des tampons) → recréé seulement au changement de bloc.
+- **Pressuriseur, séparateur, core catcher sans interface** : nouveau `ReactorAuxBlock`, clic main vide = pupitre du contrôleur voisin (bouton pressuriseur, corium).
+- **Corium bloqué dans le réacteur** : fusion contenue MK3 → combustible remplacé par 4 corium dans les emplacements du contrôleur, état « CORIUM RETENU » (`FLAG_CONTAINED`). Une fois le corium retiré, `contained` repasse à faux (avant : réacteur bloqué à vie, corium irrécupérable).
+- **Acide borique impossible à mettre** : le seau sur le contrôleur respectait la config de face du bore (dessus par défaut) → refus muet. Le seau manuel accepte désormais toutes les faces ; MK1/MK2 : message « MK3 uniquement » ; tout seau refusé affiche un message.
+- Lang EN/FR via `gen_content.py`. Build OK, 109 tests, 0 échec. Lignes ajoutées dans `TESTS_EN_JEU.md`. **Non testé en jeu.**
+
 ## 4 décembre 2026 — Claude — Ménage du dépôt
 
 - `dist/newreactors-0.1.0.jar` retiré de la branche de travail (périmé) et `/dist/` ignoré : le jar se publie uniquement sur la branche `dist-jar`. Disparaîtra de main à la fusion de `textures-lot4`.

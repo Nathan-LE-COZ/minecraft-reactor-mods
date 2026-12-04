@@ -42,6 +42,7 @@ public class ContainerReactor extends Container {
     public boolean isPrimaryPump() { return (flags & ReactorTile.FLAG_PRIMARY) != 0; }
     public boolean isSecondaryPump() { return (flags & ReactorTile.FLAG_SECONDARY) != 0; }
     public boolean isPressurizerOn() { return (flags & ReactorTile.FLAG_PRESSURIZER) != 0; }
+    public boolean isContained() { return flags >= 0 && (flags & ReactorTile.FLAG_CONTAINED) != 0; }
     public double getKEff() { return keff1000 / 1000.0; }
     public double getThermalMw() { return mwth100 / 100.0; }
     public double getCoreTemperature() { return temp10 / 10.0; }

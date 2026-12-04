@@ -39,6 +39,15 @@ import net.minecraftforge.items.ItemStackHandler;
  */
 public class MachineTile extends TileEntity implements ITickable {
 
+    /** Forge recrée par défaut le TileEntity moddé à chaque changement d'état (ACTIVE, FACING, FORMED) :
+     *  inventaire, fluides et progression seraient perdus. On ne le recrée qu'au changement de bloc. */
+    @Override
+    public boolean shouldRefresh(World world, BlockPos pos, net.minecraft.block.state.IBlockState oldState,
+                                 net.minecraft.block.state.IBlockState newState) {
+        return oldState.getBlock() != newState.getBlock();
+    }
+
+
     private static final int TANK_CAPACITY = 10000;
     private static final int ENERGY_CAPACITY_TICKS = 200; // buffer = 200 ticks de consommation
 
