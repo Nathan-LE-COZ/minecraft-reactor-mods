@@ -2,6 +2,12 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 5 décembre 2026 — Claude — Vérification de la refonte GUI cuivre massif
+
+- Commit `da02d1d` : `tools/gui_layouts.py`, 18 PNG `textures/gui/`, maquettes et docs ; aucun fichier Java modifié.
+- Régénération `gen_gui_texture()` : `GuiLayouts.java` identique, 18 PNG identiques au pixel près (seule la compression diffère, fichiers livrés conservés). Tous en 256×256.
+- Build OK, 109 tests, 0 échec. Jar publié sur `dist-jar`. Ligne de test en jeu ajoutée.
+
 ## 5 décembre 2026 — Codex — Interfaces en cuivre massif
 
 - 17 fonds et une feuille de sprites partagée, avec la palette cuivre et le tableau des dispositions dans `docs/GUI_STYLE.md`.

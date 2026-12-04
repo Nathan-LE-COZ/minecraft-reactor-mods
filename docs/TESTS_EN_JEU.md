@@ -143,3 +143,4 @@ Pour chaque machine (concasseur → lixiviation → conversion → centrifugeuse
 - [ ] Acide borique au seau sur le contrôleur MK3, n'importe quelle face : accepté ; sur MK1/MK2 : message « réacteur MK3 uniquement »
 - [ ] Seau refusé (mauvais fluide, réservoir plein) : message explicite au lieu de rien
 - [ ] Fusion MK3 avec core catcher : pas d'explosion, pupitre « CORIUM RETENU », 4 corium dans les emplacements ; les retirer → le réacteur redémarre après réarmement
+- [ ] GUI cuivre massif : pupitre, 9 machines, turbine, condenseur, alternateur / sous-station, batterie, pressuriseur, séparateur, core catcher — textes lisibles, objets pile dans les slots, boutons 3 états, SCRAM rouge
