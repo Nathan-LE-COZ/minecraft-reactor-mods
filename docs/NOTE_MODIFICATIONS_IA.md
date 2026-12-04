@@ -2,6 +2,11 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 4 décembre 2026 — Claude — Lots 2 et 2 b validés en jeu
+
+- Nathan : « tout good » sur le jar `1aef592` (lingots, poudres et textures lot 2). Lignes cochées dans `TESTS_EN_JEU.md` §1.
+- Reste à confirmer : nausées (plafond 2 000 mSv, barre d'action), tests 4 à 11.
+
 ## 4 décembre 2026 — Claude — Vérification du lot 2 b (Codex)
 
 - Commit Codex `e6dabe3` relu : recoloration à l'exécution des sprites `minecraft:items/iron_ingot` et `redstone_dust` dans l'atlas (`TextureStitchEvent.Pre`), et modèles d'items remplacés au `ModelBakeEvent`. Rien de Mojang dans le dépôt. Le retour de `TextureAtlasSprite.load` a été vérifié dans les sources Forge 12.18.3.2511 : `false` = sprite assemblé, `true` = ignoré, le modèle d'origine reste alors en place. La javadoc dit l'inverse, mais le code de `TextureMap` fait foi.
