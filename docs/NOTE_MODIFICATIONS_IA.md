@@ -2,6 +2,13 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 4 décembre 2026 — Claude — Vérification du lot 3 (ChatGPT `ab4f972`)
+
+- 113 PNG uniquement (111 blocs + 2 items) et la note. Aucun JSON ni Java modifié.
+- `check_lot3.py` relancé : 111/111 OK. Les 2 items sont en RGBA 16×16 avec un alpha binaire. Le tube de zircaloy, fin et vert pâle, se distingue bien de l'arbre de turbine, épais et à bride.
+- Build : 108 tests, 0 échec. Jar sur `dist-jar`. Ligne lot 3 ajoutée à `TESTS_EN_JEU.md` §1.
+- Remarques mineures, à revoir après le test en jeu : lixiviateur et convertisseur proches à ×1, bride du port de vapeur peu contrastée, résistance du pressuriseur.
+
 ## 4 décembre 2026 — Codex — Lot 3, textures approuvées sur planches
 
 - Nathan a donné son accord après la seconde revue des planches. Les 113 PNG ont été redessinés en 16 × 16 à partir de la branche `textures-lot3` au commit `df77099`. Le lot comprend 81 faces de machines MK1 à MK3, 26 faces de blocs énergie et annexes, 4 ports non formés et 2 objets (tube de zircaloy et arbre de turbine).

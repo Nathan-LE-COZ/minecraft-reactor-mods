@@ -16,6 +16,7 @@ Pour chaque bug : étape, ce qui était attendu, ce qui s'est passé, capture, e
 - [ ] Onglets créatifs du mod présents, aucun nom brut (`tile.newreactors.xxx.name`) en FR et en EN
 - [ ] Textures placeholders affichées partout (pas de damier violet/noir), blocs **et** items en main
 - [x] Textures lot 2 : arbre de transmission droit / coude / T (stries dans l'axe, collier au centre), tête de barre de contrôle lisible, vapeur détendue immobile ≠ en mouvement ; 3 aubes, 2 pastilles et 4 minerais distinguables d'un coup d'œil
+- [ ] Lot 3 : 9 machines × 3 paliers reconnaissables de face, teintes MK1 / MK2 / MK3 = coque du réacteur ; tuyau et câble HT pile dans les brides des côtés ; arbre dans le moyeu des turbines et alternateurs ; ports non formés assortis à la coque ; tube de zircaloy ≠ arbre de turbine
 - [x] Lot 2 b : les 17 lingots ont la forme du lingot de fer, les 9 poudres celle de la redstone, chacun dans sa couleur (inventaire, main, au sol) ; toujours bons après F3+T et avec mipmap 0 et 4 ; graphite / UO2 / carbure de bore distinguables
 - [ ] Manuel de l'ingénieur donné à la 1re connexion ; pages, liens, recettes cliquables, retour arrière
 
