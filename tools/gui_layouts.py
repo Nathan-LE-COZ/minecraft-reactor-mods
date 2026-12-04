@@ -9,16 +9,16 @@ from PIL import Image, ImageDraw
 
 # ---- Palette ------------------------------------------------------------------------------
 P = {
-    "out": (15, 19, 20), "steel": (198, 198, 198), "hi": (238, 238, 238), "lo": (111, 115, 111),
-    "inset": (32, 39, 43), "inset_hi": (151, 156, 147), "inset_lo": (40, 47, 45),
-    "slot": (55, 62, 60), "screen": (38, 48, 47), "screen_line": (55, 68, 64),
-    "rack": (32, 39, 43), "header": (31, 39, 36), "inv": (73, 83, 78),
+    "out": (15, 19, 20), "steel": (168, 89, 41), "hi": (238, 172, 112), "lo": (82, 45, 27),
+    "inset": (41, 47, 49), "inset_hi": (238, 172, 112), "inset_lo": (18, 23, 24),
+    "slot": (86, 75, 67), "screen": (33, 41, 42), "screen_line": (60, 68, 68),
+    "rack": (34, 40, 42), "header": (235, 186, 145), "inv": (53, 59, 59),
     "gauge_frame": (104, 120, 120), "gauge_bg": (22, 32, 40),
     "tick": (116, 135, 136), "tick_major": (172, 190, 186),
     "in": (139, 189, 255), "out_c": (242, 188, 100), "waste": (209, 167, 239), "cat": (145, 210, 163),
     "hazard": (224, 175, 87), "arrow_empty": (80, 105, 117), "arrow_full": (142, 229, 185),
-    "btn": (151, 157, 148), "btn_hover": (183, 190, 177), "btn_dis": (116, 122, 116),
-    "btn_hi": (205, 209, 198), "ok": (142, 229, 185), "wait": (255, 190, 90),
+    "btn": (200, 152, 115), "btn_hover": (245, 201, 158), "btn_dis": (137, 139, 138),
+    "btn_hi": (247, 200, 153), "ok": (142, 229, 185), "wait": (255, 190, 90),
     "err": (255, 119, 108), "off": (145, 153, 148),
 }
 
@@ -141,18 +141,31 @@ def inset(d, box, fill=None):
     bevel(d, x0, y0, x1, y1, fill or P["inset"], P["inset_lo"], P["inset_hi"])
 
 
+def rivet(d, cx, cy):
+    d.ellipse((cx - 2, cy - 2, cx + 2, cy + 2), fill=P["lo"], outline=P["out"])
+    d.line((cx - 1, cy, cx + 1, cy - 1), fill=P["hi"])
+
+
 def panel(d, w, h):
     d.rectangle([0, 0, w - 1, h - 1], fill=P["out"])
     bevel(d, 1, 1, w - 2, h - 2, P["steel"], P["hi"], P["lo"])
-    for cx, cy in [(3, 3), (w - 4, 3), (3, h - 4), (w - 4, h - 4)]:
-        d.point((cx, cy), fill=P["hi"]); d.point((cx + 1, cy + 1), fill=P["lo"])
+    d.rectangle((2, 2, w - 3, h - 3), outline=P["lo"])
+    for cx, cy in ((3, 3), (w - 4, 3), (3, h - 4), (w - 4, h - 4)):
+        rivet(d, cx, cy)
+
+
+def title_stripes(d, right, y):
+    for x in range(right - 9, right + 1, 3):
+        d.line((x, y + 3, x + 2, y), fill=(179, 128, 88))
 
 
 def header(d, box):
+    x, y, right, bottom = box
     inset(d, box, P["header"])
-    x, y = box[:2]
-    d.rectangle([x + 3, y + 3, x + 7, y + 9], fill=P["hazard"])
-    d.line([x + 3, y + 3, x + 3, y + 9], fill=(252, 216, 145))
+    # Le Java dessine le nom en blanc et le statut dans sa couleur de signal.
+    bevel(d, x + 7, y + 1, (right - 29 if box == HEADER else right - 60), bottom - 1, P["screen"], P["lo"], P["hi"])
+    inset(d, ((right - 13 if box == HEADER else right - 44), y + 1, right - 2, bottom - 1), P["screen"])
+    title_stripes(d, right - (17 if box == HEADER else 49), y + 4)
 
 
 def slot(d, x, y, role=None):
@@ -191,6 +204,7 @@ def arrow_shape(fill):
 
 
 def inventory(d, top):
+    d.rectangle((5, top - 11, 67, top - 3), fill=P["header"])
     inset(d, (6, top - 3, 169, top + 77), P["inv"])
     for r in range(3):
         for c in range(9):
@@ -217,6 +231,8 @@ def machine_background(L):
     n = len(L["gauges"])
     for i, (_, ic, col) in enumerate(L["gauges"]):
         gauge_frame(d, rack_x0(i, n), ic, col)
+    for x in (ZONE_RACK[0] + 5, ZONE_RACK[2] - 5):
+        rivet(d, x, CONTROL_Y + 6)
     inventory(d, INV_TOP)
     return img
 
@@ -257,7 +273,7 @@ def reactor_background():
     for x, accent in zip(R_METRIC_X, ("ok", "hazard", "gauge_frame")):
         inset(d, (x, 20, x + 79, 43), P["screen"])
         d.line([x + 4, 24, x + 4, 39], fill=P[accent])
-    inset(d, R_FUEL, (28, 43, 51))
+    inset(d, R_FUEL, P["rack"])
     for i in range(8):
         slot(d, R_FUEL_X + 18 * i, R_FUEL_Y, "in")
     inset(d, R_SCREEN, P["screen"])
@@ -267,7 +283,20 @@ def reactor_background():
     for x, (_, name, col) in zip(R_GAUGE_X, REACTOR_GAUGES):
         gauge_frame(d, x, name, col, R_GAUGE_Y, R_GAUGE_H, R_ICON_Y)
     inventory(d, R_INV_TOP)
-    inset(d, R_TOGGLES, (28, 43, 51))
+    inset(d, R_TOGGLES, P["rack"])
+    for y in R_TOGGLE_ROWS_Y:
+        bevel(d, 175, y - 1, 247, y + 11, P["inset"], P["steel"], P["out"])
+        d.line((175, y - 1, 185, y - 1), fill=P["hi"])
+    for x in range(88, 154, 6):
+        d.line((x, 49, x - 3, 53), fill=(160, 133, 77), width=2)
+    for x in R_METRIC_X:
+        d.line((x + 1, 21, x + 77, 21), fill=(162, 82, 35))
+        d.line((x + 1, 22, x + 1, 40), fill=(233, 153, 87))
+    for x in R_GAUGE_X:
+        d.line((x, 100, x + 11, 100), fill=P["steel"])
+    d.line((4, 76, 165, 76), fill=(101, 51, 26))
+    for y in (45, 117):
+        d.line((4, y, 251, y), fill=(101, 51, 26))
     return img
 
 
@@ -288,7 +317,8 @@ def info_background(name):
     d = ImageDraw.Draw(img)
     panel(d, w, h)
     # Texte sombre dessiné à x=8 et voyant dessiné à x=W-14.
-    inset(d, (5, 5, w - 6, 16), P["steel"])
+    inset(d, (5, 5, w - 6, 16), P["header"])
+    title_stripes(d, w - 22, 8)
     inset(d, (w - 15, 6, w - 8, 13), P["rack"])
     inset(d, (screen_x, 20, w - 9, 19 + screen_height), (30, 37, 36))
     for y in range(34, 57 if name == "battery" else 90, 11):
@@ -322,6 +352,8 @@ def sprites():
         d.rectangle([x + 1, y + 1, x + 14, y + 6], fill=(48, 94, 76) if on else (87, 52, 48))
         knob = x + (8 if on else 2)
         d.rectangle([knob, y + 2, knob + 5, y + 5], fill=P["ok"] if on else P["err"])
+        bevel(d, knob, y + 1, knob + 4, y + 6, P["btn"], P["hi"], P["lo"])
+        d.line((knob + 2, y + 2, knob + 2, y + 4), fill=P["lo"])
     for i in range(FILL_H):
         y = SPR_FILL_ENERGY[1] + FILL_H - 1 - i
         t = round(11 * i / (FILL_H - 1)) / 11
@@ -339,8 +371,8 @@ def sprites():
         for y in range(FILL_H):
             if (x + y) % 4 < 2:
                 d.point((SPR_NA[0] + x, SPR_NA[1] + y), fill=(60, 64, 72, 200))
-    faces = (P["btn"], P["btn_hover"], P["btn_dis"], (145, 70, 66), (175, 81, 74), (100, 65, 62))
-    edges = (P["btn_hi"], (224, 227, 216), (151, 158, 148), (213, 128, 113), (234, 151, 134), (149, 109, 101))
+    faces = (P["btn"], P["btn_hover"], P["btn_dis"], (189, 24, 29), (222, 42, 42), (111, 55, 55))
+    edges = (P["btn_hi"], (255, 230, 202), (159, 161, 160), (250, 94, 88), (255, 137, 121), (145, 92, 88))
     for y0, fill, hi in zip(SPR_BTN_Y + SPR_DANGER_Y, faces, edges):
         bevel(d, 1, y0 + 1, 198, y0 + 12, fill, hi, P["lo"])
         d.rectangle([0, y0, 199, y0 + 13], outline=P["out"])

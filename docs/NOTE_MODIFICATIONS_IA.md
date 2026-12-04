@@ -2,6 +2,14 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 5 décembre 2026 — Codex — Interfaces en cuivre massif
+
+- 17 fonds et une feuille de sprites partagée, avec la palette cuivre et le tableau des dispositions dans `docs/GUI_STYLE.md`.
+- Pupitre avec SCRAM rouge plein et zone unie à droite d’« Inventaire ». Deux rivets à droite des boutons E/S sur les huit machines standard. Les deux commandes de PUREX occupent toute la largeur disponible.
+- Maquettes actualisées dans `docs/gui/mockups/`, boutons E/S en état normal.
+- Contrôles sur les PNG générés : 18 fichiers RGBA 256×256, deux rivets par plaque E/S standard, bande unie sur le pupitre et six faces de boutons distinctes (ordinaire et SCRAM, trois états chacun). Diff Java vide et contrôle Git des espaces réussi.
+- Rendu et interactions en jeu à vérifier.
+
 ## 4 décembre 2026 — Claude — GUI d'équipement du réacteur + demande de refonte des GUI
 
 - Pressuriseur, séparateur, core catcher : GUI d'information dédiées (`GuiInfo` types `PRESSURIZER`, `SEPARATOR`, `CORE_CATCHER`, ids 6 à 8 dans `GuiHandler`), ouvertes sur la position du contrôleur voisin. `ReactorTile` implémente `InfoTile` ; `InfoTile.guiValues(Kind)` (méthode par défaut) permet à un même TileEntity de servir plusieurs GUI ; `ContainerInfo` prend le `Kind`.
