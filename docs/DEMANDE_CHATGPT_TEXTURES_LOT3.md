@@ -76,6 +76,17 @@ Coordonnées en pixels, de 0 à 15. L'axe central passe entre les pixels 7 et 8.
 - Avant de livrer : lance `python3 tools/check_lot3.py <dossier>` et colle la sortie. **0 KO exigé.** Le script vérifie la taille, l'opacité, le centrage du détail, les faces trop sombres et le contraste.
 - Ajoute aux aperçus une planche ×16 avec la grille de pixels et l'axe central tracés, pour 3 machines MK1, la turbine MK1 et un port.
 
+### 2.3 Lisibilité : simple avant tout (Nathan : « trop fouillis, en regardant un bloc on comprend rien »)
+
+On reste en **16×16**, comme vanilla 1.10.2. Le problème vient du nombre de détails, pas de la résolution.
+
+- **Une seule idée par face** : un gros élément qui dit ce que fait la machine. Par exemple les dents du concasseur, la porte rougeoyante du four, le hublot d'eau de la piscine. Tout le reste, c'est de la carrosserie calme.
+- Au plus **3 matières par face** (carrosserie, élément, accent), et au plus 2 couleurs vives sur tout le bloc.
+- Carrosserie : grandes plaques avec 1 ou 2 joints et les 4 rivets. Pas de micro-détails, ni de bruit de pixels isolés.
+- Les `_side` et `_top` sont plus simples que `_front` : plaque, bride centrée si besoin, une grille au maximum.
+- Références vanilla 1.10.2 pour le niveau de détail : four, distributeur, bloc musical, piston, établi. Le style doit rester original, sans copie.
+- **Test du coup d'œil** : sur la planche à ×1 (taille réelle) et ×2, on doit reconnaître les 9 machines sans légende. Ajoute cette planche ×1 / ×2 aux aperçus.
+
 ## 3. P1 : les 9 machines × 3 paliers (81 PNG, `textures/blocks/`)
 
 | Machine | `_front` | `_side` | `_top` |

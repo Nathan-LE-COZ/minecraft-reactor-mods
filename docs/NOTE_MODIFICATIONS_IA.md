@@ -2,6 +2,11 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 4 décembre 2026 — Claude — Lot 3 : règle de lisibilité, on reste en 16×16
+
+- Nathan : « trop fouillis, on comprend rien en regardant un bloc, passer en 32×32 ou 64×64 ? ». Décision proposée : rester en 16×16. Le jeu, les lots 1 à 2 b et les modèles des conduits sont en 16×16, et une densité de pixels mélangée jure à côté des blocs vanilla. Plus de résolution, c'est plus de détails, donc plus de fouillis.
+- Ajout du §2.3 à la demande : une idée par face, 3 matières au maximum, carrosserie calme, `_side` et `_top` plus simples, test du coup d'œil sur une planche ×1 / ×2.
+
 ## 4 décembre 2026 — Claude — Lot 3 : 1re livraison ChatGPT refusée, grille imposée
 
 - Nathan, sur les planches machines : « les ports des tuyaux pas centrés, pas ouf, pas d'effort ». Retours précédents : MK3 kaki, faces avant trop sombres, piscine en bois, dessus du distillateur et du mélangeur ratés, convertisseur illisible.
