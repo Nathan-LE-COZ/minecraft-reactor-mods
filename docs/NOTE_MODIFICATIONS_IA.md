@@ -2,6 +2,12 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 4 décembre 2026 — Codex — Lot 4, étape A corrigée et approuvée sur planches
+
+- Livraison des 13 PNG de minerais complets et des 6 matières. Chaque minerai présente quatre amas de 6 à 8 pixels sur la même pierre à quatre tons. Argent, cuivre et plomb forment des veines diagonales. Le plomb conserve les faces cubiques de la galène. Les trois bruts sont des morceaux facettés, l’uraninite concassée forme un tas et le verre ambré des déchets occupe 63 pixels. Nathan a conservé le corium de la première proposition.
+- Contrôles sur les fichiers livrés : 19/19 en RGBA 16 × 16, 13/13 minerais opaques, 52 amas hors bord avec ombre et éclat. Les 6 objets ont un alpha binaire, un contour sombre et une silhouette centrée de 12 à 14 pixels par axe. Résultat : 0 KO.
+- Reprise pour Claude (§2.1) : extraire les éclats de ces PNG avec `tools/ore_overlay.py`. En jeu, ils se superposent à `minecraft:blocks/stone`, qui suit le pack de ressources du joueur. Le rendu en jeu reste à vérifier après extraction.
+
 ## 4 décembre 2026 — Claude — Face avant allumée et sons
 
 - `MachineBlock` : propriété `ACTIVE`. Meta = index horizontal | 4 si active, donc les anciens blocs (meta 0..3) restent éteints. Variantes `active=…,facing=…` et modèles `<machine>_on` (`_front_on`) générés par `gen_content.py`.
