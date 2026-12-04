@@ -2,6 +2,13 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 4 décembre 2026 — Codex — Lot 4, étapes B, C et E
+
+- B — 16 objets. Les 4 assemblages ont une silhouette de 8 × 14 px. Le fût ouvert, les 3 bobines et les 3 pales ont été corrigés. Les 5 autres PNG sont identiques octet pour octet à la proposition approuvée. Les variantes de chaque famille d’assemblages, de bobines et de pales partagent leur masque.
+- C — 11 icônes de radioprotection et d’équipement en RGBA 16 × 16, centrées et à transparence binaire. Les 2 couches d’armure de 64 × 32 conservent le canal alpha d’origine pixel par pixel.
+- E — 27 façades allumées opaques de 16 × 16. La comparaison avec les faces éteintes limite les écarts au mécanisme (x 3..12, y 3..10) et aux voyants du palier (y 12).
+- Contrôles sur fichiers et planches réussis, 0 KO. Le lot comprend 56 PNG. Build et essai en jeu non effectués pour cette livraison.
+
 ## 4 décembre 2026 — Claude — Lot 4, étape A : extraction des éclats et vérification
 
 - Vérification du commit `ef21d2b` : uniquement les 19 PNG et la note ; minerais 16×16 opaques ; 6 objets en alpha binaire (0/255).
