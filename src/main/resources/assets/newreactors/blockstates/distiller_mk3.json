@@ -1,7 +1,19 @@
 {
   "variants": {
-    "normal": {
+    "facing=north": {
       "model": "newreactors:distiller_mk3"
+    },
+    "facing=east": {
+      "model": "newreactors:distiller_mk3",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "newreactors:distiller_mk3",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "newreactors:distiller_mk3",
+      "y": 270
     }
   }
 }

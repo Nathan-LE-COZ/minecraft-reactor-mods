@@ -1,7 +1,19 @@
 {
   "variants": {
-    "normal": {
+    "facing=north": {
       "model": "newreactors:pool_mk1"
+    },
+    "facing=east": {
+      "model": "newreactors:pool_mk1",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "newreactors:pool_mk1",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "newreactors:pool_mk1",
+      "y": 270
     }
   }
 }

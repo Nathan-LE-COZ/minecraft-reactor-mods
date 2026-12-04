@@ -36,6 +36,7 @@ Pour chaque bug : étape, ce qui était attendu, ce qui s'est passé, capture, e
 
 Pour chaque machine (concasseur → lixiviation → conversion → centrifugeuse → frittage → piscine → PUREX → distillateur → mélangeur) :
 
+- [ ] Pose : la face avant regarde le joueur ; machines déjà posées avant le lot 3 = face avant au sud ; faces E/S inchangées
 - [ ] GUI : slots alignés sur le fond, flèche, jauges, LED, titre lisible, textes dans l'écran
 - [ ] Shift-clic inventaire ↔ machine ; centrifugeuse : aucun slot cliquable
 - [ ] Sans énergie : LED orange « Attente » ; avec énergie + entrée : verte « Actif », flèche qui avance, temps restant

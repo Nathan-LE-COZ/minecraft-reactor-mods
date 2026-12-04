@@ -94,6 +94,11 @@ TIER_COLORS = {"mk1": ((70, 72, 78), (80, 200, 120)), "mk2": ((80, 92, 110), (90
                "mk3": ((175, 178, 182), (230, 190, 50))}
 # Blocs à connexions (modèles multipart écrits à la main dans resources, jamais régénérés)
 CONDUIT_BLOCKS = {"fluid_pipe", "drive_shaft", "hv_cable", "lv_cable"}
+# Machines orientées (FACING horizontal, face avant vers le joueur à la pose) : textures <nom>_{front,side,top}
+# Blocs énergie / annexes en colonne (dessus et dessous = top, 4 côtés = side) : textures <nom>_{top,side}
+COLUMN_BLOCKS = {"turbine_mk1", "turbine_mk2", "turbine_mk3", "condenser", "alternator_copper",
+                 "alternator_electrum", "alternator_superconductor", "substation", "battery", "creative_battery",
+                 "steam_separator", "pressurizer", "core_catcher"}
 
 # ---------------------------------------------------------------------------
 # Items basiques (name, en, fr, color, oredict or None)
@@ -700,11 +705,24 @@ def gen_assets():
         name = b[0]
         if name in CONDUIT_BLOCKS:
             continue  # modèles multipart faits main
-        write(os.path.join(RES, f"models/block/{name}.json"), json.dumps(
-            {"parent": "block/cube_all", "textures": {"all": f"{MODID}:blocks/{name}"}}, indent=2))
+        tp = f"{MODID}:blocks/{name}"
+        if b[6] == "machine":
+            model = {"parent": "block/orientable",
+                     "textures": {"front": tp + "_front", "side": tp + "_side", "top": tp + "_top",
+                                  "particle": tp + "_side"}}
+        elif name in COLUMN_BLOCKS:
+            model = {"parent": "block/cube_column",
+                     "textures": {"end": tp + "_top", "side": tp + "_side", "particle": tp + "_side"}}
+        else:
+            model = {"parent": "block/cube_all", "textures": {"all": tp}}
+        write(os.path.join(RES, f"models/block/{name}.json"), json.dumps(model, indent=2))
         write(os.path.join(RES, f"models/item/{name}.json"), json.dumps(
             {"parent": f"{MODID}:block/{name}"}, indent=2))
-        if name == "reactor_casing":
+        if b[6] == "machine":
+            write(os.path.join(RES, f"blockstates/{name}.json"), json.dumps({"variants": {
+                f"facing={f}": ({"model": f"{MODID}:{name}", "y": y} if y else {"model": f"{MODID}:{name}"})
+                for f, y in (("north", 0), ("east", 90), ("south", 180), ("west", 270))}}, indent=2))
+        elif name == "reactor_casing":
             variants = {}
             for part in CASING_PARTS:
                 variants[f"formed=none,part={part}"] = {"model": f"{MODID}:{name}"}
@@ -763,7 +781,17 @@ def gen_assets():
         tex(os.path.join(RES, f"textures/items/{name}.png"), color)
     for b in BLOCKS:
         name, color = b[0], b[3]
-        tex(os.path.join(RES, f"textures/blocks/{name}.png"), color, speckle=(b[6] == "ore"))
+        if b[6] == "machine":
+            faces = ("front", "side", "top")
+        elif name in COLUMN_BLOCKS:
+            faces = ("side", "top")
+        else:
+            faces = None
+        if faces:
+            for face in faces:
+                tex(os.path.join(RES, f"textures/blocks/{name}_{face}.png"), color)
+        else:
+            tex(os.path.join(RES, f"textures/blocks/{name}.png"), color, speckle=(b[6] == "ore"))
     # Coque formée (placeholders) : face unie raccordable, cadre sur coins et arêtes, liseré du palier
     for t in FORMED_TIERS:
         bg, accent = TIER_COLORS[t]

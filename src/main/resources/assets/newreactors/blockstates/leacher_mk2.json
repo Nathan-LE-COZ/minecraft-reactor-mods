@@ -1,7 +1,19 @@
 {
   "variants": {
-    "normal": {
+    "facing=north": {
       "model": "newreactors:leacher_mk2"
+    },
+    "facing=east": {
+      "model": "newreactors:leacher_mk2",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "newreactors:leacher_mk2",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "newreactors:leacher_mk2",
+      "y": 270
     }
   }
 }

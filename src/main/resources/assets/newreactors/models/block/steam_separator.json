@@ -1,6 +1,8 @@
 {
-  "parent": "block/cube_all",
+  "parent": "block/cube_column",
   "textures": {
-    "all": "newreactors:blocks/steam_separator"
+    "end": "newreactors:blocks/steam_separator_top",
+    "side": "newreactors:blocks/steam_separator_side",
+    "particle": "newreactors:blocks/steam_separator_side"
   }
 }

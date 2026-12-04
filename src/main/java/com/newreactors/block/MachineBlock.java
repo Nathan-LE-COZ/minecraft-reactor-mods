@@ -4,6 +4,12 @@ import com.newreactors.core.NewReactors;
 import com.newreactors.sim.chem.MachineType;
 import com.newreactors.sim.chem.Tier;
 import net.minecraft.block.Block;
+import net.minecraft.block.BlockHorizontal;
+import net.minecraft.block.properties.PropertyDirection;
+import net.minecraft.block.state.BlockStateContainer;
+import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.util.Mirror;
+import net.minecraft.util.Rotation;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumFacing;
@@ -18,6 +24,9 @@ import net.minecraft.world.World;
 /** Bloc de machine : un bloc par couple (type, palier). Le TileEntity lit type/palier depuis ce bloc. */
 public class MachineBlock extends Block implements ITileEntityProvider {
 
+    /** Face avant (écran) tournée vers le joueur à la pose. Purement visuel : les faces E/S restent absolues. */
+    public static final PropertyDirection FACING = BlockHorizontal.FACING;
+
     private final MachineType type;
     private final Tier tier;
 
@@ -30,6 +39,38 @@ public class MachineBlock extends Block implements ITileEntityProvider {
         setResistance(17.0f);
         setHarvestLevel("pickaxe", 1);
         setCreativeTab(NewReactors.TAB);
+        setDefaultState(blockState.getBaseState().withProperty(FACING, EnumFacing.NORTH));
+    }
+
+    @Override
+    protected BlockStateContainer createBlockState() {
+        return new BlockStateContainer(this, FACING);
+    }
+
+    @Override
+    public IBlockState getStateFromMeta(int meta) {
+        return getDefaultState().withProperty(FACING, EnumFacing.getHorizontal(meta));
+    }
+
+    @Override
+    public int getMetaFromState(IBlockState state) {
+        return state.getValue(FACING).getHorizontalIndex();
+    }
+
+    @Override
+    public IBlockState onBlockPlaced(World world, BlockPos pos, EnumFacing side, float hx, float hy, float hz,
+                                     int meta, EntityLivingBase placer) {
+        return getDefaultState().withProperty(FACING, placer.getHorizontalFacing().getOpposite());
+    }
+
+    @Override
+    public IBlockState withRotation(IBlockState state, Rotation rot) {
+        return state.withProperty(FACING, rot.rotate(state.getValue(FACING)));
+    }
+
+    @Override
+    public IBlockState withMirror(IBlockState state, Mirror mirror) {
+        return state.withRotation(mirror.toRotation(state.getValue(FACING)));
     }
 
     public MachineType getMachineType() { return type; }

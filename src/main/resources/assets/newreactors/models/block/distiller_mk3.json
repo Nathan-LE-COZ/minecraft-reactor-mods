@@ -1,6 +1,9 @@
 {
-  "parent": "block/cube_all",
+  "parent": "block/orientable",
   "textures": {
-    "all": "newreactors:blocks/distiller_mk3"
+    "front": "newreactors:blocks/distiller_mk3_front",
+    "side": "newreactors:blocks/distiller_mk3_side",
+    "top": "newreactors:blocks/distiller_mk3_top",
+    "particle": "newreactors:blocks/distiller_mk3_side"
   }
 }

@@ -1,6 +1,8 @@
 {
-  "parent": "block/cube_all",
+  "parent": "block/cube_column",
   "textures": {
-    "all": "newreactors:blocks/alternator_electrum"
+    "end": "newreactors:blocks/alternator_electrum_top",
+    "side": "newreactors:blocks/alternator_electrum_side",
+    "particle": "newreactors:blocks/alternator_electrum_side"
   }
 }

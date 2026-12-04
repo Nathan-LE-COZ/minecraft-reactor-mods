@@ -2,6 +2,23 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 4 décembre 2026 — Claude — Lot 3 : préparation des machines orientées, demande ChatGPT
+
+- Branche `textures-lot3` depuis `main`. Nathan : « refaire les textures des machines en général ».
+- `MachineBlock` : propriété `FACING` horizontale, face avant vers le joueur à la pose, meta = index horizontal (les anciens blocs meta 0 → sud), `withRotation` / `withMirror`. Les faces E/S restent absolues.
+- `gen_content.py` :
+  - machines → `block/orientable` (`_front`, `_side`, `_top`), blockstates `facing=` avec rotation y ;
+  - 13 blocs énergie et annexes (`COLUMN_BLOCKS`) → `block/cube_column` (`_side`, `_top`) ;
+  - placeholders générés sous ces noms.
+- PNG migrés :
+  - 27 machines : `git mv` vers `_front`, copies vers `_side` et `_top` ;
+  - 13 blocs en colonne : `git mv` vers `_side`, copie vers `_top`.
+  
+  Rendu identique à avant tant que ChatGPT n'a pas livré.
+- Contrôles : toutes les textures référencées par les modèles existent ; build OK, 108 tests, 0 échec.
+- Demande : `docs/DEMANDE_CHATGPT_TEXTURES_LOT3.md` (81 PNG machines, 26 blocs en colonne, 4 ports non formés, `zircaloy_tube` et `turbine_shaft`). ChatGPT ne committe qu'après le « go » de Nathan.
+- `TESTS_EN_JEU.md` §4 : ligne d'orientation à la pose.
+
 ## 4 décembre 2026 — Codex — Vérification de l’archive de textures
 
 - Les 155 PNG de `textures.zip` correspondent octet pour octet à l’import initial `adf6286`. Leurs identifiants sont uniques et correspondent tous à une ressource de `main`. Sur `7acab23`, 118 fichiers sont identiques et 37 ont évolué depuis l’import initial : 26 textures du lot 2, 10 seaux et l’icône du manuel.
