@@ -4,6 +4,20 @@ Branche **`textures-lot3`**. Nathan : « refaire les textures des machines en g�
 
 **Ne pas committer.** Prépare les PNG, montre les aperçus à Nathan, puis attends son « go » : Claude et lui regardent avant le commit.
 
+## 0 bis. Mets-toi à jour d'abord : déjà fait et validé en jeu, NE PAS TOUCHER
+
+Récupère la dernière version de `textures-lot3` (partie de `main`, qui contient tout) avant de commencer. Ne pars pas d'une ancienne copie ou de l'archive `textures.zip`.
+
+| Déjà fait | Comment | Conséquence pour toi |
+|---|---|---|
+| **17 lingots** | Lot 2 b : sprite vanilla du lingot de fer recoloré au chargement (`client/VanillaItemPalettes.java`) | Les PNG `items/*_ingot.png` ne servent que de repli : les modifier ne change rien en jeu. N'y touche pas. |
+| **9 poudres** (graphite, UO2, B4C, PuO2, yellowcake, bore, fluorine, soufre, baryte) | Lot 2 b : sprite vanilla de la redstone recoloré, même classe | Idem : n'y touche pas. |
+| **11 seaux** | Lot tuyaux / seaux : silhouette unique, contenu coloré | N'y touche pas. |
+| Tuyau, câbles HT et BT, arbre de transmission, vapeur détendue | Lots précédents | N'y touche pas. |
+| Aubes, pastilles, tête de barre de contrôle, minerais, béton baryté, tour, coque non formée | Lot 2 | N'y touche pas. |
+
+Validé en jeu par Nathan (inventaire créatif). Ce lot ne concerne **que les blocs machines, les blocs énergie et annexes, les 4 ports non formés et les 2 items du §5**.
+
 ## 0. Ce qui ne va pas aujourd'hui
 
 - Les machines ont un pictogramme (fiole, éclair, poire…) posé sur une caisse, et la même texture sur les 6 faces : on dirait des icônes, pas des machines.

@@ -2,6 +2,10 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 4 décembre 2026 — Claude — Lot 3 : rappel de l'existant dans la demande
+
+- Nathan : ChatGPT n'est pas à jour. Ajout du §0 bis à `DEMANDE_CHATGPT_TEXTURES_LOT3.md` : lingots, poudres et seaux déjà faits et validés en jeu. Les PNG des lingots et des poudres ne servent que de repli à `VanillaItemPalettes`. Liste de ce qu'il ne faut pas toucher, et consigne de repartir de la dernière version de `textures-lot3`.
+
 ## 4 décembre 2026 — Claude — Lot 3 : préparation des machines orientées, demande ChatGPT
 
 - Branche `textures-lot3` depuis `main`. Nathan : « refaire les textures des machines en général ».
