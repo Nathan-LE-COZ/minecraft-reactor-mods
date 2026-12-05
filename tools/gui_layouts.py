@@ -349,6 +349,50 @@ def core_catcher_background():
     return img
 
 
+def _small_frame(d, w, h):
+    panel(d, w, h)
+    inset(d, (5, 5, w - 6, 16), P["header"])
+    title_stripes(d, w - 22, 8)
+    inset(d, (w - 15, 6, w - 8, 13), P["rack"])
+
+
+# Ports combustible (176×166) : 8 emplacements 2×4 (ContainerFuelPort.slotX/slotY), écran, inventaire à 84.
+FP_W, FP_H, FP_INV_TOP = 176, 166, 84
+
+
+def fuel_port_background():
+    img = Image.new("RGBA", (256, 256), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    _small_frame(d, FP_W, FP_H)
+    inset(d, (7, 21, 85, 63))
+    for i in range(8):
+        slot(d, 11 + 18 * (i % 4), 26 + 18 * (i // 4), "in")
+    d.rectangle((5, 64, 86, 73), fill=P["header"])
+    inset(d, (89, 20, FP_W - 7, 70), (30, 37, 36))
+    for y in (33, 44, 55):
+        d.line((92, y, FP_W - 10, y), fill=P["screen_line"])
+    inventory(d, FP_INV_TOP)
+    return img
+
+
+# Extracteur d'objets (176×174) : filtre 3×3 (ContainerExtractor.slotX/slotY), écran, bouton à (74, 64), inventaire à 92.
+EX_W, EX_H, EX_INV_TOP = 176, 174, 92
+
+
+def item_extractor_background():
+    img = Image.new("RGBA", (256, 256), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    _small_frame(d, EX_W, EX_H)
+    inset(d, (7, 19, 69, 81))
+    for i in range(9):
+        slot(d, 12 + 18 * (i % 3), 24 + 18 * (i // 3))
+    inset(d, (74, 20, EX_W - 7, 60), (30, 37, 36))
+    for y in (33, 44):
+        d.line((77, y, EX_W - 10, y), fill=P["screen_line"])
+    inventory(d, EX_INV_TOP)
+    return img
+
+
 # ---- Feuille de sprites (gui_sprites.png) -----------------------------------------------------
 SPR_ARROW = (0, 0)
 SPR_LED = (24, 0)            # 4 × 6×6 : arrêt, actif, attente, bloqué

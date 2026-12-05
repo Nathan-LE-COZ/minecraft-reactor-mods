@@ -17,6 +17,10 @@ public class GuiHandler implements IGuiHandler {
     public static final int SEPARATOR = 7;
     /** Core catcher : GUI à slots ouverte sur sa propre position. */
     public static final int CORE_CATCHER = 8;
+    /** Ports combustible (entrée / sortie) : GUI ouverte sur la position du port. */
+    public static final int FUEL_PORT = 9;
+    /** Extracteur d'objets (filtre). */
+    public static final int EXTRACTOR = 10;
 
     @Override
     public Object getServerGuiElement(int id, EntityPlayer player, World world, int x, int y, int z) {
@@ -28,6 +32,16 @@ public class GuiHandler implements IGuiHandler {
         }
         if (id == BATTERY) {
             return new ContainerBattery((com.newreactors.block.BatteryTile) world.getTileEntity(new net.minecraft.util.math.BlockPos(x, y, z)));
+        }
+        if (id == FUEL_PORT) {
+            net.minecraft.tileentity.TileEntity te = world.getTileEntity(new net.minecraft.util.math.BlockPos(x, y, z));
+            return te instanceof com.newreactors.block.ReactorPortTile
+                    ? new ContainerFuelPort(player.inventory, (com.newreactors.block.ReactorPortTile) te) : null;
+        }
+        if (id == EXTRACTOR) {
+            net.minecraft.tileentity.TileEntity te = world.getTileEntity(new net.minecraft.util.math.BlockPos(x, y, z));
+            return te instanceof com.newreactors.block.ItemExtractorTile
+                    ? new ContainerExtractor(player.inventory, (com.newreactors.block.ItemExtractorTile) te) : null;
         }
         if (id == CORE_CATCHER) {
             net.minecraft.tileentity.TileEntity te = world.getTileEntity(new net.minecraft.util.math.BlockPos(x, y, z));
@@ -55,6 +69,18 @@ public class GuiHandler implements IGuiHandler {
         if (id == BATTERY) {
             com.newreactors.block.BatteryTile tile = (com.newreactors.block.BatteryTile) world.getTileEntity(new net.minecraft.util.math.BlockPos(x, y, z));
             return new GuiBattery(new ContainerBattery(tile));
+        }
+        if (id == FUEL_PORT) {
+            net.minecraft.util.math.BlockPos p = new net.minecraft.util.math.BlockPos(x, y, z);
+            net.minecraft.tileentity.TileEntity te = world.getTileEntity(p);
+            return te instanceof com.newreactors.block.ReactorPortTile
+                    ? new GuiFuelPort(new ContainerFuelPort(player.inventory, (com.newreactors.block.ReactorPortTile) te),
+                            world.getBlockState(p).getBlock().getUnlocalizedName() + ".name") : null;
+        }
+        if (id == EXTRACTOR) {
+            net.minecraft.tileentity.TileEntity te = world.getTileEntity(new net.minecraft.util.math.BlockPos(x, y, z));
+            return te instanceof com.newreactors.block.ItemExtractorTile
+                    ? new GuiExtractor(new ContainerExtractor(player.inventory, (com.newreactors.block.ItemExtractorTile) te)) : null;
         }
         if (id == CORE_CATCHER) {
             net.minecraft.tileentity.TileEntity te = world.getTileEntity(new net.minecraft.util.math.BlockPos(x, y, z));

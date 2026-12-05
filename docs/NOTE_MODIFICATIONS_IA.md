@@ -2,6 +2,17 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 5 décembre 2026 — Claude — Logistique combustible, câble d'objets, cuve visible, livre
+
+Choix de Nathan : ports dédiés **et** câble avec extracteur ; GUI sur les deux ; niveaux animés.
+- **Ports combustible** (`ReactorPortBlock.Kind.FUEL_IN/FUEL_OUT`, `FuelPortHandler`) : entrée = UO2/MOX neufs seulement ; sortie = pousse usés + corium aux voisins hors réacteur (10 ticks). GUI commune `ContainerFuelPort` / `GuiFuelPort` (id 9, fond `fuel_port.png`). Recettes : casing + trémie + acier / plomb.
+- **Câble d'objets** (`ConduitBlock.Kind.ITEM`, `ConduitTile.routeItem`) : passif, tourniquet, jamais vers la source ni un extracteur. Modèles copiés du tuyau. Recette ×8 : fer, verre, redstone.
+- **Extracteur** (`ItemExtractorBlock/Tile`) : FACING 6 directions, 8 objets / 10 ticks, filtre 9 fantômes liste noire / blanche, clé = rotation, redstone = pause. GUI `ContainerExtractor` / `GuiExtractor` (id 10, fond `item_extractor.png`). Recette : piston, trémie, fer, câble.
+- **Cuve** : `ReactorRenderer` dessine l'eau (ondulation), les bulles (≥ 20 % de chaleur) et la vapeur ; `ReactorTile` synchronise `vWater`, `vSteam`, `vHeat`.
+- **Livre** FR/EN : pages acide borique, combustible automatique (+ recettes), pressuriseur et core catcher ; nouveau chapitre « Transport d'objets ». Mise en forme du JSON conservée.
+- Placeholders : ports (port d'accès + flèche), câble, extracteur, eau, vapeur. Demande ChatGPT `docs/DEMANDE_CHATGPT_TEXTURES_LOT5.md`.
+- Build OK, 111 tests, 0 échec. **Non testé en jeu.**
+
 ## 5 décembre 2026 — Claude — Core catcher qui stocke le corium, pressuriseur alimenté en RF
 
 Choix de Nathan : « Refroidissement obligatoire » et « Consomme de l'énergie ».

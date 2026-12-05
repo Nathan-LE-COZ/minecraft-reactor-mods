@@ -1,0 +1,12 @@
+{
+  "parent": "block/cube",
+  "textures": {
+    "north": "newreactors:blocks/item_extractor_front",
+    "south": "newreactors:blocks/item_extractor_back",
+    "east": "newreactors:blocks/item_extractor_side",
+    "west": "newreactors:blocks/item_extractor_side",
+    "up": "newreactors:blocks/item_extractor_side",
+    "down": "newreactors:blocks/item_extractor_side",
+    "particle": "newreactors:blocks/item_extractor_side"
+  }
+}

@@ -423,7 +423,7 @@ public class ReactorTile extends TileEntity implements ITickable, com.newreactor
     /** Envoie l'état visuel au client quand il change (bloc mis à jour, flag 2). */
     private void syncVisual(World w) {
         int h = java.util.Objects.hash(valid, interiorMin, interiorMax, assemblyCount(), lastOutput > 0,
-                (int) Math.round(thermal.getRodInsertion() * 32));
+                (int) Math.round(thermal.getRodInsertion() * 32), level(coolant), level(steam), (int) (thermal.getHeat() / 5));
         if (h == visHash) return;
         visHash = h;
         IBlockState st = w.getBlockState(getPos());
@@ -439,6 +439,9 @@ public class ReactorTile extends TileEntity implements ITickable, com.newreactor
         tag.setInteger("vFuel", assemblyCount());
         tag.setBoolean("vActive", lastOutput > 0);
         tag.setFloat("vIns", (float) thermal.getRodInsertion());
+        tag.setByte("vWater", (byte) level(coolant));
+        tag.setByte("vSteam", (byte) level(steam));
+        tag.setByte("vHeat", (byte) Math.round(thermal.getHeat()));
         return tag;
     }
 
@@ -451,7 +454,24 @@ public class ReactorTile extends TileEntity implements ITickable, com.newreactor
         visAssemblies = tag.getInteger("vFuel");
         visActive = tag.getBoolean("vActive");
         visInsertion = tag.getFloat("vIns");
+        visWater = tag.getByte("vWater") / (float) VIS_LEVELS;
+        visSteam = tag.getByte("vSteam") / (float) VIS_LEVELS;
+        visHeat = tag.getByte("vHeat");
     }
+
+    /** Niveaux d'eau / vapeur envoyés au client (rendu de la cuve), en 1/32. */
+    private static final int VIS_LEVELS = 32;
+    private float visWater, visSteam;
+    private int visHeat;
+
+    private static int level(FluidTank t) {
+        return t.getCapacity() <= 0 ? 0 : (int) Math.ceil(VIS_LEVELS * t.getFluidAmount() / (double) t.getCapacity());
+    }
+
+    /** Côté client : remplissage d'eau du primaire (0..1), vapeur (0..1), chaleur du cœur (%). */
+    public float getVisualWater() { return visWater; }
+    public float getVisualSteam() { return visSteam; }
+    public int getVisualHeat() { return visHeat; }
 
     @Override
     public NBTTagCompound getUpdateTag() {

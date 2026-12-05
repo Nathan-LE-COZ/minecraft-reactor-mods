@@ -1,5 +1,9 @@
 package com.newreactors.block;
 
+import net.minecraft.item.ItemStack;
+import net.minecraftforge.items.CapabilityItemHandler;
+import net.minecraftforge.items.IItemHandler;
+import net.minecraftforge.items.ItemHandlerHelper;
 import com.newreactors.sim.power.EnergyRoute;
 import com.newreactors.sim.power.EnergyRoute.Node;
 import net.minecraft.block.Block;
@@ -189,6 +193,45 @@ public class ConduitTile extends TileEntity {
         @Override public FluidStack drain(int maxDrain, boolean doDrain) { return null; }
     }
 
+    // ---- Objets ------------------------------------------------------------
+
+    /** Livre l'objet au premier inventaire du réseau qui l'accepte (tourniquet) ; renvoie le reste. */
+    private ItemStack routeItem(EnumFacing from, ItemStack stack, boolean simulate) {
+        World w = getWorld();
+        if (w == null || w.isRemote || stack == null || stack.stackSize <= 0 || depth > 0) return stack;
+        BlockPos srcPos = from == null ? null : getPos().offset(from);
+        List<Endpoint> list = endpoints();
+        if (list.isEmpty()) return stack;
+        ItemStack rest = stack;
+        depth++;
+        try {
+            int start = Math.floorMod(simulate ? roundRobin : roundRobin++, list.size());
+            for (int i = 0; i < list.size() && rest != null; i++) {
+                Endpoint e = list.get((start + i) % list.size());
+                if (e.pos.equals(srcPos)) continue;
+                TileEntity te = w.getTileEntity(e.pos);
+                if (te == null || te instanceof ItemExtractorTile
+                        || !te.hasCapability(CapabilityItemHandler.ITEM_HANDLER_CAPABILITY, e.side)) continue;
+                IItemHandler h = te.getCapability(CapabilityItemHandler.ITEM_HANDLER_CAPABILITY, e.side);
+                if (h != null) rest = ItemHandlerHelper.insertItem(h, rest, simulate);
+            }
+        } finally {
+            depth--;
+        }
+        return rest;
+    }
+
+    /** Face d'entrée d'objets : un emplacement virtuel toujours vide, rien ne se retire. */
+    private final class ItemFace implements IItemHandler {
+        private final EnumFacing side;
+        ItemFace(EnumFacing side) { this.side = side; }
+        @Override public int getSlots() { return 1; }
+        @Override public ItemStack getStackInSlot(int slot) { return null; }
+        @Override public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) { return routeItem(side, stack, simulate); }
+        @Override public ItemStack extractItem(int slot, int amount, boolean simulate) { return null; }
+    }
+
+    private final ItemFace[] itemFaces = new ItemFace[7];
     private final EnergyFace[] energyFaces = new EnergyFace[7];
     private final FluidFace[] fluidFaces = new FluidFace[7];
 
@@ -196,7 +239,9 @@ public class ConduitTile extends TileEntity {
         for (EnumFacing f : EnumFacing.values()) {
             energyFaces[f.ordinal()] = new EnergyFace(f);
             fluidFaces[f.ordinal()] = new FluidFace(f);
+            itemFaces[f.ordinal()] = new ItemFace(f);
         }
+        itemFaces[6] = new ItemFace(null);
         energyFaces[6] = new EnergyFace(null);
         fluidFaces[6] = new FluidFace(null);
     }
@@ -206,6 +251,7 @@ public class ConduitTile extends TileEntity {
         ConduitBlock.Kind k = getKind();
         if (k != null && k == ConduitBlock.Kind.PIPE && capability == CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY) return true;
         if (k != null && k.node != null && capability == CapabilityEnergy.ENERGY) return true;
+        if (k == ConduitBlock.Kind.ITEM && capability == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY) return true;
         return super.hasCapability(capability, facing);
     }
 
@@ -216,6 +262,7 @@ public class ConduitTile extends TileEntity {
         ConduitBlock.Kind k = getKind();
         if (k == ConduitBlock.Kind.PIPE && capability == CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY) return (T) fluidFaces[i];
         if (k != null && k.node != null && capability == CapabilityEnergy.ENERGY) return (T) energyFaces[i];
+        if (k == ConduitBlock.Kind.ITEM && capability == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY) return (T) itemFaces[i];
         return super.getCapability(capability, facing);
     }
 }

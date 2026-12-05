@@ -58,9 +58,46 @@ public class ReactorPortTile extends TileEntity implements ITickable {
     @Override
     public void update() {
         World w = getWorld();
-        if (w == null || w.isRemote || getKind() != ReactorPortBlock.Kind.STEAM) return;
+        if (w == null || w.isRemote) return;
+        ReactorPortBlock.Kind k = getKind();
+        if (k == ReactorPortBlock.Kind.STEAM) {
+            ReactorTile r = reactor();
+            if (r != null) r.pushSteamFromPort(w, getPos());
+        } else if (k == ReactorPortBlock.Kind.FUEL_OUT && w.getTotalWorldTime() % PUSH_PERIOD == 0) {
+            pushWaste(w);
+        }
+    }
+
+    /** Port combustible usé : cadence d'éjection (ticks), un objet par emplacement et par passage. */
+    public static final int PUSH_PERIOD = 10;
+
+    private final FuelPortHandler.Source fuelSource = () -> {
         ReactorTile r = reactor();
-        if (r != null) r.pushSteamFromPort(w, getPos());
+        return r == null ? null : r.getFuelHandler();
+    };
+    private final FuelPortHandler fuelIn = new FuelPortHandler(fuelSource, FuelPortHandler.Mode.IN);
+    private final FuelPortHandler fuelOut = new FuelPortHandler(fuelSource, FuelPortHandler.Mode.OUT);
+    private final FuelPortHandler fuelGui = new FuelPortHandler(fuelSource, FuelPortHandler.Mode.GUI);
+
+    /** Vue des emplacements du contrôleur pour la GUI du port (neufs seulement en entrée, retrait libre). */
+    public FuelPortHandler getGuiHandler() { return fuelGui; }
+
+    /** Pousse les assemblages usés et le corium vers les inventaires voisins hors réacteur (câble d'objets, coffre…). */
+    private void pushWaste(World w) {
+        if (reactor() == null) return;
+        for (EnumFacing f : EnumFacing.values()) {
+            TileEntity te = w.getTileEntity(getPos().offset(f));
+            if (te == null || te instanceof ReactorTile || te instanceof ReactorPortTile) continue;
+            if (!te.hasCapability(CapabilityItemHandler.ITEM_HANDLER_CAPABILITY, f.getOpposite())) continue;
+            IItemHandler target = te.getCapability(CapabilityItemHandler.ITEM_HANDLER_CAPABILITY, f.getOpposite());
+            if (target == null) continue;
+            for (int i = 0; i < fuelOut.getSlots(); i++) {
+                net.minecraft.item.ItemStack one = fuelOut.extractItem(i, 1, true);
+                if (one == null) continue;
+                if (net.minecraftforge.items.ItemHandlerHelper.insertItem(target, one, true) != null) continue;
+                net.minecraftforge.items.ItemHandlerHelper.insertItem(target, fuelOut.extractItem(i, 1, false), false);
+            }
+        }
     }
 
     /** Port d'eau : remplissage seulement. Port de vapeur : vidange seulement (pompes d'autres mods). */
@@ -128,7 +165,8 @@ public class ReactorPortTile extends TileEntity implements ITickable {
     @Override
     public boolean hasCapability(Capability<?> capability, EnumFacing facing) {
         ReactorPortBlock.Kind k = getKind();
-        if (k == ReactorPortBlock.Kind.ACCESS && capability == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY) return true;
+        if ((k == ReactorPortBlock.Kind.ACCESS || k == ReactorPortBlock.Kind.FUEL_IN || k == ReactorPortBlock.Kind.FUEL_OUT)
+                && capability == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY) return true;
         if ((k == ReactorPortBlock.Kind.WATER || k == ReactorPortBlock.Kind.STEAM)
                 && capability == CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY) return true;
         if (k == ReactorPortBlock.Kind.POWER && capability == CapabilityEnergy.ENERGY) return true;
@@ -144,6 +182,8 @@ public class ReactorPortTile extends TileEntity implements ITickable {
             IItemHandler h = r == null ? EmptyHandler.INSTANCE : r.getFuelHandler();
             return (T) h;
         }
+        if (k == ReactorPortBlock.Kind.FUEL_IN && capability == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY) return (T) fuelIn;
+        if (k == ReactorPortBlock.Kind.FUEL_OUT && capability == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY) return (T) fuelOut;
         if ((k == ReactorPortBlock.Kind.WATER || k == ReactorPortBlock.Kind.STEAM)
                 && capability == CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY) {
             return (T) fluid;
