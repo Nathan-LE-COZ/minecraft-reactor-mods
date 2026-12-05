@@ -2,6 +2,12 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 5 décembre 2026 — Claude — Lot 6 étape B : outils et armure en Nébrium
+
+- Proposition ChatGPT refusée par Nathan (formes inventées, armure en bandes). Consigne : textures Minecraft par défaut, rouge dominant, épée sur son modèle.
+- `tools/nebrium_gear_textures.py` : diamant vanilla 1.10.2 (jar ForgeGradle) recoloré en rampe rouge de 7 tons, manche en bois vanilla gardé ; épée depuis `tools/ref/nebrium_sword_ref.png` (lame sombre à garde, 16×16 extrait de la capture de Nathan), recolorée en rouge, gemme incandescente. 9 icônes 16×16, 2 couches 64×32.
+- Planches `docs/gui/lot6_outils_armure.png`, `docs/gui/lot6_couches_armure.png`. Rendu en jeu à vérifier. ChatGPT reprend à l'étape C (fonderie, 2 fonds GUI).
+
 ## 5 décembre 2026 — Claude — Vérif lot 6 étape A, jar publié
 
 - `2bf5c2a` vérifié : 13 PNG RGBA 16×16 (minerai et fluides opaques, objets à fond transparent), port Nébrium intact. Build OK, 122 tests, 0 échec. Jar publié sur `dist-jar`.

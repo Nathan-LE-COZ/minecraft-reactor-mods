@@ -28,7 +28,11 @@ Claude a fait le code, les modèles et des placeholders. **Tu ne refais que les 
 | `textures/items/{molten,enriched,depleted}_nebrium_bucket.png` | Seau vanilla, liquide : fondu rouge `#DC1E1E`, enrichi rouge vif lumineux `#FF4632` avec 2 reflets clairs, appauvri brun terne `#784A38`. Même gabarit que les seaux du lot tuyaux / seaux. |
 | `textures/blocks/fluids/{molten,enriched,depleted}_nebrium_{still,flow}.png` | 16×16, raccordables. Fondu et enrichi : liquide épais, marbrures lentes (lave sans les points jaunes) ; enrichi plus clair et plus lumineux. Appauvri : boue brun-rouge mate. `flow` = même matière en traînées diagonales. |
 
-## 3. Étape B : outils et armure (11)
+## 3. Étape B : outils et armure (11) — **FAITE par Claude le 5 décembre, ne pas refaire**
+
+Proposition ChatGPT refusée par Nathan. Fait par `tools/nebrium_gear_textures.py` : silhouettes Minecraft par défaut (diamant vanilla 1.10.2) recolorées en rampe rouge, manche en bois vanilla ; épée sur le modèle de Nathan (`tools/ref/nebrium_sword_ref.png`) en rouge, gemme incandescente. Planches `docs/gui/lot6_outils_armure.png`, `docs/gui/lot6_couches_armure.png`.
+
+Ancienne demande, pour mémoire :
 
 | Fichier | Attendu |
 |---|---|
