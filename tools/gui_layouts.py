@@ -306,7 +306,6 @@ INFO_BACKGROUNDS = {
     "info_power": (200, 112, 1, 30, 86),
     "info_pressurizer": (200, 112, 2, 46, 86),
     "info_separator": (200, 112, 2, 46, 86),
-    "info_core_catcher": (200, 112, 2, 46, 86),
     "battery": (176, 92, 1, 28, 64),
 }
 
@@ -325,6 +324,28 @@ def info_background(name):
         d.line((screen_x + 3, y, w - 12, y), fill=P["screen_line"])
     for i in range(count):
         gauge_frame(d, 10 + 16 * i, None, None, 22, screen_height - 4)
+    return img
+
+
+# Core catcher MK3 (176×166) : slots 2×2 de corium (ContainerCoreCatcher.SLOTS), écran, inventaire à 84.
+CC_W, CC_H, CC_INV_TOP = 176, 166, 84
+CC_SLOTS = ((13, 29), (31, 29), (13, 47), (31, 47))
+
+
+def core_catcher_background():
+    img = Image.new("RGBA", (256, 256), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    panel(d, CC_W, CC_H)
+    inset(d, (5, 5, CC_W - 6, 16), P["header"])
+    title_stripes(d, CC_W - 22, 8)
+    inset(d, (CC_W - 15, 6, CC_W - 8, 13), P["rack"])
+    inset(d, (7, 21, 52, 69))
+    for x, y in CC_SLOTS:
+        slot(d, x, y, "waste")
+    inset(d, (56, 20, CC_W - 7, 70), (30, 37, 36))
+    for y in (33, 44, 55):
+        d.line((59, y, CC_W - 10, y), fill=P["screen_line"])
+    inventory(d, CC_INV_TOP)
     return img
 
 

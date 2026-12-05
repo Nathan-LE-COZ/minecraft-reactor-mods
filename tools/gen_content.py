@@ -507,8 +507,12 @@ def gen_assets():
         "gui.newreactors.info.pressure_regulated": "Pressure regulated",
         "gui.newreactors.info.separator_idle": "Idle: reactor not producing",
         "gui.newreactors.info.separator_full": "Full: steam not taken",
-        "gui.newreactors.info.corium_retained": "Corium retained: empty the controller",
+        "gui.newreactors.info.corium_retained": "Corium retained: empty the core catcher",
         "gui.newreactors.info.catcher_ready": "Ready: no corium",
+        "gui.newreactors.info.heaters": "Heaters",
+        "gui.newreactors.info.pressurizer_unpowered": "No power: regulation lost",
+        "gui.newreactors.info.corium_extractable": "Cooled: corium can be removed",
+        "gui.newreactors.info.corium_cooling": "Cool the core below %d %%",
         "gui.newreactors.info.running": "Running",
         "gui.newreactors.info.turbine_idle": "Idle: no steam",
         "gui.newreactors.info.turbine_blocked": "Steam but no RF output",
@@ -687,8 +691,12 @@ def gen_assets():
         "gui.newreactors.info.pressure_regulated": "Pression régulée",
         "gui.newreactors.info.separator_idle": "Arrêt : le réacteur ne produit pas",
         "gui.newreactors.info.separator_full": "Plein : vapeur non reprise",
-        "gui.newreactors.info.corium_retained": "Corium retenu : vider le contrôleur",
+        "gui.newreactors.info.corium_retained": "Corium retenu : vider le core catcher",
         "gui.newreactors.info.catcher_ready": "Prêt : aucun corium",
+        "gui.newreactors.info.heaters": "Résistances",
+        "gui.newreactors.info.pressurizer_unpowered": "Sans courant : régulation perdue",
+        "gui.newreactors.info.corium_extractable": "Refroidi : corium récupérable",
+        "gui.newreactors.info.corium_cooling": "Refroidir le cœur sous %d %%",
         "gui.newreactors.info.running": "En marche",
         "gui.newreactors.info.turbine_idle": "À l'arrêt : pas de vapeur",
         "gui.newreactors.info.turbine_blocked": "Vapeur mais aucun RF",
@@ -910,6 +918,7 @@ def gen_gui_texture():
     G.reactor_background().save(os.path.join(gdir, "reactor_controller.png"))
     for name in G.INFO_BACKGROUNDS:
         G.info_background(name).save(os.path.join(gdir, name + ".png"))
+    G.core_catcher_background().save(os.path.join(gdir, "core_catcher.png"))
     G.sprites().save(os.path.join(gdir, "gui_sprites.png"))
     old = os.path.join(gdir, "machine.png")          # ancien fond commun, remplacé par machine_<id>.png
     if os.path.exists(old):

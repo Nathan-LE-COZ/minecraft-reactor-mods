@@ -54,21 +54,23 @@ public final class ModReactors {
         CONTROLLER_MK2 = controller("reactor_controller_mk2", com.newreactors.sim.reactor.ReactorTier.MK2);
         CONTROLLER_MK3 = controller("reactor_controller_mk3", com.newreactors.sim.reactor.ReactorTier.MK3);
 
-        CORE_CATCHER = new com.newreactors.block.ReactorAuxBlock("core_catcher", 8.0f, com.newreactors.gui.GuiHandler.CORE_CATCHER);
+        CORE_CATCHER = new com.newreactors.block.ReactorAuxBlock("core_catcher", 8.0f, com.newreactors.gui.GuiHandler.CORE_CATCHER, com.newreactors.block.CoreCatcherTile::new, true);
         CORE_CATCHER.setRegistryName(NewReactors.MODID, "core_catcher");
         GameRegistry.register(CORE_CATCHER);
         GameRegistry.register(new NRItemBlock(CORE_CATCHER).setRegistryName(NewReactors.MODID, "core_catcher"));
 
-        STEAM_SEPARATOR = new com.newreactors.block.ReactorAuxBlock("steam_separator", 5.0f, com.newreactors.gui.GuiHandler.SEPARATOR);
+        STEAM_SEPARATOR = new com.newreactors.block.ReactorAuxBlock("steam_separator", 5.0f, com.newreactors.gui.GuiHandler.SEPARATOR, null, false);
         STEAM_SEPARATOR.setRegistryName(NewReactors.MODID, "steam_separator");
         GameRegistry.register(STEAM_SEPARATOR);
         GameRegistry.register(new NRItemBlock(STEAM_SEPARATOR).setRegistryName(NewReactors.MODID, "steam_separator"));
 
-        PRESSURIZER = new com.newreactors.block.ReactorAuxBlock("pressurizer", 5.0f, com.newreactors.gui.GuiHandler.PRESSURIZER);
+        PRESSURIZER = new com.newreactors.block.ReactorAuxBlock("pressurizer", 5.0f, com.newreactors.gui.GuiHandler.PRESSURIZER, com.newreactors.block.PressurizerTile::new, false);
         PRESSURIZER.setRegistryName(NewReactors.MODID, "pressurizer");
         GameRegistry.register(PRESSURIZER);
         GameRegistry.register(new NRItemBlock(PRESSURIZER).setRegistryName(NewReactors.MODID, "pressurizer"));
 
+        GameRegistry.registerTileEntity(com.newreactors.block.CoreCatcherTile.class, NewReactors.MODID + ":core_catcher");
+        GameRegistry.registerTileEntity(com.newreactors.block.PressurizerTile.class, NewReactors.MODID + ":pressurizer");
         GameRegistry.registerTileEntity(com.newreactors.block.CondenserTile.class, NewReactors.MODID + ":condenser");
         CONDENSER = new com.newreactors.block.CondenserBlock("condenser");
         CONDENSER.setRegistryName(NewReactors.MODID, "condenser");

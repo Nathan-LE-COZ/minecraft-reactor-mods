@@ -121,11 +121,14 @@ public class ReactorTile extends TileEntity implements ITickable, com.newreactor
             if (need > 0) coolant.drainInternal(need, true);
             coolantRemainder = demand[1];
         }
-        double cooled = water ? ReactorTelemetry.coolantFactor(tier(), primaryPump, pressurizerOn) : 0.0;
+        // MK3 : le pressuriseur ne régule que s'il est allumé ET alimenté (résistances chauffantes, réseau BT)
+        pressurizerActive = tier() != ReactorTier.MK3 ? pressurizerOn : drawPressurizer(w);
+        double cooled = water ? ReactorTelemetry.coolantFactor(tier(), primaryPump, pressurizerActive) : 0.0;
 
         // Assemblage actif = premier assemblage neuf (UO2/MOX) ; les usés restent dans leur slot (extraction par pipes)
         // Fusion contenue : le réacteur redevient utilisable une fois tout le corium retiré
-        if (contained && !hasCorium()) { contained = false; markDirty(); }
+        CoreCatcherTile catcherNow = coreCatcher();
+        if (contained && !hasCorium() && (catcherNow == null || catcherNow.isEmpty())) { contained = false; markDirty(); }
         int slot = activeSlot();
         ItemStack active = slot < 0 ? null : fuel.getStackInSlot(slot);
         if (!valid || active == null || !running) {
@@ -164,9 +167,11 @@ public class ReactorTile extends TileEntity implements ITickable, com.newreactor
             if (tier().hasCoreCatcher() && w.getBlockState(getPos().down()).getBlock() == ModReactors.CORE_CATCHER) {
                 thermal.contain(); // corium retenu par le Core Catcher
                 contained = true;
-                // le combustible fond en corium, retenu dans le contrôleur : à retirer par le pupitre
+                // le combustible fond en corium, qui tombe dans le core catcher (retrait sous 30 % de chaleur)
                 for (int i = 0; i < fuel.getSlots(); i++) fuel.setStackInSlot(i, null);
-                fuel.setStackInSlot(0, new ItemStack(ModItems.CORIUM, ContaminationModel.CORIUM_PER_MELTDOWN));
+                CoreCatcherTile catcher = coreCatcher();
+                if (catcher != null) catcher.receiveCorium(ContaminationModel.CORIUM_PER_MELTDOWN);
+                else fuel.setStackInSlot(0, new ItemStack(ModItems.CORIUM, ContaminationModel.CORIUM_PER_MELTDOWN));
                 lastOutput = 0;
                 markDirty();
                 return;
@@ -685,8 +690,28 @@ public class ReactorTile extends TileEntity implements ITickable, com.newreactor
     }
 
     public double getThermalMw() { return ReactorTelemetry.thermalMw(lastOutput); }
+    public boolean isContained() { return contained; }
+
     public double getCoreTemperature() { return ReactorTelemetry.coreTemperature(thermal.getHeat()); }
-    public double getPressure() { return ReactorTelemetry.pressure(tier(), thermal.getHeat(), pressurizerOn); }
+    public double getPressure() { return ReactorTelemetry.pressure(tier(), thermal.getHeat(), pressurizerActive); }
+
+    /** Pressuriseur régulant au dernier tick (allumé et alimenté). */
+    private boolean pressurizerActive = true;
+
+    private PressurizerTile pressurizer() {
+        TileEntity te = getWorld() == null ? null : getWorld().getTileEntity(getPos().up());
+        return te instanceof PressurizerTile ? (PressurizerTile) te : null;
+    }
+
+    private boolean drawPressurizer(World w) {
+        PressurizerTile pz = pressurizer();
+        return pz != null && pz.draw(pressurizerOn);
+    }
+
+    private CoreCatcherTile coreCatcher() {
+        TileEntity te = getWorld() == null ? null : getWorld().getTileEntity(getPos().down());
+        return te instanceof CoreCatcherTile ? (CoreCatcherTile) te : null;
+    }
 
     /** Débit de dose de l'inventaire du contrôleur (mSv/h, sans blindage). */
     public double getDoseRate() {
@@ -709,18 +734,14 @@ public class ReactorTile extends TileEntity implements ITickable, com.newreactor
         int t = tier().ordinal(), v = valid ? 1 : 0;
         switch (kind) {
             case PRESSURIZER:
+            {
+                PressurizerTile pz = pressurizer();
                 return new int[] {(int) Math.round(getPressure() * 10), (int) Math.round(ReactorTelemetry.nominalPressure(tier()) * 10),
-                        pressurizerOn ? 1 : 0, heat10, temp, t, v};
+                        pressurizerOn ? 1 : 0, heat10, temp, t, v, pz == null ? 0 : pz.getEnergy(),
+                        com.newreactors.sim.reactor.ReactorAuxRules.PRESSURIZER_BUFFER, pressurizerActive ? 1 : 0};
+            }
             case SEPARATOR:
                 return new int[] {steam.getFluidAmount(), steam.getCapacity(), SteamCycle.steamForRf(lastOutput), lastOutput, heat10, t, v};
-            case CORE_CATCHER: {
-                int corium = 0;
-                for (int i = 0; i < fuel.getSlots(); i++) {
-                    ItemStack s = fuel.getStackInSlot(i);
-                    if (s != null && s.getItem() == ModItems.CORIUM) corium += s.stackSize;
-                }
-                return new int[] {corium, heat10, temp, contained ? 1 : 0, lastOutput > 0 ? 1 : 0, t, v};
-            }
             default:
                 return new int[0];
         }

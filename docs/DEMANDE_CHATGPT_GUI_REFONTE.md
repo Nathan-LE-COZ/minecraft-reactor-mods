@@ -16,7 +16,7 @@ Nathan : « retravailler toutes les interfaces qui ne sont plus dans la DA des b
 - 3 nouvelles GUI d'information ont été codées par Claude, avec un fond provisoire dans l'ancien style :
   - `info_pressurizer` (pressuriseur) ;
   - `info_separator` (séparateur de vapeur) ;
-  - `info_core_catcher` (core catcher).
+  - ~~`info_core_catcher`~~ remplacé le 5 décembre par `core_catcher.png` (GUI à slots 176×166, déjà dans le style cuivre).
 
 ## 1. Périmètre (`src/main/resources/assets/newreactors/textures/gui/`)
 

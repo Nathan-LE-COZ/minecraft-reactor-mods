@@ -30,9 +30,9 @@ Les neuf machines, le pupitre et les interfaces d’équipement partagent une ca
 | [Condenseur](gui/mockups/info_condenser.png) | 200×112 | Puits de refroidissement et de condensat, six lignes de télémétrie et état. |
 | [Alternateur et sous-station](gui/mockups/info_power.png) | 200×112 | Rendement, entrée et sortie. |
 | [Batterie](gui/mockups/battery.png) | 176×92 | Puits de charge, flux entrant et sortant, autonomie. |
-| [Pressuriseur (MK3)](gui/mockups/info_pressurizer.png) | 200×112 | Pression / 2 × nominale et chaleur du cœur ; pression, nominale, régulation, température. Lu sur le contrôleur voisin. |
+| [Pressuriseur (MK3)](gui/mockups/info_pressurizer.png) | 200×112 | Pression / 2 × nominale et énergie des résistances (RF) ; pression, nominale, régulation, température, résistances ; état « Sans courant ». Lu sur le contrôleur voisin. |
 | [Séparateur de vapeur (MK2)](gui/mockups/info_separator.png) | 200×112 | Vapeur en réservoir et chaleur du cœur ; vapeur, sortie mB/t, RF/t. |
-| [Core catcher (MK3)](gui/mockups/info_core_catcher.png) | 200×112 | Chaleur du cœur et corium retenu (0 à 4) ; état « Corium retenu : vider le contrôleur ». |
+| Core catcher (MK3), `core_catcher.png` | 176×166 | Slots 2×2 de corium (rôle déchet) à x 13/31, y 29/47 ; écran x 56–169 : corium, chaleur, temp. cœur, état « Refroidir le cœur sous 30 % » / « Refroidi : corium récupérable » ; inventaire à 84. Fond généré par `core_catcher_background()` (style cuivre). |
 
 Les MK1 et MK2 partagent la disposition du MK3. La jauge de bore y est hachurée, la commande de face de bore est désactivée et l’interrupteur de pressuriseur est masqué.
 

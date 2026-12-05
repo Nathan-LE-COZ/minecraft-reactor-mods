@@ -15,6 +15,7 @@ public class GuiHandler implements IGuiHandler {
     /** Équipement du réacteur : GUI ouverte sur la position du contrôleur. */
     public static final int PRESSURIZER = 6;
     public static final int SEPARATOR = 7;
+    /** Core catcher : GUI à slots ouverte sur sa propre position. */
     public static final int CORE_CATCHER = 8;
 
     @Override
@@ -27,6 +28,11 @@ public class GuiHandler implements IGuiHandler {
         }
         if (id == BATTERY) {
             return new ContainerBattery((com.newreactors.block.BatteryTile) world.getTileEntity(new net.minecraft.util.math.BlockPos(x, y, z)));
+        }
+        if (id == CORE_CATCHER) {
+            net.minecraft.tileentity.TileEntity te = world.getTileEntity(new net.minecraft.util.math.BlockPos(x, y, z));
+            return te instanceof com.newreactors.block.CoreCatcherTile
+                    ? new ContainerCoreCatcher(player.inventory, (com.newreactors.block.CoreCatcherTile) te) : null;
         }
         GuiInfo.Kind k = infoKind(id);
         if (k != null) {
@@ -50,6 +56,11 @@ public class GuiHandler implements IGuiHandler {
             com.newreactors.block.BatteryTile tile = (com.newreactors.block.BatteryTile) world.getTileEntity(new net.minecraft.util.math.BlockPos(x, y, z));
             return new GuiBattery(new ContainerBattery(tile));
         }
+        if (id == CORE_CATCHER) {
+            net.minecraft.tileentity.TileEntity te = world.getTileEntity(new net.minecraft.util.math.BlockPos(x, y, z));
+            return te instanceof com.newreactors.block.CoreCatcherTile
+                    ? new GuiCoreCatcher(new ContainerCoreCatcher(player.inventory, (com.newreactors.block.CoreCatcherTile) te)) : null;
+        }
         GuiInfo.Kind k = infoKind(id);
         if (k != null) {
             net.minecraft.util.math.BlockPos p = new net.minecraft.util.math.BlockPos(x, y, z);
@@ -68,7 +79,6 @@ public class GuiHandler implements IGuiHandler {
             case POWER: return GuiInfo.Kind.POWER;
             case PRESSURIZER: return GuiInfo.Kind.PRESSURIZER;
             case SEPARATOR: return GuiInfo.Kind.SEPARATOR;
-            case CORE_CATCHER: return GuiInfo.Kind.CORE_CATCHER;
             default: return null;
         }
     }

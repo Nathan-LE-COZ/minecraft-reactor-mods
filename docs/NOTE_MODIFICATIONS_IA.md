@@ -2,6 +2,15 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 5 décembre 2026 — Claude — Core catcher qui stocke le corium, pressuriseur alimenté en RF
+
+Choix de Nathan : « Refroidissement obligatoire » et « Consomme de l'énergie ».
+- `ReactorAuxRules` (+ 2 tests) : 1 000 RF/t, réserve 400 000 RF, retrait du corium sous 30 % de chaleur, 4 slots.
+- `CoreCatcherTile` : 4 slots ; handler exposé (GUI, trémie) qui refuse l'insertion et n'extrait qu'à froid ; corium lâché à la casse. `ReactorTile` : à la fusion contenue, le corium va dans le core catcher (repli dans le contrôleur s'il manque) ; `contained` levé quand le core catcher et le contrôleur sont vides.
+- `PressurizerTile` : capacité ENERGY toutes faces (consommateur du réseau BT). `ReactorTile.pressurizerActive` = allumé et alimenté (MK3), utilisé pour le refroidissement, la pression et la GUI.
+- GUI : `ContainerCoreCatcher` / `GuiCoreCatcher` (fond `core_catcher.png`, `gui_layouts.core_catcher_background`, cuivre) ; `GuiInfo` pressuriseur : jauge « Résistances », état « Sans courant » ; type `CORE_CATCHER` et `info_core_catcher.png` supprimés. Lang EN/FR.
+- Build OK, 111 tests, 0 échec. **Non testé en jeu.** Consommation à équilibrer.
+
 ## 5 décembre 2026 — Claude — Vérification de la refonte GUI cuivre massif
 
 - Commit `da02d1d` : `tools/gui_layouts.py`, 18 PNG `textures/gui/`, maquettes et docs ; aucun fichier Java modifié.
