@@ -340,6 +340,10 @@ def core_catcher_background():
     title_stripes(d, CC_W - 22, 8)
     inset(d, (CC_W - 15, 6, CC_W - 8, 13), P["rack"])
     inset(d, (7, 21, 52, 69))
+    # Bac blindé : rebords épais et marquage de manutention sous les quatre logements.
+    bevel(d, 9, 23, 50, 26, P["gauge_frame"], P["inset_hi"], P["lo"])
+    for x in range(13, 47, 6):
+        d.line((x, 67, x + 2, 65), fill=P["hazard"])
     for x, y in CC_SLOTS:
         slot(d, x, y, "waste")
     inset(d, (56, 20, CC_W - 7, 70), (30, 37, 36))
@@ -365,6 +369,11 @@ def fuel_port_background():
     d = ImageDraw.Draw(img)
     _small_frame(d, FP_W, FP_H)
     inset(d, (7, 21, 85, 63))
+    # Deux glissières retiennent le magasin d’assemblages, en dehors des slots.
+    for y in (22, 61):
+        bevel(d, 10, y, 82, y + 1, P["gauge_frame"], P["gauge_frame"], P["inset_lo"])
+        for x in (11, 80):
+            d.point((x, y), fill=P["hi"])
     for i in range(8):
         slot(d, 11 + 18 * (i % 4), 26 + 18 * (i // 4), "in")
     d.rectangle((5, 64, 86, 73), fill=P["header"])
@@ -384,6 +393,13 @@ def item_extractor_background():
     d = ImageDraw.Draw(img)
     _small_frame(d, EX_W, EX_H)
     inset(d, (7, 19, 69, 81))
+    # Le filtre est une cassette à deux oreilles de fixation et poignée encastrée.
+    for x in (9, 67):
+        d.line((x, 24, x, 74), fill=P["gauge_frame"])
+        for y in (25, 73):
+            d.point((x, y), fill=P["btn_hi"])
+    inset(d, (27, 77, 49, 80), P["rack"])
+    d.line((30, 78, 46, 78), fill=P["gauge_frame"])
     for i in range(9):
         slot(d, 12 + 18 * (i % 3), 24 + 18 * (i // 3))
     inset(d, (74, 20, EX_W - 7, 60), (30, 37, 36))

@@ -2,6 +2,13 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 5 décembre 2026 — Codex — Lot 5, étape C validée
+
+- Cuve : eau claire et ondulée, vapeur diffuse gris perle (#C8CCD0 à #E8ECEF). Les deux textures RGBA 16×16 se raccordent sur les deux axes. Alpha de l’eau à 255, alpha de la vapeur de 120 à 230. Mosaïques 3×3 examinées avec simulation de la teinte et de l’opacité du jeu.
+- Fonds cuivre : glissières du port combustible, fixations et poignée du filtre de l’extracteur, rebord et marquage de danger du bac à corium. Retouches limitées au décor dans les trois fonctions de génération.
+- Contrôles : trois fonds RGBA 256×256 régénérés à l’identique des PNG livrés. Vérification des 21 slots machine, des 108 slots joueur, du bouton de mode (74, 64 ; 96×14), des titres, des LED et des écrans. Le marquage du bac reste sous les slots. GuiLayouts.java identique après génération.
+- Rendu animé, éclairage et interactions à vérifier dans Minecraft.
+
 ## 5 décembre 2026 — Claude — Vérif étape B + jar
 
 - `92d3652` vérifié : 4 PNG RGBA 16×16, noms conformes. Build OK, 111 tests, 0 échec.
