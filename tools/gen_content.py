@@ -135,7 +135,9 @@ for _t in ("pickaxe", "axe", "shovel", "sword", "hoe"):
 for _p, _slot in (("helmet", "HEAD"), ("chestplate", "CHEST"), ("leggings", "LEGS"), ("boots", "FEET")):
     SPECIAL_ITEMS[f"nebrium_{_p}"] = f'new com.newreactors.gear.NebriumArmor("nebrium_{_p}", net.minecraft.inventory.EntityEquipmentSlot.{_slot})'
 # Minerais à roche propre (texture pleine, pas d'overlay sur la pierre du jeu)
-FULL_TEXTURE_ORES = {"nebrium_ore"}
+FULL_TEXTURE_ORES = set()
+# Pierre de base du modèle des minerais (overlay par-dessus) ; défaut : pierre
+ORE_BASE = {"nebrium_ore": "minecraft:blocks/end_stone"}
 # Outils tenus en main (modèle item/handheld)
 HANDHELD_ITEMS = {f"nebrium_{_t}" for _t in ("pickaxe", "axe", "shovel", "sword", "hoe")}
 
@@ -276,8 +278,10 @@ WORLDGEN = {
     "titanium_ore": (4, 6, 0, 48),
     "baryte_ore":   (5, 8, 10, 64),
     "lead_ore":     (8, 8, 0, 60),
-    "nebrium_ore":  (2, 3, 5, 16),
+    "nebrium_ore":  (6, 4, 10, 75),
 }
+# Minerais de l'End : remplacent la pierre de l'End (clé de config <nom>_end), modèle sur end_stone
+END_ORES = {"nebrium_ore"}
 
 # ---------------------------------------------------------------------------
 # Génération Java
@@ -383,16 +387,21 @@ def gen_java():
              "public final class ModWorldGen implements IWorldGenerator {",
              "    @Override",
              "    public void generate(Random random, int chunkX, int chunkZ, World world, IChunkGenerator chunkGenerator, IChunkProvider chunkProvider) {",
-             "        // Dimension overworld uniquement",
-             "        if (world.provider.getDimension() != 0) return;"]
+             "        int dim = world.provider.getDimension();",
+             "        // Surface : minerais dans la pierre ; End : minerais dans la pierre de l'End",
+             "        if (dim != 0 && dim != 1) return;"]
     for name, (count, size, miny, maxy) in WORLDGEN.items():
-        lines.append(f"        {{ int[] p = com.newreactors.core.NRConfig.oreParams(\"{name}\");")
+        end = name in END_ORES
+        key = name + "_end" if end else name
+        lines.append(f"        if (dim == {1 if end else 0}) {{ int[] p = com.newreactors.core.NRConfig.oreParams(\"{key}\");")
         lines.append(
             f"        for (int i = 0; i < p[0]; i++) {{\n"
             f"            int x = chunkX * 16 + 8 + random.nextInt(16); // +8 : évite de charger les chunks voisins\n"
             f"            int y = p[2] + random.nextInt(Math.max(1, p[3] - p[2]));\n"
             f"            int z = chunkZ * 16 + 8 + random.nextInt(16);\n"
-            f"            new WorldGenMinable(ModBlocks.{jname(name)}.getDefaultState(), p[1]).generate(world, random, new BlockPos(x, y, z));\n"
+            f"            new WorldGenMinable(ModBlocks.{jname(name)}.getDefaultState(), p[1]"
+            + (", net.minecraft.block.state.pattern.BlockMatcher.forBlock(net.minecraft.init.Blocks.END_STONE)" if end else "")
+            + ").generate(world, random, new BlockPos(x, y, z));\n"
             f"        }} }}")
     lines.append("    }\n}")
     write(os.path.join(JAVA_DIR, "ModWorldGen.java"), "\n".join(lines) + "\n")
@@ -916,7 +925,7 @@ def gen_assets():
             # Overlay produit par tools/ore_overlay.py ; rendu CUTOUT_MIPPED (NRBlock).
             faces = ("down", "up", "north", "south", "west", "east")
             model = {"parent": "block/block",
-                     "textures": {"particle": tp, "stone": "minecraft:blocks/stone", "overlay": tp + "_overlay"},
+                     "textures": {"particle": tp, "stone": ORE_BASE.get(name, "minecraft:blocks/stone"), "overlay": tp + "_overlay"},
                      "elements": [{"from": [0, 0, 0], "to": [16, 16, 16],
                                    "faces": {f: {"texture": t, "cullface": f} for f in faces}}
                                   for t in ("#stone", "#overlay")]}

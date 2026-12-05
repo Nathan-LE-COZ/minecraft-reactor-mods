@@ -2,6 +2,13 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 5 décembre 2026 — Claude — Minerai de Nébrium : End seulement, texture pierre de l'End
+
+Demande de Nathan : Nébrium uniquement dans l'End, texture sur la pierre de l'End.
+- Worldgen : `END_ORES` dans `tools/gen_content.py` ; `ModWorldGen` génère en surface (dim 0) les autres minerais et dans l'End (dim 1) le Nébrium, qui remplace seulement la pierre de l'End (`BlockMatcher.forBlock(Blocks.END_STONE)`), y 10–75, 6 essais × filon de 4. Clé de config renommée `worldgen.nebrium_ore_end` (une ancienne config y 5–16 ne bloque pas la nouvelle génération).
+- Modèle : `minecraft:blocks/end_stone` + `nebrium_ore_overlay` (comme les autres minerais, suit le pack de ressources ; `ORE_BASE` dans le générateur). `tools/nebrium_ore_texture.py` : veines rouges du minerai du lot 6 (gardé dans `tools/ref/nebrium_ore_veins.png`) + ombre ; `nebrium_ore.png` = composition sur la pierre de l'End vanilla (particules).
+- Manuel FR/EN, DESIGN, README, TESTS_EN_JEU mis à jour. Les mondes existants n'ont plus de nouveau Nébrium en surface (les filons déjà générés restent). Rendu en jeu à vérifier.
+
 ## 5 décembre 2026 — Claude — Tuyau Nébrium, réservoirs vitrés, fluides translucides, jauge Nébrium du contrôleur
 
 Demandes de Nathan : réservoirs transparents où l'on voit le fluide, tuyaux Nébrium au craft complexe, barre de remplissage du Nébrium sur le contrôleur, certains fluides translucides.

@@ -1179,7 +1179,7 @@
       "icon": "newreactors:nebrium_ingot",
       "entries": [
         {"h": "Le Nébrium"},
-        {"text": "Métal rare, roche sombre veinée de rouge profond. On le trouve entre les couches 5 et 16, en petits filons. Il faut une pioche en diamant. Le minerai donne du Nébrium brut (Fortune marche)."},
+        {"text": "Métal rare : pierre de l'End veinée de rouge profond. On ne le trouve que dans l'End, en petits filons dans la pierre de l'End (île principale et îles extérieures). Il faut une pioche en diamant. Le minerai donne du Nébrium brut (Fortune marche)."},
         {
           "items": [
             "newreactors:nebrium_ore",

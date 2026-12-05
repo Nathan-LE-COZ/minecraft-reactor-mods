@@ -160,7 +160,7 @@ Pour chaque machine (concasseur → lixiviation → conversion → centrifugeuse
 
 ## Nébrium (5 décembre)
 
-- [ ] Minerai de Nébrium entre y 5 et 16, rare ; casse à la pioche en diamant (pas au fer) ; lâche du Nébrium brut ; texture roche sombre veinée de rouge
+- [ ] Minerai de Nébrium **dans l'End seulement** (pierre de l'End, y 10–75, îles extérieures comprises), aucun en surface ; casse à la pioche en diamant (pas au fer) ; lâche du Nébrium brut ; texture pierre de l'End veinée de rouge (suit le pack de ressources)
 - [ ] Brut au four → lingot ; brut au concasseur → 2 poussières
 - [ ] Fonderie à induction MK1/MK2/MK3 : craft (bloc de graphite au centre), GUI (slot d'entrée, jauge fondu), 1 poussière → 250 mB de Nébrium fondu poussé dans un tuyau
 - [ ] Centrifugeuse MK1/MK2 : Nébrium fondu accepté mais ne démarre pas ; MK3 : 1000 mB → 100 enrichi + 900 appauvri

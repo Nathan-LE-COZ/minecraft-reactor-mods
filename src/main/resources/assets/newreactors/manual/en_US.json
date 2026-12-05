@@ -1179,7 +1179,7 @@
       "icon": "newreactors:nebrium_ingot",
       "entries": [
         {"h": "Nebrium"},
-        {"text": "Rare metal, dark rock with deep red veins. Found between layers 5 and 16, in small veins. Needs a diamond pickaxe. The ore drops raw Nebrium (Fortune works)."},
+        {"text": "Rare metal: End stone with deep red veins. Only found in the End, in small veins inside End stone (main and outer islands). Needs a diamond pickaxe. The ore drops raw Nebrium (Fortune works)."},
         {
           "items": [
             "newreactors:nebrium_ore",
