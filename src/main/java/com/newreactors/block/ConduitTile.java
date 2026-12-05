@@ -33,7 +33,8 @@ import java.util.WeakHashMap;
 /**
  * Conduit sans stock : ce qui entre par une face est livré tout de suite aux blocs raccordés au réseau
  * (les blocs non-conduits voisins du réseau), sauf celui d'où ça vient. Énergie : règles de chaîne
- * {@link EnergyRoute}. Fluides : chaque fluide va aux blocs qui l'acceptent (un réseau peut en porter plusieurs).
+ * {@link EnergyRoute}. Fluides : chaque fluide va aux blocs qui l'acceptent (un réseau peut en porter plusieurs) ;
+ * le tuyau en acier refuse le Nébrium ({@link com.newreactors.sim.fluid.FluidTransport}).
  */
 public class ConduitTile extends TileEntity {
 
@@ -158,6 +159,9 @@ public class ConduitTile extends TileEntity {
     private int routeFluid(EnumFacing from, FluidStack resource, boolean doFill) {
         World w = getWorld();
         if (w == null || w.isRemote || resource == null || resource.amount <= 0 || depth > 0) return 0;
+        ConduitBlock.Kind kind = getKind();
+        if (kind == null || !com.newreactors.sim.fluid.FluidTransport.accepts(kind.carrier(),
+                resource.getFluid() == null ? null : resource.getFluid().getName())) return 0;
         BlockPos srcPos = from == null ? null : getPos().offset(from);
         List<Endpoint> list = endpoints();
         if (list.isEmpty()) return 0;
@@ -249,7 +253,7 @@ public class ConduitTile extends TileEntity {
     @Override
     public boolean hasCapability(Capability<?> capability, EnumFacing facing) {
         ConduitBlock.Kind k = getKind();
-        if (k != null && k == ConduitBlock.Kind.PIPE && capability == CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY) return true;
+        if (k != null && k.isFluid() && capability == CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY) return true;
         if (k != null && k.node != null && capability == CapabilityEnergy.ENERGY) return true;
         if (k == ConduitBlock.Kind.ITEM && capability == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY) return true;
         return super.hasCapability(capability, facing);
@@ -260,7 +264,7 @@ public class ConduitTile extends TileEntity {
     public <T> T getCapability(Capability<T> capability, EnumFacing facing) {
         int i = facing == null ? 6 : facing.ordinal();
         ConduitBlock.Kind k = getKind();
-        if (k == ConduitBlock.Kind.PIPE && capability == CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY) return (T) fluidFaces[i];
+        if (k != null && k.isFluid() && capability == CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY) return (T) fluidFaces[i];
         if (k != null && k.node != null && capability == CapabilityEnergy.ENERGY) return (T) energyFaces[i];
         if (k == ConduitBlock.Kind.ITEM && capability == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY) return (T) itemFaces[i];
         return super.getCapability(capability, facing);

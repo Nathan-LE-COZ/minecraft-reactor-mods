@@ -85,6 +85,9 @@ BLOCKS.append(("fluid_pipe", "Fluid Pipe", "Tuyau", (150, 150, 160), 2.0, 1, "re
 BLOCKS.append(("drive_shaft", "Drive Shaft", "Arbre de transmission", (120, 120, 130), 2.0, 1, "reactor", None))
 BLOCKS.append(("hv_cable", "High-Voltage Line", "Ligne haute tension", (60, 60, 70), 2.0, 1, "reactor", None))
 BLOCKS.append(("lv_cable", "Low-Voltage Cable", "Câble basse tension", (200, 110, 60), 1.0, 0, "reactor", None))
+BLOCKS.append(("nebrium_pipe", "Nebrium Pipe", "Tuyau en Nébrium", (190, 40, 40), 4.0, 3, "reactor", None))
+BLOCKS.append(("fluid_tank", "Fluid Tank", "Réservoir", (150, 160, 170), 3.0, 1, "reactor", None))
+BLOCKS.append(("nebrium_tank", "Nebrium Tank", "Réservoir en Nébrium", (160, 40, 40), 6.0, 3, "reactor", None))
 BLOCKS.append(("item_cable", "Item Cable", "Câble d'objets", (120, 130, 150), 1.5, 0, "reactor", None))
 BLOCKS.append(("item_extractor", "Item Extractor", "Extracteur d'objets", (110, 120, 140), 2.5, 1, "reactor", None))
 BLOCKS.append(("battery", "Battery", "Batterie", (70, 140, 90), 3.0, 1, "reactor", None))
@@ -101,7 +104,7 @@ CASING_PARTS = ("face", "corner", "frame_x", "frame_y", "frame_z")
 TIER_COLORS = {"mk1": ((70, 72, 78), (80, 200, 120)), "mk2": ((80, 92, 110), (90, 190, 230)),
                "mk3": ((175, 178, 182), (230, 190, 50))}
 # Blocs à connexions (modèles multipart écrits à la main dans resources, jamais régénérés)
-CONDUIT_BLOCKS = {"fluid_pipe", "drive_shaft", "hv_cable", "lv_cable", "item_cable",
+CONDUIT_BLOCKS = {"fluid_pipe", "nebrium_pipe", "drive_shaft", "hv_cable", "lv_cable", "item_cable",
                   "item_extractor"}  # extracteur : 6 orientations, blockstate fait main aussi
 # Machines orientées (FACING horizontal, face avant vers le joueur à la pose) : textures <nom>_{front,side,top}
 # Blocs énergie / annexes en colonne (dessus et dessous = top, 4 côtés = side) : textures <nom>_{top,side}
@@ -474,6 +477,14 @@ def gen_assets():
         "gui.newreactors.r.power": "P th",
         "gui.newreactors.r.temp": "Temp.",
         "gui.newreactors.r.pressure": "Press.",
+        "tooltip.newreactors.steel_no_nebrium": "Steel: refuses Nebrium (corrodes)",
+        "tooltip.newreactors.nebrium_pipe": "Carries every fluid, Nebrium included",
+        "tooltip.newreactors.tank.empty": "Empty (capacity %s mB)",
+        "tooltip.newreactors.tank.content": "%s: %s / %s mB",
+        "tooltip.newreactors.tank.output": "Outputs from the bottom (top for gases); redstone closes it",
+        "tooltip.newreactors.tank.nebrium_ok": "Holds every fluid, Nebrium included",
+        "msg.newreactors.tank_empty": "Tank empty (capacity %s mB)",
+        "msg.newreactors.tank_content": "Tank: %s, %s / %s mB",
         "gui.newreactors.r.boost": "Boost",
         "gui.newreactors.r.boost.title": "Nebrium boost (MK3)",
         "gui.newreactors.r.boost.no_port.1": "No Nebrium port in the casing:",
@@ -700,6 +711,14 @@ def gen_assets():
         "gui.newreactors.r.power": "P th",
         "gui.newreactors.r.temp": "Temp.",
         "gui.newreactors.r.pressure": "Press.",
+        "tooltip.newreactors.steel_no_nebrium": "Acier : refuse le Nébrium (corrosion)",
+        "tooltip.newreactors.nebrium_pipe": "Transporte tous les fluides, Nébrium compris",
+        "tooltip.newreactors.tank.empty": "Vide (capacité %s mB)",
+        "tooltip.newreactors.tank.content": "%s : %s / %s mB",
+        "tooltip.newreactors.tank.output": "Sortie par le fond (le dessus pour un gaz) ; redstone = fermée",
+        "tooltip.newreactors.tank.nebrium_ok": "Contient tous les fluides, Nébrium compris",
+        "msg.newreactors.tank_empty": "Réservoir vide (capacité %s mB)",
+        "msg.newreactors.tank_content": "Réservoir : %s, %s / %s mB",
         "gui.newreactors.r.boost": "Boost",
         "gui.newreactors.r.boost.title": "Boost Nébrium (MK3)",
         "gui.newreactors.r.boost.no_port.1": "Aucun port Nébrium dans la coque :",

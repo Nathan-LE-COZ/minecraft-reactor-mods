@@ -313,6 +313,17 @@ public final class ModRecipes {
         // Tuyau ×4 : acier autour d'un verre
         GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(com.newreactors.init.ModTransport.FLUID_PIPE, 4),
                 "SGS", 'S', "ingotSteel", 'G', "blockGlass"));
+        // Tuyau Nébrium ×4 (seul à porter le Nébrium) : 4 tuyaux, lingots de Nébrium, titane, verre de réacteur
+        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(com.newreactors.init.ModTransport.NEBRIUM_PIPE, 4),
+                "TNT", "PGP", "TNT", 'T', "ingotTitanium", 'N', "ingotNebrium", 'P', pipe,
+                'G', com.newreactors.init.ModReactors.GLASS));
+        // Réservoir acier (16 000 mB) : cadre d'acier, vitres
+        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(com.newreactors.init.ModTransport.FLUID_TANK),
+                "SGS", "G G", "SGS", 'S', "ingotSteel", 'G', "blockGlass"));
+        // Réservoir Nébrium (32 000 mB, tout fluide) : réservoir acier gainé d'Inconel, Nébrium, verre de réacteur
+        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(com.newreactors.init.ModTransport.NEBRIUM_TANK),
+                "INI", "GTG", "INI", 'I', "ingotInconel", 'N', "ingotNebrium",
+                'G', com.newreactors.init.ModReactors.GLASS, 'T', new ItemStack(com.newreactors.init.ModTransport.FLUID_TANK)));
         // Arbre de transmission ×4 : barre d'acier
         GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(com.newreactors.init.ModTransport.DRIVE_SHAFT, 4),
                 "S", "S", "S", 'S', "ingotSteel"));

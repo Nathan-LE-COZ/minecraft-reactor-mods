@@ -26,6 +26,10 @@ public final class ModFluidBlocks {
         for (Fluid fluid : ModFluids.ALL) {
             String name = fluid.getName();
             BlockFluidClassic block = new BlockFluidClassic(fluid, NR_LIQUID);
+            // Eau, acides clairs, solvant, vapeurs : rendu translucide (alpha dans la texture)
+            if (com.newreactors.sim.fluid.FluidLook.isTranslucent(name)) {
+                block.setRenderLayer(net.minecraft.util.BlockRenderLayer.TRANSLUCENT);
+            }
             block.setUnlocalizedName("newreactors.fluid." + name);
             block.setRegistryName(NewReactors.MODID, name);
             GameRegistry.register(block);
