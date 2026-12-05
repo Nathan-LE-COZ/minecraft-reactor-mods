@@ -2,6 +2,13 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 5 décembre 2026 — Claude — Vérif étape C, lot 5 terminé
+
+- `177c18a` vérifié. `reactor_water` et `reactor_steam` : RGBA 16×16, alpha vapeur 120–230. 3 fonds GUI : RGBA 256×256, identiques à `gui_layouts.py` régénéré.
+- Au pixel près par rapport à `454a058` : aucun slot modifié, inventaire et bouton de l'extracteur identiques. Seul le décor a changé (port 10,22–83,63 ; extracteur 9,24–68,81 ; core catcher 9,23–51,68).
+- Build OK, 111 tests, 0 échec. Jar publié sur `dist-jar`.
+- Reste à vérifier en jeu : animation eau/vapeur, rendu des 3 GUI, flèches de l'extracteur (faces est et dessous).
+
 ## 5 décembre 2026 — Codex — Lot 5, étape C validée
 
 - Cuve : eau claire et ondulée, vapeur diffuse gris perle (#C8CCD0 à #E8ECEF). Les deux textures RGBA 16×16 se raccordent sur les deux axes. Alpha de l’eau à 255, alpha de la vapeur de 120 à 230. Mosaïques 3×3 examinées avec simulation de la teinte et de l’opacité du jeu.
