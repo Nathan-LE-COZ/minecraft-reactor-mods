@@ -20,8 +20,9 @@ import net.minecraftforge.fluids.capability.IFluidTankProperties;
 
 /**
  * Réservoir : un seul fluide, capacité selon la matière (acier 16 000 mB, Nébrium 64 000 mB).
- * Remplissage et vidange par toutes les faces ; pousse lui-même par le fond (le dessus pour un gaz) vers le bloc
- * collé (autre réservoir, tuyau, machine), sauf s'il reçoit un signal redstone. Contenu synchronisé pour le rendu.
+ * Remplissage et vidange par toutes les faces ; pousse lui-même (1000 mB/t par face) par le fond (le dessus pour un
+ * gaz) vers le bloc collé, puis par les autres faces vers tuyaux, machines et ports (pas vers un autre réservoir),
+ * sauf s'il reçoit un signal redstone. Contenu synchronisé pour le rendu.
  */
 public class FluidTankTile extends TileEntity implements ITickable {
 
@@ -117,20 +118,42 @@ public class FluidTankTile extends TileEntity implements ITickable {
         }
     }
 
+    /**
+     * Vrai pendant une poussée latérale : les tuyaux ne livrent alors pas aux autres réservoirs
+     * (sinon deux réservoirs reliés par tuyau se renverraient le fluide en boucle).
+     */
+    static boolean sidePush;
+
+    /** Fond d'abord (dessus pour un gaz : colonnes de réservoirs), puis les autres faces vers tuyaux, machines, ports. */
     private void push(World w) {
-        EnumFacing out = FluidTransport.outputDown(fluid.getFluid().isGaseous(fluid)) ? EnumFacing.DOWN : EnumFacing.UP;
+        EnumFacing main = FluidTransport.outputDown(fluid.getFluid().isGaseous(fluid)) ? EnumFacing.DOWN : EnumFacing.UP;
+        pushing = true;
+        try {
+            pushTo(w, main, false);
+            for (EnumFacing f : EnumFacing.values()) {
+                if (fluid == null) break;
+                if (f != main) pushTo(w, f, true);
+            }
+        } finally {
+            pushing = false;
+        }
+    }
+
+    private void pushTo(World w, EnumFacing out, boolean side) {
+        if (fluid == null) return;
         TileEntity te = w.getTileEntity(getPos().offset(out));
-        if (te == null || !te.hasCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, out.getOpposite())) return;
+        if (te == null || (side && te instanceof FluidTankTile)
+                || !te.hasCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, out.getOpposite())) return;
         IFluidHandler h = te.getCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, out.getOpposite());
         if (h == null) return;
         FluidStack offer = fluid.copy();
         offer.amount = Math.min(fluid.amount, FluidTransport.TANK_PUSH_PER_TICK);
-        pushing = true;
+        sidePush = side;
         try {
             int n = h.fill(offer, true);
             if (n > 0) handler.drain(n, true);
         } finally {
-            pushing = false;
+            sidePush = false;
         }
     }
 

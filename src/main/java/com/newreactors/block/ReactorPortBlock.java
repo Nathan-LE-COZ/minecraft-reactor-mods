@@ -38,7 +38,10 @@ public class ReactorPortBlock extends FormedBlock implements ITileEntityProvider
     @Override
     public boolean onBlockActivated(World w, BlockPos pos, IBlockState state, EntityPlayer p, EnumHand hand,
                                     ItemStack held, EnumFacing side, float hx, float hy, float hz) {
-        if (held != null) return false;
+        if (held != null) {
+            // port Nébrium : seau d'enrichi = remplit ; seau vide = récupère l'appauvri
+            return kind == Kind.NEBRIUM && com.newreactors.core.BucketHelper.interact(w, pos, p, hand, held, side);
+        }
         if (!w.isRemote) {
             TileEntity te = w.getTileEntity(pos);
             ReactorTile r = te instanceof ReactorPortTile ? ((ReactorPortTile) te).reactor() : null;

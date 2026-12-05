@@ -416,4 +416,4 @@ tooltip.newreactors.steel_no_nebrium=Acier : refuse le Nébrium (corrosion)
 tooltip.newreactors.tank.content=%s : %s / %s mB
 tooltip.newreactors.tank.empty=Vide (capacité %s mB)
 tooltip.newreactors.tank.nebrium_ok=Contient tous les fluides, Nébrium compris
-tooltip.newreactors.tank.output=Sortie par le fond (le dessus pour un gaz) ; redstone = fermée
+tooltip.newreactors.tank.output=Sortie par le fond (dessus pour un gaz), puis côtés vers tuyaux et machines ; redstone = fermée

@@ -173,6 +173,7 @@ public class ConduitTile extends TileEntity {
                 Endpoint e = list.get((start + i) % list.size());
                 if (e.pos.equals(srcPos)) continue;
                 TileEntity te = w.getTileEntity(e.pos);
+                if (te instanceof FluidTankTile && FluidTankTile.sidePush) continue;
                 if (te == null || !te.hasCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, e.side)) continue;
                 IFluidHandler h = te.getCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, e.side);
                 if (h == null) continue;

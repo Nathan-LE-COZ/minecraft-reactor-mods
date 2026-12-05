@@ -2,6 +2,15 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 5 décembre 2026 — Claude — Nébrium qui n'entre pas dans le port, seaux de gaz
+
+Retour en jeu de Nathan : réservoir d'enrichi + tuyau Nébrium sur le côté → port, rien ne passe.
+- Cause : `FluidTankTile.push` ne poussait que par le fond (dessus pour un gaz). Maintenant : fond d'abord, puis les 5 autres faces vers tuyaux, machines, ports (1000 mB/t par face). Jamais vers un réservoir collé sur le côté ; drapeau `FluidTankTile.sidePush` lu par `ConduitTile.routeFluid` pour que le tuyau ne livre pas non plus aux réservoirs (sinon aller-retour entre deux réservoirs).
+- Port Nébrium : seau accepté (`BucketHelper`) : seau d'enrichi → remplit ; seau vide → appauvri.
+- Rappel : le port n'accepte que le Nébrium **enrichi** (pas le fondu) et seulement sur un MK3.
+- Seaux de gaz (UF6 ×3, HF, 3 vapeurs) : seule la surface est colorée, les coulures redeviennent du métal vanilla, deux volutes translucides montent au-dessus (`VanillaItemPalettes.WISPS`). Aperçu `docs/gui/seaux_vanilla.png`.
+- Infobulle, manuel FR/EN, README à jour. Build : 133 tests, 0 échec.
+
 ## 5 décembre 2026 — Claude — Réservoir Nébrium ×4, seaux vanilla, effets d'armure invisibles
 
 Demandes de Nathan : réservoir Nébrium 4× l'acier, seaux identiques à Minecraft, effets d'armure sans affichage ni particules.

@@ -33,6 +33,11 @@ public final class VanillaItemPalettes {
     private static final String IRON = "iron_ingot";
     private static final String REDSTONE = "redstone_dust";
     private final Map<String, PaletteSprite> sprites = new LinkedHashMap<>();
+    /** Gaz : surface seule (pas de coulures sur le seau) + volutes qui montent. */
+    private static final java.util.Set<String> GASES = new java.util.HashSet<>(java.util.Arrays.asList(
+            "uf6_natural", "uf6_enriched", "uf6_depleted", "hydrofluoric_acid", "clean_steam", "contaminated_steam", "exhaust_steam"));
+    /** Volutes au-dessus du seau (x, y, alpha) sur une grille 16×16 : deux filets ondulés. */
+    static final int[][] WISPS = {{4, 2, 200}, {5, 1, 160}, {6, 0, 110}, {11, 2, 200}, {10, 1, 160}, {11, 0, 110}};
 
     public VanillaItemPalettes() {
         ingot("steel", 0x3D4245, 0x656D72, 0x8E979B, 0xAEB7B9, 0xD5DCDD);
@@ -66,7 +71,7 @@ public final class VanillaItemPalettes {
         for (String fluid : new String[] {"uf6_natural", "uf6_enriched", "uf6_depleted", "sulfuric_acid",
                 "hydrofluoric_acid", "tbp_solvent", "boric_acid", "demineralized_water", "clean_steam",
                 "contaminated_steam", "exhaust_steam", "molten_nebrium", "enriched_nebrium", "depleted_nebrium"}) {
-            sprites.put(fluid + "_bucket", new BucketSprite(fluid));
+            sprites.put(fluid + "_bucket", new BucketSprite(fluid, GASES.contains(fluid)));
         }
     }
 
@@ -156,9 +161,11 @@ public final class VanillaItemPalettes {
      */
     private static final class BucketSprite extends PaletteSprite {
         private final ResourceLocation still;
+        private final boolean gas;
 
-        BucketSprite(String fluid) {
+        BucketSprite(String fluid, boolean gas) {
             super(fluid + "_bucket", "bucket_water", null);
+            this.gas = gas;
             this.still = new ResourceLocation(NewReactors.MODID, "textures/blocks/fluids/" + fluid + "_still.png");
         }
 
@@ -178,7 +185,22 @@ public final class VanillaItemPalettes {
                 boolean[] mask = new boolean[pixels.length];
                 for (int i = 0; i < pixels.length; i++) mask[i] = pixels[i] != base[i] && (pixels[i] >>> 24) != 0;
                 int fw = f.getWidth();
-                recolor(pixels, quantiles(f.getRGB(0, 0, fw, fw, null, 0, fw), 5), mask);
+                int[] palette = quantiles(f.getRGB(0, 0, fw, fw, null, 0, fw), 5);
+                if (gas) {
+                    // coulures (sous la surface, y >= 7/16) remises en métal vanilla
+                    int surface = size * 7 / 16;
+                    for (int i = surface * size; i < pixels.length; i++) if (mask[i]) { pixels[i] = base[i]; mask[i] = false; }
+                }
+                recolor(pixels, palette, mask);
+                if (gas) {
+                    int k = size / 16;
+                    for (int[] wp : WISPS) {
+                        for (int dy = 0; dy < k; dy++) for (int dx = 0; dx < k; dx++) {
+                            int i = (wp[1] * k + dy) * size + wp[0] * k + dx;
+                            if ((pixels[i] >>> 24) == 0) pixels[i] = (wp[2] << 24) | palette[3];
+                        }
+                    }
+                }
                 setIconWidth(size);
                 setIconHeight(size);
                 int levels = Math.max(Integer.numberOfTrailingZeros(size), Minecraft.getMinecraft().gameSettings.mipmapLevels) + 1;

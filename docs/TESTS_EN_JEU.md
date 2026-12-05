@@ -204,3 +204,7 @@ Pour chaque machine (concasseur → lixiviation → conversion → centrifugeuse
 - [ ] Seaux des 14 fluides : forme identique au seau d'eau vanilla, eau aux couleurs du fluide ; avec un pack de ressources, ils suivent son seau
 - [ ] Armure Nébrium portée : effets actifs (vision nocturne, force, vitesse, saut, set complet), aucune particule, aucune icône en haut à droite, inventaire centré sans liste d'effets
 - [ ] Potion normale bue en portant l'armure : elle, elle reste affichée
+- [ ] Réservoir avec tuyau Nébrium sur le **côté** → port Nébrium : l'enrichi passe (avant : sortie par le fond seulement)
+- [ ] Deux réservoirs reliés par tuyau latéral : pas d'aller-retour du fluide
+- [ ] Port Nébrium : seau d'enrichi = remplit ; seau vide = récupère 1000 mB d'appauvri
+- [ ] Seaux de gaz (UF6, HF, vapeurs) : surface colorée, pas de coulures, volutes au-dessus

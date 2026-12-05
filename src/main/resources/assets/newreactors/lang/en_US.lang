@@ -416,4 +416,4 @@ tooltip.newreactors.steel_no_nebrium=Steel: refuses Nebrium (corrodes)
 tooltip.newreactors.tank.content=%s: %s / %s mB
 tooltip.newreactors.tank.empty=Empty (capacity %s mB)
 tooltip.newreactors.tank.nebrium_ok=Holds every fluid, Nebrium included
-tooltip.newreactors.tank.output=Outputs from the bottom (top for gases); redstone closes it
+tooltip.newreactors.tank.output=Outputs bottom first (top for gases), then sides to pipes and machines; redstone closes it
