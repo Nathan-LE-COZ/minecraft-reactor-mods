@@ -16,7 +16,7 @@ public class GuiInfo extends GuiContainer {
 
     public enum Kind {
         TURBINE(8), CONDENSER(9), POWER(4),
-        PRESSURIZER(10, "pressurizer"), SEPARATOR(7, "steam_separator");
+        PRESSURIZER(10, "pressurizer"), SEPARATOR(7, "steam_separator"), NEBRIUM(9, "reactor_nebrium_port");
 
         public final int count;
         /** Titre fixe (GUI d'équipement ouverte sur le contrôleur), null = nom du bloc. */
@@ -41,6 +41,8 @@ public class GuiInfo extends GuiContainer {
     public static final int PZ_BAR10 = 0, PZ_NOMINAL10 = 1, PZ_ON = 2, PZ_HEAT10 = 3, PZ_TEMP = 4;
     /** Pressuriseur : énergie des résistances (RF), réserve, régulation effective (allumé et alimenté). */
     public static final int PZ_RF = 7, PZ_RF_CAP = 8, PZ_ACTIVE = 9;
+    /** Port Nébrium : enrichi, appauvri (mB), boost ×100, chaleur ×10, réacteur en production. */
+    public static final int NB_ENR = 0, NB_ENR_CAP = 1, NB_DEP = 2, NB_DEP_CAP = 3, NB_BOOST100 = 4, NB_HEAT10 = 7, NB_RUNNING = 8;
     public static final int SP_STEAM = 0, SP_STEAM_CAP = 1, SP_FLOW = 2, SP_RF = 3, SP_HEAT10 = 4;
 
     private static final int W = 200, H = 112;
@@ -102,6 +104,14 @@ public class GuiInfo extends GuiContainer {
                 g.add(new Gauge(v(SP_HEAT10) / 1000.0, GuiLayouts.SPR_FILL_ENERGY_U, 0xD04020,
                         t("heat"), String.format("%.1f %%", v(SP_HEAT10) / 10.0)));
                 break;
+            case NEBRIUM:
+                g.add(new Gauge(frac(v(NB_ENR), v(NB_ENR_CAP)), GuiLayouts.SPR_FILL_FLUID_U, GuiLayouts.fluidColor("enriched_nebrium"),
+                        t("enriched"), String.format("%,d / %,d mB", v(NB_ENR), v(NB_ENR_CAP))));
+                g.add(new Gauge(frac(v(NB_DEP), v(NB_DEP_CAP)), GuiLayouts.SPR_FILL_FLUID_U, GuiLayouts.fluidColor("depleted_nebrium"),
+                        t("depleted"), String.format("%,d / %,d mB", v(NB_DEP), v(NB_DEP_CAP))));
+                g.add(new Gauge(v(NB_HEAT10) / 1000.0, GuiLayouts.SPR_FILL_ENERGY_U, 0xD04020,
+                        t("heat"), String.format("%.1f %%", v(NB_HEAT10) / 10.0)));
+                break;
             case POWER:
                 g.add(new Gauge(frac(v(P_OUT), v(P_IN)), GuiLayouts.SPR_FILL_ENERGY_U, -1,
                         t("efficiency"), v(P_IN) > 0 ? String.format("%.1f %%", 100.0 * v(P_OUT) / v(P_IN)) : "-"));
@@ -147,6 +157,14 @@ public class GuiInfo extends GuiContainer {
                 r.add(new String[] {t("core_temp"), v(PZ_TEMP) + " °C"});
                 r.add(new String[] {t("heaters"), GuiDraw.compact(v(PZ_RF)) + " RF"});
                 break;
+            case NEBRIUM:
+                r.add(new String[] {t("reactor"), "MK" + (v(R_TIER) + 1)});
+                r.add(new String[] {t("boost"), String.format("x%.2f", v(NB_BOOST100) / 100.0)});
+                r.add(new String[] {t("enriched"), GuiDraw.compact(v(NB_ENR)) + " mB"});
+                r.add(new String[] {t("depleted"), GuiDraw.compact(v(NB_DEP)) + " mB"});
+                r.add(new String[] {t("nebrium_rate"), v(NB_BOOST100) > 100 ? "1 mB/s" : "-"});
+                r.add(new String[] {t("heat"), String.format("%.1f %%", v(NB_HEAT10) / 10.0)});
+                break;
             case SEPARATOR:
                 r.add(new String[] {t("reactor"), "MK" + (v(R_TIER) + 1)});
                 r.add(new String[] {t("steam_tank"), GuiDraw.compact(v(SP_STEAM)) + " / " + GuiDraw.compact(v(SP_STEAM_CAP)) + " mB"});
@@ -180,6 +198,13 @@ public class GuiInfo extends GuiContainer {
                 if (v(PZ_ACTIVE) == 0) return new Object[] {3, t("pressurizer_unpowered")};
                 if (v(PZ_BAR10) > 15 * v(PZ_NOMINAL10) / 10) return new Object[] {3, t("pressure_high")};
                 return new Object[] {1, t("pressure_regulated")};
+            case NEBRIUM:
+                if (v(R_VALID) == 0) return new Object[] {3, t("reactor_invalid")};
+                if (v(R_TIER) != 2) return new Object[] {3, t("nebrium_mk3_only")};
+                if (v(NB_DEP) >= v(NB_DEP_CAP)) return new Object[] {3, t("nebrium_full")};
+                if (v(NB_ENR) <= 0) return new Object[] {0, t("nebrium_empty")};
+                if (v(NB_RUNNING) == 0) return new Object[] {2, t("nebrium_idle")};
+                return new Object[] {1, t("nebrium_active", String.format("%.2f", v(NB_BOOST100) / 100.0))};
             case SEPARATOR:
                 if (v(R_VALID) == 0) return new Object[] {3, t("reactor_invalid")};
                 if (v(SP_FLOW) <= 0) return new Object[] {0, t("separator_idle")};

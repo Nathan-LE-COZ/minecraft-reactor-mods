@@ -21,6 +21,8 @@ public class GuiHandler implements IGuiHandler {
     public static final int FUEL_PORT = 9;
     /** Extracteur d'objets (filtre). */
     public static final int EXTRACTOR = 10;
+    /** Port Nébrium : GUI d'information ouverte sur la position du contrôleur. */
+    public static final int NEBRIUM = 11;
 
     @Override
     public Object getServerGuiElement(int id, EntityPlayer player, World world, int x, int y, int z) {
@@ -105,6 +107,7 @@ public class GuiHandler implements IGuiHandler {
             case POWER: return GuiInfo.Kind.POWER;
             case PRESSURIZER: return GuiInfo.Kind.PRESSURIZER;
             case SEPARATOR: return GuiInfo.Kind.SEPARATOR;
+            case NEBRIUM: return GuiInfo.Kind.NEBRIUM;
             default: return null;
         }
     }

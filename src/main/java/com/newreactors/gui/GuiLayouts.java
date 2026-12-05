@@ -70,6 +70,8 @@ public final class GuiLayouts {
                     new int[] {0, 1, 3, 2}, new int[] {108, 124, 140, 156}, 0);
             case "mixer": return new Machine(new int[][] {{22, 41, 3}, {HIDDEN, HIDDEN, -1}, {HIDDEN, HIDDEN, -1}, {HIDDEN, HIDDEN, -1}}, 43, 42,
                     new int[] {0, 1, 3, 2}, new int[] {108, 124, 140, 156}, 0);
+            case "foundry": return new Machine(new int[][] {{22, 41, 0}, {HIDDEN, HIDDEN, -1}, {HIDDEN, HIDDEN, -1}, {HIDDEN, HIDDEN, -1}}, 43, 42,
+                    new int[] {0, 2}, new int[] {124, 140}, 0);
             default: return machine("crusher");
         }
     }
@@ -89,6 +91,9 @@ public final class GuiLayouts {
             case "clean_steam": return 0xE6F0FA;
             case "contaminated_steam": return 0xB4E678;
             case "exhaust_steam": return 0xCDD2D7;
+            case "molten_nebrium": return 0xDC1E1E;
+            case "enriched_nebrium": return 0xFF4632;
+            case "depleted_nebrium": return 0x783C2D;
             case "water": return 0x3F76E4;
             case "lava": return 0xE06010;
             default: return 0xA0A0A0;

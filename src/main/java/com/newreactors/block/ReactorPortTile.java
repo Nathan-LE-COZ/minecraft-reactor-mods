@@ -63,6 +63,9 @@ public class ReactorPortTile extends TileEntity implements ITickable {
         if (k == ReactorPortBlock.Kind.STEAM) {
             ReactorTile r = reactor();
             if (r != null) r.pushSteamFromPort(w, getPos());
+        } else if (k == ReactorPortBlock.Kind.NEBRIUM) {
+            ReactorTile r = reactor();
+            if (r != null) r.pushDepletedFromPort(w, getPos());
         } else if (k == ReactorPortBlock.Kind.FUEL_OUT && w.getTotalWorldTime() % PUSH_PERIOD == 0) {
             pushWaste(w);
         }
@@ -99,6 +102,14 @@ public class ReactorPortTile extends TileEntity implements ITickable {
             }
         }
     }
+
+    /** Port non relié : aucun réservoir. */
+    private static final IFluidHandler EMPTY_FLUID = new IFluidHandler() {
+        @Override public IFluidTankProperties[] getTankProperties() { return new IFluidTankProperties[0]; }
+        @Override public int fill(FluidStack resource, boolean doFill) { return 0; }
+        @Override public FluidStack drain(FluidStack resource, boolean doDrain) { return null; }
+        @Override public FluidStack drain(int maxDrain, boolean doDrain) { return null; }
+    };
 
     /** Port d'eau : remplissage seulement. Port de vapeur : vidange seulement (pompes d'autres mods). */
     private final IFluidHandler fluid = new IFluidHandler() {
@@ -167,7 +178,7 @@ public class ReactorPortTile extends TileEntity implements ITickable {
         ReactorPortBlock.Kind k = getKind();
         if ((k == ReactorPortBlock.Kind.ACCESS || k == ReactorPortBlock.Kind.FUEL_IN || k == ReactorPortBlock.Kind.FUEL_OUT)
                 && capability == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY) return true;
-        if ((k == ReactorPortBlock.Kind.WATER || k == ReactorPortBlock.Kind.STEAM)
+        if ((k == ReactorPortBlock.Kind.WATER || k == ReactorPortBlock.Kind.STEAM || k == ReactorPortBlock.Kind.NEBRIUM)
                 && capability == CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY) return true;
         if (k == ReactorPortBlock.Kind.POWER && capability == CapabilityEnergy.ENERGY) return true;
         return super.hasCapability(capability, facing);
@@ -184,6 +195,10 @@ public class ReactorPortTile extends TileEntity implements ITickable {
         }
         if (k == ReactorPortBlock.Kind.FUEL_IN && capability == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY) return (T) fuelIn;
         if (k == ReactorPortBlock.Kind.FUEL_OUT && capability == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY) return (T) fuelOut;
+        if (k == ReactorPortBlock.Kind.NEBRIUM && capability == CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY) {
+            ReactorTile r = reactor();
+            return (T) (r == null ? EMPTY_FLUID : r.getNebriumHandler());
+        }
         if ((k == ReactorPortBlock.Kind.WATER || k == ReactorPortBlock.Kind.STEAM)
                 && capability == CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY) {
             return (T) fluid;

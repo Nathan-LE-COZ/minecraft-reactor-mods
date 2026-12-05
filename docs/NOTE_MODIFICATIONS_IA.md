@@ -2,6 +2,16 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 5 décembre 2026 — Claude — Nébrium : minerai, fonderie, boost MK3, outils et armure
+
+Demande de Nathan : matériau fictif, boost de production énorme, port dédié, craft très cher, outils et armure booster.
+- Minerai `nebrium_ore` (y 5–16, rare, pioche diamant, texture pleine), `raw_nebrium`, `nebrium_dust`, `nebrium_ingot`, fluides `molten_nebrium`, `enriched_nebrium`, `depleted_nebrium`.
+- 10e machine : fonderie à induction (`MachineType.FOUNDRY`, MK1/2/3, GUI `machine_foundry.png`). Concasseur : brut → 2 poussières. Centrifugeuse MK3 seulement : fondu → 10 % enrichi + 90 % appauvri (`NebriumChain`). Mélangeur : eau déminéralisée + appauvri → acide borique.
+- Port Nébrium MK3 (`Kind.NEBRIUM`, GUI d'info `info_nebrium.png`) : boost ×(1 + 2 × remplissage), ×3 max (`NebriumBoost`), 1 mB/s → appauvri poussé aux voisins, usure ×1,5 max. Textures du port faites par Claude (base port d'accès, losange rouge).
+- Outils niveau 4 (`NebriumGear`), armure booster (`NebriumArmor`, `NebriumBonus` : effet par pièce + set complet).
+- Livre FR/EN : chapitre « Nébrium ». Lingot et poudre recolorés depuis les sprites vanilla. Demande `DEMANDE_CHATGPT_TEXTURES_LOT6.md`.
+- 122 tests, 0 échec. Rien de testé en jeu ; valeurs à équilibrer.
+
 ## 5 décembre 2026 — Claude — Vérif étape C, lot 5 terminé
 
 - `177c18a` vérifié. `reactor_water` et `reactor_steam` : RGBA 16×16, alpha vapeur 120–230. 3 fonds GUI : RGBA 256×256, identiques à `gui_layouts.py` régénéré.

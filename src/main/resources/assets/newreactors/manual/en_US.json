@@ -1174,6 +1174,69 @@
       ]
     },
     {
+      "id": "nebrium",
+      "title": "Nebrium",
+      "icon": "newreactors:nebrium_ingot",
+      "entries": [
+        {"h": "Nebrium"},
+        {"text": "Rare metal, dark rock with deep red veins. Found between layers 5 and 16, in small veins. Needs a diamond pickaxe. The ore drops raw Nebrium (Fortune works)."},
+        {
+          "items": [
+            "newreactors:nebrium_ore",
+            "newreactors:raw_nebrium",
+            "newreactors:nebrium_dust",
+            "newreactors:nebrium_ingot"
+          ]
+        },
+        {"pagebreak": true},
+        {"h": "Production chain"},
+        {"text": "Raw in a furnace: ingot (tools, armor). Raw in the crusher: 2 dusts. Dust in the induction foundry: 250 mB of molten Nebrium. Molten in an MK3 centrifuge only: 1000 mB give 100 mB of enriched Nebrium and 900 mB of depleted."},
+        {"recipe": "newreactors:foundry_mk1"},
+        {"pagebreak": true},
+        {"h": "Depleted: reprocessing"},
+        {"text": "Don't dump depleted Nebrium: in the mixer, 1000 mB of demineralized water (input) + 1000 mB of depleted (second input) give 1000 mB of boric acid, the MK3 brake."},
+        {
+          "items": [
+            "newreactors:mixer_mk1",
+            "newreactors:depleted_nebrium_bucket",
+            "newreactors:boric_acid_bucket"
+          ]
+        },
+        {"pagebreak": true},
+        {"h": "Nebrium port (MK3)"},
+        {"text": "Place it in an MK3 casing and pipe enriched Nebrium in. Output × (1 + 2 × fill): ×3 with a full tank (4000 mB). It uses 1 mB/s and returns as much depleted Nebrium, pushed by the port to its neighbors."},
+        {"recipe": "newreactors:reactor_nebrium_port"},
+        {"pagebreak": true},
+        {"h": "Boost: careful"},
+        {"text": "Heat, water and steam follow the output: at ×3 you need three times the cooling and turbines. Fuel wears up to 1.5 times faster. If the depleted tank is full, the boost stops: drain it. Right-click the port: boost status."},
+        {"pagebreak": true},
+        {"h": "Nebrium tools"},
+        {"text": "Harvest level 4, twice as fast as diamond, 3000 uses. Nebrium ingots and titanium handles. The sword sets the target on fire. Repair on an anvil with an ingot."},
+        {
+          "items": [
+            "newreactors:nebrium_pickaxe",
+            "newreactors:nebrium_axe",
+            "newreactors:nebrium_shovel",
+            "newreactors:nebrium_sword",
+            "newreactors:nebrium_hoe"
+          ]
+        },
+        {"recipe": "newreactors:nebrium_pickaxe"},
+        {"pagebreak": true},
+        {"h": "Booster armor"},
+        {"text": "Tougher than diamond. Each piece gives an effect: helmet night vision, chestplate strength, leggings speed, boots jump boost. All 4 pieces add Haste II, Fire Resistance and Resistance I. Inconel reinforcements."},
+        {
+          "items": [
+            "newreactors:nebrium_helmet",
+            "newreactors:nebrium_chestplate",
+            "newreactors:nebrium_leggings",
+            "newreactors:nebrium_boots"
+          ]
+        },
+        {"recipe": "newreactors:nebrium_chestplate"}
+      ]
+    },
+    {
       "id": "safety",
       "title": "Radiation protection",
       "icon": "newreactors:hazmat_helmet",

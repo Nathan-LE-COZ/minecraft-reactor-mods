@@ -1174,6 +1174,69 @@
       ]
     },
     {
+      "id": "nebrium",
+      "title": "Nébrium",
+      "icon": "newreactors:nebrium_ingot",
+      "entries": [
+        {"h": "Le Nébrium"},
+        {"text": "Métal rare, roche sombre veinée de rouge profond. On le trouve entre les couches 5 et 16, en petits filons. Il faut une pioche en diamant. Le minerai donne du Nébrium brut (Fortune marche)."},
+        {
+          "items": [
+            "newreactors:nebrium_ore",
+            "newreactors:raw_nebrium",
+            "newreactors:nebrium_dust",
+            "newreactors:nebrium_ingot"
+          ]
+        },
+        {"pagebreak": true},
+        {"h": "Chaîne de production"},
+        {"text": "Brut au four : lingot (outils, armure). Brut au concasseur : 2 poussières. Poussière à la fonderie à induction : 250 mB de Nébrium fondu. Fondu à la centrifugeuse MK3 seulement : 1000 mB donnent 100 mB de Nébrium enrichi et 900 mB d'appauvri."},
+        {"recipe": "newreactors:foundry_mk1"},
+        {"pagebreak": true},
+        {"h": "Appauvri : retraitement"},
+        {"text": "Le Nébrium appauvri ne se jette pas : au mélangeur, 1000 mB d'eau déminéralisée (entrée) + 1000 mB d'appauvri (2e entrée) donnent 1000 mB d'acide borique, le frein du MK3."},
+        {
+          "items": [
+            "newreactors:mixer_mk1",
+            "newreactors:depleted_nebrium_bucket",
+            "newreactors:boric_acid_bucket"
+          ]
+        },
+        {"pagebreak": true},
+        {"h": "Port Nébrium (MK3)"},
+        {"text": "Pose-le dans la coque d'un MK3 et injecte le Nébrium enrichi par tuyau. Production × (1 + 2 × remplissage) : ×3 réservoir plein (4000 mB). Il consomme 1 mB/s et rend autant d'appauvri, poussé par le port vers ses voisins."},
+        {"recipe": "newreactors:reactor_nebrium_port"},
+        {"pagebreak": true},
+        {"h": "Boost : attention"},
+        {"text": "La chaleur, l'eau et la vapeur suivent la production : à ×3, il faut trois fois plus de refroidissement et de turbines. Le combustible s'use jusqu'à 1,5 fois plus vite. Si le réservoir d'appauvri est plein, le boost s'arrête : vidange-le. Clic droit sur le port : état du boost."},
+        {"pagebreak": true},
+        {"h": "Outils en Nébrium"},
+        {"text": "Niveau de minage 4, deux fois plus rapides que le diamant, 3000 utilisations. Lingots de Nébrium et manches en titane. L'épée enflamme la cible. Réparation à l'enclume avec un lingot."},
+        {
+          "items": [
+            "newreactors:nebrium_pickaxe",
+            "newreactors:nebrium_axe",
+            "newreactors:nebrium_shovel",
+            "newreactors:nebrium_sword",
+            "newreactors:nebrium_hoe"
+          ]
+        },
+        {"recipe": "newreactors:nebrium_pickaxe"},
+        {"pagebreak": true},
+        {"h": "Armure booster"},
+        {"text": "Plus solide que le diamant. Chaque pièce donne un effet : casque vision nocturne, plastron force, jambières vitesse, bottes saut. Les 4 pièces ajoutent célérité II, résistance au feu et résistance I. Renforts en Inconel."},
+        {
+          "items": [
+            "newreactors:nebrium_helmet",
+            "newreactors:nebrium_chestplate",
+            "newreactors:nebrium_leggings",
+            "newreactors:nebrium_boots"
+          ]
+        },
+        {"recipe": "newreactors:nebrium_chestplate"}
+      ]
+    },
+    {
       "id": "safety",
       "title": "Radioprotection",
       "icon": "newreactors:hazmat_helmet",

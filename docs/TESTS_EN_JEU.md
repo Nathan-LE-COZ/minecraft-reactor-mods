@@ -157,3 +157,16 @@ Pour chaque machine (concasseur → lixiviation → conversion → centrifugeuse
 - [ ] Cuve : eau qui monte avec le réservoir, surface qui ondule, bulles au-dessus de 20 % de chaleur, vapeur sous le plafond ; lisible à travers le verre, pas de clignotement avec les barres
 - [ ] Livre : page « Combustible automatique », « Acide borique », « Pressuriseur et récupérateur », chapitre « Transport d'objets » avec recettes
 - [ ] GUI cuivre massif : pupitre, 9 machines, turbine, condenseur, alternateur / sous-station, batterie, pressuriseur, séparateur, core catcher — textes lisibles, objets pile dans les slots, boutons 3 états, SCRAM rouge
+
+## Nébrium (5 décembre)
+
+- [ ] Minerai de Nébrium entre y 5 et 16, rare ; casse à la pioche en diamant (pas au fer) ; lâche du Nébrium brut ; texture roche sombre veinée de rouge
+- [ ] Brut au four → lingot ; brut au concasseur → 2 poussières
+- [ ] Fonderie à induction MK1/MK2/MK3 : craft (bloc de graphite au centre), GUI (slot d'entrée, jauge fondu), 1 poussière → 250 mB de Nébrium fondu poussé dans un tuyau
+- [ ] Centrifugeuse MK1/MK2 : Nébrium fondu accepté mais ne démarre pas ; MK3 : 1000 mB → 100 enrichi + 900 appauvri
+- [ ] Mélangeur : eau déminéralisée + Nébrium appauvri → acide borique
+- [ ] Port Nébrium dans la coque d'un MK3 : enrichi accepté par tuyau (refusé sur MK1/MK2) ; clic main vide = GUI (jauges enrichi / appauvri / chaleur, boost, LED)
+- [ ] Boost : sortie RF ×2 à 2000 mB, ×3 à 4000 mB ; 1 mB/s consommé ; appauvri poussé au tuyau collé ; appauvri plein = boost coupé ; chaleur et besoin en eau qui montent
+- [ ] Outils : minent l'obsidienne vite, épée qui enflamme, réparation à l'enclume au lingot
+- [ ] Armure : chaque pièce donne son effet, set complet = célérité II + résistance au feu + résistance I ; infobulle avec le compte de pièces ; pas de clignotement de la vision nocturne
+- [ ] Livre : chapitre « Nébrium » avec recettes

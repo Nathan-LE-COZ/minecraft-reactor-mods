@@ -67,8 +67,23 @@ public final class ModRecipes {
             case PUREX: return "blockGlass";                          // colonnes d'extraction, boîtes à gants
             case DISTILLER: return Items.BREWING_STAND;               // appareil de distillation
             case MIXER: return ModItems.TURBINE_SHAFT;                // arbre d'agitateur
+            case FOUNDRY: return ModBlocks.GRAPHITE_BLOCK;            // creuset en graphite
             default: return "ingotSteel";
         }
+    }
+
+    /** Outils (manche en titane) et armure booster (renforts Inconel) en Nébrium. */
+    private static void registerNebriumGear() {
+        Object n = "ingotNebrium", t = "ingotTitanium", i = "ingotInconel";
+        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(ModItems.NEBRIUM_PICKAXE), "NNN", " T ", " T ", 'N', n, 'T', t));
+        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(ModItems.NEBRIUM_AXE), "NN", "NT", " T", 'N', n, 'T', t));
+        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(ModItems.NEBRIUM_SHOVEL), "N", "T", "T", 'N', n, 'T', t));
+        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(ModItems.NEBRIUM_SWORD), "N", "N", "T", 'N', n, 'T', t));
+        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(ModItems.NEBRIUM_HOE), "NN", " T", " T", 'N', n, 'T', t));
+        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(ModItems.NEBRIUM_HELMET), "NIN", "N N", 'N', n, 'I', i));
+        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(ModItems.NEBRIUM_CHESTPLATE), "N N", "NIN", "NNN", 'N', n, 'I', i));
+        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(ModItems.NEBRIUM_LEGGINGS), "NIN", "N N", "N N", 'N', n, 'I', i));
+        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(ModItems.NEBRIUM_BOOTS), "I I", "N N", 'N', n, 'I', i));
     }
 
     private static ItemStack machine(com.newreactors.sim.chem.MachineType type, String tier) {
@@ -164,6 +179,9 @@ public final class ModRecipes {
         GameRegistry.addSmelting(ModBlocks.BARYTE_ORE, new ItemStack(ModItems.BARYTE_DUST, 2), 0.5f);
         // Bore : réduction de la poudre en lingot
         GameRegistry.addSmelting(ModItems.BORON_DUST, new ItemStack(ModItems.BORON_INGOT), 0.5f);
+        // Nébrium : lingot au four depuis le brut (la poussière part à la fonderie)
+        GameRegistry.addSmelting(ModItems.RAW_NEBRIUM, new ItemStack(ModItems.NEBRIUM_INGOT), 2.0f);
+        registerNebriumGear();
     }
 
     private static void registerAlloys() {
@@ -319,6 +337,10 @@ public final class ModRecipes {
                 casing, new ItemStack(Blocks.HOPPER), "ingotSteel"));
         GameRegistry.addRecipe(new ShapelessOreRecipe(new ItemStack(ModReactors.FUEL_OUT_PORT),
                 casing, new ItemStack(Blocks.HOPPER), "ingotLead"));
+        // Port Nébrium (MK3) : coque, Inconel, titane, 4 poussières de Nébrium, lingot de bore
+        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(ModReactors.NEBRIUM_PORT),
+                "DID", "TCT", "DBD", 'D', "dustNebrium", 'I', "ingotInconel", 'T', "ingotTitanium",
+                'C', casing, 'B', "ingotBoron"));
         // Câble d'objets ×8 : gaine fer, fenêtre verre, redstone
         GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(com.newreactors.init.ModTransport.ITEM_CABLE, 8),
                 "III", "GRG", "III", 'I', "ingotIron", 'G', "blockGlass", 'R', "dustRedstone"));

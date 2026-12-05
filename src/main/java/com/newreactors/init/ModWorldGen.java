@@ -107,5 +107,12 @@ public final class ModWorldGen implements IWorldGenerator {
             int z = chunkZ * 16 + 8 + random.nextInt(16);
             new WorldGenMinable(ModBlocks.LEAD_ORE.getDefaultState(), p[1]).generate(world, random, new BlockPos(x, y, z));
         } }
+        { int[] p = com.newreactors.core.NRConfig.oreParams("nebrium_ore");
+        for (int i = 0; i < p[0]; i++) {
+            int x = chunkX * 16 + 8 + random.nextInt(16); // +8 : évite de charger les chunks voisins
+            int y = p[2] + random.nextInt(Math.max(1, p[3] - p[2]));
+            int z = chunkZ * 16 + 8 + random.nextInt(16);
+            new WorldGenMinable(ModBlocks.NEBRIUM_ORE.getDefaultState(), p[1]).generate(world, random, new BlockPos(x, y, z));
+        } }
     }
 }

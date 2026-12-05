@@ -3,6 +3,7 @@ package com.newreactors.block;
 import com.newreactors.init.ModFluids;
 import com.newreactors.init.ModItems;
 import com.newreactors.sim.reactor.BoronPoison;
+import com.newreactors.sim.reactor.NebriumBoost;
 import com.newreactors.sim.reactor.ReactorThermal;
 import com.newreactors.sim.reactor.ReactorTier;
 import com.newreactors.sim.reactor.InteriorScan;
@@ -79,6 +80,12 @@ public class ReactorTile extends TileEntity implements ITickable, com.newreactor
     /** Acide borique (poison neutronique) : MK3 uniquement, injecté par pipes/pompe. */
     private final FluidTank boron = new FluidTank(4000);
     private int boronTicks;
+    /** Nébrium (MK3, port Nébrium) : enrichi injecté (boost), appauvri produit (à vidanger). */
+    private final FluidTank nebriumIn = new FluidTank(NebriumBoost.CAPACITY_MB);
+    private final FluidTank nebriumOut = new FluidTank(NebriumBoost.CAPACITY_MB);
+    private int nebriumTicks;
+    /** Boost appliqué au dernier tick de production (1 = aucun). */
+    private double lastBoost = 1.0;
     private boolean valid;
     private boolean contained;
     private boolean thermalTiered;
@@ -133,6 +140,7 @@ public class ReactorTile extends TileEntity implements ITickable, com.newreactor
         ItemStack active = slot < 0 ? null : fuel.getStackInSlot(slot);
         if (!valid || active == null || !running) {
             lastOutput = 0;
+            lastBoost = 1.0;
             thermal.step(0, cooled); // le cœur continue de refroidir
             return;
         }
@@ -155,6 +163,15 @@ public class ReactorTile extends TileEntity implements ITickable, com.newreactor
         if (raw > 0 && ++boronTicks >= BoronPoison.CONSUMPTION_PERIOD_TICKS) {
             boronTicks = 0;
             boron.drainInternal(1, true);
+        }
+        lastBoost = tier() == ReactorTier.MK3 ? NebriumBoost.factor(nebriumIn.getFluidAmount(), nebriumOut.getFluidAmount()) : 1.0;
+        if (lastBoost > 1.0) {
+            raw = (int) Math.round(raw * lastBoost);
+            if (raw > 0 && ++nebriumTicks >= NebriumBoost.CONSUMPTION_PERIOD_TICKS) {
+                nebriumTicks = 0;
+                nebriumIn.drainInternal(1, true);
+                nebriumOut.fillInternal(new FluidStack(ModFluids.DEPLETED_NEBRIUM, 1), true);
+            }
         }
         if (contained) { lastOutput = 0; thermal.step(0, cooled); markDirty(); return; }
         lastOutput = thermal.step(raw, cooled);
@@ -181,7 +198,8 @@ public class ReactorTile extends TileEntity implements ITickable, com.newreactor
             }
         }
 
-        double burnPerTick = MaterialData.MAX_BURNUP / ReactorPhysics.durationTicks(tier(), d.getPurity());
+        double burnPerTick = MaterialData.MAX_BURNUP / ReactorPhysics.durationTicks(tier(), d.getPurity())
+                * NebriumBoost.wearFactor(lastBoost);
         MaterialNBT.set(active, d.irradiate(burnPerTick));
         markDirty();
     }
@@ -555,6 +573,60 @@ public class ReactorTile extends TileEntity implements ITickable, com.newreactor
 
     public FluidStack drainSteam(int max, boolean doDrain) { return steam.drainInternal(max, doDrain); }
 
+    // ---- Nébrium (port Nébrium, MK3) ------------------------------------------
+
+    public int getNebriumEnrichedMb() { return nebriumIn.getFluidAmount(); }
+    public int getNebriumDepletedMb() { return nebriumOut.getFluidAmount(); }
+    public double getLastBoost() { return lastBoost; }
+
+    /** Port Nébrium : remplissage en enrichi (MK3 seulement), vidange de l'appauvri. */
+    public IFluidHandler getNebriumHandler() { return nebriumHandler; }
+
+    private final IFluidHandler nebriumHandler = new IFluidHandler() {
+        @Override
+        public IFluidTankProperties[] getTankProperties() {
+            return new IFluidTankProperties[] {nebriumIn.getTankProperties()[0], nebriumOut.getTankProperties()[0]};
+        }
+
+        @Override
+        public int fill(FluidStack resource, boolean doFill) {
+            if (resource == null || resource.getFluid() != ModFluids.ENRICHED_NEBRIUM || tier() != ReactorTier.MK3) return 0;
+            int n = nebriumIn.fill(resource, doFill);
+            if (n > 0 && doFill) markDirty();
+            return n;
+        }
+
+        @Override
+        public FluidStack drain(FluidStack resource, boolean doDrain) {
+            if (resource == null || resource.getFluid() != ModFluids.DEPLETED_NEBRIUM) return null;
+            return drain(resource.amount, doDrain);
+        }
+
+        @Override
+        public FluidStack drain(int maxDrain, boolean doDrain) {
+            FluidStack d = nebriumOut.drainInternal(maxDrain, doDrain);
+            if (d != null && doDrain) markDirty();
+            return d;
+        }
+    };
+
+    /** Port Nébrium : pousse l'appauvri vers les voisins du port (tuyau, réservoir, mélangeur), hors réacteur. */
+    public void pushDepletedFromPort(World w, BlockPos port) {
+        for (EnumFacing f : EnumFacing.values()) {
+            FluidStack s = nebriumOut.getFluid();
+            if (s == null || s.amount <= 0) return;
+            BlockPos n = port.offset(f);
+            if (!w.isBlockLoaded(n)) continue;
+            TileEntity te = w.getTileEntity(n);
+            if (te == null || te instanceof ReactorTile || te instanceof ReactorPortTile) continue;
+            if (!te.hasCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, f.getOpposite())) continue;
+            IFluidHandler h = te.getCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, f.getOpposite());
+            if (h == null) continue;
+            int filled = h.fill(new FluidStack(s.getFluid(), Math.min(s.amount, 200)), true);
+            if (filled > 0) { nebriumOut.drainInternal(filled, true); markDirty(); }
+        }
+    }
+
     private static boolean isCasing(World w, BlockPos p) {
         IBlockState s = w.getBlockState(p);
         return s.getBlock() == ModReactors.CASING;
@@ -760,6 +832,10 @@ public class ReactorTile extends TileEntity implements ITickable, com.newreactor
                         pressurizerOn ? 1 : 0, heat10, temp, t, v, pz == null ? 0 : pz.getEnergy(),
                         com.newreactors.sim.reactor.ReactorAuxRules.PRESSURIZER_BUFFER, pressurizerActive ? 1 : 0};
             }
+            case NEBRIUM:
+                return new int[] {nebriumIn.getFluidAmount(), nebriumIn.getCapacity(), nebriumOut.getFluidAmount(),
+                        nebriumOut.getCapacity(), (int) Math.round(lastBoost * 100), t, v, heat10,
+                        running && lastOutput > 0 ? 1 : 0};
             case SEPARATOR:
                 return new int[] {steam.getFluidAmount(), steam.getCapacity(), SteamCycle.steamForRf(lastOutput), lastOutput, heat10, t, v};
             default:
@@ -873,6 +949,8 @@ public class ReactorTile extends TileEntity implements ITickable, com.newreactor
         tag.setLong("coolantRest", coolantRemainder);
         tag.setTag("steam", steam.writeToNBT(new NBTTagCompound()));
         tag.setTag("boron", boron.writeToNBT(new NBTTagCompound()));
+        tag.setTag("nebriumIn", nebriumIn.writeToNBT(new NBTTagCompound()));
+        tag.setTag("nebriumOut", nebriumOut.writeToNBT(new NBTTagCompound()));
         tag.setBoolean("contained", contained);
         tag.setInteger("faceCoolant", faceCoolant);
         tag.setInteger("faceBoron", faceBoron);
@@ -895,6 +973,8 @@ public class ReactorTile extends TileEntity implements ITickable, com.newreactor
         coolantRemainder = tag.getLong("coolantRest");
         steam.readFromNBT(tag.getCompoundTag("steam"));
         boron.readFromNBT(tag.getCompoundTag("boron"));
+        nebriumIn.readFromNBT(tag.getCompoundTag("nebriumIn"));
+        nebriumOut.readFromNBT(tag.getCompoundTag("nebriumOut"));
         contained = tag.getBoolean("contained");
         if (tag.hasKey("faceCoolant")) faceCoolant = tag.getInteger("faceCoolant");
         if (tag.hasKey("faceBoron")) faceBoron = tag.getInteger("faceBoron");

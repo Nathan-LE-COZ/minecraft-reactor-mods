@@ -12,9 +12,10 @@ inspiré de Big Reactors / Extreme Reactors, avec une physique simplifiée mais 
 
 ## Contenu
 
-- **Minerais et matériaux** : 13 minerais (uranium, zircon, fluorite, soufre, bore, plomb, cuivre, nickel, étain, chrome, argent, ilménite, baryte), alliages (acier, acier allié, acier HP, Zircaloy, Inconel, électrum), béton baryté.
-- **Cycle du combustible** (9 machines × MK1/MK2/MK3) : concasseur, lixiviation, conversion UF₆, centrifugeuse, frittage, piscine de refroidissement, PUREX, distillateur, mélangeur. Données matière suivies (pureté, enrichissement, burnup), faces d'entrée/sortie configurables.
+- **Minerais et matériaux** : 14 minerais (uranium, zircon, fluorite, soufre, bore, plomb, cuivre, nickel, étain, chrome, argent, ilménite, baryte, Nébrium), alliages (acier, acier allié, acier HP, Zircaloy, Inconel, électrum), béton baryté.
+- **Cycle du combustible** (10 machines × MK1/MK2/MK3) : concasseur, lixiviation, conversion UF₆, centrifugeuse, frittage, piscine de refroidissement, PUREX, distillateur, mélangeur, fonderie à induction. Données matière suivies (pureté, enrichissement, burnup), faces d'entrée/sortie configurables.
 - **Réacteurs multiblocs** : MK1 graphite-eau, MK2 REB, MK3 EPR (gabarits 9 / 15 / 30 blocs par axe). k_eff, barres de contrôle, SCRAM, pompes, pressuriseur et injection de bore (MK3), télémétrie complète.
+- **Nébrium** (matériau fictif) : minerai rare, fonderie → Nébrium fondu → centrifugeuse MK3 → enrichi + appauvri (retraité en acide borique). Port Nébrium MK3 : production jusqu'à ×3 (chaleur et usure en plus). Outils niveau 4 et armure booster (effets par pièce + bonus de set).
 - **Logistique** : ports combustible entrée (neufs seulement) / sortie (usés + corium éjectés), câble d'objets, extracteur à filtre. Eau, bulles et vapeur visibles dans la cuve.
 - **Accidents** : seuils de chaleur, fusion du cœur → corium, explosion et zone contaminée (MK1/MK2), core catcher (MK3) : le corium y tombe, récupérable sous 30 % de chaleur. Pressuriseur MK3 alimenté en RF.
 - **Chaîne électrique** : réacteur → turbine (MK1–3) → alternateur (cuivre / électrum / supraconducteur) → sous-station → câbles. Condenseur + tour aéroréfrigérante, prise d'eau par sources ou tuyau. Eau déminéralisée consommée proportionnellement à la puissance (= condensat rendu : boucle fermée).

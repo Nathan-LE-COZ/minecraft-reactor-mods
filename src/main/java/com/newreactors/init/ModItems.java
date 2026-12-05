@@ -72,6 +72,18 @@ public final class ModItems {
     public static Item HAZMAT_CHESTPLATE;
     public static Item HAZMAT_LEGGINGS;
     public static Item HAZMAT_BOOTS;
+    public static Item RAW_NEBRIUM;
+    public static Item NEBRIUM_DUST;
+    public static Item NEBRIUM_INGOT;
+    public static Item NEBRIUM_PICKAXE;
+    public static Item NEBRIUM_AXE;
+    public static Item NEBRIUM_SHOVEL;
+    public static Item NEBRIUM_SWORD;
+    public static Item NEBRIUM_HOE;
+    public static Item NEBRIUM_HELMET;
+    public static Item NEBRIUM_CHESTPLATE;
+    public static Item NEBRIUM_LEGGINGS;
+    public static Item NEBRIUM_BOOTS;
 
     public static void register() {
         RAW_URANINITE = register(new NRItem("raw_uraninite"), "raw_uraninite");
@@ -176,9 +188,24 @@ public final class ModItems {
         HAZMAT_CHESTPLATE = register(new com.newreactors.rad.HazmatArmor("hazmat_chestplate", net.minecraft.inventory.EntityEquipmentSlot.CHEST), "hazmat_chestplate");
         HAZMAT_LEGGINGS = register(new com.newreactors.rad.HazmatArmor("hazmat_leggings", net.minecraft.inventory.EntityEquipmentSlot.LEGS), "hazmat_leggings");
         HAZMAT_BOOTS = register(new com.newreactors.rad.HazmatArmor("hazmat_boots", net.minecraft.inventory.EntityEquipmentSlot.FEET), "hazmat_boots");
+        RAW_NEBRIUM = register(new NRItem("raw_nebrium"), "raw_nebrium");
+        OreDictionary.registerOre("rawNebrium", RAW_NEBRIUM);
+        NEBRIUM_DUST = register(new NRItem("nebrium_dust"), "nebrium_dust");
+        OreDictionary.registerOre("dustNebrium", NEBRIUM_DUST);
+        NEBRIUM_INGOT = register(new NRItem("nebrium_ingot"), "nebrium_ingot");
+        OreDictionary.registerOre("ingotNebrium", NEBRIUM_INGOT);
+        NEBRIUM_PICKAXE = register(com.newreactors.gear.NebriumGear.tool("nebrium_pickaxe"), "nebrium_pickaxe");
+        NEBRIUM_AXE = register(com.newreactors.gear.NebriumGear.tool("nebrium_axe"), "nebrium_axe");
+        NEBRIUM_SHOVEL = register(com.newreactors.gear.NebriumGear.tool("nebrium_shovel"), "nebrium_shovel");
+        NEBRIUM_SWORD = register(com.newreactors.gear.NebriumGear.tool("nebrium_sword"), "nebrium_sword");
+        NEBRIUM_HOE = register(com.newreactors.gear.NebriumGear.tool("nebrium_hoe"), "nebrium_hoe");
+        NEBRIUM_HELMET = register(new com.newreactors.gear.NebriumArmor("nebrium_helmet", net.minecraft.inventory.EntityEquipmentSlot.HEAD), "nebrium_helmet");
+        NEBRIUM_CHESTPLATE = register(new com.newreactors.gear.NebriumArmor("nebrium_chestplate", net.minecraft.inventory.EntityEquipmentSlot.CHEST), "nebrium_chestplate");
+        NEBRIUM_LEGGINGS = register(new com.newreactors.gear.NebriumArmor("nebrium_leggings", net.minecraft.inventory.EntityEquipmentSlot.LEGS), "nebrium_leggings");
+        NEBRIUM_BOOTS = register(new com.newreactors.gear.NebriumArmor("nebrium_boots", net.minecraft.inventory.EntityEquipmentSlot.FEET), "nebrium_boots");
     }
 
-    public static int count() { return 63; }
+    public static int count() { return 75; }
 
     private static Item register(Item item, String name) {
         GameRegistry.register(item.setRegistryName("newreactors", name));

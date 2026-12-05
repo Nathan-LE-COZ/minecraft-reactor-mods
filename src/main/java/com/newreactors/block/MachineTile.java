@@ -4,6 +4,7 @@ import com.newreactors.init.ModFluids;
 import com.newreactors.init.ModItems;
 import com.newreactors.material.MaterialNBT;
 import com.newreactors.sim.chem.ChemEngine;
+import com.newreactors.sim.chem.NebriumChain;
 import com.newreactors.sim.chem.MachineStatus;
 import com.newreactors.sim.chem.MachineType;
 import com.newreactors.sim.chem.MixRecipe;
@@ -278,6 +279,9 @@ public class MachineTile extends TileEntity implements ITickable {
     // ---- Produits (calculés à l'identique dans canRun et finish) ---------
 
     private ItemStack crusherOut(Tier tier) {
+        if (isStack(items.getStackInSlot(0), ModItems.RAW_NEBRIUM)) {
+            return new ItemStack(ModItems.NEBRIUM_DUST, ChemEngine.outputCount(NebriumChain.DUST_PER_RAW, tier));
+        }
         ItemStack out = new ItemStack(ModItems.CRUSHED_URANINITE, ChemEngine.outputCount(2, tier));
         MaterialNBT.set(out, ChemEngine.applyTier(MaterialNBT.get(items.getStackInSlot(0)), tier));
         return out;
@@ -332,6 +336,10 @@ public class MachineTile extends TileEntity implements ITickable {
         return pellets;
     }
 
+    private FluidStack foundryOut(Tier tier) {
+        return new FluidStack(ModFluids.MOLTEN_NEBRIUM, NebriumChain.moltenMb(tier));
+    }
+
     private FluidStack centrifugeProduct(Tier tier) {
         MaterialData feed = MaterialNBT.read(tankIn.getFluid() == null ? null : tankIn.getFluid().tag);
         return fluid(ModFluids.UF6_ENRICHED, centrifugeProductMb(tier), ChemEngine.enrichedProduct(feed, tier));
@@ -347,8 +355,14 @@ public class MachineTile extends TileEntity implements ITickable {
     private boolean canRun(MachineType type, Tier tier) {
         switch (type) {
             case CRUSHER:
-                return isStack(items.getStackInSlot(0), ModItems.RAW_URANINITE)
+                return (isStack(items.getStackInSlot(0), ModItems.RAW_URANINITE)
+                        || isStack(items.getStackInSlot(0), ModItems.RAW_NEBRIUM))
                         && canInsertSlot(1, crusherOut(tier));
+            case FOUNDRY: {
+                if (!isStack(items.getStackInSlot(0), ModItems.NEBRIUM_DUST)) return false;
+                FluidStack out = foundryOut(tier);
+                return mergeFill(tankOut, out, false) == out.amount;
+            }
             case LEACHER:
                 return isStack(items.getStackInSlot(0), ModItems.CRUSHED_URANINITE)
                         && hasFluid(tankIn, ModFluids.SULFURIC_ACID, ChemEngine.ACID_PER_CRUSHED_MB)
@@ -384,6 +398,12 @@ public class MachineTile extends TileEntity implements ITickable {
                         && isStack(items.getStackInSlot(0), ModItems.PU239_OXIDE_POWDER)
                         && canInsertSlot(1, sinterOut(tier, true));
             case CENTRIFUGE: {
+                if (hasFluid(tankIn, ModFluids.MOLTEN_NEBRIUM, NebriumChain.CENTRIFUGE_BATCH_MB)) {
+                    if (!NebriumChain.canEnrich(tier)) return false; // MK3 uniquement
+                    FluidStack p = new FluidStack(ModFluids.ENRICHED_NEBRIUM, NebriumChain.enrichedMb(tier));
+                    FluidStack t = new FluidStack(ModFluids.DEPLETED_NEBRIUM, NebriumChain.depletedMb(tier));
+                    return mergeFill(tankOut, p, false) == p.amount && mergeFill(tankTails, t, false) == t.amount;
+                }
                 if (!hasFluid(tankIn, ModFluids.UF6_NATURAL, ChemEngine.CENTRIFUGE_BATCH_MB)) return false;
                 FluidStack p = centrifugeProduct(tier);
                 FluidStack t = centrifugeTails(tier);
@@ -457,7 +477,19 @@ public class MachineTile extends TileEntity implements ITickable {
                 items.insertItem(1, pellets, false);
                 break;
             }
+            case FOUNDRY: {
+                FluidStack out = foundryOut(tier);
+                items.extractItem(0, 1, false);
+                mergeFill(tankOut, out, true);
+                break;
+            }
             case CENTRIFUGE: {
+                if (hasFluid(tankIn, ModFluids.MOLTEN_NEBRIUM, NebriumChain.CENTRIFUGE_BATCH_MB)) {
+                    tankIn.drainInternal(NebriumChain.CENTRIFUGE_BATCH_MB, true);
+                    mergeFill(tankOut, new FluidStack(ModFluids.ENRICHED_NEBRIUM, NebriumChain.enrichedMb(tier)), true);
+                    mergeFill(tankTails, new FluidStack(ModFluids.DEPLETED_NEBRIUM, NebriumChain.depletedMb(tier)), true);
+                    break;
+                }
                 FluidStack p = centrifugeProduct(tier);
                 FluidStack t = centrifugeTails(tier);
                 tankIn.drainInternal(ChemEngine.CENTRIFUGE_BATCH_MB, true);
@@ -516,7 +548,7 @@ public class MachineTile extends TileEntity implements ITickable {
         switch (type) {
             case LEACHER: return f == ModFluids.SULFURIC_ACID;
             case CONVERTER: return f == ModFluids.HYDROFLUORIC_ACID || f == ModFluids.UF6_ENRICHED || f == ModFluids.UF6_DEPLETED;
-            case CENTRIFUGE: return f == ModFluids.UF6_NATURAL;
+            case CENTRIFUGE: return f == ModFluids.UF6_NATURAL || f == ModFluids.MOLTEN_NEBRIUM;
             case SINTER: return f == ModFluids.UF6_DEPLETED; // MOX uniquement ; l'UO2 arrive en poudre
             case PUREX: return f == ModFluids.TBP_SOLVENT;
             case DISTILLER:

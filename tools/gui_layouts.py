@@ -88,7 +88,7 @@ ICONS = {
 # Fluides attendus (couleur des icônes et des maquettes) ; en jeu la couleur suit le fluide réel
 FLUID = {"tbp": (200, 180, 120), "h2so4": (230, 210, 60), "hf": (160, 230, 230), "uf6n": (200, 230, 120),
          "uf6e": (180, 220, 90), "uf6d": (160, 200, 110), "water": (60, 120, 230), "steam": (230, 240, 250),
-         "boron": (142, 229, 185)}
+         "boron": (142, 229, 185), "nebrium": (220, 30, 30)}
 ENERGY_ICON = (255, 200, 60)
 
 # ---- Layouts machines -------------------------------------------------------------------------
@@ -115,6 +115,8 @@ LAYOUTS = {
     "mixer":     dict(slots=[(22, 41, "cat"), None, None, None], arrow=(43, 42),
                       gauges=[E, ("in", "fluid", FLUID["water"]), ("tails", "fluid", FLUID["tbp"]),
                               ("out", "fluid", FLUID["tbp"])], line2="energy"),
+    "foundry":   dict(slots=[(22, 41, "in"), None, None, None], arrow=(43, 42),
+                      gauges=[E, ("out", "fluid", FLUID["nebrium"])], line2="energy"),
 }
 
 # Réacteur : jauges fixes (la 5e, bore, n'est active qu'en MK3)
@@ -307,6 +309,7 @@ INFO_BACKGROUNDS = {
     "info_pressurizer": (200, 112, 2, 46, 86),
     "info_separator": (200, 112, 2, 46, 86),
     "battery": (176, 92, 1, 28, 64),
+    "info_nebrium": (200, 112, 3, 62, 86),
 }
 
 

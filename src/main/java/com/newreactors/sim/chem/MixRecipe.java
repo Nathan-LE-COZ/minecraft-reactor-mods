@@ -42,7 +42,9 @@ public final class MixRecipe {
             // Eau déminéralisée + bore -> acide borique
             new MixRecipe(MachineType.MIXER, "boron_dust", "demineralized_water", 1000, null, 0, "boric_acid", 1000),
             // Acide sulfurique 500 mB + eau 500 mB + graphite -> solvant TBP
-            new MixRecipe(MachineType.MIXER, "graphite", "sulfuric_acid", 500, "demineralized_water", 500, "tbp_solvent", 1000)
+            new MixRecipe(MachineType.MIXER, "graphite", "sulfuric_acid", 500, "demineralized_water", 500, "tbp_solvent", 1000),
+            // Retraitement du Nébrium appauvri : eau déminéralisée + appauvri (2e entrée) -> acide borique
+            new MixRecipe(MachineType.MIXER, null, "demineralized_water", 1000, "depleted_nebrium", 1000, "boric_acid", 1000)
     ));
 
     /** Première recette applicable à ce type de machine (le filtrage fluides/items est fait par l'appelant). */
