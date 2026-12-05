@@ -2,6 +2,11 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 5 décembre 2026 — Claude — Vérif lot 6 étape A, jar publié
+
+- `2bf5c2a` vérifié : 13 PNG RGBA 16×16 (minerai et fluides opaques, objets à fond transparent), port Nébrium intact. Build OK, 122 tests, 0 échec. Jar publié sur `dist-jar`.
+- Étape B (outils, armure) en cours chez ChatGPT, pas de commit avant le go.
+
 ## 5 décembre 2026 — Codex — Lot 6, étape A validée
 
 - Treize PNG Nébrium : minerai, brut, poudre et lingot de repli, trois seaux et six textures de fluide.
