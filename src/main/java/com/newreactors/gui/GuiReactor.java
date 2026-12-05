@@ -139,6 +139,13 @@ public class GuiReactor extends GuiContainer {
         } else {
             GuiDraw.gaugeNA(guiLeft + gx[4], guiTop + GuiLayouts.R_GAUGE_Y, GuiLayouts.R_GAUGE_H);
         }
+        if (mk3) {
+            GuiDraw.gauge(guiLeft + gx[5], guiTop + GuiLayouts.R_GAUGE_Y, GuiLayouts.R_GAUGE_H, GuiLayouts.SPR_FILL_FLUID_U,
+                    container.getNebriumEnrichedMb() / (double) com.newreactors.sim.reactor.NebriumBoost.CAPACITY_MB,
+                    color(ModFluids.ENRICHED_NEBRIUM));
+        } else {
+            GuiDraw.gaugeNA(guiLeft + gx[5], guiTop + GuiLayouts.R_GAUGE_Y, GuiLayouts.R_GAUGE_H);
+        }
         GuiDraw.led(this, guiLeft + LED_X, guiTop + LED_Y, state());
     }
 
@@ -168,6 +175,9 @@ public class GuiReactor extends GuiContainer {
         metric(0, "output", GuiDraw.compact(container.getOutput()) + " RF", GuiDraw.STATE_COLORS[1]);
         metric(1, "temp", String.format("%.0f °C", container.getCoreTemperature()), alert);
         metric(2, "pressure", String.format("%.0f bar", container.getPressure()), GuiDraw.VALUE);
+        double boost = container.getBoost();
+        metric(3, "boost", mk3 ? String.format("x%.2f", boost) : "-",
+                !mk3 ? GuiDraw.LABEL : boost > 1.0 ? NEBRIUM : GuiDraw.VALUE);
 
         cell(0, 0, "keff", String.format("%.3f", k), kColor);
         cell(0, 1, "power", String.format(mw >= 100 ? "%.0f MW" : "%.2f MW", mw), GuiDraw.VALUE);
@@ -176,8 +186,30 @@ public class GuiReactor extends GuiContainer {
         cell(1, 1, "burnup", bu < 0 ? "-" : String.format("%.1f", bu), GuiDraw.VALUE);
         cell(1, 2, "dose", String.format("%.1f", dose), dose >= 100 ? 0xFF5555 : dose >= 10 ? 0xFFFF55 : 0x55FF55);
         String boron = mk3 ? container.getBoronMb() + " mB" : "-";
-        fontRendererObj.drawString(I18n.format("gui.newreactors.r.boron"), 173, 104, GuiDraw.LABEL);
-        fontRendererObj.drawString(boron, 246 - fontRendererObj.getStringWidth(boron), 104, 0x8EE5B9);
+        fontRendererObj.drawString(I18n.format("gui.newreactors.r.boron"), GuiLayouts.R_RACK_X0 + 4, 104, GuiDraw.LABEL);
+        fontRendererObj.drawString(boron, GuiLayouts.R_RACK_X1 - 4 - fontRendererObj.getStringWidth(boron), 104, 0x8EE5B9);
+    }
+
+    private static final int NEBRIUM = 0xFF5A4A;
+
+    /** Cadran Boost : stocks du port Nébrium et marche à suivre selon l'état. */
+    private List<String> boostTip() {
+        List<String> t = new java.util.ArrayList<>();
+        t.add(I18n.format("gui.newreactors.r.boost.title"));
+        if (!mk3) {
+            t.add(I18n.format("gui.newreactors.info.nebrium_mk3_only"));
+            return t;
+        }
+        int cap = com.newreactors.sim.reactor.NebriumBoost.CAPACITY_MB;
+        t.add(I18n.format("gui.newreactors.info.enriched") + " : " + container.getNebriumEnrichedMb() + " / " + cap + " mB");
+        t.add(I18n.format("gui.newreactors.info.depleted") + " : " + container.getNebriumDepletedMb() + " / " + cap + " mB");
+        String hint = !container.hasNebriumPort() ? "no_port"
+                : container.getNebriumDepletedMb() >= cap ? "full"
+                : container.getNebriumEnrichedMb() <= 0 ? "empty"
+                : container.getBoost() > 1.0 ? "active" : "idle";
+        t.add(I18n.format("gui.newreactors.r.boost." + hint + ".1"));
+        t.add(I18n.format("gui.newreactors.r.boost." + hint + ".2"));
+        return t;
     }
 
     private void metric(int index, String key, String value, int color) {
@@ -209,6 +241,9 @@ public class GuiReactor extends GuiContainer {
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
         super.drawScreen(mouseX, mouseY, partialTicks);
         List<String> tip = gaugeTip(mouseX, mouseY);
+        if (tip == null && GuiDraw.in(mouseX, mouseY, guiLeft, guiTop, GuiLayouts.R_METRIC_X[3], 20, GuiLayouts.R_METRIC_W, 24)) {
+            tip = boostTip();
+        }
         if (tip == null && GuiDraw.in(mouseX, mouseY, guiLeft, guiTop, LED_X, LED_Y, 6, 6)) {
             tip = Collections.singletonList(I18n.format("gui.newreactors.state." + state()));
         }
@@ -232,8 +267,9 @@ public class GuiReactor extends GuiContainer {
                 case 1: return Collections.singletonList(I18n.format("gui.newreactors.rods", String.valueOf(container.getRodsPercent100())));
                 case 2: return tank(ModFluids.DEMINERALIZED_WATER, container.getCoolantMb(), container.getTile().getCoolantCapacity());
                 case 3: return tank(ModFluids.CLEAN_STEAM, container.getSteamMb(), container.getSteamCapacity());
-                default: return mk3 ? tank(ModFluids.BORIC_ACID, container.getBoronMb(), container.getTile().getBoronCapacity())
+                case 4: return mk3 ? tank(ModFluids.BORIC_ACID, container.getBoronMb(), container.getTile().getBoronCapacity())
                         : Collections.singletonList(I18n.format("gui.newreactors.na"));
+                default: return boostTip();
             }
         }
         return null;

@@ -10,7 +10,8 @@ public enum MachineType {
     COOLING_POOL("pool", 6000),
     PUREX("purex", 600),
     DISTILLER("distiller", 200),
-    MIXER("mixer", 200);
+    MIXER("mixer", 200),
+    FOUNDRY("foundry", 400);
 
     public final String id;
     public final int baseTicks;

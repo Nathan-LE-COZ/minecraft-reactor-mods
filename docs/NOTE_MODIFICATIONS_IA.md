@@ -25,6 +25,155 @@ Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu
 - Seaux : les PNG du mod sont utilisés tels quels (pas de recoloration au build : aucune palette de seau dans le code).
 - Vérifié : rendu Chromium headless (WebGL logiciel) en `file://`, aucune erreur console ; 84 icônes ; 9 rendus de réacteur. Reste à vérifier : rendu sur GPU réel et mobile physique ; pas de test des textures animées (aucun `.mcmeta` dans le mod, code prêt).
 
+## 5 décembre 2026 — Claude — Demande : site web du manuel
+
+Demande de Nathan : texte à envoyer à une autre conversation pour transformer le livre en site web (thème Minecraft, 3D, visuels).
+- `docs/DEMANDE_SITE_MANUEL.md` : sources exactes (manuel JSON, lang, textures, modèles, recettes Java, charte GUI), pièges (sprites vanilla recolorés, pas de textures Mojang committées, export des recettes), livrables (site statique `site/`, three.js depuis les modèles JSON, réacteurs MK1–MK3 en 3D, captures Playwright, script de build).
+
+## 5 décembre 2026 — Claude — Port de sortie Nébrium, conso 5 mB/s
+
+Demandes de Nathan : consommation de Nébrium plus élevée (5 mB/s), port de sortie dédié.
+- `NebriumBoost.CONSUMPTION_MB` = 5 par période de 20 ticks (5 mB/s ; 4000 mB ≈ 13 min). `ReactorTile` : consommation limitée à la place libre de l'appauvri. GUI info « Conso. » lit la constante.
+- Nouveau bloc `reactor_nebrium_output_port` (`Kind.NEBRIUM_OUT`, `ModReactors.NEBRIUM_OUT_PORT`) : vidange seule (`ReactorTile.getNebriumOutHandler`), pousse l'appauvri aux voisins (200 mB/t/face), seau vide, GUI Nébrium. Recette sans forme : port d'entrée + trémie. Textures `tools/nebrium_output_port_texture.py` (flèche haut du port usé, teintes appauvri) ; aperçu `docs/gui/ports_nebrium.png`.
+- Port existant `reactor_nebrium_port` (même ID, mondes conservés) = **entrée** seule (`getNebriumInHandler` : remplissage d'enrichi, rien ne sort, plus de poussée). Nom : « Port d'entrée Nébrium du réacteur ».
+- Le suivi des faces d'entrée de l'entrée précédente est retiré (inutile avec deux ports).
+- gen_content (bloc, lang, modèles, blockstate), manuel FR/EN (« Ports Nébrium », 2 recettes), DESIGN, README, ARCHITECTURE, TESTS_EN_JEU, maquette `info_nebrium`. Build : 134 tests, 0 échec.
+
+## 5 décembre 2026 — Claude — Sortie du Nébrium appauvri
+
+Question de Nathan : où sort l'appauvri ?
+- Existant : le port Nébrium pousse l'appauvri à tous ses voisins (200 mB/t par face), seau vide = vidange.
+- **Bug** : il le poussait aussi dans le tuyau qui lui amène l'enrichi → appauvri dans le réseau d'enrichi (et dans le réservoir d'enrichi dès qu'il est vide). `ReactorPortTile` : capability par face (`NebriumFace`) ; une face par laquelle un tuyau / réservoir livre de l'enrichi devient face d'entrée (`nebriumInputFaces`, NBT `nebriumIn`), oubliée quand le voisin disparaît ; `ReactorTile.pushDepletedFromPort(w, port, skipFaces)` l'évite. Seau à la main : face non retenue.
+- Manuel FR/EN, DESIGN, README, TESTS_EN_JEU. Build : 134 tests, 0 échec.
+
+## 5 décembre 2026 — Claude — Compatibilité vanilla (seaux, fluides, distributeurs)
+
+Demande de Nathan : vérifier la compatibilité avec les objets et fluides vanilla (avant les mods de FTB Beyond).
+- **Bug** : nos seaux étaient des `ItemBucket` nus. Forge 1.10.2 leur donne `FluidContainerRegistryWrapper` (seau universel off) ou `FluidBucketWrapper` (seau universel on, que d'autres mods activent), qui ne connaissent que eau, lave, lait et seau universel : contenu invisible pour `FluidUtil`, les distributeurs et les réservoirs d'autres mods. Nouveau `core/NRBucket` (sous-classe) avec sa propre capability : fluide du seau + NBT matière ; vidé → seau vide vanilla.
+- **Bug** : seau vide vanilla sur une source posée du mod : rien (vanilla ne ramasse que l'eau et la lave). `NRBucket.PickUp` (`FillBucketEvent`, priorité HIGH, avant le seau universel de Forge) ramasse dans le seau du mod.
+- `FluidContainerRegistry` : seau vide vanilla ↔ seau du mod (FluidUtil, pompes / réservoirs d'autres mods quand le seau universel est désactivé).
+- Distributeur : seaux du mod → `DispenseFluidContainer` (pose). Seau vide : déjà Forge (ramasse via la capability).
+- **Bug** : seau vide sur un réservoir de lave → rien. `BucketHelper` gère la lave (`fluidOf` / `bucketOf`) ; tout autre fluide sans seau du mod (lait, seau universel) → `FluidUtil`.
+- Vérifié OK sans changement : trémies (Forge `VanillaInventoryCodeHooks` → capability objets des machines), eau des sources collées (machines, condenseur), seau d'eau, comparateur des réservoirs, recettes avec seau d'eau (seau vide rendu), seau vanilla qui ne prend plus nos fluides comme de l'eau (`NR_LIQUID`).
+- Limite Forge 1.10.2 : nos fluides posés ne font pas nager ni noyer (seuls les matériaux eau / lave vanilla le font).
+- Build : 134 tests, 0 échec. Section ajoutée dans TESTS_EN_JEU.
+
+## 5 décembre 2026 — Claude — Carré « NBSP » dans les infobulles
+
+Retour en jeu de Nathan (pressuriseur, plusieurs machines) : « 161▯000 / 400▯000 RF ».
+- Cause : `String.format("%,d")` en locale française sépare les milliers par une espace insécable (U+00A0 ou U+202F selon le JDK), absente de la police Minecraft.
+- `gui/Fmt.f` : même format, espaces insécables remplacées par une espace normale. Utilisé dans `GuiInfo` (8 infobulles : turbine, condenseur, pressuriseur, séparateur, port Nébrium) et `GuiBattery`. Test `FmtTest` (locale FR). Aucune espace insécable dans lang / manuel.
+- Règle : tout nombre avec `%,d` affiché en jeu passe par `Fmt.f`.
+- Build : 134 tests, 0 échec.
+
+## 5 décembre 2026 — Claude — Nébrium qui n'entre pas dans le port, seaux de gaz
+
+Retour en jeu de Nathan : réservoir d'enrichi + tuyau Nébrium sur le côté → port, rien ne passe.
+- Cause : `FluidTankTile.push` ne poussait que par le fond (dessus pour un gaz). Maintenant : fond d'abord, puis les 5 autres faces vers tuyaux, machines, ports (1000 mB/t par face). Jamais vers un réservoir collé sur le côté ; drapeau `FluidTankTile.sidePush` lu par `ConduitTile.routeFluid` pour que le tuyau ne livre pas non plus aux réservoirs (sinon aller-retour entre deux réservoirs).
+- Port Nébrium : seau accepté (`BucketHelper`) : seau d'enrichi → remplit ; seau vide → appauvri.
+- Rappel : le port n'accepte que le Nébrium **enrichi** (pas le fondu) et seulement sur un MK3.
+- Seaux de gaz (UF6 ×3, HF, 3 vapeurs) : seule la surface est colorée, les coulures redeviennent du métal vanilla, deux volutes translucides montent au-dessus (`VanillaItemPalettes.WISPS`). Aperçu `docs/gui/seaux_vanilla.png`.
+- Infobulle, manuel FR/EN, README à jour. Build : 133 tests, 0 échec.
+
+## 5 décembre 2026 — Claude — Réservoir Nébrium ×4, seaux vanilla, effets d'armure invisibles
+
+Demandes de Nathan : réservoir Nébrium 4× l'acier, seaux identiques à Minecraft, effets d'armure sans affichage ni particules.
+- `FluidTransport.NEBRIUM_TANK_MB` = 64 000 (test, manuel FR/EN, README, TESTS_EN_JEU, commentaires).
+- Seaux : `VanillaItemPalettes.BucketSprite` charge `bucket_water` et `bucket_empty` du pack actif ; pixels qui diffèrent (= l'eau) recoloriés avec 5 teintes (quantiles de luminosité) de `fluids/<fluide>_still.png`. Le reste = seau vanilla exact. PNG du mod en repli si échec. Tests `recolor` avec masque et `quantiles`. Aperçu `docs/gui/seaux_vanilla.png`.
+- Armure : effets déjà posés ambiants sans particules (HUD vanilla les masque déjà). `client/HiddenEffects` retire ces effets (ambiant + sans particules) de la table client du joueur pendant `initGui` et `drawScreen` des écrans à effets (inventaire, créatif), puis les remet : inventaire centré, pas de liste. Effet réel côté serveur inchangé. Champ réfléchi `activePotionsMap` / `field_70713_bf`.
+- Build : 133 tests, 0 échec. À tester en jeu (section ajoutée).
+
+## 5 décembre 2026 — Claude — Flèche de l'extracteur + audit complet du dépôt
+
+Demande de Nathan : flèche de l'extracteur propre, grosse vérification bugs / incohérences / mise à jour.
+- Flèche : `tools/extractor_body_texture.py` → `blocks/item_extractor_body.png` (flèche 7×8 pixel pour pixel, contour clair, ombre), faces du corps remappées dans `models/block/item_extractor.json` pour pointer vers le câble (arrière). Aperçu `docs/gui/extracteur_modele.png`.
+- **Bug corrigé** : seaux du mod (un `ItemBucket` par fluide) refusés par le réservoir, car `FluidUtil` / `FluidBucketWrapper` ne connaît que eau, lave, lait et seau universel. `FluidTankBlock` passe maintenant par `BucketHelper.interact` (comme machines et contrôleur) : seaux du mod, NBT matière conservé, message si refus.
+- `tools/gui_mockup.py` : plantait sur `info_pressurizer` ; échantillons ajoutés pour pressuriseur, séparateur, port Nébrium (valeurs réelles : 4 000 mB, 1 mB/s, boost ×3 max). Nouvelle maquette `docs/gui/mockups/info_nebrium.png`.
+- `docs/ARCHITECTURE.md` : table des packages remise à jour (init, sim.fluid, sim.reactor, client, gear…) + table des scripts `tools/`.
+- Vérifié sans écart : JSON (modèles, blockstates, manuel), textures référencées, parité lang FR/EN, clés dynamiques (`r.*`, `state.*`, `face.*`, `boost.*`, `machine.*`, `info.*`, `coil_*`), IDs du manuel, `gen_content.py` idempotent, worldgen (garde de dimension, Nébrium End seulement), code réservoir (poussée, synchro, casse avec NBT).
+- Build : 131 tests, 0 échec.
+- Reste : tests en jeu (`TESTS_EN_JEU.md`), équilibrage.
+
+## 5 décembre 2026 — Claude — Réservoir acier : tous les fluides
+
+Demande de Nathan : le réservoir de base doit accepter tous les fluides.
+- `FluidTransport.tankAccepts` (testé) : les deux réservoirs prennent tout, Nébrium compris ; ils ne diffèrent que par la capacité (16 000 / 32 000 mB). Le tuyau acier refuse toujours le Nébrium (`accepts`, inchangé) : pour remplir un réservoir acier de Nébrium par tuyau, il faut du tuyau Nébrium ; au seau, aucun souci.
+- Infobulle du réservoir acier, manuel FR/EN, README, TESTS_EN_JEU mis à jour.
+
+## 5 décembre 2026 — Claude — Extracteur d'objets en petit embout
+
+Demande de Nathan : l'extracteur doit être un petit élément sur le câble, pas un gros bloc.
+- `models/block/item_extractor.json` : 3 éléments — hotte 12×12×3 contre l'inventaire (face avant, cadre jaune), corps 8×8×7 (flèche), manchon 6×6×6 à la section du câble (face arrière + texture du câble). Textures existantes recadrées, aucune nouvelle image.
+- `ItemExtractorBlock` : non opaque, boîte 12×12 en travers sur l'axe avant/arrière. `ConduitBlock.connects` : le câble d'objets ne se raccorde à l'extracteur que par son manchon arrière (`FACING == f`).
+- Aperçu `docs/gui/extracteur_modele.png` (rendu approximatif, hors jeu). Rendu en jeu à vérifier.
+
+## 5 décembre 2026 — Claude — Minerai de Nébrium : End seulement, texture pierre de l'End
+
+Demande de Nathan : Nébrium uniquement dans l'End, texture sur la pierre de l'End.
+- Worldgen : `END_ORES` dans `tools/gen_content.py` ; `ModWorldGen` génère en surface (dim 0) les autres minerais et dans l'End (dim 1) le Nébrium, qui remplace seulement la pierre de l'End (`BlockMatcher.forBlock(Blocks.END_STONE)`), y 10–75, 6 essais × filon de 4. Clé de config renommée `worldgen.nebrium_ore_end` (une ancienne config y 5–16 ne bloque pas la nouvelle génération).
+- Modèle : `minecraft:blocks/end_stone` + `nebrium_ore_overlay` (comme les autres minerais, suit le pack de ressources ; `ORE_BASE` dans le générateur). `tools/nebrium_ore_texture.py` : veines rouges du minerai du lot 6 (gardé dans `tools/ref/nebrium_ore_veins.png`) + ombre ; `nebrium_ore.png` = composition sur la pierre de l'End vanilla (particules).
+- Manuel FR/EN, DESIGN, README, TESTS_EN_JEU mis à jour. Les mondes existants n'ont plus de nouveau Nébrium en surface (les filons déjà générés restent). Rendu en jeu à vérifier.
+
+## 5 décembre 2026 — Claude — Tuyau Nébrium, réservoirs vitrés, fluides translucides, jauge Nébrium du contrôleur
+
+Demandes de Nathan : réservoirs transparents où l'on voit le fluide, tuyaux Nébrium au craft complexe, barre de remplissage du Nébrium sur le contrôleur, certains fluides translucides.
+- `sim/fluid/FluidTransport` (testé) : le Nébrium ne passe pas dans l'acier (tuyau `fluid_pipe`, réservoir `fluid_tank`). `ConduitBlock.Kind.NEBRIUM_PIPE` (`nebrium_pipe`, réseau séparé du tuyau acier, porte tout). Modèles multipart copiés du tuyau.
+- `FluidTankBlock` / `FluidTankTile` (`fluid_tank` 16 000 mB, `nebrium_tank` 32 000 mB) : un fluide, toutes faces, sortie poussée par le fond (dessus pour un gaz, 1000 mB/t), coupée par redstone ; seau (`FluidUtil.interactWithFluidHandler`), chat main vide, comparateur, contenu gardé à la casse (NBT `Fluid`), infobulle. Synchro client toutes les 5 ticks. Rendu `client/FluidTankRenderer` (texture repos animée du fluide, couleur, lumière du monde).
+- Recettes : tuyau Nébrium ×4 `TNT/PGP/TNT` (titane, Nébrium, tuyau, verre de réacteur) ; réservoir acier `SGS/G G/SGS` ; réservoir Nébrium `INI/GTG/INI` (Inconel, Nébrium, verre de réacteur, réservoir acier).
+- Textures par `tools/tank_pipe_textures.py` (tuyau recoloré rouge, cadres rivetés acier / Nébrium, vitre CUTOUT).
+- Translucides : `sim/fluid/FluidLook` (testé) + `ALPHA` dans `tools/fluid_animation.py` (alpha dans les textures). Blocs fluides concernés en `TRANSLUCENT`. UF6 et Nébrium opaques.
+- Contrôleur : 6e jauge Nébrium enrichi (MK3), rack élargi (`R_RACK = 159..250`, jauges au pas de 15), combustible / écran raccourcis à 156. Infobulle de la jauge = celle du Boost.
+- Manuel FR/EN : pages « Tuyau Nébrium » et « Réservoirs » dans le chapitre Nébrium.
+- Build OK, 130 tests, 0 échec. Rendu en jeu à vérifier (sections dans `TESTS_EN_JEU.md`).
+
+## 5 décembre 2026 — Claude — Contrôleur : cadran Boost Nébrium ; fluides animés
+
+- GUI du contrôleur : 4 encarts au lieu de 3 (`R_METRIC_X = 5, 67, 129, 191`, `R_METRIC_W = 59`, alignés sur la rangée A). 4e encart « Boost » (liseré rouge Nébrium) : `-` hors MK3, `xN.NN` en MK3, rouge quand > 1. Infobulle : enrichi / appauvri (mB / 4000) + consigne en 2 lignes selon l'état (`gui.newreactors.r.boost.{no_port,empty,full,idle,active}.{1,2}`).
+- `ContainerReactor` : propriétés 22 à 25 (enrichi, appauvri, boost ×100, port présent). `ReactorTile.hasNebriumPort()`.
+- `reactor_controller.png` et `GuiLayouts.java` régénérés seuls (fond identique au générateur vérifié avant). Maquette `docs/gui/mockups/reactor.png` + `foundry.png` (le script plantait sur la fonderie ; il plante encore sur `info_pressurizer`, sans échantillon, à compléter).
+- Envoi du Nébrium : sortie de la centrifugeuse MK3 → tuyau → port Nébrium. Les tuyaux ne stockent rien et routent chaque fluide vers qui l'accepte : l'appauvri sorti en même temps va au mélangeur s'il est sur le réseau, sinon reste dans la centrifugeuse ; pas de bouchon.
+- `tools/fluid_animation.py` : les 28 textures de fluide deviennent des bandes (repos 32 frames, ondulation raccordable ; écoulement 16 frames, défilement 1 px/frame) + `.mcmeta`. Nébrium lent (5/4 ticks), vapeurs rapides (2/1), autres 3/2. Frame 0 = image d'origine, script relançable sans effet. **Toute nouvelle texture de fluide 16×16 : relancer le script.**
+- Build OK, tests à jour. Rendu en jeu à vérifier (section ajoutée dans `TESTS_EN_JEU.md`).
+
+## 5 décembre 2026 — Claude — Lot 6 étape C : fonderie MK1/MK2/MK3
+
+- Proposition ChatGPT refusée par Nathan. Faite par `tools/foundry_textures.py` : coque et LED du mélangeur du palier, creuset dans une bobine d'induction en cuivre (éteint : scorie sombre ; allumé : Nébrium en fusion), côté = carter commun, dessus = grille d'évent. 12 PNG 16×16.
+- Fonds `machine_foundry.png` et `info_nebrium.png` : déjà générés par `tools/gui_layouts.py` dans la charte cuivre, comparés au mélangeur, rien à retoucher.
+- Planche `docs/gui/lot6_fonderie.png` (mélangeur à gauche, fonderie à droite). Lot 6 terminé côté textures. Rendu en jeu à vérifier.
+
+## 5 décembre 2026 — Claude — Icônes d'armure Nébrium sur les modèles de Nathan
+
+- Nathan a fourni 4 icônes nettes (64×64 = 16×16 ×4) : casque, plastron, jambières, bottes. Réduites en 16×16 exactes dans `tools/ref/nebrium_{helmet,chestplate,leggings,boots}_ref.png`.
+- `tools/nebrium_gear_textures.py` : les icônes d'armure partent de ces modèles (rampe rouge sur toute la matière) au lieu du diamant vanilla. Outils, épée et couches portées inchangés (couches : diamant vanilla en rouge, pas de modèle fourni).
+- Planche `docs/gui/lot6_outils_armure.png` mise à jour (modèle en haut, résultat en bas). Rendu en jeu à vérifier.
+
+## 5 décembre 2026 — Claude — Lot 6 étape B : outils et armure en Nébrium
+
+- Proposition ChatGPT refusée par Nathan (formes inventées, armure en bandes). Consigne : textures Minecraft par défaut, rouge dominant, épée sur son modèle.
+- `tools/nebrium_gear_textures.py` : diamant vanilla 1.10.2 (jar ForgeGradle) recoloré en rampe rouge de 7 tons, manche en bois vanilla gardé ; épée depuis `tools/ref/nebrium_sword_ref.png` (lame sombre à garde, 16×16 extrait de la capture de Nathan), recolorée en rouge, gemme incandescente. 9 icônes 16×16, 2 couches 64×32.
+- Planches `docs/gui/lot6_outils_armure.png`, `docs/gui/lot6_couches_armure.png`. Rendu en jeu à vérifier. ChatGPT reprend à l'étape C (fonderie, 2 fonds GUI).
+
+## 5 décembre 2026 — Claude — Vérif lot 6 étape A, jar publié
+
+- `2bf5c2a` vérifié : 13 PNG RGBA 16×16 (minerai et fluides opaques, objets à fond transparent), port Nébrium intact. Build OK, 122 tests, 0 échec. Jar publié sur `dist-jar`.
+- Étape B (outils, armure) en cours chez ChatGPT, pas de commit avant le go.
+
+## 5 décembre 2026 — Codex — Lot 6, étape A validée
+
+- Treize PNG Nébrium : minerai, brut, poudre et lingot de repli, trois seaux et six textures de fluide.
+- Contrôles : RGBA 16×16, fond transparent des objets, bloc et fluides opaques, fluides raccordables sur les deux axes. Les marbrures au repos utilisent deux tons voisins dominants et des accents isolés. Planches ×8 et mosaïques 3×3 vérifiées.
+- Rendu en jeu à vérifier.
+
+## 5 décembre 2026 — Claude — Nébrium : minerai, fonderie, boost MK3, outils et armure
+
+Demande de Nathan : matériau fictif, boost de production énorme, port dédié, craft très cher, outils et armure booster.
+- Minerai `nebrium_ore` (y 5–16, rare, pioche diamant, texture pleine), `raw_nebrium`, `nebrium_dust`, `nebrium_ingot`, fluides `molten_nebrium`, `enriched_nebrium`, `depleted_nebrium`.
+- 10e machine : fonderie à induction (`MachineType.FOUNDRY`, MK1/2/3, GUI `machine_foundry.png`). Concasseur : brut → 2 poussières. Centrifugeuse MK3 seulement : fondu → 10 % enrichi + 90 % appauvri (`NebriumChain`). Mélangeur : eau déminéralisée + appauvri → acide borique.
+- Port Nébrium MK3 (`Kind.NEBRIUM`, GUI d'info `info_nebrium.png`) : boost ×(1 + 2 × remplissage), ×3 max (`NebriumBoost`), 1 mB/s → appauvri poussé aux voisins, usure ×1,5 max. Textures du port faites par Claude (base port d'accès, losange rouge).
+- Outils niveau 4 (`NebriumGear`), armure booster (`NebriumArmor`, `NebriumBonus` : effet par pièce + set complet).
+- Livre FR/EN : chapitre « Nébrium ». Lingot et poudre recolorés depuis les sprites vanilla. Demande `DEMANDE_CHATGPT_TEXTURES_LOT6.md`.
+- 122 tests, 0 échec. Rien de testé en jeu ; valeurs à équilibrer.
+
 ## 5 décembre 2026 — Claude — Vérif étape C, lot 5 terminé
 
 - `177c18a` vérifié. `reactor_water` et `reactor_steam` : RGBA 16×16, alpha vapeur 120–230. 3 fonds GUI : RGBA 256×256, identiques à `gui_layouts.py` régénéré.

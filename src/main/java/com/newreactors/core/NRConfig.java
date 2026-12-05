@@ -33,6 +33,7 @@ public final class NRConfig {
         ore("titanium_ore", 4, 6, 0, 48);
         ore("baryte_ore", 5, 8, 10, 64);
         ore("lead_ore", 8, 8, 0, 60);
+        ore("nebrium_ore_end", 6, 4, 10, 75); // End seulement, dans la pierre de l'End
         giveManualOnFirstJoin = cfg.getBoolean("giveManualOnFirstJoin", "general", true,
                 "Donne le Manuel de l'ingénieur à la première connexion");
         if (cfg.hasChanged()) cfg.save();

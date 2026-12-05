@@ -10,6 +10,7 @@ public class ClientProxy extends CommonProxy {
     @Override
     public void registerItemModels() {
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new VanillaItemPalettes());
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new HiddenEffects());
         for (Item item : Item.REGISTRY) {
             if (item.getRegistryName() != null && NewReactors.MODID.equals(item.getRegistryName().getResourceDomain())) {
                 ModelLoader.setCustomModelResourceLocation(item, 0,
@@ -33,6 +34,8 @@ public class ClientProxy extends CommonProxy {
     public void registerRenderers() {
         net.minecraftforge.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(
                 com.newreactors.block.ReactorTile.class, new ReactorRenderer());
+        net.minecraftforge.fml.client.registry.ClientRegistry.bindTileEntitySpecialRenderer(
+                com.newreactors.block.FluidTankTile.class, new FluidTankRenderer());
     }
 
     @Override

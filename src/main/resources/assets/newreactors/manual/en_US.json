@@ -1174,6 +1174,79 @@
       ]
     },
     {
+      "id": "nebrium",
+      "title": "Nebrium",
+      "icon": "newreactors:nebrium_ingot",
+      "entries": [
+        {"h": "Nebrium"},
+        {"text": "Rare metal: End stone with deep red veins. Only found in the End, in small veins inside End stone (main and outer islands). Needs a diamond pickaxe. The ore drops raw Nebrium (Fortune works)."},
+        {
+          "items": [
+            "newreactors:nebrium_ore",
+            "newreactors:raw_nebrium",
+            "newreactors:nebrium_dust",
+            "newreactors:nebrium_ingot"
+          ]
+        },
+        {"pagebreak": true},
+        {"h": "Production chain"},
+        {"text": "Raw in a furnace: ingot (tools, armor). Raw in the crusher: 2 dusts. Dust in the induction foundry: 250 mB of molten Nebrium. Molten in an MK3 centrifuge only: 1000 mB give 100 mB of enriched Nebrium and 900 mB of depleted."},
+        {"recipe": "newreactors:foundry_mk1"},
+        {"pagebreak": true},
+        {"h": "Depleted: reprocessing"},
+        {"text": "Don't dump depleted Nebrium: in the mixer, 1000 mB of demineralized water (input) + 1000 mB of depleted (second input) give 1000 mB of boric acid, the MK3 brake."},
+        {
+          "items": [
+            "newreactors:mixer_mk1",
+            "newreactors:depleted_nebrium_bucket",
+            "newreactors:boric_acid_bucket"
+          ]
+        },
+        {"pagebreak": true},
+        {"h": "Nebrium ports (MK3)"},
+        {"text": "Two ports in an MK3 casing. Input port: takes enriched Nebrium (Nebrium pipe, adjacent tank or bucket), nothing comes out. Output port: pushes depleted Nebrium to its neighbors (200 mB/t): tank, mixer, Nebrium pipe; empty bucket = drain. Output × (1 + 2 × fill): ×3 with a full tank (4000 mB). Uses 5 mB/s of enriched Nebrium and returns as much depleted."},
+        {"recipe": "newreactors:reactor_nebrium_port"},
+        {"recipe": "newreactors:reactor_nebrium_output_port"},
+        {"pagebreak": true},
+        {"h": "Boost: careful"},
+        {"text": "Heat, water and steam follow the output: at ×3 you need three times the cooling and turbines. Fuel wears up to 1.5 times faster. If the depleted tank is full (no output port, or output blocked), the boost stops. Right-click the port: boost status."},
+        {"pagebreak": true},
+        {"h": "Nebrium pipe"},
+        {"text": "Nebrium eats through steel: the regular pipe refuses it (tanks accept everything). Only the Nebrium pipe carries it (and every other fluid too). Foundry → MK3 centrifuge → Nebrium port: all in Nebrium pipe."},
+        {"recipe": "newreactors:nebrium_pipe"},
+        {"pagebreak": true},
+        {"h": "Tanks"},
+        {"text": "Glass tank: you see the fluid rise. Steel 16,000 mB, Nebrium 64,000 mB: both hold every fluid, Nebrium included. Fills from every face, buckets too. Outputs from the bottom (top for gases): stack them in columns; then from the sides into pipes, machines and ports (never into another tank). Redstone signal = valve closed. Keeps its contents when broken."},
+        {"recipe": "newreactors:fluid_tank"},
+        {"recipe": "newreactors:nebrium_tank"},
+        {"pagebreak": true},
+        {"h": "Nebrium tools"},
+        {"text": "Harvest level 4, twice as fast as diamond, 3000 uses. Nebrium ingots and titanium handles. The sword sets the target on fire. Repair on an anvil with an ingot."},
+        {
+          "items": [
+            "newreactors:nebrium_pickaxe",
+            "newreactors:nebrium_axe",
+            "newreactors:nebrium_shovel",
+            "newreactors:nebrium_sword",
+            "newreactors:nebrium_hoe"
+          ]
+        },
+        {"recipe": "newreactors:nebrium_pickaxe"},
+        {"pagebreak": true},
+        {"h": "Booster armor"},
+        {"text": "Tougher than diamond. Each piece gives an effect: helmet night vision, chestplate strength, leggings speed, boots jump boost. All 4 pieces add Haste II, Fire Resistance and Resistance I. Inconel reinforcements."},
+        {
+          "items": [
+            "newreactors:nebrium_helmet",
+            "newreactors:nebrium_chestplate",
+            "newreactors:nebrium_leggings",
+            "newreactors:nebrium_boots"
+          ]
+        },
+        {"recipe": "newreactors:nebrium_chestplate"}
+      ]
+    },
+    {
       "id": "safety",
       "title": "Radiation protection",
       "icon": "newreactors:hazmat_helmet",

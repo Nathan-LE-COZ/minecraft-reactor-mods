@@ -26,6 +26,8 @@ public class ContainerReactor extends Container {
     public static final int PROP_FLAGS = 10, PROP_KEFF = 11, PROP_MWTH = 12, PROP_TEMP = 13, PROP_PRESSURE = 14,
             PROP_PURITY = 15, PROP_ENRICH = 16, PROP_BURNUP = 17, PROP_DOSE = 18,
             PROP_COOLANT = 19, PROP_STEAM = 20, PROP_STEAM_CAP = 21;
+    /** Nébrium (MK3) : enrichi et appauvri en mB, boost ×100, port Nébrium présent (0/1). */
+    public static final int PROP_NEB_ENR = 22, PROP_NEB_DEP = 23, PROP_BOOST = 24, PROP_NEB_PORT = 25;
 
     private final ReactorTile tile;
     private final int slotsCount;
@@ -36,6 +38,11 @@ public class ContainerReactor extends Container {
     public int getCoolantMb() { return coolantMb; }
     public int getSteamMb() { return steamMb; }
     public int getSteamCapacity() { return Math.max(1, steamCap); }
+    private int nebEnr, nebDep, boost100 = 100, nebPort;
+    public int getNebriumEnrichedMb() { return nebEnr; }
+    public int getNebriumDepletedMb() { return nebDep; }
+    public double getBoost() { return boost100 / 100.0; }
+    public boolean hasNebriumPort() { return nebPort != 0; }
     private int flags = -1, keff1000, mwth100, temp10, pressure10, purity10000 = -1, enrich100 = -1, burnup100 = -1, dose10;
 
     public boolean isRunning() { return (flags & ReactorTile.FLAG_RUNNING) != 0; }
@@ -108,6 +115,10 @@ public class ContainerReactor extends Container {
             IntSync.send(l, this, PROP_COOLANT, tile.getCoolantMb());
             IntSync.send(l, this, PROP_STEAM, tile.getSteamMb());
             IntSync.send(l, this, PROP_STEAM_CAP, tile.getSteamCapacity());
+            IntSync.send(l, this, PROP_NEB_ENR, tile.getNebriumEnrichedMb());
+            IntSync.send(l, this, PROP_NEB_DEP, tile.getNebriumDepletedMb());
+            IntSync.send(l, this, PROP_BOOST, (int) Math.round(tile.getLastBoost() * 100));
+            IntSync.send(l, this, PROP_NEB_PORT, tile.hasNebriumPort() ? 1 : 0);
             IntSync.send(l, this, PROP_DOSE, (int) Math.min(Integer.MAX_VALUE, Math.round(tile.getDoseRate() * 10)));
         }
     }
@@ -137,6 +148,10 @@ public class ContainerReactor extends Container {
             case PROP_COOLANT: coolantMb = IntSync.receive(coolantMb, rawId, value); break;
             case PROP_STEAM: steamMb = IntSync.receive(steamMb, rawId, value); break;
             case PROP_STEAM_CAP: steamCap = IntSync.receive(steamCap, rawId, value); break;
+            case PROP_NEB_ENR: nebEnr = IntSync.receive(nebEnr, rawId, value); break;
+            case PROP_NEB_DEP: nebDep = IntSync.receive(nebDep, rawId, value); break;
+            case PROP_BOOST: boost100 = IntSync.receive(boost100, rawId, value); break;
+            case PROP_NEB_PORT: nebPort = IntSync.receive(nebPort, rawId, value); break;
             default: break;
         }
     }

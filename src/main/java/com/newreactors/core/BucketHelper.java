@@ -65,7 +65,11 @@ public final class BucketHelper {
             FluidStack sim = h.drain(BUCKET_MB, false);
             if (sim == null || sim.amount < BUCKET_MB) return true;
             ItemStack filled = bucketOf(sim.getFluid());
-            if (filled == null) return true;
+            if (filled == null) {
+                // fluide d'un autre mod (lait, seau universel…) : Forge s'en charge
+                FluidUtil.interactWithFluidHandler(held, h, p);
+                return true;
+            }
             FluidStack got = h.drain(BUCKET_MB, true);
             if (got != null && got.tag != null) filled.setTagCompound((NBTTagCompound) got.tag.copy());
             w.playSound(null, pos, SoundEvents.ITEM_BUCKET_FILL, SoundCategory.BLOCKS, 1f, 1f);
@@ -83,17 +87,19 @@ public final class BucketHelper {
         return true;
     }
 
-    /** Fluide d'un seau plein (seaux du mod, seau d'eau), null sinon. */
+    /** Fluide d'un seau plein (seaux du mod, eau, lave), null sinon. */
     private static Fluid fluidOf(Item item) {
         if (item == Items.WATER_BUCKET) return FluidRegistry.WATER;
+        if (item == Items.LAVA_BUCKET) return FluidRegistry.LAVA;
         if (item.getRegistryName() == null || !NewReactors.MODID.equals(item.getRegistryName().getResourceDomain())) return null;
         String path = item.getRegistryName().getResourcePath();
         return path.endsWith(SUFFIX) ? FluidRegistry.getFluid(path.substring(0, path.length() - SUFFIX.length())) : null;
     }
 
-    /** Seau plein correspondant à un fluide (eau ou fluide du mod), null si aucun. */
-    private static ItemStack bucketOf(Fluid f) {
+    /** Seau plein correspondant à un fluide (eau, lave ou fluide du mod), null si aucun. */
+    public static ItemStack bucketOf(Fluid f) {
         if (f == FluidRegistry.WATER) return new ItemStack(Items.WATER_BUCKET);
+        if (f == FluidRegistry.LAVA) return new ItemStack(Items.LAVA_BUCKET);
         Item b = Item.getByNameOrId(NewReactors.MODID + ":" + f.getName() + SUFFIX);
         return b == null ? null : new ItemStack(b);
     }

@@ -34,6 +34,7 @@ BLOCKS = [
     ("copper_ore",    "Copper Ore",      "Minerai de cuivre",   (200, 110, 60),  3.0, 1, "ore", "oreCopper"),
     ("boron_ore",     "Borax Ore",       "Minerai de bore (borax)", (230, 230, 240), 3.0, 2, "ore", "oreBoron"),
     ("lead_ore",      "Lead Ore",        "Minerai de plomb",    (90, 80, 100),   3.0, 1, "ore", "oreLead"),
+    ("nebrium_ore",   "Nebrium Ore",     "Minerai de Nébrium",  (60, 22, 28),    5.0, 3, "ore", "oreNebrium"),
     ("lead_block",    "Lead Block",      "Bloc de plomb",       (80, 84, 96),    5.0, 1, "block", "blockLead"),
     ("shielding_block", "Radiation Shielding Block", "Bloc blindé au plomb", (120, 124, 140), 6.0, 1, "block", None),
     ("baryte_concrete", "Baryte Concrete", "Béton baryté",       (150, 140, 120), 4.0, 0, "block", None),
@@ -45,7 +46,8 @@ MACHINE_TYPES = [("crusher", "Crusher", "Concasseur"), ("leacher", "Leacher", "U
                  ("converter", "Converter", "Unité de conversion UF6"), ("centrifuge", "Centrifuge", "Centrifugeuse"),
                  ("sinter", "Sinter", "Four de frittage"),
                  ("pool", "Pool", "Piscine de refroidissement"), ("purex", "PUREX", "Usine PUREX"),
-                 ("distiller", "Distiller", "Distillateur"), ("mixer", "Mixer", "Mélangeur chimique")]
+                 ("distiller", "Distiller", "Distillateur"), ("mixer", "Mixer", "Mélangeur chimique"),
+                 ("foundry", "Induction Foundry", "Fonderie à induction")]
 MACHINE_TIERS = [("mk1", "MK1", (120, 90, 60)), ("mk2", "MK2", (110, 110, 130)), ("mk3", "MK3", (150, 150, 170))]
 for _tid, _ten, _fr in MACHINE_TYPES:
     for _pid, _pname, _pcol in MACHINE_TIERS:
@@ -77,11 +79,16 @@ BLOCKS.append(("reactor_glass", "Reactor Glass", "Verre de réacteur", (170, 210
 BLOCKS.append(("reactor_access_port", "Reactor Access Port", "Port d'accès du réacteur", (190, 150, 60), 5.0, 2, "reactor", None))
 BLOCKS.append(("reactor_fuel_input_port", "Reactor Fuel Input Port", "Port combustible du réacteur", (80, 170, 90), 5.0, 2, "reactor", None))
 BLOCKS.append(("reactor_fuel_output_port", "Reactor Spent Fuel Port", "Port combustible usé du réacteur", (150, 90, 170), 5.0, 2, "reactor", None))
+BLOCKS.append(("reactor_nebrium_port", "Reactor Nebrium Input Port", "Port d'entrée Nébrium du réacteur", (200, 40, 40), 5.0, 3, "reactor", None))
+BLOCKS.append(("reactor_nebrium_output_port", "Reactor Nebrium Output Port", "Port de sortie Nébrium du réacteur", (110, 50, 45), 5.0, 3, "reactor", None))
 # Raccordements (tuyau, arbre, câbles) et batteries : init/ModTransport.java
 BLOCKS.append(("fluid_pipe", "Fluid Pipe", "Tuyau", (150, 150, 160), 2.0, 1, "reactor", None))
 BLOCKS.append(("drive_shaft", "Drive Shaft", "Arbre de transmission", (120, 120, 130), 2.0, 1, "reactor", None))
 BLOCKS.append(("hv_cable", "High-Voltage Line", "Ligne haute tension", (60, 60, 70), 2.0, 1, "reactor", None))
 BLOCKS.append(("lv_cable", "Low-Voltage Cable", "Câble basse tension", (200, 110, 60), 1.0, 0, "reactor", None))
+BLOCKS.append(("nebrium_pipe", "Nebrium Pipe", "Tuyau en Nébrium", (190, 40, 40), 4.0, 3, "reactor", None))
+BLOCKS.append(("fluid_tank", "Fluid Tank", "Réservoir", (150, 160, 170), 3.0, 1, "reactor", None))
+BLOCKS.append(("nebrium_tank", "Nebrium Tank", "Réservoir en Nébrium", (160, 40, 40), 6.0, 3, "reactor", None))
 BLOCKS.append(("item_cable", "Item Cable", "Câble d'objets", (120, 130, 150), 1.5, 0, "reactor", None))
 BLOCKS.append(("item_extractor", "Item Extractor", "Extracteur d'objets", (110, 120, 140), 2.5, 1, "reactor", None))
 BLOCKS.append(("battery", "Battery", "Batterie", (70, 140, 90), 3.0, 1, "reactor", None))
@@ -91,14 +98,15 @@ BLOCKS.append(("creative_battery", "Creative Battery", "Batterie créative", (17
 # Ports : textures <nom>_mkN. Casing : en plus une partie (coin / arête X,Y,Z / face), textures
 # reactor_casing_mkN_{face,corner,frame_h,frame_v} (cadre sur les arêtes, quelle que soit la taille).
 FORMED_BLOCKS = {"reactor_casing", "reactor_water_port", "reactor_steam_port", "reactor_access_port", "reactor_power_port",
-                 "reactor_fuel_input_port", "reactor_fuel_output_port"}
+                 "reactor_fuel_input_port", "reactor_fuel_output_port", "reactor_nebrium_port",
+                 "reactor_nebrium_output_port"}
 FORMED_TIERS = ("mk1", "mk2", "mk3")
 CASING_PARTS = ("face", "corner", "frame_x", "frame_y", "frame_z")
 # Couleur de fond et liseré par palier (placeholders) : MK1 graphite / vert, MK2 acier bleu / cyan, MK3 béton clair / jaune
 TIER_COLORS = {"mk1": ((70, 72, 78), (80, 200, 120)), "mk2": ((80, 92, 110), (90, 190, 230)),
                "mk3": ((175, 178, 182), (230, 190, 50))}
 # Blocs à connexions (modèles multipart écrits à la main dans resources, jamais régénérés)
-CONDUIT_BLOCKS = {"fluid_pipe", "drive_shaft", "hv_cable", "lv_cable", "item_cable",
+CONDUIT_BLOCKS = {"fluid_pipe", "nebrium_pipe", "drive_shaft", "hv_cable", "lv_cable", "item_cable",
                   "item_extractor"}  # extracteur : 6 orientations, blockstate fait main aussi
 # Machines orientées (FACING horizontal, face avant vers le joueur à la pose) : textures <nom>_{front,side,top}
 # Blocs énergie / annexes en colonne (dessus et dessous = top, 4 côtés = side) : textures <nom>_{top,side}
@@ -123,6 +131,17 @@ SPECIAL_ITEMS = {
     "hazmat_leggings": 'new com.newreactors.rad.HazmatArmor("hazmat_leggings", net.minecraft.inventory.EntityEquipmentSlot.LEGS)',
     "hazmat_boots": 'new com.newreactors.rad.HazmatArmor("hazmat_boots", net.minecraft.inventory.EntityEquipmentSlot.FEET)',
 }
+# Outils et armure en Nébrium (com.newreactors.gear.NebriumGear)
+for _t in ("pickaxe", "axe", "shovel", "sword", "hoe"):
+    SPECIAL_ITEMS[f"nebrium_{_t}"] = f'com.newreactors.gear.NebriumGear.tool("nebrium_{_t}")'
+for _p, _slot in (("helmet", "HEAD"), ("chestplate", "CHEST"), ("leggings", "LEGS"), ("boots", "FEET")):
+    SPECIAL_ITEMS[f"nebrium_{_p}"] = f'new com.newreactors.gear.NebriumArmor("nebrium_{_p}", net.minecraft.inventory.EntityEquipmentSlot.{_slot})'
+# Minerais à roche propre (texture pleine, pas d'overlay sur la pierre du jeu)
+FULL_TEXTURE_ORES = set()
+# Pierre de base du modèle des minerais (overlay par-dessus) ; défaut : pierre
+ORE_BASE = {"nebrium_ore": "minecraft:blocks/end_stone"}
+# Outils tenus en main (modèle item/handheld)
+HANDHELD_ITEMS = {f"nebrium_{_t}" for _t in ("pickaxe", "axe", "shovel", "sword", "hoe")}
 
 # Items qui portent des données matière en NBT (classe FuelItem)
 FUEL_ITEMS = {"uo2_fuel_assembly", "mox_fuel_assembly", "spent_fuel_hot", "spent_fuel_cooled"}
@@ -197,6 +216,19 @@ ITEMS = [
     ("hazmat_chestplate",   "NRBC Chestplate",          "Plastron NRBC",              (230, 200, 40), None),
     ("hazmat_leggings",     "NRBC Leggings",            "Jambières NRBC",             (230, 200, 40), None),
     ("hazmat_boots",        "NRBC Boots",               "Bottes NRBC",                (230, 200, 40), None),
+    # Nébrium (matériau fictif) : minerai, poudre, lingot, outils, armure booster
+    ("raw_nebrium",         "Raw Nebrium",              "Nébrium brut",               (110, 30, 35),  "rawNebrium"),
+    ("nebrium_dust",        "Nebrium Dust",             "Poussière de Nébrium",       (170, 40, 40),  "dustNebrium"),
+    ("nebrium_ingot",       "Nebrium Ingot",            "Lingot de Nébrium",          (200, 35, 35),  "ingotNebrium"),
+    ("nebrium_pickaxe",     "Nebrium Pickaxe",          "Pioche en Nébrium",          (200, 35, 35),  None),
+    ("nebrium_axe",         "Nebrium Axe",              "Hache en Nébrium",           (200, 35, 35),  None),
+    ("nebrium_shovel",      "Nebrium Shovel",           "Pelle en Nébrium",           (200, 35, 35),  None),
+    ("nebrium_sword",       "Nebrium Sword",            "Épée en Nébrium",            (200, 35, 35),  None),
+    ("nebrium_hoe",         "Nebrium Hoe",              "Houe en Nébrium",            (200, 35, 35),  None),
+    ("nebrium_helmet",      "Nebrium Helmet",           "Casque en Nébrium",          (200, 35, 35),  None),
+    ("nebrium_chestplate",  "Nebrium Chestplate",       "Plastron en Nébrium",        (200, 35, 35),  None),
+    ("nebrium_leggings",    "Nebrium Leggings",         "Jambières en Nébrium",       (200, 35, 35),  None),
+    ("nebrium_boots",       "Nebrium Boots",            "Bottes en Nébrium",          (200, 35, 35),  None),
 ]
 
 # ---------------------------------------------------------------------------
@@ -214,6 +246,9 @@ FLUIDS = [
     ("clean_steam",         "Clean Steam",              "Vapeur propre",                (230, 240, 250), True,  -1),
     ("contaminated_steam",  "Contaminated Steam",       "Vapeur contaminée (radioactive)", (180, 230, 120), True, -1),
     ("exhaust_steam",       "Exhaust Steam",            "Vapeur détendue (sortie turbine)", (205, 210, 215), True, -1),
+    ("molten_nebrium",      "Molten Nebrium",           "Nébrium fondu",                (220, 30, 30),   False, 3000),
+    ("enriched_nebrium",    "Enriched Nebrium",         "Nébrium enrichi",              (255, 70, 50),   False, 3000),
+    ("depleted_nebrium",    "Depleted Nebrium",         "Nébrium appauvri",             (120, 60, 45),   False, 3000),
 ]
 
 # ---------------------------------------------------------------------------
@@ -228,6 +263,7 @@ ORE_DROPS = {
     "sulfur_ore":   ("sulfur_dust", 2, 4),
     "boron_ore":    ("boron_dust", 1, 3),
     "baryte_ore":   ("baryte_dust", 2, 4),
+    "nebrium_ore":  ("raw_nebrium", 1, 1),
 }
 
 WORLDGEN = {
@@ -244,7 +280,10 @@ WORLDGEN = {
     "titanium_ore": (4, 6, 0, 48),
     "baryte_ore":   (5, 8, 10, 64),
     "lead_ore":     (8, 8, 0, 60),
+    "nebrium_ore":  (6, 4, 10, 75),
 }
+# Minerais de l'End : remplacent la pierre de l'End (clé de config <nom>_end), modèle sur end_stone
+END_ORES = {"nebrium_ore"}
 
 # ---------------------------------------------------------------------------
 # Génération Java
@@ -350,16 +389,21 @@ def gen_java():
              "public final class ModWorldGen implements IWorldGenerator {",
              "    @Override",
              "    public void generate(Random random, int chunkX, int chunkZ, World world, IChunkGenerator chunkGenerator, IChunkProvider chunkProvider) {",
-             "        // Dimension overworld uniquement",
-             "        if (world.provider.getDimension() != 0) return;"]
+             "        int dim = world.provider.getDimension();",
+             "        // Surface : minerais dans la pierre ; End : minerais dans la pierre de l'End",
+             "        if (dim != 0 && dim != 1) return;"]
     for name, (count, size, miny, maxy) in WORLDGEN.items():
-        lines.append(f"        {{ int[] p = com.newreactors.core.NRConfig.oreParams(\"{name}\");")
+        end = name in END_ORES
+        key = name + "_end" if end else name
+        lines.append(f"        if (dim == {1 if end else 0}) {{ int[] p = com.newreactors.core.NRConfig.oreParams(\"{key}\");")
         lines.append(
             f"        for (int i = 0; i < p[0]; i++) {{\n"
             f"            int x = chunkX * 16 + 8 + random.nextInt(16); // +8 : évite de charger les chunks voisins\n"
             f"            int y = p[2] + random.nextInt(Math.max(1, p[3] - p[2]));\n"
             f"            int z = chunkZ * 16 + 8 + random.nextInt(16);\n"
-            f"            new WorldGenMinable(ModBlocks.{jname(name)}.getDefaultState(), p[1]).generate(world, random, new BlockPos(x, y, z));\n"
+            f"            new WorldGenMinable(ModBlocks.{jname(name)}.getDefaultState(), p[1]"
+            + (", net.minecraft.block.state.pattern.BlockMatcher.forBlock(net.minecraft.init.Blocks.END_STONE)" if end else "")
+            + ").generate(world, random, new BlockPos(x, y, z));\n"
             f"        }} }}")
     lines.append("    }\n}")
     write(os.path.join(JAVA_DIR, "ModWorldGen.java"), "\n".join(lines) + "\n")
@@ -444,6 +488,26 @@ def gen_assets():
         "gui.newreactors.r.power": "P th",
         "gui.newreactors.r.temp": "Temp.",
         "gui.newreactors.r.pressure": "Press.",
+        "tooltip.newreactors.steel_no_nebrium": "Steel: refuses Nebrium (corrodes)",
+        "tooltip.newreactors.nebrium_pipe": "Carries every fluid, Nebrium included",
+        "tooltip.newreactors.tank.empty": "Empty (capacity %s mB)",
+        "tooltip.newreactors.tank.content": "%s: %s / %s mB",
+        "tooltip.newreactors.tank.output": "Outputs bottom first (top for gases), then sides to pipes and machines; redstone closes it",
+        "tooltip.newreactors.tank.nebrium_ok": "Holds every fluid, Nebrium included",
+        "msg.newreactors.tank_empty": "Tank empty (capacity %s mB)",
+        "msg.newreactors.tank_content": "Tank: %s, %s / %s mB",
+        "gui.newreactors.r.boost": "Boost",
+        "gui.newreactors.r.boost.title": "Nebrium boost (MK3)",
+        "gui.newreactors.r.boost.no_port.1": "No Nebrium port in the casing:",
+        "gui.newreactors.r.boost.no_port.2": "swap a casing block for a Nebrium port.",
+        "gui.newreactors.r.boost.empty.1": "Pipe Enriched Nebrium into the port",
+        "gui.newreactors.r.boost.empty.2": "(pipe from the MK3 centrifuge output).",
+        "gui.newreactors.r.boost.full.1": "Depleted tank full: boost stopped.",
+        "gui.newreactors.r.boost.full.2": "Pipe/tank next to the port (to the mixer).",
+        "gui.newreactors.r.boost.idle.1": "Nebrium loaded: the boost applies",
+        "gui.newreactors.r.boost.idle.2": "once the reactor produces power.",
+        "gui.newreactors.r.boost.active.1": "Output multiplied: more heat,",
+        "gui.newreactors.r.boost.active.2": "more water/steam and faster fuel wear.",
         "gui.newreactors.r.purity": "Purity",
         "gui.newreactors.r.enrich": "U-235",
         "gui.newreactors.r.burnup": "GWd/t",
@@ -515,6 +579,24 @@ def gen_assets():
         "gui.newreactors.info.separator_full": "Full: steam not taken",
         "gui.newreactors.info.corium_retained": "Corium retained: empty the core catcher",
         "gui.newreactors.info.catcher_ready": "Ready: no corium",
+        "gui.newreactors.info.boost": "Boost",
+        "gui.newreactors.info.enriched": "Enriched",
+        "gui.newreactors.info.depleted": "Depleted",
+        "gui.newreactors.info.nebrium_rate": "Use",
+        "gui.newreactors.info.nebrium_mk3_only": "MK3 reactor only",
+        "gui.newreactors.info.nebrium_empty": "No enriched Nebrium",
+        "gui.newreactors.info.nebrium_full": "Depleted tank full: drain it",
+        "gui.newreactors.info.nebrium_idle": "Reactor not producing",
+        "gui.newreactors.info.nebrium_active": "Boost active: x%s",
+        "tooltip.newreactors.nebrium_armor": "Nebrium booster: %s",
+        "tooltip.newreactors.nebrium_set": "Full set (%s/4): Haste II, Fire Resistance, Resistance I",
+        "tooltip.newreactors.nebrium_tool": "Nebrium: harvest level 4, very fast",
+        "tooltip.newreactors.nebrium_sword": "Nebrium: sets the target on fire",
+        "effect.newreactors.night_vision": "Night Vision",
+        "effect.newreactors.strength": "Strength I",
+        "effect.newreactors.speed": "Speed I",
+        "effect.newreactors.jump": "Jump Boost I",
+        "msg.newreactors.nebrium_mk3_only": "Nebrium: MK3 reactor only",
         "gui.newreactors.info.fresh": "New fuel",
         "gui.newreactors.info.spent": "Spent fuel",
         "gui.newreactors.fuel_port.hint_in": "New UO2 / MOX only",
@@ -561,6 +643,7 @@ def gen_assets():
         "gui.newreactors.machine.purex": "PUREX Plant",
         "gui.newreactors.machine.distiller": "Distiller",
         "gui.newreactors.machine.mixer": "Chemical Mixer",
+        "gui.newreactors.machine.foundry": "Induction Foundry",
         "tooltip.newreactors.enrichment": "Enrichment: %s %% U-235",
         "tooltip.newreactors.purity": "Purity: %s %%",
         "tooltip.newreactors.burnup": "Burnup: %s GWd/t",
@@ -639,6 +722,26 @@ def gen_assets():
         "gui.newreactors.r.power": "P th",
         "gui.newreactors.r.temp": "Temp.",
         "gui.newreactors.r.pressure": "Press.",
+        "tooltip.newreactors.steel_no_nebrium": "Acier : refuse le Nébrium (corrosion)",
+        "tooltip.newreactors.nebrium_pipe": "Transporte tous les fluides, Nébrium compris",
+        "tooltip.newreactors.tank.empty": "Vide (capacité %s mB)",
+        "tooltip.newreactors.tank.content": "%s : %s / %s mB",
+        "tooltip.newreactors.tank.output": "Sortie par le fond (dessus pour un gaz), puis côtés vers tuyaux et machines ; redstone = fermée",
+        "tooltip.newreactors.tank.nebrium_ok": "Contient tous les fluides, Nébrium compris",
+        "msg.newreactors.tank_empty": "Réservoir vide (capacité %s mB)",
+        "msg.newreactors.tank_content": "Réservoir : %s, %s / %s mB",
+        "gui.newreactors.r.boost": "Boost",
+        "gui.newreactors.r.boost.title": "Boost Nébrium (MK3)",
+        "gui.newreactors.r.boost.no_port.1": "Aucun port Nébrium dans la coque :",
+        "gui.newreactors.r.boost.no_port.2": "remplace un bloc de coque par un port Nébrium.",
+        "gui.newreactors.r.boost.empty.1": "Envoie du Nébrium enrichi dans le port",
+        "gui.newreactors.r.boost.empty.2": "(tuyau depuis la sortie de la centrifugeuse MK3).",
+        "gui.newreactors.r.boost.full.1": "Appauvri plein : boost arrêté.",
+        "gui.newreactors.r.boost.full.2": "Tuyau/réservoir collé au port (vers le mélangeur).",
+        "gui.newreactors.r.boost.idle.1": "Nébrium chargé : le boost s'applique",
+        "gui.newreactors.r.boost.idle.2": "dès que le réacteur produit.",
+        "gui.newreactors.r.boost.active.1": "Production multipliée : plus de chaleur,",
+        "gui.newreactors.r.boost.active.2": "d'eau/vapeur et d'usure du combustible.",
         "gui.newreactors.r.purity": "Pureté",
         "gui.newreactors.r.enrich": "U-235",
         "gui.newreactors.r.burnup": "GWj/t",
@@ -710,6 +813,24 @@ def gen_assets():
         "gui.newreactors.info.separator_full": "Plein : vapeur non reprise",
         "gui.newreactors.info.corium_retained": "Corium retenu : vider le core catcher",
         "gui.newreactors.info.catcher_ready": "Prêt : aucun corium",
+        "gui.newreactors.info.boost": "Boost",
+        "gui.newreactors.info.enriched": "Enrichi",
+        "gui.newreactors.info.depleted": "Appauvri",
+        "gui.newreactors.info.nebrium_rate": "Conso.",
+        "gui.newreactors.info.nebrium_mk3_only": "Réacteur MK3 uniquement",
+        "gui.newreactors.info.nebrium_empty": "Pas de Nébrium enrichi",
+        "gui.newreactors.info.nebrium_full": "Appauvri plein : vidangez-le",
+        "gui.newreactors.info.nebrium_idle": "Réacteur à l'arrêt",
+        "gui.newreactors.info.nebrium_active": "Boost actif : x%s",
+        "tooltip.newreactors.nebrium_armor": "Booster Nébrium : %s",
+        "tooltip.newreactors.nebrium_set": "Set complet (%s/4) : Célérité II, Résistance au feu, Résistance I",
+        "tooltip.newreactors.nebrium_tool": "Nébrium : niveau de minage 4, très rapide",
+        "tooltip.newreactors.nebrium_sword": "Nébrium : enflamme la cible",
+        "effect.newreactors.night_vision": "Vision nocturne",
+        "effect.newreactors.strength": "Force I",
+        "effect.newreactors.speed": "Vitesse I",
+        "effect.newreactors.jump": "Saut amélioré I",
+        "msg.newreactors.nebrium_mk3_only": "Nébrium : réacteur MK3 uniquement",
         "gui.newreactors.info.fresh": "Neufs",
         "gui.newreactors.info.spent": "Usés",
         "gui.newreactors.fuel_port.hint_in": "UO2 / MOX neufs seulement",
@@ -756,6 +877,7 @@ def gen_assets():
         "gui.newreactors.machine.purex": "Usine PUREX",
         "gui.newreactors.machine.distiller": "Distillateur",
         "gui.newreactors.machine.mixer": "Mélangeur chimique",
+        "gui.newreactors.machine.foundry": "Fonderie à induction",
         "tooltip.newreactors.enrichment": "Enrichissement : %s %% U-235",
         "tooltip.newreactors.purity": "Pureté : %s %%",
         "tooltip.newreactors.burnup": "Burnup : %s GWj/t",
@@ -785,8 +907,9 @@ def gen_assets():
 
     # Modèles items / blocs
     for name, *_ in ITEMS:
+        parent = "item/handheld" if name in HANDHELD_ITEMS else "item/generated"
         write(os.path.join(RES, f"models/item/{name}.json"), json.dumps(
-            {"parent": "item/generated", "textures": {"layer0": f"{MODID}:items/{name}"}}, indent=2))
+            {"parent": parent, "textures": {"layer0": f"{MODID}:items/{name}"}}, indent=2))
     for b in BLOCKS:
         name = b[0]
         if name in CONDUIT_BLOCKS:
@@ -799,12 +922,12 @@ def gen_assets():
         elif name in COLUMN_BLOCKS:
             model = {"parent": "block/cube_column",
                      "textures": {"end": tp + "_top", "side": tp + "_side", "particle": tp + "_side"}}
-        elif b[6] == "ore":
+        elif b[6] == "ore" and name not in FULL_TEXTURE_ORES:
             # Pierre du jeu (pack de ressources compris) + éclats du mod par-dessus, comme l'herbe vanilla.
             # Overlay produit par tools/ore_overlay.py ; rendu CUTOUT_MIPPED (NRBlock).
             faces = ("down", "up", "north", "south", "west", "east")
             model = {"parent": "block/block",
-                     "textures": {"particle": tp, "stone": "minecraft:blocks/stone", "overlay": tp + "_overlay"},
+                     "textures": {"particle": tp, "stone": ORE_BASE.get(name, "minecraft:blocks/stone"), "overlay": tp + "_overlay"},
                      "elements": [{"from": [0, 0, 0], "to": [16, 16, 16],
                                    "faces": {f: {"texture": t, "cullface": f} for f in faces}}
                                   for t in ("#stone", "#overlay")]}
@@ -958,16 +1081,17 @@ def gen_gui_texture():
 
 
 def gen_armor_textures():
-    """Couches d'armure NRBC (64×32) : placeholder jaune."""
-    for n in (1, 2):
-        path = os.path.join(RES, f"textures/models/armor/hazmat_layer_{n}.png")
-        if os.path.exists(path):  # ne jamais écraser une vraie texture
-            continue
-        img = Image.new("RGBA", (64, 32), (230, 200, 40, 255))
-        d = ImageDraw.Draw(img)
-        d.rectangle([0, 0, 63, 31], outline=(60, 50, 10, 255))
-        os.makedirs(os.path.join(RES, "textures/models/armor"), exist_ok=True)
-        img.save(path)
+    """Couches d'armure (64×32) : placeholders NRBC jaune, Nébrium rouge."""
+    for prefix, col in (("hazmat", (230, 200, 40)), ("nebrium", (180, 30, 30))):
+        for n in (1, 2):
+            path = os.path.join(RES, f"textures/models/armor/{prefix}_layer_{n}.png")
+            if os.path.exists(path):  # ne jamais écraser une vraie texture
+                continue
+            img = Image.new("RGBA", (64, 32), (*col, 255))
+            d = ImageDraw.Draw(img)
+            d.rectangle([0, 0, 63, 31], outline=(60, 50, 10, 255))
+            os.makedirs(os.path.join(RES, "textures/models/armor"), exist_ok=True)
+            img.save(path)
 
 if __name__ == "__main__":
     import sys

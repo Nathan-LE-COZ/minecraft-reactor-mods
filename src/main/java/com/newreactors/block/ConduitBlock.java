@@ -18,13 +18,13 @@ import net.minecraft.world.World;
 import net.minecraftforge.fluids.capability.CapabilityFluidHandler;
 
 /**
- * Conduit à connexions : tuyau (fluides), arbre de transmission, ligne HT, câble BT, câble d'objets.
+ * Conduit à connexions : tuyau (fluides, acier ou Nébrium), arbre de transmission, ligne HT, câble BT, câble d'objets.
  * Les connexions sont calculées à l'affichage (getActualState) ; le transport passe par {@link ConduitTile}.
  */
 public class ConduitBlock extends Block implements ITileEntityProvider {
 
     public enum Kind {
-        PIPE(null, 3), SHAFT(Node.SHAFT, 2), HV(Node.HV, 3), LV(Node.LV, 2), ITEM(null, 3);
+        PIPE(null, 3), SHAFT(Node.SHAFT, 2), HV(Node.HV, 3), LV(Node.LV, 2), ITEM(null, 3), NEBRIUM_PIPE(null, 3);
 
         /** Rôle énergie (null pour le tuyau et le câble d'objets). */
         public final Node node;
@@ -34,6 +34,15 @@ public class ConduitBlock extends Block implements ITileEntityProvider {
         Kind(Node node, int radius) {
             this.node = node;
             this.radius = radius;
+        }
+
+        /** Tuyau (acier ou Nébrium). */
+        public boolean isFluid() { return this == PIPE || this == NEBRIUM_PIPE; }
+
+        /** Matière du tuyau pour les règles de transport ; null si ce n'est pas un tuyau. */
+        public com.newreactors.sim.fluid.FluidTransport.Carrier carrier() {
+            return this == PIPE ? com.newreactors.sim.fluid.FluidTransport.Carrier.STEEL
+                    : this == NEBRIUM_PIPE ? com.newreactors.sim.fluid.FluidTransport.Carrier.NEBRIUM : null;
         }
     }
 
@@ -78,9 +87,13 @@ public class ConduitBlock extends Block implements ITileEntityProvider {
         if (b instanceof ConduitBlock) return ((ConduitBlock) b).kind == kind;
         TileEntity te = w.getTileEntity(n);
         if (te == null) return false;
-        if (kind == Kind.PIPE) return te.hasCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, f.getOpposite());
-        if (kind == Kind.ITEM) return te instanceof ItemExtractorTile
-                || te.hasCapability(net.minecraftforge.items.CapabilityItemHandler.ITEM_HANDLER_CAPABILITY, f.getOpposite());
+        if (kind.isFluid()) return te.hasCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, f.getOpposite());
+        if (kind == Kind.ITEM && te instanceof ItemExtractorTile) {
+            // le câble ne se raccorde qu'au manchon arrière de l'extracteur
+            IBlockState s = w.getBlockState(n);
+            return s.getBlock() instanceof ItemExtractorBlock && s.getValue(ItemExtractorBlock.FACING) == f;
+        }
+        if (kind == Kind.ITEM) return te.hasCapability(net.minecraftforge.items.CapabilityItemHandler.ITEM_HANDLER_CAPABILITY, f.getOpposite());
         Node other = EnergyNodes.classify(te);
         return other != null && (EnergyRoute.canFeed(other, kind.node) || EnergyRoute.canFeed(kind.node, other));
     }
@@ -142,6 +155,14 @@ public class ConduitBlock extends Block implements ITileEntityProvider {
     public void breakBlock(World w, BlockPos pos, IBlockState state) {
         ConduitTile.invalidate(w);
         super.breakBlock(w, pos, state);
+    }
+
+    @Override
+    @net.minecraftforge.fml.relauncher.SideOnly(net.minecraftforge.fml.relauncher.Side.CLIENT)
+    public void addInformation(net.minecraft.item.ItemStack stack, net.minecraft.entity.player.EntityPlayer player,
+                               java.util.List<String> tooltip, boolean advanced) {
+        if (kind == Kind.PIPE) tooltip.add(net.minecraft.client.resources.I18n.format("tooltip.newreactors.steel_no_nebrium"));
+        if (kind == Kind.NEBRIUM_PIPE) tooltip.add(net.minecraft.client.resources.I18n.format("tooltip.newreactors.nebrium_pipe"));
     }
 
     @Override
