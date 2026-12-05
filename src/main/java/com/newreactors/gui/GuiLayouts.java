@@ -28,7 +28,8 @@ public final class GuiLayouts {
     public static final int P_GAUGE_Y = 38, P_GAUGE_H = 36, P_ICON_Y = 24;
     public static final int R_GAUGE_Y = 64, R_GAUGE_H = 34, R_ICON_Y = 51;
     public static final int R_FUEL_X = 11, R_FUEL_Y = 58;
-    public static final int[] R_METRIC_X = {5, 88, 171};
+    public static final int[] R_METRIC_X = {5, 67, 129, 191};
+    public static final int R_METRIC_W = 59;
     public static final int[] P_BAR = {43, 69, 46, 5};
     public static final int[] SPR_DANGER_V = {142, 156, 170};
     // sprites (gui_sprites.png)

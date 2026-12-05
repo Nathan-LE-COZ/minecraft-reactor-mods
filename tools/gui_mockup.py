@@ -22,7 +22,8 @@ SPR = G.sprites()
 STATE_TXT = {0: ("Arrêt", G.P["off"]), 1: ("Actif", G.P["ok"]), 2: ("Attente", G.P["wait"]), 3: ("Bloqué", G.P["err"])}
 TITLES = {"crusher": "Concasseur", "leacher": "Unité de lixiviation", "converter": "Unité de conversion UF6",
           "centrifuge": "Centrifugeuse", "sinter": "Four de frittage", "pool": "Piscine de refroidissement",
-          "purex": "Usine PUREX", "distiller": "Distillateur", "mixer": "Mélangeur chimique"}
+          "purex": "Usine PUREX", "distiller": "Distillateur", "mixer": "Mélangeur chimique",
+          "foundry": "Fonderie à induction"}
 # valeurs d'exemple : état, progression, remplissage des jauges, ligne 2 de l'écran, temps restant
 SAMPLES = {
     "purex": (1, 0.46, [0.72, 0.6], ("TBP/cycle", "1000 mB"), "16 s"),
@@ -34,6 +35,7 @@ SAMPLES = {
     "pool": (1, 0.12, [0.4], ("Burnup GWj/t", "42.0"), "4 min 24"),
     "distiller": (0, 0.0, [0.0, 0.0, 0.0, 0.0], ("Énergie", "0 %"), "-"),
     "mixer": (1, 0.62, [0.72, 0.5, 0.25, 0.4], ("Énergie", "72 %"), "3 s"),
+    "foundry": (1, 0.40, [0.8, 0.55], ("Énergie", "80 %"), "12 s"),
 }
 
 
@@ -182,7 +184,8 @@ def reactor():
     t(10, 48, "Combustible", label, True)
     t(7, G.R_INV_TOP - 11, "Inventaire", (56, 56, 56), True)
     t(178, 160, "Équipements", label, True)
-    metrics = [("Sortie", "4.20M RF", G.P["ok"]), ("Temp.", "1196 °C", (255, 192, 98)), ("Press.", "130 bar", value)]
+    metrics = [("Sortie", "4.20M RF", G.P["ok"]), ("Temp.", "1196 °C", (255, 192, 98)), ("Press.", "130 bar", value),
+               ("Boost", "x2.50", (255, 90, 74))]
     for x, (name, val, color) in zip(G.R_METRIC_X, metrics):
         t(x + 8, 23, name, label, True)
         t(x + 8, 34, val, color)

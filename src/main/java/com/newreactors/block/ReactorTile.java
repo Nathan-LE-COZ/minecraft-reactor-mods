@@ -579,6 +579,16 @@ public class ReactorTile extends TileEntity implements ITickable, com.newreactor
     public int getNebriumDepletedMb() { return nebriumOut.getFluidAmount(); }
     public double getLastBoost() { return lastBoost; }
 
+    /** Au moins un port Nébrium relié dans la coque (structure valide). */
+    public boolean hasNebriumPort() {
+        if (getWorld() == null) return false;
+        for (BlockPos p : ports) {
+            net.minecraft.block.Block b = getWorld().getBlockState(p).getBlock();
+            if (b instanceof ReactorPortBlock && ((ReactorPortBlock) b).getKind() == ReactorPortBlock.Kind.NEBRIUM) return true;
+        }
+        return false;
+    }
+
     /** Port Nébrium : remplissage en enrichi (MK3 seulement), vidange de l'appauvri. */
     public IFluidHandler getNebriumHandler() { return nebriumHandler; }
 

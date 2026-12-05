@@ -57,7 +57,8 @@ R_FUEL = (5, 47, 165, 75)
 R_FUEL_X, R_FUEL_Y = 11, 58
 R_SCREEN = (5, 78, 165, 116)
 R_RACK = (168, 47, 250, 116)
-R_METRIC_X = (5, 88, 171)
+R_METRIC_X = (5, 67, 129, 191)   # alignés sur la rangée A (SCRAM, réarmer, −, +)
+R_METRIC_W = 59
 R_GAUGE_X = (170, 186, 202, 218, 234)
 R_GAUGE_Y, R_GAUGE_H, R_ICON_Y = 64, 34, 51
 R_ROW_A, R_ROW_B = 119, 135
@@ -272,9 +273,9 @@ def reactor_background():
     d = ImageDraw.Draw(img)
     panel(d, RW, RH)
     header(d, R_HEADER)
-    for x, accent in zip(R_METRIC_X, ("ok", "hazard", "gauge_frame")):
-        inset(d, (x, 20, x + 79, 43), P["screen"])
-        d.line([x + 4, 24, x + 4, 39], fill=P[accent])
+    for x, accent in zip(R_METRIC_X, (P["ok"], P["hazard"], P["gauge_frame"], FLUID["nebrium"])):
+        inset(d, (x, 20, x + R_METRIC_W, 43), P["screen"])
+        d.line([x + 4, 24, x + 4, 39], fill=accent)
     inset(d, R_FUEL, P["rack"])
     for i in range(8):
         slot(d, R_FUEL_X + 18 * i, R_FUEL_Y, "in")
@@ -292,7 +293,7 @@ def reactor_background():
     for x in range(88, 154, 6):
         d.line((x, 49, x - 3, 53), fill=(160, 133, 77), width=2)
     for x in R_METRIC_X:
-        d.line((x + 1, 21, x + 77, 21), fill=(162, 82, 35))
+        d.line((x + 1, 21, x + R_METRIC_W - 2, 21), fill=(162, 82, 35))
         d.line((x + 1, 22, x + 1, 40), fill=(233, 153, 87))
     for x in R_GAUGE_X:
         d.line((x, 100, x + 11, 100), fill=P["steel"])
@@ -499,6 +500,7 @@ def java_layouts(fluids):
          f"    public static final int R_GAUGE_Y = {R_GAUGE_Y}, R_GAUGE_H = {R_GAUGE_H}, R_ICON_Y = {R_ICON_Y};",
          f"    public static final int R_FUEL_X = {R_FUEL_X}, R_FUEL_Y = {R_FUEL_Y};",
          "    public static final int[] R_METRIC_X = {" + ", ".join(map(str, R_METRIC_X)) + "};",
+         f"    public static final int R_METRIC_W = {R_METRIC_W};",
          "    public static final int[] P_BAR = {" + ", ".join(map(str, P_BAR)) + "};",
          "    public static final int[] SPR_DANGER_V = {" + ", ".join(map(str, SPR_DANGER_Y)) + "};",
          "    // sprites (gui_sprites.png)",

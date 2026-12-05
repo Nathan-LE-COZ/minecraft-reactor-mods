@@ -170,3 +170,10 @@ Pour chaque machine (concasseur → lixiviation → conversion → centrifugeuse
 - [ ] Outils : minent l'obsidienne vite, épée qui enflamme, réparation à l'enclume au lingot
 - [ ] Armure : chaque pièce donne son effet, set complet = célérité II + résistance au feu + résistance I ; infobulle avec le compte de pièces ; pas de clignotement de la vision nocturne
 - [ ] Livre : chapitre « Nébrium » avec recettes
+
+## Contrôleur : cadran Boost, fluides animés (5 décembre)
+
+- [ ] GUI du contrôleur : 4 encarts (Sortie, Temp., Press., Boost) alignés sur SCRAM / Réarmer / −10 % / +10 % ; valeurs lisibles, pas de débordement à 10M RF
+- [ ] Boost : « - » en MK1/MK2 ; MK3 « x1.00 » sans Nébrium, rouge et > 1 quand le boost tourne
+- [ ] Infobulle du Boost : stocks enrichi / appauvri ; consigne selon l'état (pas de port, port vide, appauvri plein, chargé à l'arrêt, actif)
+- [ ] Fluides posés (seau) : les 14 ondulent au repos et défilent en écoulement ; Nébrium plus lent, vapeurs plus rapides ; pas de raccord visible entre blocs

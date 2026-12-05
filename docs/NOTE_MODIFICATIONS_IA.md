@@ -2,6 +2,15 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 5 décembre 2026 — Claude — Contrôleur : cadran Boost Nébrium ; fluides animés
+
+- GUI du contrôleur : 4 encarts au lieu de 3 (`R_METRIC_X = 5, 67, 129, 191`, `R_METRIC_W = 59`, alignés sur la rangée A). 4e encart « Boost » (liseré rouge Nébrium) : `-` hors MK3, `xN.NN` en MK3, rouge quand > 1. Infobulle : enrichi / appauvri (mB / 4000) + consigne en 2 lignes selon l'état (`gui.newreactors.r.boost.{no_port,empty,full,idle,active}.{1,2}`).
+- `ContainerReactor` : propriétés 22 à 25 (enrichi, appauvri, boost ×100, port présent). `ReactorTile.hasNebriumPort()`.
+- `reactor_controller.png` et `GuiLayouts.java` régénérés seuls (fond identique au générateur vérifié avant). Maquette `docs/gui/mockups/reactor.png` + `foundry.png` (le script plantait sur la fonderie ; il plante encore sur `info_pressurizer`, sans échantillon, à compléter).
+- Envoi du Nébrium : sortie de la centrifugeuse MK3 → tuyau → port Nébrium. Les tuyaux ne stockent rien et routent chaque fluide vers qui l'accepte : l'appauvri sorti en même temps va au mélangeur s'il est sur le réseau, sinon reste dans la centrifugeuse ; pas de bouchon.
+- `tools/fluid_animation.py` : les 28 textures de fluide deviennent des bandes (repos 32 frames, ondulation raccordable ; écoulement 16 frames, défilement 1 px/frame) + `.mcmeta`. Nébrium lent (5/4 ticks), vapeurs rapides (2/1), autres 3/2. Frame 0 = image d'origine, script relançable sans effet. **Toute nouvelle texture de fluide 16×16 : relancer le script.**
+- Build OK, tests à jour. Rendu en jeu à vérifier (section ajoutée dans `TESTS_EN_JEU.md`).
+
 ## 5 décembre 2026 — Claude — Lot 6 étape C : fonderie MK1/MK2/MK3
 
 - Proposition ChatGPT refusée par Nathan. Faite par `tools/foundry_textures.py` : coque et LED du mélangeur du palier, creuset dans une bobine d'induction en cuivre (éteint : scorie sombre ; allumé : Nébrium en fusion), côté = carter commun, dessus = grille d'évent. 12 PNG 16×16.
