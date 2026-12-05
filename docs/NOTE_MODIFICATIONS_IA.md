@@ -2,6 +2,14 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 5 décembre 2026 — Claude — Site : guide du débutant, crafts animés, arbre de fabrication
+
+- `#/guide` : 12 étapes (FR / EN), vue 3D collante qui change de scène au défilement (cadrage auto sur 360°, angle par scène), procédés et crafts de chaque étape. Textes tirés du manuel (`manual/*.json`) : chiffres repris tels quels (couches Y, puretés, débits, doses).
+- Crafts animés (établi, four avec flamme) et procédés animés (cuves colorées par la couleur moyenne de la texture du fluide, calculée par `build_site.py`, champ `color` des fluides). Pause au survol ; `prefers-reduced-motion` = état figé.
+- Fiche objet : arbre « Comment l’obtenir » (recettes + procédés du manuel, anti-boucle, alternatives ⇄, matières de base).
+- Viewer : `fitBox` (cadre auto), `az` / `elev` / `zoom` par mise à jour, demi-hauteur adaptée aux cadres étroits. CSS : chiffres de Pixelify remplacés par VT323 (le « 2 » se lisait « 8 »), en-tête compact sur mobile.
+- Vérifié (Chromium headless, `file://`) : 0 erreur console sur toutes les routes, FR et EN ; mobile 390 px sans débordement. Captures `11_*`, `11b_*`, `11c_*`, `12_*`, `7b_*`. Reste à vérifier : fluidité sur GPU réel et tactile.
+
 ## 5 décembre 2026 — Claude — Site : refonte 3D interactive
 
 - Nouvelles pages : `#/centrale/mkN` (diorama complet de la centrale, 12 étapes numérotées, flux animés vapeur / eau / chaleur / rotation / HV / LV), `#/machines` (salle des machines 3×3 familles × 3 paliers, panneau recette + process + maquette GUI), `#/crafts` (toutes les recettes filtrables). Accueil : diorama en héros + cartes « Explorer en 3D ».

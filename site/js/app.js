@@ -35,6 +35,8 @@
       hoverHelp: 'Survole un bloc pour son nom, clique pour ouvrir sa fiche.',
       buildSteps: ['1. Les 8 coins en blocs de coque.', '2. Les 12 arêtes, toujours en coque.', '3. Les faces ferment la cavité (air uniquement à l’intérieur).', '4. Le contrôleur au milieu d’une face verticale.', '5. Les équipements du palier : séparateur (MK2) au-dessus, pressuriseur au-dessus et récupérateur de corium en dessous (MK3).', '6. Ports et verre sur les faces, à l’intérieur du cadre.'],
       steps: { s1: 'Cuve et contrôleur. Le verre laisse voir les barres.', s2: 'Sort la vapeur vers la turbine par tuyau.', s3: 'Choisis-la selon le débit de vapeur du réacteur.', s4: 'Transmet la rotation à l’alternateur.', s5: 'Bobine cuivre 90 %, électrum 95 %, supraconducteur 99 %.', s6: 'Porte le courant vers la sous-station.', s7: 'Rendement 98 %. Le câble BT se branche après elle.', s8: 'Alimente les machines et les batteries.', s9: 'Batterie : 1 000 000 RF, jusqu’à 10 000 RF/t.', s10: 'Condense la vapeur détendue de la turbine (tuyau ou contact).', s11: 'Blocs reliés entre eux et au condenseur pour le refroidir.', s12: '1 mB d’eau déminéralisée pour 1 000 mB de vapeur, renvoyée au port d’eau.' },
+      guide: 'Guide', guideCta: 'Tu découvres le mod ? Suis le guide en 12 étapes', guideSub: 'Miner, la chimie, le combustible, le réacteur, le courant, la sécurité : dans l’ordre, en 3D, avec chaque craft animé.', howGet: 'Comment l’obtenir', expandAll: 'Tout déplier', collapseAll: 'Replier', basics: 'Matières de base nécessaires :', otherWay: 'Autre façon de l’obtenir',
+      leaf: { vanilla: 'Vanilla', mine: 'À miner', reactor: 'Sort du réacteur', other: 'Base' },
       flowNames: { steam: 'Vapeur', exhaust: 'Vapeur détendue', water: 'Eau déminéralisée', heat: 'Chaleur', rot: 'Rotation', hv: 'Haute tension', lv: 'Basse tension' },
     },
     en: { home: 'Home', manual: 'Manual', objects: 'Items', reactors: '3D Reactors', interfaces: 'Interfaces', search: 'Search…',
@@ -58,6 +60,8 @@
       hoverHelp: 'Hover a block for its name, click to open its page.',
       buildSteps: ['1. The 8 corners in casing blocks.', '2. The 12 edges, always casing.', '3. Faces close the cavity (only air inside).', '4. The controller in the middle of a vertical face.', '5. Tier equipment: separator (MK2) above, pressurizer above and core catcher below (MK3).', '6. Ports and glass on the faces, inside the frame.'],
       steps: { s1: 'Vessel and controller. Glass shows the rods.', s2: 'Sends steam to the turbine through a pipe.', s3: 'Pick it for the reactor steam flow.', s4: 'Carries rotation to the alternator.', s5: 'Copper coil 90 %, electrum 95 %, superconductor 99 %.', s6: 'Carries power to the substation.', s7: '98 % efficiency. LV cable goes after it.', s8: 'Feeds machines and batteries.', s9: 'Battery: 1,000,000 RF, up to 10,000 RF/t.', s10: 'Condenses the turbine exhaust steam (pipe or contact).', s11: 'Blocks linked together and to the condenser to cool it.', s12: '1 mB of demineralized water per 1,000 mB of steam, back to the water port.' },
+      guide: 'Guide', guideCta: 'New to the mod? Follow the 12-step guide', guideSub: 'Mining, chemistry, fuel, reactor, power, safety: in order, in 3D, with every recipe animated.', howGet: 'How to get it', expandAll: 'Expand all', collapseAll: 'Collapse', basics: 'Base materials needed:', otherWay: 'Another way to get it',
+      leaf: { vanilla: 'Vanilla', mine: 'Mine it', reactor: 'From the reactor', other: 'Base' },
       flowNames: { steam: 'Steam', exhaust: 'Exhaust steam', water: 'Demineralized water', heat: 'Heat', rot: 'Rotation', hv: 'High voltage', lv: 'Low voltage' },
     },
   };
@@ -147,35 +151,118 @@
     return s;
   }
 
-  function craftGrid(r) {
-    var smelt = r.type === 'smelting';
-    var out = r.out;
-    var cells = [];
-    if (smelt) {
-      cells = [h('span', { class: 'slot empty' }), h('span', { class: 'slot empty' }), h('span', { class: 'slot empty' }),
-        h('span', { class: 'slot empty' }), ingSlot(r.grid[4]), h('span', { class: 'slot empty' })];
-      cells = [ingSlot(r.grid[4])];
-    } else cells = r.grid.map(ingSlot);
-    var left = smelt ? h('div', { class: 'row' }, cells[0], NRI.icon('minecraft:furnace', 32)) : h('div', { class: 'grid' }, cells);
-    return h('div', { class: 'craft' }, left, h('span', { class: 'ar' }, '➜'),
-      h('div', { class: 'out' }, slot(out.id, out.n), h('small', null, smelt ? t('smelt') : (r.shapeless ? t('shapeless') : t('crafting')))));
-  }
-
   function recipesFor(id) { return NR.recipes.filter(function (r) { return r.out.id === id; }); }
   function recipesUsing(id) { return NR.recipes.filter(function (r) { return r.grid.some(function (c) { return c && c.alt.indexOf(id) >= 0; }); }); }
 
+  // ------------------------------------------------------------------ animations (crafts, procédés)
+  /** Moteur unique : chaque élément animé a une durée de cycle et apply(t) idempotent ; seuls les éléments visibles tournent.
+   *  Survol = pause sur l'état complet (pour lire la recette). */
+  var REDUCE = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var anims = [];
+  var animIO = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
+    es.forEach(function (e) { var a = e.target.__anim; if (a) { if (e.isIntersecting && !a.vis) a.t0 = performance.now(); a.vis = e.isIntersecting; } });
+  }, { rootMargin: '60px' }) : null;
+  function animTick(now) {
+    for (var i = anims.length - 1; i >= 0; i--) {
+      var a = anims[i];
+      if (!a.el.isConnected) { if (a.seen) { anims.splice(i, 1); if (animIO) animIO.unobserve(a.el); } continue; }
+      a.seen = true;
+      if (a.vis && !a.hold) a.apply((now - a.t0) % a.len);
+    }
+    requestAnimationFrame(animTick);
+  }
+  requestAnimationFrame(animTick);
+  function animate(el, len, apply, full) {
+    var a = { el: el, len: len, apply: apply, vis: !animIO, t0: performance.now(), full: full };
+    el.__anim = a;
+    if (REDUCE) { apply(full); return el; }
+    apply(0);
+    anims.push(a); if (animIO) animIO.observe(el);
+    el.addEventListener('mouseenter', function () { a.hold = true; apply(full); });
+    el.addEventListener('mouseleave', function () { a.hold = false; a.t0 = performance.now() - full; });
+    return el;
+  }
+  function cls(el, c, on) { if (el.classList.contains(c) !== on) el.classList.toggle(c, on); }
+  function clamp01(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
+  function mcArrow() { return h('span', { class: 'mcar' }, h('i')); }
+
+  /** Établi / four animé : les ingrédients tombent un par un, la flèche se remplit, le résultat apparaît. */
+  function craftGrid(r) {
+    var smelt = r.type === 'smelting', out = r.out, ings = [], left, flame = null;
+    if (smelt) {
+      var inp = ingSlot(r.grid[4]); inp.classList.add('ing'); ings.push(inp);
+      var fuel = slot('minecraft:coal', 0); fuel.classList.add('fuel');
+      flame = h('span', { class: 'flame' }, h('i'));
+      left = h('div', { class: 'furnace' }, inp, flame, fuel);
+    } else {
+      left = h('div', { class: 'grid' }, r.grid.map(function (c) { var s = ingSlot(c); if (c) { s.classList.add('ing'); ings.push(s); } return s; }));
+    }
+    var ar = mcArrow(), o = slot(out.id, out.n);
+    o.classList.add('outs');
+    var kind = smelt ? t('smelt') : (r.shapeless ? t('shapeless') : t('crafting'));
+    var el = h('div', { class: 'craft anim' + (smelt ? ' smelt' : '') }, left, ar,
+      h('div', { class: 'out' }, o, h('small', null, NRI.icon(smelt ? 'minecraft:furnace' : 'minecraft:crafting_table', 16), ' ', kind)));
+    var st = 250, gap = smelt ? 0 : 150, tA = st + Math.max(0, ings.length - 1) * gap + 380, dur = smelt ? 1700 : 900, tO = tA + dur, len = tO + 2600;
+    var fill = ar.firstChild, fi = flame && flame.firstChild;
+    return animate(el, len, function (tm) {
+      var end = tm > len - 330;
+      ings.forEach(function (s, k) { cls(s, 'in', tm >= st + k * gap && !end); });
+      var p = clamp01((tm - tA) / dur);
+      fill.style.width = (end ? 0 : p * 100) + '%';
+      if (fi) fi.style.height = (tm < tA - 200 || end ? 0 : 100 - 70 * p) + '%';
+      cls(o, 'in', tm >= tO && !end);
+      cls(el, 'done', tm >= tO && tm < tO + 700);
+    }, tO + 300);
+  }
+
+  function parseRef(x) { var parts = x.split('|'), m = /^(.*?)\*(\d+)$/.exec(parts[0]); return { id: m ? m[1] : parts[0], n: m ? +m[2] : 1, label: parts[1] || '' }; }
+  /** Fluide derrière un id de seau (couleur moyenne de sa texture, calculée au build). */
+  function fluidOf(id) {
+    if (id === 'minecraft:water_bucket') return { color: '#3f76e4', name: lang === 'fr' ? 'Eau' : 'Water' };
+    var f = NR.items[id.replace(/_bucket$/, '')];
+    return f && f.kind === 'fluid' ? { color: f.color || '#888', name: f[lang] } : null;
+  }
+
+  /** Procédé animé : entrées aspirées, machine en marche (FE + progression), cuves en mB qui se vident / se remplissent, sorties. */
   function processFlow(p) {
-    function group(list) {
-      return h('div', { class: 'grp' }, list.map(function (x) {
-        var parts = x.split('|'), m = /^(.*?)\*(\d+)$/.exec(parts[0]), id = m ? m[1] : parts[0], n = m ? +m[2] : 0, href = objHref(id);
-        var label = (parts[1] ? parts[1].replace('mB', t('mb')) : nm(id));
-        var s = h(href ? 'a' : 'div', { class: 'it', href: href, 'data-tip': tipOf(id) }, h('span', { class: 'slot', style: { background: 'none', border: 0 } }, NRI.icon(id, 40), n > 1 ? h('span', { class: 'n' }, n) : null), h('span', null, label));
-        return s;
+    var ins = [], outs = [];
+    function group(list, isOut) {
+      return h('div', { class: 'grp ' + (isOut ? 'gout' : 'gin') }, list.map(function (x) {
+        var r = parseRef(x), href = objHref(r.id), fl = fluidOf(r.id), vis, fillEl = null;
+        var label = r.label ? r.label.replace('mB', t('mb')) : nm(r.id);
+        if (fl) {
+          fillEl = h('i', { style: { background: fl.color } });
+          vis = h('span', { class: 'tank' }, fillEl, h('b'));
+          label = h('span', null, h('small', null, fl.name), r.label ? r.label.replace('mB', t('mb')) : '');
+        } else vis = h('span', { class: 'slot' }, NRI.icon(r.id, 40), r.n > 1 ? h('span', { class: 'n' }, r.n) : null);
+        var e = h(href ? 'a' : 'div', { class: 'it' + (fl ? ' fl' : ''), href: href, 'data-tip': tipOf(r.id) }, vis, h('span', null, label));
+        (isOut ? outs : ins).push({ el: e, fill: fillEl });
+        return e;
       }));
     }
     var mh = objHref(p.machine);
-    var mach = h(mh ? 'a' : 'div', { class: 'mach', href: mh, 'data-tip': tipOf(p.machine) }, NRI.icon(p.machine, 48), h('span', null, nm(p.machine)));
-    return h('div', { class: 'flow' }, group(p['in']), h('span', { class: 'arrow' }, '➜'), mach, h('span', { class: 'arrow' }, '➜'), group(p.out), p.note ? h('div', { class: 'note' }, p.note) : null);
+    var prog = h('i');
+    var mach = h(mh ? 'a' : 'div', { class: 'mach', href: mh, 'data-tip': tipOf(p.machine) }, h('span', { class: 'bolt' }, 'FE'), NRI.icon(p.machine, 48), h('span', null, nm(p.machine)), h('span', { class: 'mprog' }, prog));
+    function pipe() { return h('span', { class: 'arrow pipe' }, h('i'), h('i'), h('i')); }
+    var a1 = pipe(), a2 = pipe();
+    var el = h('div', { class: 'flow anim' }, group(p['in'], false), a1, mach, a2, group(p.out, true), p.note ? h('div', { class: 'note' }, p.note) : null);
+    var tGo = 500, tW = 1000, tE = 3800, len = 6200;
+    return animate(el, len, function (tm) {
+      var still = tm === tE + 1000, end = tm > len - 350, w = clamp01((tm - tW) / (tE - tW));
+      ins.forEach(function (x) {
+        if (x.fill) x.fill.style.height = (still ? 100 : 100 - 100 * w) + '%';
+        else cls(x.el, 'go', tm >= tGo && tm < tE + 200);
+      });
+      cls(a1, 'run', tm >= tGo - 200 && tm < tE - 400);
+      cls(mach, 'on', tm >= tW && tm < tE);
+      prog.style.width = (still ? 100 : tm >= tE ? 0 : w * 100) + '%';
+      cls(a2, 'run', tm >= tE - 300 && tm < tE + 900);
+      var o = clamp01((tm - tE) / 900);
+      outs.forEach(function (x) {
+        if (x.fill) x.fill.style.height = (end ? 0 : o * 100) + '%';
+        else cls(x.el, 'in', tm >= tE + 150 && !end);
+      });
+    }, tE + 1000);
   }
 
   // ------------------------------------------------------------------ 3D
@@ -479,6 +566,7 @@
         h('div', { class: 'row' }, h('a', { class: 'btn wood', href: '#/c/' + m.chapters[0].id }, t('openManual')), h('a', { class: 'btn', href: '#/reacteur/mk1' }, t('viewReactors')), h('a', { class: 'btn', href: '#/objets' }, t('allObjects')))),
       heroPlant());
     app.appendChild(hero);
+    app.appendChild(h('a', { class: 'cta', href: '#/guide' }, NRI.icon(MODID + ':engineer_manual', 48), h('span', null, h('b', null, t('guideCta')), h('small', null, t('guideSub'))), h('span', { class: 'go' }, '▶')));
     app.appendChild(exploreCards());
 
     // paliers
@@ -517,16 +605,18 @@
     return h('div', null, box, h('a', { class: 'btn small', href: '#/centrale/mk1', style: { marginTop: '8px' } }, t('plant') + ' →'));
   }
 
-  function exploreCards() {
+  function exploreCards(bare) {
     var cards = [
+      ['#/guide', t('guide'), t('guideSub'), MODID + ':engineer_manual'],
       ['#/centrale/mk1', t('plant'), t('plantSub'), MODID + ':turbine_mk2'],
       ['#/machines', t('machinesT'), t('machinesSub'), MODID + ':centrifuge_mk3'],
       ['#/reacteur/mk2', t('reactors'), t('reactorsSub'), MODID + ':reactor_controller_mk2'],
       ['#/crafts', t('crafts'), t('craftsSub'), 'minecraft:crafting_table'],
     ];
-    return h('section', { class: 'panel' }, h('div', { class: 'band' }, t('explore')), h('div', { class: 'explore' }, cards.map(function (c) {
+    var grid = h('div', { class: 'explore' }, cards.map(function (c) {
       return h('a', { class: 'xcard', href: c[0] }, NRI.icon(c[3], 64), h('div', null, h('h3', null, c[1]), h('p', { class: 'dim' }, c[2])));
-    })));
+    }));
+    return bare ? grid : h('section', { class: 'panel' }, h('div', { class: 'band' }, t('explore')), grid);
   }
 
   function fmt(n) { return n.toLocaleString(lang === 'fr' ? 'fr-FR' : 'en-US'); }
@@ -633,6 +723,8 @@
     var rs = recipesFor(id);
     info.appendChild(h('h3', null, t('craftedBy')));
     info.appendChild(rs.length ? h('div', { class: 'recipes' }, rs.map(craftGrid)) : h('p', { class: 'dim' }, t('noRecipe')));
+    var tree = howTree(id);
+    if (tree) { info.appendChild(h('h3', null, t('howGet'))); info.appendChild(tree); }
     var us = recipesUsing(id);
     if (us.length) {
       info.appendChild(h('h3', null, t('usedIn')));
@@ -787,13 +879,350 @@
   qIn.addEventListener('keydown', function (e) { if (e.key === 'Enter' && qIn.value.trim()) { location.hash = '#/recherche/' + encodeURIComponent(qIn.value.trim()); sugg.hidden = true; } });
   document.addEventListener('click', function (e) { if (!e.target.closest('.searchbox')) sugg.hidden = true; else if (e.target.closest('.sugg a')) sugg.hidden = true; });
 
+  // ------------------------------------------------------------------ arbre « comment l'obtenir »
+  var PROD = null;
+  function allProcesses() {
+    var seen = {}, out = [];
+    manual().chapters.forEach(function (c) { c.entries.forEach(function (e) { if (!e.process) return; var k = JSON.stringify([e.process['in'], e.process.machine, e.process.out]); if (!seen[k]) { seen[k] = 1; out.push({ p: e.process, c: c.id }); } }); });
+    return out;
+  }
+  function producers(id) {
+    if (!PROD || PROD.lang !== lang) {
+      PROD = { lang: lang, map: {} };
+      var push = function (k, v) { (PROD.map[k] = PROD.map[k] || []).push(v); };
+      allProcesses().forEach(function (x) { x.p.out.forEach(function (o) { push(parseRef(o).id, { kind: 'proc', p: x.p }); }); });
+      NR.recipes.forEach(function (r) { push(r.out.id, { kind: r.type === 'smelting' ? 'smelt' : 'craft', r: r }); });
+      var rank = { proc: 0, smelt: 1, craft: 2 };
+      Object.keys(PROD.map).forEach(function (k) { PROD.map[k].sort(function (a, b) { return rank[a.kind] - rank[b.kind] || (a.r && b.r ? a.r.out.n - b.r.out.n : 0); }); });
+    }
+    return PROD.map[id] || [];
+  }
+  function ingredientsOf(pr) {
+    if (pr.kind === 'proc') return pr.p['in'].map(function (x) { var r = parseRef(x); return { id: r.id, n: r.n, label: r.label }; });
+    var acc = {}, order = [];
+    pr.r.grid.forEach(function (c) { if (!c) return; var id = c.alt[0]; if (!acc[id]) { acc[id] = { id: id, n: 0, alt: c.alt }; order.push(id); } acc[id].n++; });
+    return order.map(function (k) { return acc[k]; });
+  }
+  function leafKind(id) {
+    if (id.indexOf('minecraft:') === 0) return 'vanilla';
+    if (id === MODID + ':spent_fuel_hot') return 'reactor';
+    var it = NR.items[id], ap = NR.appears[id] || [];
+    if ((it && it.cat === 'ores') || /^raw_/.test(bare(id)) || ap.some(function (a) { return a[0] === 'ores'; })) return 'mine';
+    return 'other';
+  }
+  function howTree(rootId) {
+    var leaves = {}, leafOrder = [];
+    var nodes = 0;
+    function how(pr) {
+      if (pr.kind === 'proc') { var mh = objHref(pr.p.machine); return h(mh ? 'a' : 'span', { class: 'how', href: mh, 'data-tip': tipOf(pr.p.machine) }, NRI.icon(pr.p.machine, 20), nm(pr.p.machine)); }
+      return h('span', { class: 'how' }, NRI.icon(pr.kind === 'smelt' ? 'minecraft:furnace' : 'minecraft:crafting_table', 20), pr.kind === 'smelt' ? t('smelt') : t('crafting'), pr.r.out.n > 1 ? ' → ×' + pr.r.out.n : '');
+    }
+    function node(id, n, label, path) {
+      nodes++;
+      var prods = producers(id).filter(function (pr) { return ingredientsOf(pr).every(function (g) { return path.indexOf(g.id) < 0 && g.id !== id; }); });
+      var href = objHref(id), fl = fluidOf(id);
+      var head = h('span', { class: 'tn' }, h(href ? 'a' : 'span', { class: 'slot', href: href, 'data-tip': tipOf(id) }, NRI.icon(id, 32)),
+        h('span', { class: 'nmx' }, fl ? fl.name : nm(id), label ? h('small', null, ' ' + label.replace('mB', t('mb'))) : (n > 1 ? h('small', null, ' ×' + n) : null)));
+      if (!prods.length || path.length > 12 || nodes > 600) {
+        var lk = leafKind(id);
+        if (!leaves[id]) { leaves[id] = lk; leafOrder.push(id); }
+        head.appendChild(h('span', { class: 'leaf ' + lk }, t('leaf')[lk]));
+        return h('li', { class: 'tl' }, head);
+      }
+      var idx = 0, kids = h('ul'), howBox = h('span', { class: 'howbox' });
+      var det = h('details', null, h('summary', null, head, howBox), kids);
+      det.__built = false;
+      function paint() {
+        kids.innerHTML = ''; howBox.innerHTML = '';
+        var pr = prods[idx];
+        howBox.appendChild(how(pr));
+        if (prods.length > 1) howBox.appendChild(h('button', { class: 'alt', title: t('otherWay'), onclick: function (e) { e.preventDefault(); e.stopPropagation(); idx = (idx + 1) % prods.length; paint(); if (!det.open) det.open = true; } }, '⇄ ' + (idx + 1) + '/' + prods.length));
+        ingredientsOf(pr).forEach(function (g) { kids.appendChild(node(g.id, g.n, g.label, path.concat(id))); });
+        det.__built = true;
+      }
+      det.__build = function () { if (!det.__built) paint(); };
+      // en-tête « comment » visible même replié ; enfants construits à l'ouverture
+      howBox.appendChild(how(prods[0]));
+      if (prods.length > 1) howBox.appendChild(h('span', { class: 'alt dim' }, '⇄ ' + prods.length));
+      det.addEventListener('toggle', function () { if (det.open) det.__build(); });
+      return h('li', null, det);
+    }
+    var ul = h('ul', { class: 'tree' }, node(rootId, 1, '', []));
+    var root = ul.querySelector('details');
+    function openAll() {
+      for (var guard = 0; guard < 40; guard++) {
+        var closed = [].filter.call(ul.querySelectorAll('details'), function (d) { return !d.open; });
+        if (!closed.length) break;
+        closed.forEach(function (d) { d.__build(); d.open = true; });
+      }
+      paintLeaves();
+    }
+    var leafBox = h('div', { class: 'row leaves' });
+    function paintLeaves() {
+      leafBox.innerHTML = '';
+      leafOrder.forEach(function (id) { var s = slot(id, 0); s.appendChild(h('span', { class: 'lk ' + leaves[id] })); leafBox.appendChild(s); });
+    }
+    if (root) { root.__build(); root.open = true; }
+    var wrap = h('div', { class: 'treebox' },
+      h('div', { class: 'row' }, h('button', { class: 'btn small wood', onclick: openAll }, t('expandAll')), h('button', { class: 'btn small', onclick: function () { [].forEach.call(ul.querySelectorAll('details'), function (d) { if (d !== root) d.open = false; }); } }, t('collapseAll'))),
+      ul, h('p', { class: 'dim' }, t('basics')), leafBox);
+    // matières de base : on déplie tout en mémoire pour lister les feuilles
+    (function collect() {
+      var tmpLeaves = {};
+      (function walk(id, path) {
+        if (path.length > 12) return;
+        var prods = producers(id).filter(function (pr) { return ingredientsOf(pr).every(function (g) { return path.indexOf(g.id) < 0 && g.id !== id; }); });
+        if (!prods.length) { if (!leaves[id]) { leaves[id] = leafKind(id); leafOrder.push(id); } return; }
+        if (tmpLeaves[id]) return; tmpLeaves[id] = 1;
+        ingredientsOf(prods[0]).forEach(function (g) { walk(g.id, path.concat(id)); });
+      })(rootId, []);
+      paintLeaves();
+    })();
+    return producers(rootId).length ? wrap : null;
+  }
+
+  // ------------------------------------------------------------------ guide du débutant
+  var GUIDE = {
+    fr: {
+      title: 'Guide du débutant', intro: 'Le mod en 12 étapes, dans l’ordre où tu vas les jouer. Fais défiler : la vue 3D suit ta lecture. Chaque craft et chaque procédé s’anime ; survole-les pour les figer.',
+      next: 'Et ensuite ?', bookLink: 'Chapitre du manuel',
+      tiersRows: ['Palier', 'Intérieur max', 'Puissance (RF/t)', 'Pureté min.', 'U-235 max.'],
+      steps: {
+        tools: { t: 'Les outils de départ', lead: 'Avant de miner : le manuel (ce site, en jeu), la clé d’ingénieur et de quoi mesurer la radioactivité.', b: ['Clé d’ingénieur : accroupi + clic droit démonte un bloc du mod avec son contenu.', 'Compteur Geiger : ton débit de dose actuel. Dosimètre : la dose cumulée.', 'Les machines consomment de l’énergie FE (affichée en RF/t). Prévois une source FE pour démarrer, avant d’avoir ta propre centrale.'] },
+        mine: { t: 'Miner', lead: 'Tout part du sous-sol. Quatre minerais comptent dès le début.', b: ['Uraninite (Y 5 à 40) : le combustible.', 'Zircon (Y 0 à 64) : le Zircaloy des gaines.', 'Soufre et fluorite : les acides de la chimie.', 'Fer + charbon : l’acier, présent dans presque toutes les recettes. Le graphite se cuit au four à partir du charbon.', 'Uraninite, zircon et plomb tombent bruts ; soufre, fluorite, bore et baryte tombent en poudre (Fortune augmente la quantité).'] },
+        machines: { t: 'Les premières machines', lead: 'Chaque machine existe en MK1, MK2 et MK3. On commence en MK1.', b: ['Branche une source FE. Solides dans le slot de gauche, produits à droite.', 'Les boutons Entrée / Sortie choisissent les faces ouvertes aux tuyaux et aux trémies.', 'Palier supérieur : plus rapide (×1,6 puis ×2,5), plus pur (88 → 98 → 99,99 %), moins de pertes, mais plus de FE par tick.'] },
+        chem: { t: 'Eau et acides', lead: 'La chimie de l’uranium se fait avec des fluides, mesurés en mB (1 seau = 1 000 mB).', b: ['Distillateur : eau → eau déminéralisée. Elle sert au mélangeur et refroidit le réacteur.', 'Mélangeur : eau déminéralisée + soufre → acide sulfurique ; acide sulfurique + fluorite → acide fluorhydrique.', 'Les fluides se déplacent au tuyau ou au seau.', 'Une sortie MK1 de 850 mB passe à 950 mB en MK2 et 999 mB en MK3.'] },
+        fuel: { t: 'Fabriquer le combustible', lead: 'La grande chaîne du mod : du minerai à l’assemblage, en 7 étapes.', b: ['Concasser → lixivier (yellowcake) → convertir en UF₆ → enrichir à la centrifugeuse → reconvertir en poudre UO₂ → fritter en pastilles.', 'La centrifugeuse traite des lots de 1 000 mB et a deux sorties : vide-les toutes les deux.', 'Assemblage = tube de Zircaloy + 6 pastilles + 2 lingots d’acier. Son infobulle donne pureté et enrichissement.', 'Un MK1 accepte une pureté ≥ 85 % et un U-235 ≤ 2 %.'] },
+        build: { t: 'Monter le réacteur', lead: 'Le réacteur est une boîte fermée, vide à l’intérieur. Le plan du manuel fait 5×5×5 (3×3×3 d’air dedans).', b: ['Les 8 coins et les 12 arêtes : blocs de coque obligatoires.', 'Remplace un bloc de coque d’une face par le contrôleur.', 'Verre, port d’eau, port de vapeur : sur les faces, à l’intérieur du cadre.', 'L’interface du contrôleur doit afficher « Structure : OK ». La coque prend alors la couleur du palier.'] },
+        run: { t: 'Refroidir et démarrer', lead: 'Sans eau, pas de refroidissement. Sans combustible, pas de puissance.', b: ['Envoie l’eau déminéralisée au port d’eau, au tuyau ou au seau.', 'Pose un assemblage neuf : le réacteur l’utilise dès qu’il est actif et valide.', 'Chaleur : 50 % alerte, 80 % production divisée par 2, 100 % fusion du cœur.', 'SCRAM (arrêt d’urgence) : insère les barres à fond. Un signal redstone sur le contrôleur le déclenche aussi.'] },
+        power: { t: 'Produire du courant', lead: 'La vapeur fait tourner la turbine, l’alternateur fait l’électricité.', b: ['Port de vapeur → tuyau → turbine → arbre → alternateur → câble HT → sous-station → câble BT → machines.', 'Respecte l’ordre : un câble BT branché sur l’alternateur ne reçoit rien.', 'Turbine MK1 : 1 000 mB/t de vapeur, 2 000 RF/t au maximum.', 'Variante : un port électrique sur la cuve remplace arbre + alternateur (la turbine reste obligatoire).'] },
+        water: { t: 'Recycler l’eau', lead: 'Le condenseur ferme la boucle : la vapeur redevient de l’eau pour le réacteur.', b: ['Vapeur détendue de la turbine → condenseur → eau déminéralisée → port d’eau.', '1 mB d’eau pour 1 000 mB de vapeur : exactement ce que consomme le réacteur.', 'Refroidis le condenseur : sources d’eau collées, blocs de tour reliés, ou eau par tuyau. En MK1, une source d’eau suffit.'] },
+        safety: { t: 'Se protéger', lead: 'La dose se cumule. Hors exposition, elle baisse de 0,5 mSv par minute.', b: ['250 mSv : nausées. 1 000 mSv : wither.', 'Tenue NRBC complète : dose à 10 %. Avec la cartouche HEPA : 2 %. L’iode la divise encore par 2.', 'Plomb et béton baryté réduisent l’exposition. Éloigne-toi des sources.'] },
+        waste: { t: 'Combustible usé et déchets', lead: 'Un assemblage épuisé sort chaud et très radioactif.', b: ['Piscine de refroidissement : 5 min en MK1, obligatoire avant le retraitement.', 'PUREX + solvant TBP : 7 lingots d’uranium retraité (8 en MK2 / MK3), poudre de PuO₂ et déchets vitrifiés.', 'La poudre de PuO₂ donne le combustible MOX (fritteuse MK2).', 'Les déchets vitrifiés vont dans un fût de plomb scellé : plus aucun rayonnement.'] },
+        tiers: { t: 'Monter en palier', lead: 'Plus grand, plus pur, plus puissant.', b: ['MK2 : séparateur de vapeur juste au-dessus du contrôleur.', 'MK3 : pressuriseur au-dessus (1 000 RF/t), récupérateur de corium en dessous, acide borique pour freiner la réaction.', 'Les machines MK2 / MK3 donnent la pureté exigée par les gros réacteurs.'] },
+      },
+    },
+    en: {
+      title: 'Beginner’s guide', intro: 'The mod in 12 steps, in the order you will play them. Scroll: the 3D view follows your reading. Every recipe and process is animated; hover to freeze it.',
+      next: 'What next?', bookLink: 'Manual chapter',
+      tiersRows: ['Tier', 'Max interior', 'Output (RF/t)', 'Min purity', 'Max U-235'],
+      steps: {
+        tools: { t: 'Starting tools', lead: 'Before mining: the manual (this site, in game), the engineer wrench and something to measure radiation.', b: ['Engineer wrench: sneak + right-click removes a mod block with its contents.', 'Geiger counter: your current dose rate. Dosimeter: your total dose.', 'Machines run on FE (shown as RF/t). Bring an FE source to start, before you own a plant.'] },
+        mine: { t: 'Mining', lead: 'Everything starts underground. Four ores matter from day one.', b: ['Uraninite (Y 5 to 40): the fuel.', 'Zircon (Y 0 to 64): Zircaloy for the cladding.', 'Sulfur and fluorite: acids for chemistry.', 'Iron + coal: steel, used in almost every recipe. Graphite is smelted from coal.', 'Uraninite, zircon and lead drop raw; sulfur, fluorite, boron and baryte drop as dust (Fortune adds more).'] },
+        machines: { t: 'First machines', lead: 'Every machine comes in MK1, MK2 and MK3. Start with MK1.', b: ['Connect an FE source. Solids go in the left slot, products come out on the right.', 'The Input / Output buttons pick which faces pipes and hoppers can use.', 'Higher tier: faster (×1.6 then ×2.5), purer (88 → 98 → 99.99 %), fewer losses, but more FE per tick.'] },
+        chem: { t: 'Water and acids', lead: 'Uranium chemistry uses fluids, measured in mB (1 bucket = 1,000 mB).', b: ['Distiller: water → demineralized water. Feeds the mixer and cools the reactor.', 'Mixer: demineralized water + sulfur → sulfuric acid; sulfuric acid + fluorite → hydrofluoric acid.', 'Move fluids with pipes or buckets.', 'An MK1 output of 850 mB becomes 950 mB in MK2 and 999 mB in MK3.'] },
+        fuel: { t: 'Making fuel', lead: 'The mod’s main chain: from ore to fuel assembly in 7 steps.', b: ['Crush → leach (yellowcake) → convert to UF₆ → enrich in the centrifuge → convert back to UO₂ powder → sinter into pellets.', 'The centrifuge works in 1,000 mB batches and has two outputs: empty both.', 'Assembly = Zircaloy tube + 6 pellets + 2 steel ingots. Its tooltip shows purity and enrichment.', 'An MK1 accepts purity ≥ 85 % and U-235 ≤ 2 %.'] },
+        build: { t: 'Building the reactor', lead: 'The reactor is a closed box, empty inside. The manual layout is 5×5×5 (3×3×3 of air inside).', b: ['All 8 corners and 12 edges: casing blocks only.', 'Replace one casing block of a face with the controller.', 'Glass, water port, steam port: on the faces, inside the frame.', 'The controller screen must read “Structure: OK”. The casing then takes the tier colour.'] },
+        run: { t: 'Cooling and start-up', lead: 'No water, no cooling. No fuel, no power.', b: ['Send demineralized water to the water port, by pipe or bucket.', 'Insert a fresh assembly: the reactor uses it as soon as it is active and valid.', 'Heat: 50 % warning, 80 % output halved, 100 % core meltdown.', 'SCRAM (emergency stop): fully inserts the rods. A redstone signal on the controller triggers it too.'] },
+        power: { t: 'Making power', lead: 'Steam spins the turbine, the alternator makes electricity.', b: ['Steam port → pipe → turbine → shaft → alternator → HV cable → substation → LV cable → machines.', 'Keep the order: an LV cable on the alternator gets nothing.', 'MK1 turbine: 1,000 mB/t of steam, 2,000 RF/t max.', 'Alternative: a power port on the vessel replaces shaft + alternator (the turbine is still required).'] },
+        water: { t: 'Recycling water', lead: 'The condenser closes the loop: steam turns back into water for the reactor.', b: ['Exhaust steam from the turbine → condenser → demineralized water → water port.', '1 mB of water per 1,000 mB of steam: exactly what the reactor uses.', 'Cool the condenser: adjacent water sources, linked tower blocks, or water by pipe. In MK1 one water source is enough.'] },
+        safety: { t: 'Staying safe', lead: 'Dose adds up. Away from sources it drops by 0.5 mSv per minute.', b: ['250 mSv: nausea. 1,000 mSv: wither.', 'Full hazmat suit: dose at 10 %. With the HEPA cartridge: 2 %. Iodine halves it again.', 'Lead and baryte concrete reduce exposure. Keep your distance.'] },
+        waste: { t: 'Spent fuel and waste', lead: 'A spent assembly comes out hot and highly radioactive.', b: ['Cooling pool: 5 min in MK1, required before reprocessing.', 'PUREX + TBP solvent: 7 reprocessed uranium ingots (8 in MK2 / MK3), PuO₂ powder and vitrified waste.', 'PuO₂ powder makes MOX fuel (MK2 sinter).', 'Vitrified waste goes into a sealed lead cask: no more radiation.'] },
+        tiers: { t: 'Going up a tier', lead: 'Bigger, purer, more powerful.', b: ['MK2: steam separator right above the controller.', 'MK3: pressurizer above (1,000 RF/t), core catcher below, boric acid to slow the reaction.', 'MK2 / MK3 machines reach the purity big reactors require.'] },
+      },
+    },
+  };
+  function procsWhere(fn) { return allProcesses().filter(function (x) { return fn(x.p, x.c); }).map(function (x) { return x.p; }); }
+  var GSTEPS = [
+    { k: 'tools', ic: 'engineer_manual', items: ['engineer_manual', 'reactor_wrench', 'geiger_counter', 'dosimeter'], crafts: ['engineer_manual', 'reactor_wrench'], scene: 'workshop', sel: -1, ch: 'start' },
+    { k: 'mine', ic: 'raw_uraninite', items: ['raw_uraninite', 'raw_zircon', 'raw_lead', 'sulfur_dust', 'fluorite_dust', 'boron_dust', 'baryte_dust'], crafts: ['graphite', 'steel_ingot', 'zirconium_ingot'], scene: 'ores', sel: 'uranium_ore', ch: 'ores' },
+    { k: 'machines', ic: 'crusher_mk1', crafts: ['crusher_mk1', 'lv_cable'], procs: function () { return procsWhere(function (p) { return /crusher/.test(p.machine); }); }, scene: 'first', sel: 'crusher_mk1', ch: 'machines' },
+    { k: 'chem', ic: 'distiller_mk1', crafts: ['distiller_mk1', 'mixer_mk1', 'fluid_pipe'], procs: function () { return procsWhere(function (p, c) { return c === 'chemistry' && !/boric|tbp/.test(p.out.join()); }); }, scene: 'chem', sel: 'distiller_mk1', ch: 'chemistry' },
+    { k: 'fuel', ic: 'uo2_fuel_assembly', crafts: ['zircaloy_tube', 'uo2_fuel_assembly'], procs: function () { return procsWhere(function (p, c) { return c === 'fuel' && !/mox/.test(p.out.join()); }); }, scene: 'fuel', sel: 'centrifuge_mk1', ch: 'fuel' },
+    { k: 'build', ic: 'reactor_controller_mk1', crafts: ['reactor_casing', 'reactor_controller_mk1', 'reactor_glass', 'reactor_water_port', 'reactor_steam_port'], scene: 'reactor', sel: 'reactor_controller_mk1', ch: 'reactor' },
+    { k: 'run', ic: 'reactor_water_port', items: ['demineralized_water_bucket', 'uo2_fuel_assembly'], scene: 'cooling', sel: 'reactor_water_port', ch: 'reactor' },
+    { k: 'power', ic: 'turbine_mk1', crafts: ['turbine_mk1', 'drive_shaft', 'alternator_copper', 'substation', 'hv_cable'], scene: 'plant', sel: 'turbine_mk1', ch: 'power' },
+    { k: 'water', ic: 'condenser', crafts: ['condenser', 'cooling_tower'], scene: 'plantW', sel: 'condenser', ch: 'power' },
+    { k: 'safety', ic: 'geiger_counter', items: ['geiger_counter', 'dosimeter', 'hazmat_helmet', 'hazmat_chestplate', 'hazmat_leggings', 'hazmat_boots', 'filter_hepa', 'filter_iodine', 'potassium_iodide'], crafts: ['hazmat_helmet', 'baryte_concrete'], scene: 'bunker', sel: 'lead_block', ch: 'safety' },
+    { k: 'waste', ic: 'spent_fuel_hot', crafts: ['pool_mk1', 'purex_mk1', 'lead_cask_empty'], procs: function () { return procsWhere(function (p, c) { return c === 'waste'; }).concat(procsWhere(function (p) { return /mox/.test(p.out.join()); })); }, scene: 'waste', sel: 'pool_mk1', ch: 'waste' },
+    { k: 'tiers', ic: 'reactor_controller_mk3', table: true, scene: 'tiers', sel: 'reactor_controller_mk3', ch: 'reactor' },
+  ];
+
+  /** Petit constructeur de scène : C() pose un bloc, L() une étiquette au-dessus. */
+  function SB() {
+    var sc = { cells: [], labels: [], flows: [] };
+    sc.C = function (block, x, y, z, extra) { sc.cells.push(Object.assign({ block: block, pos: [x, y, z] }, extra || {})); return sc.cells.length - 1; };
+    sc.V = function (vid, x, y, z) { var it = NR.items[vid]; sc.cells.push({ block: vid, id: vid, cube: it && it.icon && it.icon.cube, pos: [x, y, z] }); return sc.cells.length - 1; };
+    sc.L = function (i, txt, dy, cl) { var p = sc.cells[i].pos; sc.labels.push({ pos: [p[0] + 0.5, p[1] + (dy || 1.3), p[2] + 0.5], html: esc(txt != null ? txt : nm(sc.cells[i].id || MODID + ':' + sc.cells[i].block)), cls: cl || 'name' }); return i; };
+    sc.F = function (k, path, color, speed) { sc.flows.push({ k: k, path: path, color: color, speed: speed || 1.2 }); };
+    sc.R = function (mk, ox, oz, opts) { var Ly = V.reactorLayout(mk, [3, 3, 3], opts || { ports: 'plant', glass: true }); Ly.cells.forEach(function (c) { sc.C(c.block, c.x + (ox || 0), c.y, c.z + (oz || 0), { props: c.props }); }); return Ly; };
+    sc.idx = function (block) { for (var i = 0; i < sc.cells.length; i++) if (sc.cells[i].block === block) return i; return -1; };
+    return sc;
+  }
+  var ON = { active: 'true', facing: 'south' };
+  function plantLbl(list) {
+    var p = plantScene('mk1'), s = SB(); s.az = 150; s.zoom = 1.7;
+    s.cells = p.cells; s.flows = p.flows;
+    list.forEach(function (b) { var i = s.idx(b); if (i >= 0) s.L(i, null, b === 'cooling_tower' ? 3.4 : 1.25); });
+    return s;
+  }
+  var SCENES = {
+    workshop: function () {
+      var s = SB(); s.az = 35;
+      s.L(s.V('minecraft:crafting_table', 0, 0, 0)); s.L(s.V('minecraft:furnace', 2, 0, 0));
+      s.L(s.C('crusher_mk1', 4, 0, 0, { props: ON }));
+      s.C('lv_cable', 4, 0, -1, { link: ['south'] }); s.C('lv_cable', 5, 0, -1); s.L(s.C('battery', 6, 0, -1));
+      s.F('lv', [[6.5, 0.5, -0.5], [4.5, 0.5, -0.5], [4.5, 0.5, 0.5]], 0xff6a2f, 1.2);
+      return s;
+    },
+    ores: function () {
+      var s = SB(); s.az = 35;
+      ['uranium_ore', 'zircon_ore', 'sulfur_ore', 'fluorite_ore'].forEach(function (o, i) { s.L(s.C(o, i * 1.5, 0, 0)); });
+      ['lead_ore', 'boron_ore', 'baryte_ore', 'copper_ore', 'nickel_ore', 'tin_ore', 'chromium_ore', 'silver_ore', 'titanium_ore'].forEach(function (o, i) { s.C(o, (i % 5) * 1.1 - 0.2, Math.floor(i / 5), -2); });
+      return s;
+    },
+    first: function () {
+      var s = SB(); s.az = 35;
+      s.L(s.C('creative_battery', 0, 0, -1));
+      for (var x = 1; x <= 7; x++) s.C('lv_cable', x, 0, -1, { link: x % 3 === 1 ? ['south'] : [] });
+      [1, 2, 3].forEach(function (k, i) { s.L(s.C('crusher_mk' + k, 1 + i * 3, 0, 0, { props: ON }), 'MK' + k, 1.15, 'tier mk' + k); });
+      s.F('lv', [[0.5, 0.5, -0.5], [7.5, 0.5, -0.5]], 0xff6a2f, 1.8);
+      [1, 4, 7].forEach(function (x) { s.F('lv', [[x + 0.5, 0.5, -0.5], [x + 0.5, 0.5, 0.5]], 0xff6a2f, 0.8); });
+      return s;
+    },
+    chem: function () {
+      var s = SB(); s.az = 35;
+      s.L(s.C('distiller_mk1', 0, 0, 0, { props: ON }));
+      s.C('fluid_pipe', 1, 0, 0, { link: ['west', 'east'] });
+      s.L(s.C('mixer_mk1', 2, 0, 0, { props: ON }), 'H₂SO₄');
+      s.C('fluid_pipe', 3, 0, 0, { link: ['west', 'east'] });
+      s.L(s.C('mixer_mk1', 4, 0, 0, { props: ON }), 'HF');
+      s.F('water', [[0.5, 0.5, 0.5], [2.5, 0.5, 0.5]], 0x3f76e4, 1);
+      s.F('acid', [[2.5, 0.5, 0.5], [4.5, 0.5, 0.5]], 0xe5d23c, 1);
+      return s;
+    },
+    fuel: function () {
+      var s = SB(); s.az = 35;
+      // chaîne en U : 1 concasseur → 2 lixiviation → 3 conversion → 4 centrifugeuse → 5 reconversion → 6 frittage
+      var M = [['crusher_mk1', 0, 2], ['leacher_mk1', 2, 2], ['converter_mk1', 4, 2], ['centrifuge_mk1', 4, 0], ['converter_mk1', 2, 0], ['sinter_mk1', 0, 0]];
+      M.forEach(function (m, i) { s.C(m[0], m[1], 0, m[2], { props: ON }); s.labels.push({ pos: [m[1] + 0.5, 1.35, m[2] + 0.5], html: '<b>' + (i + 1) + '</b>', cls: 'num', tip: nm(MODID + ':' + m[0]) }); });
+      s.C('item_cable', 1, 0, 2, { link: ['west', 'east'] }); s.C('item_cable', 3, 0, 2, { link: ['west', 'east'] });
+      s.C('fluid_pipe', 4, 0, 1, { link: ['north', 'south'] }); s.C('fluid_pipe', 3, 0, 0, { link: ['west', 'east'] }); s.C('item_cable', 1, 0, 0, { link: ['west', 'east'] });
+      s.F('a', [[0.5, 0.5, 2.5], [2.5, 0.5, 2.5]], 0xb8a27a); s.F('b', [[2.5, 0.5, 2.5], [4.5, 0.5, 2.5]], 0xe5d23c);
+      s.F('c', [[4.5, 0.5, 2.5], [4.5, 0.5, 0.5]], 0xc4e274); s.F('d', [[4.5, 0.5, 0.5], [2.5, 0.5, 0.5]], 0xb0d856); s.F('e', [[2.5, 0.5, 0.5], [0.5, 0.5, 0.5]], 0x6b5a48);
+      return s;
+    },
+    reactor: function () {
+      var s = SB(); s.az = 145; s.R('mk1', 0, 0);
+      ['reactor_controller_mk1', 'reactor_water_port', 'reactor_steam_port', 'reactor_glass'].forEach(function (b) { var i = s.idx(b); if (i >= 0) s.L(i, null, 1.0); });
+      return s;
+    },
+    cooling: function () {
+      var s = SB(); s.az = 145; s.R('mk1', 0, 0);
+      s.L(s.idx('reactor_water_port'), null, 1.0);
+      s.L(s.C('distiller_mk1', 7, 0, 3, { props: { active: 'true', facing: 'west' } }));
+      s.C('fluid_pipe', 6, 0, 3, { link: ['east'] }); s.C('fluid_pipe', 5, 0, 3); s.C('fluid_pipe', 5, 1, 3, { link: ['west'] });
+      s.F('water', [[7.5, 0.5, 3.5], [5.5, 0.5, 3.5], [5.5, 1.5, 3.5], [4.5, 1.5, 3.5]], 0x3f76e4, 1);
+      return s;
+    },
+    plant: function () { return plantLbl(['reactor_steam_port', 'turbine_mk1', 'alternator_copper', 'substation', 'battery']); },
+    plantW: function () { return plantLbl(['condenser', 'cooling_tower']); },
+    bunker: function () {
+      var s = SB(); s.az = 35;
+      for (var x = 0; x < 6; x++) for (var y = 0; y < 2; y++) s.C('baryte_concrete', x, y, 0);
+      for (var z = 1; z < 4; z++) for (var y2 = 0; y2 < 2; y2++) s.C('baryte_concrete', 0, y2, z);
+      s.L(s.C('pool_mk1', 2, 0, 1, { props: ON }));
+      s.L(s.C('lead_block', 4, 0, 1)); s.C('lead_block', 4, 1, 1); s.C('lead_block', 4, 0, 2);
+      s.L(2, nm(MODID + ':baryte_concrete'), 2.3);
+      return s;
+    },
+    waste: function () {
+      var s = SB(); s.az = 35;
+      for (var x = -1; x < 6; x++) s.C('baryte_concrete', x, 0, -1);
+      s.L(s.C('pool_mk1', 0, 0, 0, { props: ON }));
+      s.C('item_cable', 1, 0, 0, { link: ['west', 'east'] });
+      s.L(s.C('purex_mk1', 2, 0, 0, { props: ON }));
+      s.C('item_cable', 3, 0, 0, { link: ['west', 'east'] });
+      s.L(s.C('sinter_mk2', 4, 0, 0, { props: ON }), 'MOX');
+      s.F('spent', [[0.5, 0.5, 0.5], [2.5, 0.5, 0.5]], 0x8fe07a, 1); s.F('pu', [[2.5, 0.5, 0.5], [4.5, 0.5, 0.5]], 0xc06ad8, 1);
+      return s;
+    },
+    tiers: function () {
+      var s = SB(); s.az = 145;
+      ['mk1', 'mk2', 'mk3'].forEach(function (mk, i) { var ox = (2 - i) * 7; s.R(mk, ox, 0, { glass: true }); s.labels.push({ pos: [ox + 2.5, 6.2, 2.5], html: mk.toUpperCase(), cls: 'tier ' + mk }); });
+      return s;
+    },
+  };
+
+  function tiersTable() {
+    var G = GUIDE[lang], pur = { mk1: ['85 %', '2 %'], mk2: ['98 %', '5 %'], mk3: ['99,99 %', '20 %'] };
+    return h('table', { class: 'gt' }, h('tr', null, G.tiersRows.map(function (c) { return h('th', null, c); })), ['mk1', 'mk2', 'mk3'].map(function (mk) {
+      var r = NR.rules.tiers[mk];
+      return h('tr', null, h('td', null, h('a', { class: 'tag ' + mk, href: '#/reacteur/' + mk }, mk.toUpperCase())), h('td', null, r.maxDim + '³'), h('td', null, fmt(r.minRf) + ' – ' + fmt(r.maxRf)), h('td', null, lang === 'fr' ? pur[mk][0] : pur[mk][0].replace(',', '.')), h('td', null, pur[mk][1]));
+    }));
+  }
+
+  function pageGuide(start) {
+    var G = GUIDE[lang];
+    var stage = h('div', { class: 'stage guide-stage' });
+    var cap = h('div', { class: 'gcap' });
+    var dots = h('nav', { class: 'gdots' });
+    var col = h('div', { class: 'gsteps' });
+    var api = null, curScene = null, cur = -1, built = {};
+    var secs = GSTEPS.map(function (s, i) {
+      var g = G.steps[s.k];
+      var sec = h('section', { class: 'gstep panel', id: 'g-' + s.k, 'data-i': i },
+        h('div', { class: 'ghd' }, h('span', { class: 'gnum' }, String(i + 1)), NRI.icon(MODID + ':' + s.ic, 40), h('h2', null, g.t)),
+        h('p', { class: 'lead' }, g.lead),
+        h('ul', { class: 'gl' }, g.b.map(function (x) { return h('li', null, x); })));
+      if (s.items) sec.appendChild(h('div', { class: 'row' }, s.items.filter(function (n) { return NR.items[MODID + ':' + n]; }).map(function (n) { return slot(MODID + ':' + n); })));
+      if (s.table) sec.appendChild(tiersTable());
+      var ps = s.procs ? s.procs() : [];
+      if (ps.length) { sec.appendChild(h('h3', null, t('processes'))); ps.forEach(function (p) { sec.appendChild(processFlow(p)); }); }
+      var cr = (s.crafts || []).map(function (n) { return recipesFor(MODID + ':' + n)[0]; }).filter(Boolean);
+      if (cr.length) { sec.appendChild(h('h3', null, t('crafts'))); sec.appendChild(h('div', { class: 'recipes' }, cr.map(craftGrid))); }
+      var ch = chapter(s.ch);
+      sec.appendChild(h('div', { class: 'row gfoot' },
+        ch ? h('a', { class: 'btn small wood', href: '#/c/' + s.ch }, G.bookLink + ' : ' + ch.title) : null,
+        i + 1 < GSTEPS.length ? h('button', { class: 'btn small', onclick: function () { secs[i + 1].scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, t('next')) : null));
+      col.appendChild(sec);
+      dots.appendChild(h('button', { class: 'gdot', title: g.t, 'data-tip': (i + 1) + '. ' + g.t, onclick: function () { sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, String(i + 1)));
+      return sec;
+    });
+    function sceneOf(k) { if (!built[k + lang]) built[k + lang] = SCENES[k](); return built[k + lang]; }
+    function activate(i) {
+      if (i === cur && api) return;
+      cur = i;
+      secs.forEach(function (s, k) { s.classList.toggle('on', k === i); });
+      [].forEach.call(dots.children, function (d, k) { d.classList.toggle('on', k === i); d.classList.toggle('past', k < i); });
+      var s = GSTEPS[i];
+      cap.innerHTML = '';
+      cap.appendChild(h('b', null, (i + 1) + ' / ' + GSTEPS.length));
+      cap.appendChild(document.createTextNode(' ' + G.steps[s.k].t));
+      if (!api) return;
+      var sc = sceneOf(s.scene);
+      if (curScene !== s.scene) {
+        curScene = s.scene;
+        api.update({ cells: sc.cells, flows: sc.flows, labels: sc.labels, floor: sc.floor || null, frame: null, fit: true, az: sc.az || 145, zoom: sc.zoom || 1 });
+        api.reset();
+      }
+      api.select(typeof s.sel === 'string' ? sc.idx(s.sel) : -1);
+    }
+    var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) activate(+e.target.getAttribute('data-i')); });
+    }, { rootMargin: matchMedia('(max-width:900px)').matches ? '-62% 0px -33% 0px' : '-35% 0px -60% 0px' }) : null;
+    if (io) { secs.forEach(function (s) { io.observe(s); }); viewers.push({ dispose: function () { io.disconnect(); } }); }
+    app.appendChild(h('section', { class: 'panel ghead' }, h('div', { class: 'band' }, NRI.icon(MODID + ':engineer_manual', 28), G.title), h('p', { class: 'prose' }, G.intro), dots));
+    app.appendChild(h('div', { class: 'guide' }, col, h('div', { class: 'gside' }, h('div', { class: 'gsticky' }, stage, cap))));
+    app.appendChild(h('section', { class: 'panel' }, h('div', { class: 'band' }, G.next), exploreCards(true)));
+    var first = Math.max(0, GSTEPS.map(function (s) { return s.k; }).indexOf(start));
+    var sc0 = sceneOf(GSTEPS[first].scene);
+    mount3d(stage, function (el) {
+      return V.createSceneViewer(el, { cells: sc0.cells, flows: sc0.flows, labels: sc0.labels, floor: sc0.floor, fit: true, az: sc0.az || 145, zoom: sc0.zoom || 1, elev: 30, speed: 5, onHover: hover3d(stage), onPick: pick3d });
+    }).then(function (v) { api = v; curScene = GSTEPS[first].scene; var c = cur < 0 ? first : cur; cur = -1; activate(c); });
+    activate(first);
+    if (start && first > 0) setTimeout(function () { secs[first].scrollIntoView(); }, 50);
+  }
+
   // ------------------------------------------------------------------ routage
   function renderNav(active) {
     var nav = $('#nav'); nav.innerHTML = '';
-    [['#/', t('home'), 'home'], ['#/c/' + manual().chapters[0].id, t('manual'), 'c'], ['#/centrale/mk1', t('plant'), 'centrale'], ['#/machines', t('machinesT'), 'machines'], ['#/reacteur/mk1', t('reactors'), 'reacteur'], ['#/crafts', t('crafts'), 'crafts'], ['#/objets', t('objects'), 'objets'], ['#/interfaces', t('interfaces'), 'interfaces']].forEach(function (n) {
+    [['#/', t('home'), 'home'], ['#/guide', t('guide'), 'guide'], ['#/c/' + manual().chapters[0].id, t('manual'), 'c'], ['#/centrale/mk1', t('plant'), 'centrale'], ['#/machines', t('machinesT'), 'machines'], ['#/reacteur/mk1', t('reactors'), 'reacteur'], ['#/crafts', t('crafts'), 'crafts'], ['#/objets', t('objects'), 'objets'], ['#/interfaces', t('interfaces'), 'interfaces']].forEach(function (n) {
       nav.appendChild(h('a', { href: n[0], class: n[2] === active ? 'on' : '' }, n[1]));
     });
   }
+  function setHdr() { var tp = $('.top'); if (tp) document.documentElement.style.setProperty('--hdr', (getComputedStyle(tp).position === 'sticky' ? tp.offsetHeight + 8 : 0) + 'px'); }
+  window.addEventListener('resize', setHdr);
   function route() {
     disposeViewers();
     var parts = (location.hash || '#/').replace(/^#\/?/, '').split('?')[0].split('/');
@@ -801,6 +1230,7 @@
     app.innerHTML = '';
     document.title = 'New Reactors — ' + manual().title;
     renderNav(r);
+    setHdr();
     qIn.placeholder = t('search');
     $('#lang').textContent = lang === 'fr' ? 'EN' : 'FR';
     $('#foot').textContent = t('foot');
@@ -813,6 +1243,7 @@
       else if (r === 'centrale') pageCentrale(parts[1]);
       else if (r === 'machines') pageMachines(parts[1]);
       else if (r === 'crafts') pageCrafts(parts[1]);
+      else if (r === 'guide') pageGuide(parts[1]);
       else if (r === 'recherche') pageSearch(parts[1]);
       else pageHome();
     } catch (e) { console.error(e); app.appendChild(h('pre', null, String(e && e.stack || e))); }

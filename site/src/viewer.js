@@ -313,10 +313,33 @@ class Stage {
     c.addEventListener('dblclick', () => this.reset());
     c.addEventListener('wheel', e => { e.preventDefault(); this.zoomBy(e.deltaY > 0 ? 0.9 : 1.11); }, { passive: false });
   }
+  /** Demi-hauteur visible : frame est calé pour un cadre large ; un cadre étroit (portrait, mobile) élargit la vue. */
+  halfH() {
+    if (this.fit) return Math.max(this.fit.h, this.fit.w / (this.aspect || 1)) * 1.06 / this.zoom;
+    return (this.frame || 1) / this.zoom * Math.max(1, 1.1 / (this.aspect || 1.1));
+  }
+  /** Cadre auto : demi-largeur / demi-hauteur max de la boîte vue sous 12 azimuts (rien n'est coupé en rotation). */
+  fitBox(mn, mx) {
+    const c = [(mn[0] + mx[0]) / 2, (mn[1] + mx[1]) / 2, (mn[2] + mx[2]) / 2];
+    const e = this.home.el * Math.PI / 180;
+    let w = 0, hh = 0;
+    for (let k = 0; k < 12; k++) {
+      const a = k * Math.PI / 6;
+      const dir = new THREE.Vector3(Math.cos(e) * Math.sin(a), Math.sin(e), Math.cos(e) * Math.cos(a));
+      const right = new THREE.Vector3(0, 1, 0).cross(dir).normalize();
+      const up = dir.clone().cross(right).normalize();
+      for (let i = 0; i < 8; i++) {
+        const p = new THREE.Vector3((i & 1 ? mx : mn)[0] - c[0], (i & 2 ? mx : mn)[1] - c[1], (i & 4 ? mx : mn)[2] - c[2]);
+        w = Math.max(w, Math.abs(p.dot(right))); hh = Math.max(hh, Math.abs(p.dot(up)));
+      }
+    }
+    this.fit = { w, h: hh };
+    this.setTarget(c[0], c[1], c[2]);
+  }
   zoomBy(f) { this.zoom = Math.max(0.25, Math.min(12, this.zoom * f)); }
   pan(dx, dy) {
     const h = this.canvas.clientHeight || 1;
-    const k = (2 * (this.frame || 1) / this.zoom) / h;
+    const k = (2 * this.halfH()) / h;
     this.cam.updateMatrixWorld();
     const right = new THREE.Vector3().setFromMatrixColumn(this.cam.matrixWorld, 0);
     const upv = new THREE.Vector3().setFromMatrixColumn(this.cam.matrixWorld, 1);
@@ -335,7 +358,7 @@ class Stage {
     this.cam.position.set(this.target.x + d * Math.cos(e) * Math.sin(a), this.target.y + d * Math.sin(e), this.target.z + d * Math.cos(e) * Math.cos(a));
     this.cam.up.set(0, 1, 0);
     this.cam.lookAt(this.target);
-    const hh = (this.frame || 1) / this.zoom;
+    const hh = this.halfH();
     this.cam.left = -hh * this.aspect; this.cam.right = hh * this.aspect; this.cam.top = hh; this.cam.bottom = -hh;
     this.cam.near = -500; this.cam.far = 1000;
     this.cam.updateProjectionMatrix();
@@ -550,8 +573,15 @@ export async function createSceneViewer(el, o) {
     for (const f of conf.flows || []) st.addFlow(f.path, f.color, f);
     st.setLabels(conf.labels || []);
     const span = Math.max(mx[0] - mn[0], mx[2] - mn[2], (mx[1] - mn[1]) * 1.4);
-    st.frame = conf.frame || span * 0.36 + 1.2;
-    st.setTarget((mn[0] + mx[0]) / 2, (mn[1] + mx[1]) / 2 * 0.8, (mn[2] + mx[2]) / 2);
+    if (conf.az != null) st.home.az = conf.az;
+    if (conf.zoom != null) st.home.zoom = conf.zoom;
+    if (conf.elev != null) st.home.el = conf.elev;
+    if (conf.fit) { st.fitBox(mn, [mx[0], mx[1] + (conf.labels && conf.labels.length ? 0.9 : 0), mx[2]]); }
+    else {
+      st.fit = null;
+      st.frame = conf.frame || span * 0.36 + 1.2;
+      st.setTarget((mn[0] + mx[0]) / 2, (mn[1] + mx[1]) / 2 * 0.8, (mn[2] + mx[2]) / 2);
+    }
   }
   build(o);
   st.ownerBox = i => { const p = cells[i] && cells[i].pos; return p ? [p[0], p[1], p[2], p[0] + 1, p[1] + 1, p[2] + 1] : null; };

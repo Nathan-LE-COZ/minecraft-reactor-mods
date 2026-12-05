@@ -477,6 +477,17 @@ def categorize(i):
     return "other"
 
 
+def fluid_color(f):
+    """Couleur moyenne de la 1re image de la texture du fluide (jauges des process animés)."""
+    from PIL import Image
+    im = Image.open(os.path.join(RES, "textures/blocks/fluids/%s_still.png" % f)).convert("RGBA")
+    w = im.size[0]
+    px = [p for p in im.crop((0, 0, w, w)).getdata() if p[3] > 0]
+    if not px:
+        return "#888888"
+    return "#%02x%02x%02x" % tuple(sum(p[k] for p in px) // len(px) for k in range(3))
+
+
 def main():
     args = set(sys.argv[1:])
     offline = "--offline" in args
@@ -559,7 +570,7 @@ def main():
     for f in fluid_ids:
         key = MODID + ":" + f
         items[key] = {"id": key, "kind": "fluid", "cat": "fluids", "fr": mod_name(f, "fr") or f, "en": mod_name(f, "en") or f,
-                      "tex": MODID + ":blocks/fluids/" + f + "_still"}
+                      "tex": MODID + ":blocks/fluids/" + f + "_still", "color": fluid_color(f)}
         needed_tex.add(MODID + ":blocks/fluids/" + f + "_still")
         needed_tex.add(MODID + ":blocks/fluids/" + f + "_flow")
     # blocs « vivants » de la page 3D : ports etc. sont déjà dans les blockstates ; textures du réacteur

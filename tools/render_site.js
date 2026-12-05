@@ -50,6 +50,7 @@ function save(dataUrl, file) {
     fs.mkdirSync(out, { recursive: true });
     const shot = async (hash, name, wait = 1800, full = false) => {
       const pg = await ctx.newPage();
+      await pg.emulateMedia({ reducedMotion: 'reduce' }); // crafts et procédés figés sur leur état complet
       await pg.goto(url('index.html') + hash);
       await pg.waitForTimeout(wait);
       await pg.screenshot({ path: path.join(out, name + '.png'), fullPage: full });
@@ -60,6 +61,10 @@ function save(dataUrl, file) {
     await shot('#/centrale/mk3', '8b_centrale_mk3', 3000);
     await shot('#/machines/centrifuge_mk2', '9_salle_machines', 3000);
     await shot('#/crafts', '10_crafts', 1500);
+    await shot('#/guide', '11_guide', 2500);
+    await shot('#/guide/fuel', '11b_guide_combustible', 3000);
+    await shot('#/guide/power', '11c_guide_courant', 3000);
+    await shot('#/o/uo2_fuel_assembly', '12_arbre_assemblage', 2000, true);
     await shot('#/reacteur/mk2', '4b_reacteur_mk2', 2500);
     await shot('#/c/fuel', '2_chapitre_combustible', 1200);
     await shot('#/o/crusher_mk2', '3_objet_concasseur_mk2', 2000);
@@ -74,6 +79,11 @@ function save(dataUrl, file) {
       await pg.goto(url('index.html') + '#/c/start');
       await pg.waitForTimeout(1200);
       await pg.screenshot({ path: path.join(out, '7_mobile_chapitre.png') });
+      await pg.emulateMedia({ reducedMotion: 'reduce' });
+      await pg.goto(url('index.html') + '#/guide/fuel');
+      await pg.reload();
+      await pg.waitForTimeout(2500);
+      await pg.screenshot({ path: path.join(out, '7b_mobile_guide.png') });
       await pg.close();
     }
     await shot('#/recherche/' + encodeURIComponent('uranium'), '6_recherche', 800);
