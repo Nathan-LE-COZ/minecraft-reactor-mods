@@ -2,6 +2,12 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 5 décembre 2026 — Claude — Lot 6 étape C : fonderie MK1/MK2/MK3
+
+- Proposition ChatGPT refusée par Nathan. Faite par `tools/foundry_textures.py` : coque et LED du mélangeur du palier, creuset dans une bobine d'induction en cuivre (éteint : scorie sombre ; allumé : Nébrium en fusion), côté = carter commun, dessus = grille d'évent. 12 PNG 16×16.
+- Fonds `machine_foundry.png` et `info_nebrium.png` : déjà générés par `tools/gui_layouts.py` dans la charte cuivre, comparés au mélangeur, rien à retoucher.
+- Planche `docs/gui/lot6_fonderie.png` (mélangeur à gauche, fonderie à droite). Lot 6 terminé côté textures. Rendu en jeu à vérifier.
+
 ## 5 décembre 2026 — Claude — Icônes d'armure Nébrium sur les modèles de Nathan
 
 - Nathan a fourni 4 icônes nettes (64×64 = 16×16 ×4) : casque, plastron, jambières, bottes. Réduites en 16×16 exactes dans `tools/ref/nebrium_{helmet,chestplate,leggings,boots}_ref.png`.

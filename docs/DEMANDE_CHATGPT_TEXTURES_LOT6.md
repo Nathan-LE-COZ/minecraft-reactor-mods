@@ -40,7 +40,11 @@ Ancienne demande, pour mémoire :
 | `textures/items/nebrium_{helmet,chestplate,leggings,boots}.png` | Silhouettes des icônes d'armure vanilla, plaques rouges, liserés Inconel beige `#A29B7F`. |
 | `textures/models/armor/nebrium_layer_1.png`, `nebrium_layer_2.png` | 64×32, gabarit des couches d'armure vanilla (layer_1 = casque, plastron, bottes ; layer_2 = jambières). Plaques rouges segmentées, joints Inconel. Transparent hors des zones utilisées. |
 
-## 4. Étape C : fonderie à induction (12) + 2 fonds GUI
+## 4. Étape C : fonderie à induction (12) + 2 fonds GUI — **FAITE par Claude le 5 décembre, ne pas refaire**
+
+Proposition ChatGPT refusée par Nathan. Fait par `tools/foundry_textures.py` (coque du mélangeur du palier, creuset à bobine d'induction). Fonds GUI : ceux générés par `tools/gui_layouts.py` sont gardés. Planche `docs/gui/lot6_fonderie.png`. **Lot 6 terminé.**
+
+Ancienne demande, pour mémoire :
 
 | Fichier (`textures/blocks/`) | Attendu |
 |---|---|
