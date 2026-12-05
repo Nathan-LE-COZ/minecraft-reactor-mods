@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Outils et armure en Nébrium, rouge dominant (demande de Nathan) : silhouettes Minecraft par défaut.
 
-- Pioche, hache, pelle, houe, icônes et couches d'armure : sprites vanilla diamant 1.10.2, matière recolorée
+- Pioche, hache, pelle, houe et couches d'armure portée : sprites vanilla diamant 1.10.2, matière recolorée
   en rampe rouge (manche en bois vanilla gardé).
+- Icônes d'armure : modèles 16×16 fournis par Nathan (tools/ref/nebrium_<pièce>_ref.png), recolorés en rouge.
 - Épée : modèle fourni par Nathan (tools/ref/nebrium_sword_ref.png, lame sombre à gemme), recoloré en rouge ;
   la gemme devient du Nébrium incandescent.
 Usage : python3 tools/nebrium_gear_textures.py <dossier contenant assets/minecraft/textures du jar 1.10.2>
@@ -76,8 +77,11 @@ def sword():
 def main(vanilla):
     items = os.path.join(vanilla, "assets/minecraft/textures/items")
     armor = os.path.join(vanilla, "assets/minecraft/textures/models/armor")
-    for n in ("pickaxe", "axe", "shovel", "hoe", "helmet", "chestplate", "leggings", "boots"):
+    for n in ("pickaxe", "axe", "shovel", "hoe"):
         recolor(Image.open(os.path.join(items, f"diamond_{n}.png")), is_diamond).save(
+            os.path.join(RES, "items", f"nebrium_{n}.png"))
+    for n in ("helmet", "chestplate", "leggings", "boots"):
+        recolor(Image.open(os.path.join(HERE, "ref", f"nebrium_{n}_ref.png")), lambda p: True).save(
             os.path.join(RES, "items", f"nebrium_{n}.png"))
     sword().save(os.path.join(RES, "items", "nebrium_sword.png"))
     for n in (1, 2):

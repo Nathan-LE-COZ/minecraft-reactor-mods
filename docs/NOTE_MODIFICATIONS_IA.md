@@ -2,6 +2,12 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 5 décembre 2026 — Claude — Icônes d'armure Nébrium sur les modèles de Nathan
+
+- Nathan a fourni 4 icônes nettes (64×64 = 16×16 ×4) : casque, plastron, jambières, bottes. Réduites en 16×16 exactes dans `tools/ref/nebrium_{helmet,chestplate,leggings,boots}_ref.png`.
+- `tools/nebrium_gear_textures.py` : les icônes d'armure partent de ces modèles (rampe rouge sur toute la matière) au lieu du diamant vanilla. Outils, épée et couches portées inchangés (couches : diamant vanilla en rouge, pas de modèle fourni).
+- Planche `docs/gui/lot6_outils_armure.png` mise à jour (modèle en haut, résultat en bas). Rendu en jeu à vérifier.
+
 ## 5 décembre 2026 — Claude — Lot 6 étape B : outils et armure en Nébrium
 
 - Proposition ChatGPT refusée par Nathan (formes inventées, armure en bandes). Consigne : textures Minecraft par défaut, rouge dominant, épée sur son modèle.

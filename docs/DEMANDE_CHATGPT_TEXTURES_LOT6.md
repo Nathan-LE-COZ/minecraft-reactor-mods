@@ -30,7 +30,7 @@ Claude a fait le code, les modèles et des placeholders. **Tu ne refais que les 
 
 ## 3. Étape B : outils et armure (11) — **FAITE par Claude le 5 décembre, ne pas refaire**
 
-Proposition ChatGPT refusée par Nathan. Fait par `tools/nebrium_gear_textures.py` : silhouettes Minecraft par défaut (diamant vanilla 1.10.2) recolorées en rampe rouge, manche en bois vanilla ; épée sur le modèle de Nathan (`tools/ref/nebrium_sword_ref.png`) en rouge, gemme incandescente. Planches `docs/gui/lot6_outils_armure.png`, `docs/gui/lot6_couches_armure.png`.
+Proposition ChatGPT refusée par Nathan. Fait par `tools/nebrium_gear_textures.py` : silhouettes Minecraft par défaut (diamant vanilla 1.10.2) recolorées en rampe rouge, manche en bois vanilla ; épée sur le modèle de Nathan (`tools/ref/nebrium_sword_ref.png`) en rouge, gemme incandescente ; icônes d'armure sur ses modèles 16×16 (`tools/ref/nebrium_<pièce>_ref.png`) en rouge. Planches `docs/gui/lot6_outils_armure.png`, `docs/gui/lot6_couches_armure.png`.
 
 Ancienne demande, pour mémoire :
 
