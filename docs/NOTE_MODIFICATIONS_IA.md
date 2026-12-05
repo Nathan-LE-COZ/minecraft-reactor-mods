@@ -2,6 +2,12 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 5 décembre 2026 — Codex — Lot 6, étape A validée
+
+- Treize PNG Nébrium : minerai, brut, poudre et lingot de repli, trois seaux et six textures de fluide.
+- Contrôles : RGBA 16×16, fond transparent des objets, bloc et fluides opaques, fluides raccordables sur les deux axes. Les marbrures au repos utilisent deux tons voisins dominants et des accents isolés. Planches ×8 et mosaïques 3×3 vérifiées.
+- Rendu en jeu à vérifier.
+
 ## 5 décembre 2026 — Claude — Nébrium : minerai, fonderie, boost MK3, outils et armure
 
 Demande de Nathan : matériau fictif, boost de production énorme, port dédié, craft très cher, outils et armure booster.
