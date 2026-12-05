@@ -2,7 +2,8 @@ package com.newreactors.sim.fluid;
 
 /**
  * Règles de transport des fluides (sans Minecraft, testables).
- * Le Nébrium (fondu, enrichi, appauvri) ronge l'acier : il ne passe que dans le tuyau et le réservoir Nébrium.
+ * Le Nébrium (fondu, enrichi, appauvri) ronge le tuyau en acier : seul le tuyau Nébrium le transporte.
+ * Réservoirs (acier et Nébrium) : tous les fluides, Nébrium compris ; ils ne diffèrent que par la capacité.
  * Réservoir : un seul fluide à la fois ; la sortie est le fond (le dessus pour un gaz), coupée par un signal redstone.
  */
 public final class FluidTransport {
@@ -21,9 +22,14 @@ public final class FluidTransport {
                 || "depleted_nebrium".equals(fluidName);
     }
 
-    /** Le tuyau ou réservoir {@code c} accepte-t-il ce fluide ? */
+    /** Le tuyau {@code c} transporte-t-il ce fluide ? */
     public static boolean accepts(Carrier c, String fluidName) {
         return fluidName != null && (c == Carrier.NEBRIUM || !isNebrium(fluidName));
+    }
+
+    /** Un réservoir (acier ou Nébrium) accepte tous les fluides. */
+    public static boolean tankAccepts(Carrier c, String fluidName) {
+        return fluidName != null;
     }
 
     public static int capacity(Carrier c) {

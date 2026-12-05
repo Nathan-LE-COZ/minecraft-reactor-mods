@@ -137,7 +137,6 @@ public class FluidTankBlock extends Block implements ITileEntityProvider {
         tooltip.add(fs == null ? I18n.format("tooltip.newreactors.tank.empty", cap)
                 : I18n.format("tooltip.newreactors.tank.content", fs.getLocalizedName(), fs.amount, cap));
         tooltip.add(I18n.format("tooltip.newreactors.tank.output"));
-        tooltip.add(I18n.format(carrier == FluidTransport.Carrier.NEBRIUM ? "tooltip.newreactors.tank.nebrium_ok"
-                : "tooltip.newreactors.steel_no_nebrium"));
+        tooltip.add(I18n.format("tooltip.newreactors.tank.nebrium_ok"));
     }
 }

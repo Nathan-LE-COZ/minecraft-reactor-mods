@@ -2,6 +2,12 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 5 décembre 2026 — Claude — Réservoir acier : tous les fluides
+
+Demande de Nathan : le réservoir de base doit accepter tous les fluides.
+- `FluidTransport.tankAccepts` (testé) : les deux réservoirs prennent tout, Nébrium compris ; ils ne diffèrent que par la capacité (16 000 / 32 000 mB). Le tuyau acier refuse toujours le Nébrium (`accepts`, inchangé) : pour remplir un réservoir acier de Nébrium par tuyau, il faut du tuyau Nébrium ; au seau, aucun souci.
+- Infobulle du réservoir acier, manuel FR/EN, README, TESTS_EN_JEU mis à jour.
+
 ## 5 décembre 2026 — Claude — Extracteur d'objets en petit embout
 
 Demande de Nathan : l'extracteur doit être un petit élément sur le câble, pas un gros bloc.

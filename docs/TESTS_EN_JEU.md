@@ -184,7 +184,7 @@ Pour chaque machine (concasseur → lixiviation → conversion → centrifugeuse
 
 - [ ] Tuyau acier : refuse le Nébrium (fondu / enrichi / appauvri restent dans la machine) ; infobulle « Acier : refuse le Nébrium »
 - [ ] Tuyau Nébrium : craft (4 tuyaux, 2 lingots Nébrium, 4 titane, verre de réacteur → 4), porte tous les fluides ; ne se raccorde pas au tuyau acier (réseaux séparés)
-- [ ] Réservoir acier 16 000 mB : on voit le fluide monter (texture animée, couleur du fluide), refuse le Nébrium
+- [ ] Réservoir acier 16 000 mB : on voit le fluide monter (texture animée, couleur du fluide), accepte tous les fluides, Nébrium compris (seau)
 - [ ] Réservoir Nébrium 32 000 mB : accepte le Nébrium
 - [ ] Seau plein / vide au clic droit ; main vide = contenu dans le chat ; comparateur 0–15
 - [ ] Sortie par le fond (gaz : par le dessus) ; colonne de réservoirs qui se remplit du bas ; signal redstone = sortie fermée

@@ -19,6 +19,15 @@ public class FluidTransportTest {
     }
 
     @Test
+    public void reservoirsAcceptentTout() {
+        for (String n : new String[] {"molten_nebrium", "enriched_nebrium", "depleted_nebrium", "water", "clean_steam"}) {
+            assertTrue(n, FluidTransport.tankAccepts(STEEL, n));
+            assertTrue(n, FluidTransport.tankAccepts(NEBRIUM, n));
+        }
+        assertFalse(FluidTransport.tankAccepts(STEEL, null));
+    }
+
+    @Test
     public void lesDeuxPortentLesAutresFluides() {
         for (String n : new String[] {"water", "demineralized_water", "clean_steam", "boric_acid"}) {
             assertTrue(FluidTransport.accepts(STEEL, n));

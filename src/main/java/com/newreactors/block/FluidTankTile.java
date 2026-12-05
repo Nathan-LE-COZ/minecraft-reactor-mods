@@ -67,7 +67,7 @@ public class FluidTankTile extends TileEntity implements ITickable {
         @Override
         public int fill(FluidStack resource, boolean doFill) {
             if (resource == null || resource.amount <= 0 || resource.getFluid() == null) return 0;
-            if (!FluidTransport.accepts(carrier(), resource.getFluid().getName())) return 0;
+            if (!FluidTransport.tankAccepts(carrier(), resource.getFluid().getName())) return 0;
             if (fluid != null && !fluid.isFluidEqual(resource)) return 0;
             int have = fluid == null ? 0 : fluid.amount;
             int n = Math.min(capacity() - have, resource.amount);
