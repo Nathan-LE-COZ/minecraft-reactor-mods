@@ -185,7 +185,7 @@ Pour chaque machine (concasseur → lixiviation → conversion → centrifugeuse
 - [ ] Tuyau acier : refuse le Nébrium (fondu / enrichi / appauvri restent dans la machine) ; infobulle « Acier : refuse le Nébrium »
 - [ ] Tuyau Nébrium : craft (4 tuyaux, 2 lingots Nébrium, 4 titane, verre de réacteur → 4), porte tous les fluides ; ne se raccorde pas au tuyau acier (réseaux séparés)
 - [ ] Réservoir acier 16 000 mB : on voit le fluide monter (texture animée, couleur du fluide), accepte tous les fluides, Nébrium compris (seau)
-- [ ] Réservoir Nébrium 32 000 mB : accepte le Nébrium
+- [ ] Réservoir Nébrium 64 000 mB (×4 acier) : accepte le Nébrium
 - [ ] Seaux du mod (UF6, acides, Nébrium…) dans un réservoir : se vide ; seau vide sur réservoir plein : récupère 1000 mB (enrichissement UF6 conservé) ; message si fluide différent ou plein
 - [ ] Extracteur : flèche du corps nette, pointe vers le câble sur les 4 faces latérales
 - [ ] Seau plein / vide au clic droit ; main vide = contenu dans le chat ; comparateur 0–15
@@ -198,3 +198,9 @@ Pour chaque machine (concasseur → lixiviation → conversion → centrifugeuse
 - [ ] Extracteur posé contre un coffre : petite hotte jaune plaquée au coffre, corps 8×8, manchon de la taille du câble ; plus de gros bloc
 - [ ] Le câble d'objets ne se raccorde qu'au manchon arrière (pas sur les côtés) ; la clé tourne l'extracteur et le raccord suit
 - [ ] Hitbox réduite (12×12 en travers), on voit le bloc derrière ; orientations haut / bas / 4 côtés correctes
+
+## Seaux vanilla, armure discrète (5 décembre)
+
+- [ ] Seaux des 14 fluides : forme identique au seau d'eau vanilla, eau aux couleurs du fluide ; avec un pack de ressources, ils suivent son seau
+- [ ] Armure Nébrium portée : effets actifs (vision nocturne, force, vitesse, saut, set complet), aucune particule, aucune icône en haut à droite, inventaire centré sans liste d'effets
+- [ ] Potion normale bue en portant l'armure : elle, elle reste affichée

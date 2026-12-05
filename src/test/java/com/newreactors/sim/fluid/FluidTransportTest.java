@@ -39,7 +39,7 @@ public class FluidTransportTest {
     @Test
     public void capacites() {
         assertEquals(16_000, FluidTransport.capacity(STEEL));
-        assertEquals(32_000, FluidTransport.capacity(NEBRIUM));
+        assertEquals(64_000, FluidTransport.capacity(NEBRIUM));
     }
 
     @Test

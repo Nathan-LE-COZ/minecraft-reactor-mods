@@ -320,7 +320,7 @@ public final class ModRecipes {
         // Réservoir acier (16 000 mB) : cadre d'acier, vitres
         GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(com.newreactors.init.ModTransport.FLUID_TANK),
                 "SGS", "G G", "SGS", 'S', "ingotSteel", 'G', "blockGlass"));
-        // Réservoir Nébrium (32 000 mB, tout fluide) : réservoir acier gainé d'Inconel, Nébrium, verre de réacteur
+        // Réservoir Nébrium (64 000 mB, tout fluide) : réservoir acier gainé d'Inconel, Nébrium, verre de réacteur
         GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(com.newreactors.init.ModTransport.NEBRIUM_TANK),
                 "INI", "GTG", "INI", 'I', "ingotInconel", 'N', "ingotNebrium",
                 'G', com.newreactors.init.ModReactors.GLASS, 'T', new ItemStack(com.newreactors.init.ModTransport.FLUID_TANK)));

@@ -1215,7 +1215,7 @@
         {"recipe": "newreactors:nebrium_pipe"},
         {"pagebreak": true},
         {"h": "Tanks"},
-        {"text": "Glass tank: you see the fluid rise. Steel 16,000 mB, Nebrium 32,000 mB: both hold every fluid, Nebrium included. Fills from every face, buckets too. Outputs from the bottom (top for gases): stack them in columns. Redstone signal = valve closed. Keeps its contents when broken."},
+        {"text": "Glass tank: you see the fluid rise. Steel 16,000 mB, Nebrium 64,000 mB: both hold every fluid, Nebrium included. Fills from every face, buckets too. Outputs from the bottom (top for gases): stack them in columns. Redstone signal = valve closed. Keeps its contents when broken."},
         {"recipe": "newreactors:fluid_tank"},
         {"recipe": "newreactors:nebrium_tank"},
         {"pagebreak": true},

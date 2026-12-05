@@ -19,7 +19,7 @@ import net.minecraftforge.fluids.capability.IFluidHandler;
 import net.minecraftforge.fluids.capability.IFluidTankProperties;
 
 /**
- * Réservoir : un seul fluide, capacité selon la matière (acier 16 000 mB, Nébrium 32 000 mB).
+ * Réservoir : un seul fluide, capacité selon la matière (acier 16 000 mB, Nébrium 64 000 mB).
  * Remplissage et vidange par toutes les faces ; pousse lui-même par le fond (le dessus pour un gaz) vers le bloc
  * collé (autre réservoir, tuyau, machine), sauf s'il reçoit un signal redstone. Contenu synchronisé pour le rendu.
  */

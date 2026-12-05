@@ -2,6 +2,14 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 5 décembre 2026 — Claude — Réservoir Nébrium ×4, seaux vanilla, effets d'armure invisibles
+
+Demandes de Nathan : réservoir Nébrium 4× l'acier, seaux identiques à Minecraft, effets d'armure sans affichage ni particules.
+- `FluidTransport.NEBRIUM_TANK_MB` = 64 000 (test, manuel FR/EN, README, TESTS_EN_JEU, commentaires).
+- Seaux : `VanillaItemPalettes.BucketSprite` charge `bucket_water` et `bucket_empty` du pack actif ; pixels qui diffèrent (= l'eau) recoloriés avec 5 teintes (quantiles de luminosité) de `fluids/<fluide>_still.png`. Le reste = seau vanilla exact. PNG du mod en repli si échec. Tests `recolor` avec masque et `quantiles`. Aperçu `docs/gui/seaux_vanilla.png`.
+- Armure : effets déjà posés ambiants sans particules (HUD vanilla les masque déjà). `client/HiddenEffects` retire ces effets (ambiant + sans particules) de la table client du joueur pendant `initGui` et `drawScreen` des écrans à effets (inventaire, créatif), puis les remet : inventaire centré, pas de liste. Effet réel côté serveur inchangé. Champ réfléchi `activePotionsMap` / `field_70713_bf`.
+- Build : 133 tests, 0 échec. À tester en jeu (section ajoutée).
+
 ## 5 décembre 2026 — Claude — Flèche de l'extracteur + audit complet du dépôt
 
 Demande de Nathan : flèche de l'extracteur propre, grosse vérification bugs / incohérences / mise à jour.

@@ -1215,7 +1215,7 @@
         {"recipe": "newreactors:nebrium_pipe"},
         {"pagebreak": true},
         {"h": "Réservoirs"},
-        {"text": "Réservoir vitré : on voit le fluide monter. Acier 16 000 mB, Nébrium 32 000 mB : les deux acceptent tous les fluides, Nébrium compris. Remplissage par toutes les faces, seau compris. Sortie par le fond (le dessus pour un gaz) : empile-les en colonne. Signal redstone = vanne fermée. Cassé, il garde son contenu."},
+        {"text": "Réservoir vitré : on voit le fluide monter. Acier 16 000 mB, Nébrium 64 000 mB : les deux acceptent tous les fluides, Nébrium compris. Remplissage par toutes les faces, seau compris. Sortie par le fond (le dessus pour un gaz) : empile-les en colonne. Signal redstone = vanne fermée. Cassé, il garde son contenu."},
         {"recipe": "newreactors:fluid_tank"},
         {"recipe": "newreactors:nebrium_tank"},
         {"pagebreak": true},

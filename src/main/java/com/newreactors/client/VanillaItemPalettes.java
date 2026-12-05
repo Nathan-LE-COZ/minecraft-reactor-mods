@@ -63,6 +63,11 @@ public final class VanillaItemPalettes {
         dust("sulfur_dust", 0x67551C, 0x9E8125, 0xD4B52F, 0xEACB42, 0xFFF8A0);
         dust("baryte_dust", 0x5F5B52, 0x8C877A, 0xB7B1A3, 0xD8D1C1, 0xFFFFFF);
         dust("nebrium_dust", 0x2E0A0C, 0x5C1418, 0x8E2024, 0xC0302C, 0xF07060);
+        for (String fluid : new String[] {"uf6_natural", "uf6_enriched", "uf6_depleted", "sulfuric_acid",
+                "hydrofluoric_acid", "tbp_solvent", "boric_acid", "demineralized_water", "clean_steam",
+                "contaminated_steam", "exhaust_steam", "molten_nebrium", "enriched_nebrium", "depleted_nebrium"}) {
+            sprites.put(fluid + "_bucket", new BucketSprite(fluid));
+        }
     }
 
     private void ingot(String material, int... palette) {
@@ -106,7 +111,7 @@ public final class VanillaItemPalettes {
         }
     }
 
-    private static final class PaletteSprite extends TextureAtlasSprite {
+    private static class PaletteSprite extends TextureAtlasSprite {
         private final ResourceLocation vanilla;
         private final int[] palette;
 
@@ -145,11 +150,70 @@ public final class VanillaItemPalettes {
         }
     }
 
+    /**
+     * Seau du mod = seau d'eau vanilla (pack de ressources actif) pixel pour pixel ; seuls les pixels d'eau
+     * (ceux qui diffèrent du seau vide) prennent les teintes de la texture de repos du fluide.
+     */
+    private static final class BucketSprite extends PaletteSprite {
+        private final ResourceLocation still;
+
+        BucketSprite(String fluid) {
+            super(fluid + "_bucket", "bucket_water", null);
+            this.still = new ResourceLocation(NewReactors.MODID, "textures/blocks/fluids/" + fluid + "_still.png");
+        }
+
+        @Override
+        public boolean load(IResourceManager resources, ResourceLocation location) {
+            try (IResource water = resources.getResource(new ResourceLocation("minecraft", "textures/items/bucket_water.png"));
+                 IResource empty = resources.getResource(new ResourceLocation("minecraft", "textures/items/bucket_empty.png"));
+                 IResource fluid = resources.getResource(still)) {
+                BufferedImage w = TextureUtil.readBufferedImage(water.getInputStream());
+                BufferedImage e = TextureUtil.readBufferedImage(empty.getInputStream());
+                BufferedImage f = TextureUtil.readBufferedImage(fluid.getInputStream());
+                if (w == null || e == null || f == null) return true;
+                int size = w.getWidth();
+                if (w.getHeight() != size || e.getWidth() != size || e.getHeight() != size || Integer.bitCount(size) != 1) return true;
+                int[] pixels = w.getRGB(0, 0, size, size, null, 0, size);
+                int[] base = e.getRGB(0, 0, size, size, null, 0, size);
+                boolean[] mask = new boolean[pixels.length];
+                for (int i = 0; i < pixels.length; i++) mask[i] = pixels[i] != base[i] && (pixels[i] >>> 24) != 0;
+                int fw = f.getWidth();
+                recolor(pixels, quantiles(f.getRGB(0, 0, fw, fw, null, 0, fw), 5), mask);
+                setIconWidth(size);
+                setIconHeight(size);
+                int levels = Math.max(Integer.numberOfTrailingZeros(size), Minecraft.getMinecraft().gameSettings.mipmapLevels) + 1;
+                int[][] mipmaps = new int[levels][];
+                mipmaps[0] = pixels;
+                setFramesTextureData(Collections.singletonList(mipmaps));
+                return false;
+            } catch (IOException | RuntimeException ignored) {
+                return true;
+            }
+        }
+    }
+
+    /** n couleurs (RGB opaque) prises du plus sombre au plus clair dans une texture. */
+    static int[] quantiles(int[] pixels, int n) {
+        java.util.List<Integer> c = new java.util.ArrayList<>();
+        for (int p : pixels) if ((p >>> 24) != 0) c.add(p & 0xFFFFFF);
+        if (c.isEmpty()) c.add(0x808080);
+        c.sort((a, b) -> Integer.compare(brightness(a), brightness(b)));
+        int[] out = new int[n];
+        for (int i = 0; i < n; i++) out[i] = c.get((int) Math.round((0.05 + 0.9 * i / (n - 1)) * (c.size() - 1)));
+        return out;
+    }
+
     static void recolor(int[] pixels, int[] palette) {
+        recolor(pixels, palette, null);
+    }
+
+    /** mask null = tous les pixels opaques. */
+    static void recolor(int[] pixels, int[] palette, boolean[] mask) {
         int min = 255;
         int max = 0;
-        for (int pixel : pixels) {
-            if ((pixel >>> 24) == 0) continue;
+        for (int i0 = 0; i0 < pixels.length; i0++) {
+            int pixel = pixels[i0];
+            if ((pixel >>> 24) == 0 || (mask != null && !mask[i0])) continue;
             int value = brightness(pixel);
             min = Math.min(min, value);
             max = Math.max(max, value);
@@ -158,7 +222,7 @@ public final class VanillaItemPalettes {
         for (int i = 0; i < pixels.length; i++) {
             int pixel = pixels[i];
             int alpha = pixel & 0xFF000000;
-            if (alpha == 0) continue;
+            if (alpha == 0 || (mask != null && !mask[i])) continue;
             int level = (brightness(pixel) - min) * (palette.length - 1);
             int lower = level / range;
             int upper = Math.min(palette.length - 1, lower + 1);

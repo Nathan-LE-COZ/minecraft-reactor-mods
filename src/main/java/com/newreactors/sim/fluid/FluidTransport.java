@@ -9,7 +9,7 @@ package com.newreactors.sim.fluid;
 public final class FluidTransport {
 
     public static final int STEEL_TANK_MB = 16_000;
-    public static final int NEBRIUM_TANK_MB = 32_000;
+    public static final int NEBRIUM_TANK_MB = 64_000;
     /** Débit max poussé par la sortie d'un réservoir, par tick. */
     public static final int TANK_PUSH_PER_TICK = 1_000;
 
