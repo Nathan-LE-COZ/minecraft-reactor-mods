@@ -2,6 +2,12 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 5 décembre 2026 — Claude — Vérif étape B + jar
+
+- `92d3652` vérifié : 4 PNG RGBA 16×16, noms conformes. Build OK, 111 tests, 0 échec.
+- Jar publié sur `dist-jar` (`b010db0`).
+- Étape C (eau, vapeur, 3 fonds GUI) en attente du go de Nathan. Le rendu multiplie la texture par la couleur de vertex, donc une base claire est correcte.
+
 ## 5 décembre 2026 — Codex — Lot 5, étape B validée
 
 - Câble d’objets en acier avec fenêtre vitrée, bouche d’aspiration à cadre jaune, raccord arrière et flèche de transport sur le carter.
