@@ -208,3 +208,4 @@ Pour chaque machine (concasseur → lixiviation → conversion → centrifugeuse
 - [ ] Deux réservoirs reliés par tuyau latéral : pas d'aller-retour du fluide
 - [ ] Port Nébrium : seau d'enrichi = remplit ; seau vide = récupère 1000 mB d'appauvri
 - [ ] Seaux de gaz (UF6, HF, vapeurs) : surface colorée, pas de coulures, volutes au-dessus
+- [ ] Infobulles des jauges (pressuriseur, turbine, condenseur, séparateur, port Nébrium, batterie) en français : milliers séparés par une espace normale, plus de carré « NBSP »

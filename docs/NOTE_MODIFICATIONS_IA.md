@@ -2,6 +2,14 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 5 décembre 2026 — Claude — Carré « NBSP » dans les infobulles
+
+Retour en jeu de Nathan (pressuriseur, plusieurs machines) : « 161▯000 / 400▯000 RF ».
+- Cause : `String.format("%,d")` en locale française sépare les milliers par une espace insécable (U+00A0 ou U+202F selon le JDK), absente de la police Minecraft.
+- `gui/Fmt.f` : même format, espaces insécables remplacées par une espace normale. Utilisé dans `GuiInfo` (8 infobulles : turbine, condenseur, pressuriseur, séparateur, port Nébrium) et `GuiBattery`. Test `FmtTest` (locale FR). Aucune espace insécable dans lang / manuel.
+- Règle : tout nombre avec `%,d` affiché en jeu passe par `Fmt.f`.
+- Build : 134 tests, 0 échec.
+
 ## 5 décembre 2026 — Claude — Nébrium qui n'entre pas dans le port, seaux de gaz
 
 Retour en jeu de Nathan : réservoir d'enrichi + tuyau Nébrium sur le côté → port, rien ne passe.

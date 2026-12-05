@@ -31,7 +31,7 @@ public class GuiBattery extends GuiContainer {
         if (GuiDraw.in(mouseX, mouseY, guiLeft, guiTop, GAUGE_X, GAUGE_Y, 12, GAUGE_H)) {
             drawHoveringText(Arrays.asList(I18n.format("gui.newreactors.battery.energy"),
                     c.isCreative() ? I18n.format("gui.newreactors.battery.infinite")
-                            : String.format("%,d / %,d RF", c.getEnergy(), BatteryTile.CAPACITY)), mouseX, mouseY);
+                            : Fmt.f("%,d / %,d RF", c.getEnergy(), BatteryTile.CAPACITY)), mouseX, mouseY);
         }
     }
 

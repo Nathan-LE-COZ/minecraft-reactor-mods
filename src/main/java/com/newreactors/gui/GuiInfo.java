@@ -82,33 +82,33 @@ public class GuiInfo extends GuiContainer {
         switch (kind) {
             case TURBINE:
                 g.add(new Gauge(frac(v(T_STEAM), v(T_STEAM_CAP)), GuiLayouts.SPR_FILL_FLUID_U, GuiLayouts.fluidColor("clean_steam"),
-                        t("steam_tank"), String.format("%,d / %,d mB", v(T_STEAM), v(T_STEAM_CAP))));
+                        t("steam_tank"), Fmt.f("%,d / %,d mB", v(T_STEAM), v(T_STEAM_CAP))));
                 g.add(new Gauge(frac(v(T_FLOW), v(T_FLOW_MAX)), GuiLayouts.SPR_FILL_ENERGY_U, -1,
-                        t("load"), String.format("%,d / %,d mB/t", v(T_FLOW), v(T_FLOW_MAX))));
+                        t("load"), Fmt.f("%,d / %,d mB/t", v(T_FLOW), v(T_FLOW_MAX))));
                 break;
             case CONDENSER:
                 g.add(new Gauge(frac(v(C_COOL), v(C_COOL_CAP)), GuiLayouts.SPR_FILL_FLUID_U, GuiLayouts.fluidColor("water"),
-                        t("cooling_water"), String.format("%,d / %,d mB", v(C_COOL), v(C_COOL_CAP))));
+                        t("cooling_water"), Fmt.f("%,d / %,d mB", v(C_COOL), v(C_COOL_CAP))));
                 g.add(new Gauge(frac(v(C_WATER), v(C_WATER_CAP)), GuiLayouts.SPR_FILL_FLUID_U, GuiLayouts.fluidColor("demineralized_water"),
-                        t("condensate"), String.format("%,d / %,d mB", v(C_WATER), v(C_WATER_CAP))));
+                        t("condensate"), Fmt.f("%,d / %,d mB", v(C_WATER), v(C_WATER_CAP))));
                 break;
             case PRESSURIZER:
                 g.add(new Gauge(frac(v(PZ_BAR10), 2 * v(PZ_NOMINAL10)), GuiLayouts.SPR_FILL_ENERGY_U, -1,
                         t("pressure"), String.format("%.1f / %.0f bar", v(PZ_BAR10) / 10.0, 2 * v(PZ_NOMINAL10) / 10.0)));
                 g.add(new Gauge(frac(v(PZ_RF), v(PZ_RF_CAP)), GuiLayouts.SPR_FILL_ENERGY_U, 0xE6BE32,
-                        t("heaters"), String.format("%,d / %,d RF", v(PZ_RF), v(PZ_RF_CAP))));
+                        t("heaters"), Fmt.f("%,d / %,d RF", v(PZ_RF), v(PZ_RF_CAP))));
                 break;
             case SEPARATOR:
                 g.add(new Gauge(frac(v(SP_STEAM), v(SP_STEAM_CAP)), GuiLayouts.SPR_FILL_FLUID_U, GuiLayouts.fluidColor("clean_steam"),
-                        t("steam_tank"), String.format("%,d / %,d mB", v(SP_STEAM), v(SP_STEAM_CAP))));
+                        t("steam_tank"), Fmt.f("%,d / %,d mB", v(SP_STEAM), v(SP_STEAM_CAP))));
                 g.add(new Gauge(v(SP_HEAT10) / 1000.0, GuiLayouts.SPR_FILL_ENERGY_U, 0xD04020,
                         t("heat"), String.format("%.1f %%", v(SP_HEAT10) / 10.0)));
                 break;
             case NEBRIUM:
                 g.add(new Gauge(frac(v(NB_ENR), v(NB_ENR_CAP)), GuiLayouts.SPR_FILL_FLUID_U, GuiLayouts.fluidColor("enriched_nebrium"),
-                        t("enriched"), String.format("%,d / %,d mB", v(NB_ENR), v(NB_ENR_CAP))));
+                        t("enriched"), Fmt.f("%,d / %,d mB", v(NB_ENR), v(NB_ENR_CAP))));
                 g.add(new Gauge(frac(v(NB_DEP), v(NB_DEP_CAP)), GuiLayouts.SPR_FILL_FLUID_U, GuiLayouts.fluidColor("depleted_nebrium"),
-                        t("depleted"), String.format("%,d / %,d mB", v(NB_DEP), v(NB_DEP_CAP))));
+                        t("depleted"), Fmt.f("%,d / %,d mB", v(NB_DEP), v(NB_DEP_CAP))));
                 g.add(new Gauge(v(NB_HEAT10) / 1000.0, GuiLayouts.SPR_FILL_ENERGY_U, 0xD04020,
                         t("heat"), String.format("%.1f %%", v(NB_HEAT10) / 10.0)));
                 break;
