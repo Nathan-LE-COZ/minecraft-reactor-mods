@@ -1,12 +1,87 @@
 {
-  "parent": "block/cube",
+  "parent": "block/block",
   "textures": {
-    "north": "newreactors:blocks/item_extractor_front",
-    "south": "newreactors:blocks/item_extractor_back",
-    "east": "newreactors:blocks/item_extractor_side",
-    "west": "newreactors:blocks/item_extractor_side",
-    "up": "newreactors:blocks/item_extractor_side",
-    "down": "newreactors:blocks/item_extractor_side",
+    "front": "newreactors:blocks/item_extractor_front",
+    "back": "newreactors:blocks/item_extractor_back",
+    "side": "newreactors:blocks/item_extractor_side",
     "particle": "newreactors:blocks/item_extractor_side"
-  }
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#front",
+          "cullface": "north"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#back",
+          "cullface": "south"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#side",
+          "cullface": "west"
+        },
+        "east": {
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ],
+          "texture": "#side",
+          "cullface": "east"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "rotation": 90,
+          "texture": "#side",
+          "cullface": "up"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "rotation": 270,
+          "texture": "#side",
+          "cullface": "down"
+        }
+      }
+    }
+  ]
 }
