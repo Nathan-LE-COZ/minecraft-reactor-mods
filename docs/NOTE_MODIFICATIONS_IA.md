@@ -2,6 +2,12 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 5 décembre 2026 — Codex — Lot 5, étape B validée
+
+- Câble d’objets en acier avec fenêtre vitrée, bouche d’aspiration à cadre jaune, raccord arrière et flèche de transport sur le carter.
+- Les quatre PNG sont en RGBA 16×16 opaques. Les bandes du câble coïncident après rotation de 90° et le raccord arrière reprend son centre de 6×6 au pixel près.
+- Textures intégrées après le correctif de modèle `e611551`. Rendu en jeu à vérifier.
+
 ## 5 décembre 2026 — Claude — Lot 5, étape A : ports combustible
 
 - Trois propositions ChatGPT refusées par Nathan : formés en plaque biseautée au lieu de la coque, chevrons en traits de 1 px, puis flèches en croix.
