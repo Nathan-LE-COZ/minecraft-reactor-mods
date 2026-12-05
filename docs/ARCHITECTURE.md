@@ -20,17 +20,40 @@ Règle : le moteur n'importe jamais `net.minecraft.*`. Il reçoit des `float`/`d
 
 | Package | Rôle |
 |---|---|
-| `com.newreactors.core` | Registres, mod entry point, config |
+| `com.newreactors.core` | Point d'entrée, proxys, onglet, config (`NRConfig`), `NRFluid` |
+| `com.newreactors.init` | Registres (`ModItems`, `ModBlocks`, `ModFluids`, `ModWorldGen` générés par `tools/gen_content.py`), `ModTransport`, `ModRecipes` |
 | `com.newreactors.sim.material` | `MaterialData` (pureté, enrichissement, burnup, radioactivité) |
-| `com.newreactors.sim.chem` | Réactions par étape, pertes par palier |
-| `com.newreactors.sim.neutron` | Réactivité, k_eff, flux |
-| `com.newreactors.sim.thermal` | Chaleur, pression, refroidissement |
+| `com.newreactors.sim.chem` | Réactions par étape, pertes par palier, chaîne Nébrium (`NebriumChain`) |
+| `com.newreactors.sim.reactor` | k_eff, thermique, pression, gabarits (`StructureRules`), boost Nébrium (`NebriumBoost`) |
 | `com.newreactors.sim.rad` | Radiations, blindage |
-| `com.newreactors.sim.power` | Turbine, alternateur, transformateur |
-| `com.newreactors.block` | Blocs, BlockEntities (Controller, machines, Casing, ports) |
-| `com.newreactors.multiblock` | Validation des gabarits MK1/MK2/MK3 (dimensions par palier, dans `sim.reactor.StructureRules`) |
-| `com.newreactors.energy` | Capability Forge `IEnergyStorage`, pont RF |
-| `com.newreactors.gui` | Containers, écrans, sync client/serveur |
+| `com.newreactors.sim.power` | Turbine, alternateur, transformateur, routage énergie (`EnergyRoute`) |
+| `com.newreactors.sim.fluid` | Règles tuyaux/réservoirs (`FluidTransport` : capacités, acier vs Nébrium, sortie bas/haut), transparence (`FluidLook`) |
+| `com.newreactors.block` | Blocs et TileEntities : contrôleur, machines, coque, ports, conduits (`ConduitBlock`/`ConduitTile`), extracteur (`ItemExtractorBlock`), réservoirs (`FluidTankBlock`/`FluidTankTile`) |
+| `com.newreactors.gui` | Containers, écrans, `GuiLayouts` (généré par `tools/gui_layouts.py`) |
+| `com.newreactors.client` | Proxy client, rendus TESR (`ReactorRenderer`, `FluidTankRenderer`), manuel (`client.manual`) |
+| `com.newreactors.gear` | Outils et armure Nébrium (`NebriumGear`, `NebriumArmor`, `NebriumBonus`) |
+| `com.newreactors.material`, `recipe`, `rad` | Côté Minecraft : items matière, recettes machines, effets de radiation |
+
+Le moteur `sim.*` n'importe pas `net.minecraft.*` (tests JUnit sans jeu).
+
+## 2 bis. Outils (`tools/`)
+
+| Script | Rôle |
+|---|---|
+| `gen_content.py` | Lang, modèles, blockstates, classes `Mod*` générées, placeholders (n'écrase jamais une texture). `--gui` : fonds GUI |
+| `gui_layouts.py` | Source unique des coordonnées GUI (Python → `GuiLayouts.java`) et dessin des fonds |
+| `gui_mockup.py` | Maquettes ×4 dans `docs/gui/mockups/` |
+| `fluid_animation.py` | Animation (frames + `.mcmeta`) et alpha des fluides ; table ALPHA = `FluidLook.java` |
+| `gen_sounds.py` | Sons synthétisés (numpy → OGG) |
+| `gen_texture_prompts.py` | `docs/TEXTURES_PROMPTS.md` |
+| `import_texture.py`, `import_folder.py` | Import d'images IA en pixel art 16×16 |
+| `ore_overlay.py` | Éclats de minerai en overlay transparent |
+| `nebrium_ore_texture.py` | Minerai de Nébrium sur pierre de l'End vanilla |
+| `foundry_textures.py` | Fonderie MK1–MK3 |
+| `nebrium_gear_textures.py` | Outils et armure Nébrium |
+| `tank_pipe_textures.py` | Tuyau Nébrium, réservoirs |
+| `extractor_body_texture.py` | Flèche du corps de l'extracteur |
+| `check_lot3.py` | Contrôle des textures du lot 3 |
 
 ## 3. Données (NBT)
 

@@ -5,7 +5,8 @@
     "back": "newreactors:blocks/item_extractor_back",
     "side": "newreactors:blocks/item_extractor_side",
     "cable": "newreactors:blocks/item_cable",
-    "particle": "newreactors:blocks/item_extractor_side"
+    "particle": "newreactors:blocks/item_extractor_side",
+    "body": "newreactors:blocks/item_extractor_body"
   },
   "elements": [
     {
@@ -91,41 +92,39 @@
       "faces": {
         "west": {
           "uv": [
-            4,
-            4,
-            11,
-            12
+            0,
+            0,
+            7,
+            8
           ],
-          "texture": "#side"
+          "texture": "#body"
         },
         "east": {
           "uv": [
-            4,
-            4,
-            11,
-            12
+            7,
+            0,
+            0,
+            8
           ],
-          "texture": "#side"
+          "texture": "#body"
         },
         "up": {
           "uv": [
-            4,
-            4,
-            12,
-            11
+            0,
+            8,
+            8,
+            15
           ],
-          "texture": "#side",
-          "rotation": 90
+          "texture": "#body"
         },
         "down": {
           "uv": [
-            4,
-            4,
-            12,
-            11
+            0,
+            15,
+            8,
+            8
           ],
-          "texture": "#side",
-          "rotation": 90
+          "texture": "#body"
         },
         "south": {
           "uv": [

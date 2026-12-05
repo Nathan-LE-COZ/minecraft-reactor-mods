@@ -21,8 +21,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraft.world.World;
 import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.fluids.FluidUtil;
-import net.minecraftforge.fluids.capability.CapabilityFluidHandler;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
@@ -74,9 +72,8 @@ public class FluidTankBlock extends Block implements ITileEntityProvider {
         if (!(te instanceof FluidTankTile)) return false;
         FluidTankTile tank = (FluidTankTile) te;
         if (held != null) {
-            if (!held.hasCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, null)) return false;
-            if (!w.isRemote) FluidUtil.interactWithFluidHandler(held, tank.getHandler(), p);
-            return true;
+            // seaux du mod (ItemBucket par fluide, inconnus de FluidUtil), eau, puis conteneurs Forge
+            return com.newreactors.core.BucketHelper.interact(w, pos, p, hand, held, side);
         }
         if (!w.isRemote) {
             FluidStack fs = tank.getFluid();

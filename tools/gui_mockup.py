@@ -216,6 +216,15 @@ INFO_SAMPLES = {
     "info_power": ("Alternateur cuivre", [(0, .9, None)],
         [("Rôle", "Alternateur"), ("Bobine", "Cuivre"), ("Entrée", "11.2k RF/t"),
          ("Sortie", "10.1k RF/t"), ("Pertes", "1.1k RF/t")], "Actif"),
+    "info_pressurizer": ("Pressuriseur", [(0, .62, None), (0, .5, None)],
+        [("État", "Marche"), ("Pression", "155 bar"), ("Consigne", "155 bar"),
+         ("Conso.", "200 RF/t"), ("Réacteur", "Relié")], "Pression régulée"),
+    "info_separator": ("Séparateur de vapeur", [(16, .4, G.FLUID["steam"]), (16, .3, G.FLUID["water"])],
+        [("Vapeur reçue", "5 600 mB/t"), ("Vapeur sèche", "5 300 mB/t"), ("Condensat", "300 mB/t"),
+         ("Stock", "4 000 / 10 000 mB")], "Actif"),
+    "info_nebrium": ("Port Nébrium", [(16, .55, G.FLUID["nebrium"]), (16, .2, (120, 70, 64)), (0, .8, None)],
+        [("Enrichi", "2 200 / 4 000 mB"), ("Appauvri", "800 / 4 000 mB"), ("Conso.", "1 mB/s"),
+         ("Boost", "x2.10")], "Boost actif : x2.10"),
     "battery": ("Batterie", [(0, .72, None)],
         [("Charge", "720 000 RF"), ("Entrée", "0 RF/t"), ("Sortie", "1 000 RF/t")], "Autonomie : 36 s"),
 }
@@ -261,4 +270,4 @@ if __name__ == "__main__":
     reactor().save(os.path.join(OUT_DIR, "reactor.png"))
     for name in G.INFO_BACKGROUNDS:
         info(name).save(os.path.join(OUT_DIR, name + ".png"))
-    print(f"{len(imgs)} machines + réacteur + 4 interfaces de télémétrie -> {os.path.relpath(OUT_DIR, ROOT)}")
+    print(f"{len(imgs)} machines + réacteur + {len(G.INFO_BACKGROUNDS)} interfaces de télémétrie -> {os.path.relpath(OUT_DIR, ROOT)}")

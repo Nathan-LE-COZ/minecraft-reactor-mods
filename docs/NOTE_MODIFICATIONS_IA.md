@@ -2,6 +2,17 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 5 décembre 2026 — Claude — Flèche de l'extracteur + audit complet du dépôt
+
+Demande de Nathan : flèche de l'extracteur propre, grosse vérification bugs / incohérences / mise à jour.
+- Flèche : `tools/extractor_body_texture.py` → `blocks/item_extractor_body.png` (flèche 7×8 pixel pour pixel, contour clair, ombre), faces du corps remappées dans `models/block/item_extractor.json` pour pointer vers le câble (arrière). Aperçu `docs/gui/extracteur_modele.png`.
+- **Bug corrigé** : seaux du mod (un `ItemBucket` par fluide) refusés par le réservoir, car `FluidUtil` / `FluidBucketWrapper` ne connaît que eau, lave, lait et seau universel. `FluidTankBlock` passe maintenant par `BucketHelper.interact` (comme machines et contrôleur) : seaux du mod, NBT matière conservé, message si refus.
+- `tools/gui_mockup.py` : plantait sur `info_pressurizer` ; échantillons ajoutés pour pressuriseur, séparateur, port Nébrium (valeurs réelles : 4 000 mB, 1 mB/s, boost ×3 max). Nouvelle maquette `docs/gui/mockups/info_nebrium.png`.
+- `docs/ARCHITECTURE.md` : table des packages remise à jour (init, sim.fluid, sim.reactor, client, gear…) + table des scripts `tools/`.
+- Vérifié sans écart : JSON (modèles, blockstates, manuel), textures référencées, parité lang FR/EN, clés dynamiques (`r.*`, `state.*`, `face.*`, `boost.*`, `machine.*`, `info.*`, `coil_*`), IDs du manuel, `gen_content.py` idempotent, worldgen (garde de dimension, Nébrium End seulement), code réservoir (poussée, synchro, casse avec NBT).
+- Build : 131 tests, 0 échec.
+- Reste : tests en jeu (`TESTS_EN_JEU.md`), équilibrage.
+
 ## 5 décembre 2026 — Claude — Réservoir acier : tous les fluides
 
 Demande de Nathan : le réservoir de base doit accepter tous les fluides.
