@@ -2,6 +2,12 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 5 décembre 2026 — Claude — Lot 5, étape A : ports combustible
+
+- Trois propositions ChatGPT refusées par Nathan : formés en plaque biseautée au lieu de la coque, chevrons en traits de 1 px, puis flèches en croix.
+- Fait par Claude à partir de `reactor_access_port{,_mk1,_mk2,_mk3}.png` : intérieur de la trappe (6×6, x 5–10, y 5–10) assombri, flèche pleine 6×6 (entrée ↓ vert `#50C878`, sortie ↑ violet `#B060D0`, 1 px clair et 1 px sombre de relief), LED 2 px verte / violette sur les formés. 8 PNG RGBA 16×16.
+- Planche `docs/gui/lot5_ports_combustible.png`. Demande lot 5 mise à jour : ChatGPT reprend à l'étape B.
+
 ## 5 décembre 2026 — Claude — Logistique combustible, câble d'objets, cuve visible, livre
 
 Choix de Nathan : ports dédiés **et** câble avec extracteur ; GUI sur les deux ; niveaux animés.

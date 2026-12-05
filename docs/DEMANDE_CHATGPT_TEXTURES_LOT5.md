@@ -17,7 +17,10 @@ Le code, les modèles et des placeholders sont faits par Claude. **Tu ne refais 
 - PNG RGBA 16×16, noms exacts, opaques sauf mention.
 - Même famille que les ports du lot 3 : plaque avec biseau, 4 rivets, contour sombre, liseré du palier pour les variantes `_mk1/_mk2/_mk3` (MK1 graphite / vert `#50C878`, MK2 acier bleu / cyan `#5ABEE6`, MK3 gris clair / jaune `#E6BE32`).
 
-## 2. Étape A : ports combustible (8)
+## 2. Étape A : ports combustible (8) — **FAITE par Claude le 5 décembre, ne pas refaire**
+
+Construits pixel pour pixel sur le port d'accès du lot 3 (même coque, même trappe à crans), flèche pleine 6×6 dans la trappe, LED verte (entrée) / violette (sortie). Planche : `docs/gui/lot5_ports_combustible.png`.
+
 
 | Fichier (`textures/blocks/`) | Attendu |
 |---|---|
