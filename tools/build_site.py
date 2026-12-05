@@ -18,6 +18,7 @@ import glob
 import hashlib
 import io
 import json
+import math
 import os
 import re
 import shutil
@@ -288,7 +289,23 @@ class RecipeParser:
                            ("GameRegistry.addSmelting(", "smelting")):
             for pos, a in find_calls(rest, head):
                 events.append((pos, kind, a))
-        for _, kind, a in sorted(events):
+        # variables locales `Object n = "ingotX", t = "ingotY";` : valables seulement dans leur méthode
+        spans = []
+        for mm in re.finditer(r"private static void \w+\(\) \{(.*?)\n    \}", rest, re.S):
+            lv = {}
+            for dm in re.finditer(r"Object ([^;=]+=[^;]+);", mm.group(1)):
+                for part in split_args(dm.group(1)):
+                    k, _, v = part.partition("=")
+                    if v.strip().startswith('"'):
+                        lv[k.strip()] = {"ore": v.strip().strip('"')}
+            if lv:
+                spans.append((mm.start(), mm.end(), lv))
+        base_vars = dict(self.vars)
+        for pos, kind, a in sorted(events):
+            self.vars = dict(base_vars)
+            for s0, s1, lv in spans:
+                if s0 <= pos < s1:
+                    self.vars.update(lv)
             args = split_args(a)
             if kind == "shaped":
                 recipes.append(self.shaped(args))
@@ -393,14 +410,15 @@ def brightness(c):
     return max(c & 255, max((c >> 8) & 255, (c >> 16) & 255))
 
 
-def recolor(img, palette):
+def recolor(img, palette, mask=None):
+    """Port de VanillaItemPalettes.recolor ; mask : liste de bool alignée sur les pixels (sinon tout)."""
     px = list(img.convert("RGBA").getdata())
-    vals = [brightness((p[2]) | (p[1] << 8) | (p[0] << 16)) for p in px if p[3] != 0]
-    mn, mx = min(vals), max(vals)
+    vals = [brightness((p[2]) | (p[1] << 8) | (p[0] << 16)) for i, p in enumerate(px) if p[3] != 0 and (mask is None or mask[i])]
+    mn, mx = (min(vals), max(vals)) if vals else (255, 0)
     rng = max(1, mx - mn)
     out = []
-    for r, g, b, a in px:
-        if a == 0:
+    for i, (r, g, b, a) in enumerate(px):
+        if a == 0 or (mask is not None and not mask[i]):
             out.append((r, g, b, a))
             continue
         level = (brightness(b | (g << 8) | (r << 16)) - mn) * (len(palette) - 1)
@@ -414,6 +432,55 @@ def recolor(img, palette):
             col.append((x * (rng - w) + y * w + rng // 2) // rng)
         out.append((col[0], col[1], col[2], a))
     res = Image.new("RGBA", img.size)
+    res.putdata(out)
+    return res
+
+
+def quantiles(img, n):
+    """Port de VanillaItemPalettes.quantiles : n teintes de la 1re image, triées par luminosité."""
+    w = img.size[0]
+    c = [(p[0] << 16) | (p[1] << 8) | p[2] for p in img.convert("RGBA").crop((0, 0, w, w)).getdata() if p[3] != 0]
+    if not c:
+        c = [0x808080]
+    c.sort(key=brightness)  # tri stable, comme List.sort de Java
+    return [c[int(math.floor((0.05 + 0.9 * i / (n - 1)) * (len(c) - 1) + 0.5))] for i in range(n)]
+
+
+def parse_buckets():
+    """(fluides, gaz, volutes) lus dans VanillaItemPalettes.java : seaux = seau d'eau vanilla recoloré."""
+    src = read(os.path.join(JAVA, "client/VanillaItemPalettes.java"))
+    m = re.search(r"for \(String fluid : new String\[\] \{(.*?)\}\)", src, re.S)
+    fluids = re.findall(r'"(\w+)"', m.group(1)) if m else []
+    g = re.search(r"GASES = .*?asList\((.*?)\)\);", src, re.S)
+    gases = set(re.findall(r'"(\w+)"', g.group(1))) if g else set()
+    w = re.search(r"WISPS = \{(.*?)\};", src, re.S)
+    wisps = [tuple(int(x) for x in t) for t in re.findall(r"\{(\d+),\s*(\d+),\s*(\d+)\}", w.group(1))] if w else []
+    return fluids, gases, wisps
+
+
+def bucket_sprite(water, empty, still, gas, wisps):
+    """Port de BucketSprite.load : pixels d'eau (différents du seau vide) recolorés par 5 quantiles du fluide."""
+    water, empty = water.convert("RGBA"), empty.convert("RGBA")
+    size = water.size[0]
+    px, base = list(water.getdata()), list(empty.getdata())
+    mask = [px[i] != base[i] and px[i][3] != 0 for i in range(len(px))]
+    palette = quantiles(still, 5)
+    if gas:
+        for i in range((size * 7 // 16) * size, len(px)):
+            if mask[i]:
+                px[i], mask[i] = base[i], False
+    tmp = Image.new("RGBA", water.size)
+    tmp.putdata(px)
+    out = list(recolor(tmp, palette, mask).getdata())
+    if gas:
+        k = size // 16
+        for x, y, a in wisps:
+            for dy in range(k):
+                for dx in range(k):
+                    i = (y * k + dy) * size + x * k + dx
+                    if out[i][3] == 0:
+                        out[i] = ((palette[3] >> 16) & 255, (palette[3] >> 8) & 255, palette[3] & 255, a)
+    res = Image.new("RGBA", water.size)
     res.putdata(out)
     return res
 
@@ -470,9 +537,9 @@ def categorize(i):
         return "machines"
     if re.search(r"(reactor_|turbine_|steam_separator|pressurizer|condenser|cooling_tower|core_catcher)", i) and "blade" not in i:
         return "reactor"
-    if re.search(r"(pipe|cable|drive_shaft|extractor|battery|alternator|substation|winding|bearing|insulator|shaft|blade)", i):
+    if re.search(r"(pipe|cable|drive_shaft|extractor|battery|alternator|substation|winding|bearing|insulator|shaft|blade|_tank$)", i):
         return "power"
-    if re.search(r"(hazmat|geiger|dosimeter|filter|wrench|manual|shielding|concrete|lead_block|graphite_block|control_rod)", i):
+    if re.search(r"(hazmat|geiger|dosimeter|filter|wrench|manual|shielding|concrete|lead_block|graphite_block|control_rod|nebrium_(pickaxe|axe|shovel|sword|hoe|helmet|chestplate|leggings|boots))", i):
         return "safety"
     return "other"
 
@@ -678,9 +745,24 @@ def main():
             ref = "%s:items/%s" % (MODID, name)
             van_imgs[ref] = recolor(src_im, pal)
             recolored += 1
+    # seaux du mod : seau d'eau vanilla recoloré par la texture du fluide (comme en jeu) ; sans jar : PNG du mod
+    buckets = 0
+    if zf:
+        fluids, gases, wisps = parse_buckets()
+        try:
+            bw = Image.open(io.BytesIO(zf.read("assets/minecraft/textures/items/bucket_water.png")))
+            be = Image.open(io.BytesIO(zf.read("assets/minecraft/textures/items/bucket_empty.png")))
+        except KeyError:
+            bw = be = None
+        for fl in fluids if bw else []:
+            f = os.path.join(RES, "textures/blocks/fluids/%s_still.png" % fl)
+            if not os.path.exists(f):
+                continue
+            van_imgs["%s:items/%s_bucket" % (MODID, fl)] = bucket_sprite(bw, be, Image.open(f), fl in gases, wisps)
+            buckets += 1
     atlas, rects = pack_atlas(mod_imgs)
     vatlas, vrects = pack_atlas(van_imgs) if van_imgs else (None, {})
-    print("  textures : %d mod, %d vanilla/recolorées (%d lingots-poudres recolorés)" % (len(mod_imgs), len(van_imgs), recolored))
+    print("  textures : %d mod, %d vanilla/recolorées (%d lingots-poudres, %d seaux recolorés)" % (len(mod_imgs), len(van_imgs), recolored, buckets))
 
     # 5. manuel + règles
     manual = {}

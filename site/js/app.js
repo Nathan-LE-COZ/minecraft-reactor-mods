@@ -29,13 +29,13 @@
       cats: { ores: 'Minerais', materials: 'Matières', fuel: 'Combustible', buckets: 'Seaux', machines: 'Machines', reactor: 'Réacteur', power: 'Électricité & transport', safety: 'Sécurité & outils', fluids: 'Fluides', other: 'Divers', vanilla: 'Vanilla' },
       block: 'Bloc', item: 'Objet', fluidK: 'Fluide', foot: 'Site généré depuis les sources du mod. Les textures Minecraft ne sont pas incluses dans le dépôt.', mb: 'mB', quick: 'Accès rapide',
       full: 'Plein écran', reactorsSub: 'MK1, MK2, MK3 : montage pas à pas, vue éclatée, coupe, couches, ports et barres.', explore: 'Explorer en 3D', clickOpen: 'Clic : ouvrir la fiche', plant: 'Centrale 3D', plantSub: 'Une centrale complète, du réacteur aux machines. Survole un bloc pour son nom, clique pour sa fiche. Les numéros suivent l’ordre de montage.',
-      flows: 'Flux animés', labelsT: 'Repères', stepsT: 'Étapes de la centrale', machinesT: 'Salle des machines', machinesSub: 'Les 9 machines aux 3 paliers. Clique une machine : recette, procédés et interface.',
+      flows: 'Flux animés', labelsT: 'Repères', stepsT: 'Étapes de la centrale', machinesT: 'Salle des machines', machinesSub: 'Toutes les machines aux 3 paliers. Clique une machine : recette, procédés et interface.',
       families: 'Familles de machines', processes: 'Procédés', gui: 'Interface', crafts: 'Crafts', craftsSub: 'Toutes les recettes d’établi et de four, lues dans ModRecipes.java. Filtre par résultat ou ingrédient.',
       filterCraft: 'Résultat ou ingrédient…', buildT: 'Montage', layers: 'Couches', allLayers: 'toutes', animate: 'Animer', viewT: 'Vue',
       hoverHelp: 'Survole un bloc pour son nom, clique pour ouvrir sa fiche.',
       buildSteps: ['1. Les 8 coins en blocs de coque.', '2. Les 12 arêtes, toujours en coque.', '3. Les faces ferment la cavité (air uniquement à l’intérieur).', '4. Le contrôleur au milieu d’une face verticale.', '5. Les équipements du palier : séparateur (MK2) au-dessus, pressuriseur au-dessus et récupérateur de corium en dessous (MK3).', '6. Ports et verre sur les faces, à l’intérieur du cadre.'],
       steps: { s1: 'Cuve et contrôleur. Le verre laisse voir les barres.', s2: 'Sort la vapeur vers la turbine par tuyau.', s3: 'Choisis-la selon le débit de vapeur du réacteur.', s4: 'Transmet la rotation à l’alternateur.', s5: 'Bobine cuivre 90 %, électrum 95 %, supraconducteur 99 %.', s6: 'Porte le courant vers la sous-station.', s7: 'Rendement 98 %. Le câble BT se branche après elle.', s8: 'Alimente les machines et les batteries.', s9: 'Batterie : 1 000 000 RF, jusqu’à 10 000 RF/t.', s10: 'Condense la vapeur détendue de la turbine (tuyau ou contact).', s11: 'Blocs reliés entre eux et au condenseur pour le refroidir.', s12: '1 mB d’eau déminéralisée pour 1 000 mB de vapeur, renvoyée au port d’eau.' },
-      guide: 'Guide', guideCta: 'Tu découvres le mod ? Suis le guide en 12 étapes', guideSub: 'Miner, la chimie, le combustible, le réacteur, le courant, la sécurité : dans l’ordre, en 3D, avec chaque craft animé.', howGet: 'Comment l’obtenir', expandAll: 'Tout déplier', collapseAll: 'Replier', basics: 'Matières de base nécessaires :', otherWay: 'Autre façon de l’obtenir',
+      guide: 'Guide', guideCta: 'Tu découvres le mod ? Suis le guide en 13 étapes', guideSub: 'Miner, la chimie, le combustible, le réacteur, le courant, la sécurité : dans l’ordre, en 3D, avec chaque craft animé.', howGet: 'Comment l’obtenir', expandAll: 'Tout déplier', collapseAll: 'Replier', basics: 'Matières de base nécessaires :', otherWay: 'Autre façon de l’obtenir',
       leaf: { vanilla: 'Vanilla', mine: 'À miner', reactor: 'Sort du réacteur', other: 'Base' },
       flowNames: { steam: 'Vapeur', exhaust: 'Vapeur détendue', water: 'Eau déminéralisée', heat: 'Chaleur', rot: 'Rotation', hv: 'Haute tension', lv: 'Basse tension' },
     },
@@ -54,13 +54,13 @@
       cats: { ores: 'Ores', materials: 'Materials', fuel: 'Fuel', buckets: 'Buckets', machines: 'Machines', reactor: 'Reactor', power: 'Power & transport', safety: 'Safety & tools', fluids: 'Fluids', other: 'Misc', vanilla: 'Vanilla' },
       block: 'Block', item: 'Item', fluidK: 'Fluid', foot: 'Site generated from the mod sources. Minecraft textures are not part of the repository.', mb: 'mB', quick: 'Quick access',
       full: 'Fullscreen', reactorsSub: 'MK1, MK2, MK3: step-by-step assembly, exploded view, cutaway, layers, ports and rods.', explore: 'Explore in 3D', clickOpen: 'Click: open the page', plant: '3D power plant', plantSub: 'A complete plant, from the reactor to the machines. Hover a block for its name, click for its page. Numbers follow the build order.',
-      flows: 'Animated flows', labelsT: 'Markers', stepsT: 'Power plant steps', machinesT: 'Machine hall', machinesSub: 'All 9 machines in 3 tiers. Click a machine: recipe, processes and interface.',
+      flows: 'Animated flows', labelsT: 'Markers', stepsT: 'Power plant steps', machinesT: 'Machine hall', machinesSub: 'Every machine in 3 tiers. Click a machine: recipe, processes and interface.',
       families: 'Machine families', processes: 'Processes', gui: 'Interface', crafts: 'Crafting', craftsSub: 'Every crafting and smelting recipe, read from ModRecipes.java. Filter by result or ingredient.',
       filterCraft: 'Result or ingredient…', buildT: 'Assembly', layers: 'Layers', allLayers: 'all', animate: 'Animate', viewT: 'View',
       hoverHelp: 'Hover a block for its name, click to open its page.',
       buildSteps: ['1. The 8 corners in casing blocks.', '2. The 12 edges, always casing.', '3. Faces close the cavity (only air inside).', '4. The controller in the middle of a vertical face.', '5. Tier equipment: separator (MK2) above, pressurizer above and core catcher below (MK3).', '6. Ports and glass on the faces, inside the frame.'],
       steps: { s1: 'Vessel and controller. Glass shows the rods.', s2: 'Sends steam to the turbine through a pipe.', s3: 'Pick it for the reactor steam flow.', s4: 'Carries rotation to the alternator.', s5: 'Copper coil 90 %, electrum 95 %, superconductor 99 %.', s6: 'Carries power to the substation.', s7: '98 % efficiency. LV cable goes after it.', s8: 'Feeds machines and batteries.', s9: 'Battery: 1,000,000 RF, up to 10,000 RF/t.', s10: 'Condenses the turbine exhaust steam (pipe or contact).', s11: 'Blocks linked together and to the condenser to cool it.', s12: '1 mB of demineralized water per 1,000 mB of steam, back to the water port.' },
-      guide: 'Guide', guideCta: 'New to the mod? Follow the 12-step guide', guideSub: 'Mining, chemistry, fuel, reactor, power, safety: in order, in 3D, with every recipe animated.', howGet: 'How to get it', expandAll: 'Expand all', collapseAll: 'Collapse', basics: 'Base materials needed:', otherWay: 'Another way to get it',
+      guide: 'Guide', guideCta: 'New to the mod? Follow the 13-step guide', guideSub: 'Mining, chemistry, fuel, reactor, power, safety: in order, in 3D, with every recipe animated.', howGet: 'How to get it', expandAll: 'Expand all', collapseAll: 'Collapse', basics: 'Base materials needed:', otherWay: 'Another way to get it',
       leaf: { vanilla: 'Vanilla', mine: 'Mine it', reactor: 'From the reactor', other: 'Base' },
       flowNames: { steam: 'Steam', exhaust: 'Exhaust steam', water: 'Demineralized water', heat: 'Heat', rot: 'Rotation', hv: 'High voltage', lv: 'Low voltage' },
     },
@@ -400,7 +400,14 @@
   }
 
   // ------------------------------------------------------------------ salle des machines
-  var FAMILIES = ['crusher', 'leacher', 'converter', 'centrifuge', 'sinter', 'pool', 'purex', 'distiller', 'mixer'];
+  var FAMILIES = ['crusher', 'leacher', 'converter', 'centrifuge', 'sinter', 'pool', 'purex', 'distiller', 'mixer', 'foundry'];
+  /** Chaîne du Nébrium : le chapitre la décrit en texte (valeurs recopiées du manuel), pas en schéma. page = page du chapitre. */
+  var EXTRA_PROCS = [
+    { p: { 'in': [MODID + ':raw_nebrium'], machine: MODID + ':crusher_mk1', out: [MODID + ':nebrium_dust*2'] }, c: 'nebrium', page: 2 },
+    { p: { 'in': [MODID + ':nebrium_dust'], machine: MODID + ':foundry_mk1', out: [MODID + ':molten_nebrium_bucket|250 mB'] }, c: 'nebrium', page: 2 },
+    { p: { 'in': [MODID + ':molten_nebrium_bucket|1000 mB'], machine: MODID + ':centrifuge_mk3', out: [MODID + ':enriched_nebrium_bucket|100 mB', MODID + ':depleted_nebrium_bucket|900 mB'] }, c: 'nebrium', page: 2 },
+    { p: { 'in': [MODID + ':demineralized_water_bucket|1000 mB', MODID + ':depleted_nebrium_bucket|1000 mB'], machine: MODID + ':mixer_mk1', out: [MODID + ':boric_acid_bucket|1000 mB'] }, c: 'nebrium', page: 3 },
+  ];
   function famName(f) { return nm(MODID + ':' + f + '_mk1').replace(/\s*MK ?1\s*$/i, ''); }
   function processesOf(family) {
     var out = [];
@@ -411,6 +418,7 @@
         if (e.process && bare(e.process.machine).replace(/_mk\d$/, '') === family) out.push({ p: e.process, c: c.id, page: page });
       });
     });
+    EXTRA_PROCS.forEach(function (x) { if (bare(x.p.machine).replace(/_mk\d$/, '') === family) out.push(x); });
     return out;
   }
 
@@ -451,7 +459,7 @@
     }
     function hl(f, k) { for (var i = 0; i < cells.length; i++) if (cells[i].fam === f && cells[i].tier === +k) { if (api) api.select(i); return; } }
     mount3d(box, function (el) {
-      return V.createSceneViewer(el, { cells: cells, labels: labels, az: 160, elev: 40, auto: false, frame: 10.4, floor: [-1.5, -1.5, 17.2, 11.5], onHover: hover3d(box), onPick: function (c) { select(c.fam, c.tier); } });
+      return V.createSceneViewer(el, { cells: cells, labels: labels, az: 160, elev: 40, auto: false, frame: 9.4, floor: [-1.5, -6.5, 17.2, 11.5], onHover: hover3d(box), onPick: function (c) { select(c.fam, c.tier); } });
     }).then(function (v) { api = v; hl(cur[1], cur[2]); });
     var cards = h('div', { class: 'cards' }, FAMILIES.map(function (f) {
       return h('a', { class: 'card', href: '#/machines/' + f + '_mk1', onclick: function (e) { e.preventDefault(); select(f, 1); hl(f, 1); window.scrollTo({ top: 0, behavior: 'smooth' }); } }, NRI.icon(MODID + ':' + f + '_mk1', 40), h('span', { class: 'nm' }, famName(f), h('small', null, processesOf(f).length + ' ' + t('processes').toLowerCase())));
@@ -800,7 +808,7 @@
       h('div', { class: 'ctl' }, slider(t('water'), 0, 1, 0.05, 0.6, function (v) { upd({ water: v }); }, pct), slider(t('insertion'), 0, 1, 0.05, 0.5, function (v) { upd({ insertion: v }); }, pct)),
       stats, h('p', { class: 'dim' }, t('illus')),
       h('div', { class: 'row' }, ['reactor_controller_' + mk, 'reactor_casing', 'reactor_water_port', 'reactor_steam_port', 'reactor_power_port', 'reactor_access_port', 'reactor_fuel_input_port', 'reactor_fuel_output_port', 'reactor_glass']
-        .concat(NR.rules.topAux[mk] ? [NR.rules.topAux[mk]] : []).concat(mk === NR.rules.coreCatcher ? ['core_catcher'] : []).map(function (n) { return slot(MODID + ':' + n); })));
+        .concat(mk === 'mk3' ? ['reactor_nebrium_port', 'reactor_nebrium_output_port'] : []).concat(NR.rules.topAux[mk] ? [NR.rules.topAux[mk]] : []).concat(mk === NR.rules.coreCatcher ? ['core_catcher'] : []).map(function (n) { return slot(MODID + ':' + n); })));
     app.appendChild(h('div', { class: 'panel' }, h('div', { class: 'band' }, NRI.icon(MODID + ':reactor_controller_' + mk, 28), t('reactors') + ' · ' + mk.toUpperCase()), h('div', { class: 'objhead' }, h('div', null, stage, h('p', { class: 'dim' }, t('hoverHelp'))), panel)));
     mount3d(stage, function (el) { return V.createReactorViewer(el, Object.assign({}, st, { onHover: hover3d(stage), onPick: pick3d })); }).then(function (v) { apiP = v; });
     paintStats();
@@ -884,6 +892,7 @@
   function allProcesses() {
     var seen = {}, out = [];
     manual().chapters.forEach(function (c) { c.entries.forEach(function (e) { if (!e.process) return; var k = JSON.stringify([e.process['in'], e.process.machine, e.process.out]); if (!seen[k]) { seen[k] = 1; out.push({ p: e.process, c: c.id }); } }); });
+    EXTRA_PROCS.forEach(function (x) { out.push({ p: x.p, c: x.c }); });
     return out;
   }
   function producers(id) {
@@ -984,7 +993,7 @@
   // ------------------------------------------------------------------ guide du débutant
   var GUIDE = {
     fr: {
-      title: 'Guide du débutant', intro: 'Le mod en 12 étapes, dans l’ordre où tu vas les jouer. Fais défiler : la vue 3D suit ta lecture. Chaque craft et chaque procédé s’anime ; survole-les pour les figer.',
+      title: 'Guide du débutant', intro: 'Le mod en 13 étapes, dans l’ordre où tu vas les jouer. Fais défiler : la vue 3D suit ta lecture. Chaque craft et chaque procédé s’anime ; survole-les pour les figer.',
       next: 'Et ensuite ?', bookLink: 'Chapitre du manuel',
       tiersRows: ['Palier', 'Intérieur max', 'Puissance (RF/t)', 'Pureté min.', 'U-235 max.'],
       steps: {
@@ -999,11 +1008,12 @@
         water: { t: 'Recycler l’eau', lead: 'Le condenseur ferme la boucle : la vapeur redevient de l’eau pour le réacteur.', b: ['Vapeur détendue de la turbine → condenseur → eau déminéralisée → port d’eau.', '1 mB d’eau pour 1 000 mB de vapeur : exactement ce que consomme le réacteur.', 'Refroidis le condenseur : sources d’eau collées, blocs de tour reliés, ou eau par tuyau. En MK1, une source d’eau suffit.'] },
         safety: { t: 'Se protéger', lead: 'La dose se cumule. Hors exposition, elle baisse de 0,5 mSv par minute.', b: ['250 mSv : nausées. 1 000 mSv : wither.', 'Tenue NRBC complète : dose à 10 %. Avec la cartouche HEPA : 2 %. L’iode la divise encore par 2.', 'Plomb et béton baryté réduisent l’exposition. Éloigne-toi des sources.'] },
         waste: { t: 'Combustible usé et déchets', lead: 'Un assemblage épuisé sort chaud et très radioactif.', b: ['Piscine de refroidissement : 5 min en MK1, obligatoire avant le retraitement.', 'PUREX + solvant TBP : 7 lingots d’uranium retraité (8 en MK2 / MK3), poudre de PuO₂ et déchets vitrifiés.', 'La poudre de PuO₂ donne le combustible MOX (fritteuse MK2).', 'Les déchets vitrifiés vont dans un fût de plomb scellé : plus aucun rayonnement.'] },
+        nebrium: { t: 'Le Nébrium (MK3)', lead: 'Un métal rare de l’End : le Nébrium enrichi booste la production du MK3.', b: ['Le minerai ne se trouve que dans la pierre de l’End (pioche en diamant) et donne du Nébrium brut.', 'Brut au four : lingot (outils, armure). Brut au concasseur : 2 poussières.', 'Poussière à la fonderie à induction : 250 mB de Nébrium fondu. À la centrifugeuse MK3 : 1 000 mB donnent 100 mB d’enrichi et 900 mB d’appauvri.', 'Seul le tuyau Nébrium transporte le Nébrium (l’acier le refuse) ; les réservoirs l’acceptent.', 'L’enrichi entre par le port Nébrium du MK3. L’appauvri sort par le port de sortie, ou devient de l’acide borique au mélangeur.', 'Attention : à ×3, il faut trois fois plus de refroidissement et de turbines, et le combustible s’use plus vite.'] },
         tiers: { t: 'Monter en palier', lead: 'Plus grand, plus pur, plus puissant.', b: ['MK2 : séparateur de vapeur juste au-dessus du contrôleur.', 'MK3 : pressuriseur au-dessus (1 000 RF/t), récupérateur de corium en dessous, acide borique pour freiner la réaction.', 'Les machines MK2 / MK3 donnent la pureté exigée par les gros réacteurs.'] },
       },
     },
     en: {
-      title: 'Beginner’s guide', intro: 'The mod in 12 steps, in the order you will play them. Scroll: the 3D view follows your reading. Every recipe and process is animated; hover to freeze it.',
+      title: 'Beginner’s guide', intro: 'The mod in 13 steps, in the order you will play them. Scroll: the 3D view follows your reading. Every recipe and process is animated; hover to freeze it.',
       next: 'What next?', bookLink: 'Manual chapter',
       tiersRows: ['Tier', 'Max interior', 'Output (RF/t)', 'Min purity', 'Max U-235'],
       steps: {
@@ -1018,6 +1028,7 @@
         water: { t: 'Recycling water', lead: 'The condenser closes the loop: steam turns back into water for the reactor.', b: ['Exhaust steam from the turbine → condenser → demineralized water → water port.', '1 mB of water per 1,000 mB of steam: exactly what the reactor uses.', 'Cool the condenser: adjacent water sources, linked tower blocks, or water by pipe. In MK1 one water source is enough.'] },
         safety: { t: 'Staying safe', lead: 'Dose adds up. Away from sources it drops by 0.5 mSv per minute.', b: ['250 mSv: nausea. 1,000 mSv: wither.', 'Full hazmat suit: dose at 10 %. With the HEPA cartridge: 2 %. Iodine halves it again.', 'Lead and baryte concrete reduce exposure. Keep your distance.'] },
         waste: { t: 'Spent fuel and waste', lead: 'A spent assembly comes out hot and highly radioactive.', b: ['Cooling pool: 5 min in MK1, required before reprocessing.', 'PUREX + TBP solvent: 7 reprocessed uranium ingots (8 in MK2 / MK3), PuO₂ powder and vitrified waste.', 'PuO₂ powder makes MOX fuel (MK2 sinter).', 'Vitrified waste goes into a sealed lead cask: no more radiation.'] },
+        nebrium: { t: 'Nebrium (MK3)', lead: 'A rare End metal: enriched Nebrium boosts MK3 output.', b: ['The ore only generates in End stone (diamond pickaxe) and drops raw Nebrium.', 'Raw in the furnace: ingot (tools, armor). Raw in the crusher: 2 dust.', 'Dust in the induction foundry: 250 mB of molten Nebrium. In the MK3 centrifuge: 1,000 mB gives 100 mB enriched and 900 mB depleted.', 'Only the Nebrium pipe carries Nebrium (steel refuses it); tanks accept it.', 'Enriched goes in through the MK3 Nebrium port. Depleted leaves through the output port, or becomes boric acid in the mixer.', 'Careful: at ×3 you need three times the cooling and turbines, and fuel wears faster.'] },
         tiers: { t: 'Going up a tier', lead: 'Bigger, purer, more powerful.', b: ['MK2: steam separator right above the controller.', 'MK3: pressurizer above (1,000 RF/t), core catcher below, boric acid to slow the reaction.', 'MK2 / MK3 machines reach the purity big reactors require.'] },
       },
     },
@@ -1036,6 +1047,7 @@
     { k: 'safety', ic: 'geiger_counter', items: ['geiger_counter', 'dosimeter', 'hazmat_helmet', 'hazmat_chestplate', 'hazmat_leggings', 'hazmat_boots', 'filter_hepa', 'filter_iodine', 'potassium_iodide'], crafts: ['hazmat_helmet', 'baryte_concrete'], scene: 'bunker', sel: 'lead_block', ch: 'safety' },
     { k: 'waste', ic: 'spent_fuel_hot', crafts: ['pool_mk1', 'purex_mk1', 'lead_cask_empty'], procs: function () { return procsWhere(function (p, c) { return c === 'waste'; }).concat(procsWhere(function (p) { return /mox/.test(p.out.join()); })); }, scene: 'waste', sel: 'pool_mk1', ch: 'waste' },
     { k: 'tiers', ic: 'reactor_controller_mk3', table: true, scene: 'tiers', sel: 'reactor_controller_mk3', ch: 'reactor' },
+    { k: 'nebrium', ic: 'nebrium_ingot', items: ['nebrium_ore', 'raw_nebrium', 'nebrium_dust', 'nebrium_ingot'], crafts: ['foundry_mk1', 'nebrium_pipe', 'nebrium_tank', 'reactor_nebrium_port'], procs: function () { return procsWhere(function (p, c) { return c === 'nebrium'; }); }, scene: 'nebrium', sel: 'foundry_mk1', ch: 'nebrium' },
   ];
 
   /** Petit constructeur de scène : C() pose un bloc, L() une étiquette au-dessus. */
@@ -1135,6 +1147,16 @@
       s.C('item_cable', 3, 0, 0, { link: ['west', 'east'] });
       s.L(s.C('sinter_mk2', 4, 0, 0, { props: ON }), 'MOX');
       s.F('spent', [[0.5, 0.5, 0.5], [2.5, 0.5, 0.5]], 0x8fe07a, 1); s.F('pu', [[2.5, 0.5, 0.5], [4.5, 0.5, 0.5]], 0xc06ad8, 1);
+      return s;
+    },
+    nebrium: function () {
+      var s = SB(); s.az = 35;
+      s.L(s.C('foundry_mk1', 0, 0, 0, { props: ON }));
+      s.C('nebrium_pipe', 1, 0, 0, { link: ['west', 'east'] });
+      s.L(s.C('centrifuge_mk3', 2, 0, 0, { props: ON }));
+      s.C('nebrium_pipe', 3, 0, 0, { link: ['west', 'east'] });
+      s.L(s.C('nebrium_tank', 4, 0, 0));
+      s.F('neb', [[0.5, 0.5, 0.5], [2.5, 0.5, 0.5]], 0xd8342e, 1); s.F('neb2', [[2.5, 0.5, 0.5], [4.5, 0.5, 0.5]], 0xff7a66, 1);
       return s;
     },
     tiers: function () {

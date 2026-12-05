@@ -2,6 +2,14 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 5 décembre 2026 — Claude — Site : mise à jour Nébrium et seaux (merge `correctifs-reacteur`)
+
+- Le site GitHub Pages ne contenait pas les 21 commits de `correctifs-reacteur` (Nébrium, fonderie, réservoirs, tuyau Nébrium, ports Nébrium, seaux) : la branche était fusionnée dans la branche du site, `main` ne l'avait pas. Après fusion : 212 objets (+27), 84 blocs, 165 modèles, 132 recettes, 118 apparitions, 361 textures du mod.
+- `tools/build_site.py` : parse des variables locales `Object n = "ingotNebrium", …;` de `registerNebriumGear()` (recettes d'outils et d'armure). Port de `BucketSprite` (seau d'eau vanilla recoloré par 5 quantiles de la texture du fluide, gaz : coulures retirées + volutes) ; port vérifié sur les deux cas de `VanillaItemPalettesTest` (masque, quantiles). Nébrium (lingot, poudre) repris des palettes Java. Catégories : outils et armure en « Sécurité & outils », réservoirs en « Électricité & transport ».
+- Site : fonderie à induction ajoutée à la salle des machines (10 familles), procédés du chapitre Nébrium (texte du manuel : concasseur, fonderie, centrifugeuse MK3, mélangeur) dans l'arbre « Comment l'obtenir » et les fiches machine, étape 13 « Le Nébrium (MK3) » du guide, ports Nébrium sur la fiche réacteur MK3.
+- Limite connue : lingots, poudres et seaux recolorés dépendent du jar Minecraft (non publié) ; sur GitHub Pages, ils s'affichent avec les PNG du mod, pas avec le rendu du jeu. Même chose pour les icônes d'ingrédients vanilla.
+- Vérifié (Chromium headless, `file://`) : 0 erreur console sur toutes les routes testées (guide, machines, chapitre Nébrium, fiches Nébrium, crafts, interfaces, recherche), FR et EN.
+
 ## 5 décembre 2026 — Claude — Site : guide du débutant, crafts animés, arbre de fabrication
 
 - `#/guide` : 12 étapes (FR / EN), vue 3D collante qui change de scène au défilement (cadrage auto sur 360°, angle par scène), procédés et crafts de chaque étape. Textes tirés du manuel (`manual/*.json`) : chiffres repris tels quels (couches Y, puretés, débits, doses).
