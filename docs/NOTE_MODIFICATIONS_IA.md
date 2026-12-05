@@ -2,6 +2,12 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 5 décembre 2026 — Claude — Site : refonte 3D interactive
+
+- Nouvelles pages : `#/centrale/mkN` (diorama complet de la centrale, 12 étapes numérotées, flux animés vapeur / eau / chaleur / rotation / HV / LV), `#/machines` (salle des machines 3×3 familles × 3 paliers, panneau recette + process + maquette GUI), `#/crafts` (toutes les recettes filtrables). Accueil : diorama en héros + cartes « Explorer en 3D ».
+- Réacteurs : curseur de montage (6 étapes + animation), curseur de couches, survol et clic sur chaque bloc. Viewer : pan (droit / Maj), pinch, double-clic, plein écran, surbrillance du bloc survolé, étiquettes HTML projetées, particules de flux, sol en béton baryté.
+- Vérifié (Chromium headless, `file://`) : 0 erreur console sur toutes les routes, survol → nom, clic → fiche (`#/o/reactor_casing`), pan / zoom / coupe / montage OK, bascule EN OK. Captures `docs/site_captures/8_*`, `9_*`, `10_*`, `4b_*`. Reste à vérifier : fluidité sur GPU réel et tactile sur mobile physique.
+
 ## 5 décembre 2026 — Claude — Site web du manuel (`site/`)
 
 - Site statique FR / EN : accueil (3 paliers, chaînes de production tirées des blocs `process`), un chapitre par chapitre du livre, recherche plein texte, index des objets (icône, nom, recette, page du manuel), page par objet, galerie des maquettes GUI.

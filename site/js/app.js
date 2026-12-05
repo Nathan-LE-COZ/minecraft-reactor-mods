@@ -18,7 +18,7 @@
       heroSub: 'Mod Forge 1.10.2 : réacteurs nucléaires MK1, MK2 et MK3, chimie de l’uranium, combustible et centrale électrique complète.',
       openManual: 'Ouvrir le manuel', allObjects: 'Tous les objets', viewReactors: 'Réacteurs en 3D', tiers: 'Trois paliers de réacteur',
       chains: 'Chaînes de production', chainsSub: 'Tirées des procédés du manuel : entrée → machine → sortie.', sections: 'Le manuel',
-      interior: 'Intérieur max', output: 'Puissance', drag: 'Glisse pour tourner · molette pour zoomer', chapters: 'Chapitres', page: 'page',
+      interior: 'Intérieur max', output: 'Puissance', drag: 'Gauche : tourner · Droit / Maj : déplacer · Molette / pincer : zoom · Double-clic : recentrer', chapters: 'Chapitres', page: 'page',
       prev: '← Précédent', next: 'Suivant →', recipes: 'Recettes d’établi et de four', usedIn: 'Utilisé dans', craftedBy: 'Fabrication', appears: 'Dans le manuel',
       noRecipe: 'Pas de recette d’établi : voir le procédé machine ou le minage.', all: 'Tous', filter: 'Filtrer par nom…', objectsCount: 'objets',
       active: 'Allumé', facing: 'Orientation', tier: 'Palier', connections: 'Raccords', fluid: 'Fluide', results: 'Résultats', noResult: 'Aucun résultat.',
@@ -27,12 +27,21 @@
       dims: 'Intérieur', positions: 'positions de coque', cavity: 'blocs d’air', reset: 'Recentrer', rot: 'Rotation auto', illus: 'Barres et fluide : illustration, pas la simulation.',
       limit: 'Limite par axe', range: 'Plage', guis: 'Interfaces du jeu', guiSub: 'Maquettes des écrans, dans la charte cuivre du mod.', open3d: 'Ouvrir en 3D', noGL: 'WebGL indisponible : aperçu statique.',
       cats: { ores: 'Minerais', materials: 'Matières', fuel: 'Combustible', buckets: 'Seaux', machines: 'Machines', reactor: 'Réacteur', power: 'Électricité & transport', safety: 'Sécurité & outils', fluids: 'Fluides', other: 'Divers', vanilla: 'Vanilla' },
-      block: 'Bloc', item: 'Objet', fluidK: 'Fluide', foot: 'Site généré depuis les sources du mod. Les textures Minecraft ne sont pas incluses dans le dépôt.', mb: 'mB', quick: 'Accès rapide' },
+      block: 'Bloc', item: 'Objet', fluidK: 'Fluide', foot: 'Site généré depuis les sources du mod. Les textures Minecraft ne sont pas incluses dans le dépôt.', mb: 'mB', quick: 'Accès rapide',
+      full: 'Plein écran', reactorsSub: 'MK1, MK2, MK3 : montage pas à pas, vue éclatée, coupe, couches, ports et barres.', explore: 'Explorer en 3D', clickOpen: 'Clic : ouvrir la fiche', plant: 'Centrale 3D', plantSub: 'Une centrale complète, du réacteur aux machines. Survole un bloc pour son nom, clique pour sa fiche. Les numéros suivent l’ordre de montage.',
+      flows: 'Flux animés', labelsT: 'Repères', stepsT: 'Étapes de la centrale', machinesT: 'Salle des machines', machinesSub: 'Les 9 machines aux 3 paliers. Clique une machine : recette, procédés et interface.',
+      families: 'Familles de machines', processes: 'Procédés', gui: 'Interface', crafts: 'Crafts', craftsSub: 'Toutes les recettes d’établi et de four, lues dans ModRecipes.java. Filtre par résultat ou ingrédient.',
+      filterCraft: 'Résultat ou ingrédient…', buildT: 'Montage', layers: 'Couches', allLayers: 'toutes', animate: 'Animer', viewT: 'Vue',
+      hoverHelp: 'Survole un bloc pour son nom, clique pour ouvrir sa fiche.',
+      buildSteps: ['1. Les 8 coins en blocs de coque.', '2. Les 12 arêtes, toujours en coque.', '3. Les faces ferment la cavité (air uniquement à l’intérieur).', '4. Le contrôleur au milieu d’une face verticale.', '5. Les équipements du palier : séparateur (MK2) au-dessus, pressuriseur au-dessus et récupérateur de corium en dessous (MK3).', '6. Ports et verre sur les faces, à l’intérieur du cadre.'],
+      steps: { s1: 'Cuve et contrôleur. Le verre laisse voir les barres.', s2: 'Sort la vapeur vers la turbine par tuyau.', s3: 'Choisis-la selon le débit de vapeur du réacteur.', s4: 'Transmet la rotation à l’alternateur.', s5: 'Bobine cuivre 90 %, électrum 95 %, supraconducteur 99 %.', s6: 'Porte le courant vers la sous-station.', s7: 'Rendement 98 %. Le câble BT se branche après elle.', s8: 'Alimente les machines et les batteries.', s9: 'Batterie : 1 000 000 RF, jusqu’à 10 000 RF/t.', s10: 'Condense la vapeur détendue de la turbine (tuyau ou contact).', s11: 'Blocs reliés entre eux et au condenseur pour le refroidir.', s12: '1 mB d’eau déminéralisée pour 1 000 mB de vapeur, renvoyée au port d’eau.' },
+      flowNames: { steam: 'Vapeur', exhaust: 'Vapeur détendue', water: 'Eau déminéralisée', heat: 'Chaleur', rot: 'Rotation', hv: 'Haute tension', lv: 'Basse tension' },
+    },
     en: { home: 'Home', manual: 'Manual', objects: 'Items', reactors: '3D Reactors', interfaces: 'Interfaces', search: 'Search…',
       heroSub: 'Forge 1.10.2 mod: MK1, MK2 and MK3 nuclear reactors, uranium chemistry, fuel cycle and a full power plant.',
       openManual: 'Open the manual', allObjects: 'All items', viewReactors: 'Reactors in 3D', tiers: 'Three reactor tiers',
       chains: 'Production chains', chainsSub: 'Taken from the manual processes: input → machine → output.', sections: 'The manual',
-      interior: 'Max interior', output: 'Output', drag: 'Drag to rotate · wheel to zoom', chapters: 'Chapters', page: 'page',
+      interior: 'Max interior', output: 'Output', drag: 'Left: rotate · Right / Shift: pan · Wheel / pinch: zoom · Double-click: recenter', chapters: 'Chapters', page: 'page',
       prev: '← Previous', next: 'Next →', recipes: 'Crafting & smelting recipes', usedIn: 'Used in', craftedBy: 'Crafting', appears: 'In the manual',
       noRecipe: 'No crafting recipe: see the machine process or mining.', all: 'All', filter: 'Filter by name…', objectsCount: 'items',
       active: 'Running', facing: 'Facing', tier: 'Tier', connections: 'Connections', fluid: 'Fluid', results: 'Results', noResult: 'No result.',
@@ -41,7 +50,16 @@
       dims: 'Interior', positions: 'casing positions', cavity: 'air blocks', reset: 'Recenter', rot: 'Auto rotate', illus: 'Rods and fluid are illustrative, not the simulation.',
       limit: 'Limit per axis', range: 'Range', guis: 'In-game interfaces', guiSub: 'Screen mockups in the mod’s copper style.', open3d: 'Open in 3D', noGL: 'WebGL unavailable: static preview.',
       cats: { ores: 'Ores', materials: 'Materials', fuel: 'Fuel', buckets: 'Buckets', machines: 'Machines', reactor: 'Reactor', power: 'Power & transport', safety: 'Safety & tools', fluids: 'Fluids', other: 'Misc', vanilla: 'Vanilla' },
-      block: 'Block', item: 'Item', fluidK: 'Fluid', foot: 'Site generated from the mod sources. Minecraft textures are not part of the repository.', mb: 'mB', quick: 'Quick access' },
+      block: 'Block', item: 'Item', fluidK: 'Fluid', foot: 'Site generated from the mod sources. Minecraft textures are not part of the repository.', mb: 'mB', quick: 'Quick access',
+      full: 'Fullscreen', reactorsSub: 'MK1, MK2, MK3: step-by-step assembly, exploded view, cutaway, layers, ports and rods.', explore: 'Explore in 3D', clickOpen: 'Click: open the page', plant: '3D power plant', plantSub: 'A complete plant, from the reactor to the machines. Hover a block for its name, click for its page. Numbers follow the build order.',
+      flows: 'Animated flows', labelsT: 'Markers', stepsT: 'Power plant steps', machinesT: 'Machine hall', machinesSub: 'All 9 machines in 3 tiers. Click a machine: recipe, processes and interface.',
+      families: 'Machine families', processes: 'Processes', gui: 'Interface', crafts: 'Crafting', craftsSub: 'Every crafting and smelting recipe, read from ModRecipes.java. Filter by result or ingredient.',
+      filterCraft: 'Result or ingredient…', buildT: 'Assembly', layers: 'Layers', allLayers: 'all', animate: 'Animate', viewT: 'View',
+      hoverHelp: 'Hover a block for its name, click to open its page.',
+      buildSteps: ['1. The 8 corners in casing blocks.', '2. The 12 edges, always casing.', '3. Faces close the cavity (only air inside).', '4. The controller in the middle of a vertical face.', '5. Tier equipment: separator (MK2) above, pressurizer above and core catcher below (MK3).', '6. Ports and glass on the faces, inside the frame.'],
+      steps: { s1: 'Vessel and controller. Glass shows the rods.', s2: 'Sends steam to the turbine through a pipe.', s3: 'Pick it for the reactor steam flow.', s4: 'Carries rotation to the alternator.', s5: 'Copper coil 90 %, electrum 95 %, superconductor 99 %.', s6: 'Carries power to the substation.', s7: '98 % efficiency. LV cable goes after it.', s8: 'Feeds machines and batteries.', s9: 'Battery: 1,000,000 RF, up to 10,000 RF/t.', s10: 'Condenses the turbine exhaust steam (pipe or contact).', s11: 'Blocks linked together and to the condenser to cool it.', s12: '1 mB of demineralized water per 1,000 mB of steam, back to the water port.' },
+      flowNames: { steam: 'Steam', exhaust: 'Exhaust steam', water: 'Demineralized water', heat: 'Heat', rot: 'Rotation', hv: 'High voltage', lv: 'Low voltage' },
+    },
   };
   function t(k) { return T[lang][k] != null ? T[lang][k] : k; }
   var CAT_ORDER = ['machines', 'reactor', 'power', 'materials', 'ores', 'fuel', 'fluids', 'buckets', 'safety', 'other'];
@@ -161,22 +179,227 @@
   }
 
   // ------------------------------------------------------------------ 3D
+  /** Monte une vue 3D dans box : barre d'outils (plein écran, recentrer, rotation), aide, repli sans WebGL. */
   function mount3d(box, factory, fallbackId) {
-    box.appendChild(h('div', { class: 'hint' }, t('drag')));
-    return Promise.resolve(V.ready()).then(function () { return factory(box); }).then(function (v) { viewers.push(v); box.__v = v; return v; })
-      .catch(function (e) {
-        console.warn('3D indisponible', e);
-        box.innerHTML = '';
-        if (fallbackId) box.appendChild(h('div', { class: 'big-sprite' }, NRI.icon(fallbackId, 192)));
-        box.appendChild(h('div', { class: 'hint' }, t('noGL')));
-      });
+    box.classList.add('stage');
+    var help = h('div', { class: 'hint' }, t('drag'));
+    var playBtn = h('button', { class: 'tb-btn', title: t('rot') }, '⏸');
+    var bar = h('div', { class: 'tb' },
+      playBtn,
+      h('button', { class: 'tb-btn', title: t('reset'), onclick: function () { if (box.__v) box.__v.reset(); } }, '⟲'),
+      h('button', { class: 'tb-btn', title: t('full'), onclick: function () { if (box.__v) box.__v.fullscreen(); } }, '⛶'));
+    playBtn.addEventListener('click', function () {
+      var v = box.__v; if (!v) return;
+      v.stage.auto = !v.stage.auto; playBtn.textContent = v.stage.auto ? '⏸' : '▶';
+    });
+    box.appendChild(help); box.appendChild(bar);
+    return Promise.resolve(V.ready()).then(function () { return factory(box); }).then(function (v) {
+      viewers.push(v); box.__v = v;
+      playBtn.textContent = v.stage.auto ? '⏸' : '▶';
+      return v;
+    }).catch(function (e) {
+      console.warn('3D indisponible', e);
+      box.innerHTML = '';
+      if (fallbackId) box.appendChild(h('div', { class: 'big-sprite' }, NRI.icon(fallbackId, 192)));
+      box.appendChild(h('div', { class: 'hint' }, t('noGL')));
+    });
+  }
+
+  /** Infobulle et clic sur un bloc d'une scène : nom + lien vers sa page. */
+  function hover3d(box) {
+    return function (cell) {
+      var id = cell && (cell.id || MODID + ':' + cell.block);
+      if (id && NR.items[id]) box.setAttribute('data-tip', nm(id) + (cell.note ? '\n' + cell.note : '\n' + t('clickOpen')));
+      else box.removeAttribute('data-tip');
+    };
+  }
+  function pick3d(cell) {
+    var id = cell && (cell.id || MODID + ':' + cell.block);
+    var href = id && objHref(id);
+    if (href && NR.items[id]) location.hash = href;
   }
 
   function reactorBox(tier, extra, cls) {
     var box = h('div', { class: 'stage ' + (cls || '') });
-    var opts = Object.assign({ tier: 'mk' + tier, dims: [3, 3, 3] }, extra || {});
+    var opts = Object.assign({ tier: 'mk' + tier, dims: [3, 3, 3], onHover: hover3d(box), onPick: pick3d }, extra || {});
     mount3d(box, function (el) { return V.createReactorViewer(el, opts); });
     return box;
+  }
+
+  // ------------------------------------------------------------------ centrale électrique (diorama)
+  var ALT = { mk1: 'alternator_copper', mk2: 'alternator_electrum', mk3: 'alternator_superconductor' };
+  /** Centrale complète, coordonnées en blocs. Tracé conforme au chapitre « Produire du courant ». */
+  function plantScene(mk) {
+    var cells = [];
+    var L = V.reactorLayout(mk, [3, 3, 3], { ports: 'plant', glass: true });
+    L.cells.forEach(function (c) { cells.push({ block: c.block, props: c.props, pos: [c.x, c.y, c.z] }); });
+    function C(block, x, y, z, extra) { var c = Object.assign({ block: block, pos: [x, y, z] }, extra || {}); cells.push(c); return cells.length - 1; }
+    var on = { active: 'true', facing: 'east' };
+    C('fluid_pipe', 5, 1, 1, { link: ['west'] }); C('fluid_pipe', 5, 0, 1); C('fluid_pipe', 6, 0, 1, { link: ['east'] });
+    var iTurb = C('turbine_' + mk, 7, 0, 1);
+    C('drive_shaft', 8, 0, 1, { link: ['west', 'east'] });
+    var iAlt = C(ALT[mk], 9, 0, 1);
+    C('hv_cable', 10, 0, 1, { link: ['west'] }); C('hv_cable', 11, 0, 1); C('hv_cable', 12, 0, 1, { link: ['east'] });
+    var iSub = C('substation', 13, 0, 1);
+    C('lv_cable', 14, 0, 1, { link: ['west'] }); C('lv_cable', 15, 0, 1, { link: ['north', 'east'] });
+    C('lv_cable', 15, 0, 2, { link: ['east'] }); C('lv_cable', 15, 0, 3, { link: ['east'] });
+    C('battery', 15, 0, 0);
+    C('crusher_' + mk, 16, 0, 1, { props: on }); C('leacher_' + mk, 16, 0, 2, { props: on }); C('distiller_' + mk, 16, 0, 3, { props: on });
+    C('condenser', 7, 0, 2);
+    [[7, 0, 3], [8, 0, 3], [7, 1, 3], [8, 1, 3], [7, 2, 3], [8, 2, 3]].forEach(function (p) { C('cooling_tower', p[0], p[1], p[2]); });
+    C('fluid_pipe', 7, 1, 2, { link: ['down'] }); C('fluid_pipe', 6, 1, 2); C('fluid_pipe', 6, 1, 3); C('fluid_pipe', 5, 1, 3, { link: ['west'] });
+    var flows = [
+      { k: 'steam', path: [[4.5, 1.5, 1.5], [5.5, 1.5, 1.5], [5.5, 0.5, 1.5], [7.5, 0.5, 1.5]], color: 0xf4f4f4, speed: 1.4 },
+      { k: 'exhaust', path: [[7.5, 0.5, 1.5], [7.5, 0.5, 2.5]], color: 0x9aa7ad, speed: 0.8 },
+      { k: 'water', path: [[7.5, 0.5, 2.5], [7.5, 1.5, 2.5], [6.5, 1.5, 2.5], [6.5, 1.5, 3.5], [4.5, 1.5, 3.5]], color: 0x3f76e4, speed: 1.2 },
+      { k: 'heat', path: [[7.5, 0.5, 2.5], [7.5, 0.5, 3.5], [7.5, 3.3, 3.5]], color: 0xff8a5c, speed: 0.9, density: 1.6 },
+      { k: 'heat', path: [[8.5, 0.5, 3.5], [8.5, 3.3, 3.5]], color: 0xff8a5c, speed: 0.7, density: 1.6 },
+      { k: 'rot', path: [[7.5, 0.5, 1.5], [9.5, 0.5, 1.5]], color: 0xf29b38, speed: 1.6 },
+      { k: 'hv', path: [[9.5, 0.5, 1.5], [13.5, 0.5, 1.5]], color: 0xffe14d, speed: 2.6 },
+      { k: 'lv', path: [[13.5, 0.5, 1.5], [15.5, 0.5, 1.5], [16.5, 0.5, 1.5]], color: 0xff6a2f, speed: 1.8 },
+      { k: 'lv', path: [[15.5, 0.5, 1.5], [15.5, 0.5, 0.5]], color: 0xff6a2f, speed: 1.2 },
+      { k: 'lv', path: [[15.5, 0.5, 1.5], [15.5, 0.5, 3.5], [16.5, 0.5, 3.5]], color: 0xff6a2f, speed: 1.8 },
+      { k: 'lv', path: [[15.5, 0.5, 2.5], [16.5, 0.5, 2.5]], color: 0xff6a2f, speed: 1.4 },
+    ];
+    var steps = [
+      [1, 'reactor_controller_' + mk, [2.5, 5.7, 2.5], 's1'], [2, 'reactor_steam_port', [4.5, 2.4, 1.5], 's2'], [3, 'turbine_' + mk, [7.3, 1.8, 1.2], 's3'],
+      [4, 'drive_shaft', [8.5, 1.2, 1.5], 's4'], [5, ALT[mk], [9.5, 1.6, 1.5], 's5'], [6, 'hv_cable', [11.5, 1.1, 1.5], 's6'],
+      [7, 'substation', [13.5, 1.6, 1.5], 's7'], [8, 'lv_cable', [14.5, 1.1, 1.5], 's8'], [9, 'battery', [16.5, 1.6, 2.5], 's9'],
+      [10, 'condenser', [8.3, 0.7, 2.6], 's10'], [11, 'cooling_tower', [8.5, 3.7, 3.5], 's11'], [12, 'reactor_water_port', [4.5, 2.4, 3.5], 's12'],
+    ];
+    return { cells: cells, flows: flows, steps: steps, floor: [-2, -2, 19, 6] };
+  }
+
+  function stepTxt(k) { return (T[lang].steps || {})[k] || ''; }
+
+  function pageCentrale(mk) {
+    mk = /^mk[123]$/.test(mk) ? mk : 'mk1';
+    var sc = plantScene(mk);
+    var box = h('div', { class: 'stage big' });
+    var api = null;
+    var show = { flows: true, labels: true };
+    var labels = sc.steps.map(function (s) {
+      return { pos: s[2], html: '<b>' + s[0] + '</b>', cls: 'num', tip: nm(MODID + ':' + s[1]), onClick: function () { var li = document.getElementById('step' + s[0]); if (li) { li.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); flash(li); } } };
+    });
+    function flash(li) { li.classList.add('hot'); setTimeout(function () { li.classList.remove('hot'); }, 1200); }
+    function cellIndexOf(block) { for (var i = 0; i < sc.cells.length; i++) if (sc.cells[i].block === block) return i; return -1; }
+    mount3d(box, function (el) {
+      return V.createSceneViewer(el, { cells: sc.cells, flows: sc.flows, labels: labels, floor: sc.floor, az: 150, elev: 34, frame: 7.6, speed: 4, onHover: hover3d(box), onPick: pick3d });
+    }).then(function (v) { api = v; });
+    var legend = h('ol', { class: 'steps' }, sc.steps.map(function (s) {
+      var id = MODID + ':' + s[1];
+      var li = h('li', { id: 'step' + s[0] }, h('span', { class: 'num' }, s[0]), h('a', { href: objHref(id) }, NRI.icon(id, 32)),
+        h('div', null, h('b', null, nm(id)), h('div', { class: 'dim' }, stepTxt(s[3]))));
+      li.addEventListener('mouseenter', function () { var i = cellIndexOf(s[1]); if (api && i >= 0) api.select(i); });
+      li.addEventListener('mouseleave', function () { if (api) api.select(-1); });
+      return li;
+    }));
+    var swatches = h('div', { class: 'swatches' }, [['steam', '#f4f4f4'], ['exhaust', '#9aa7ad'], ['water', '#3f76e4'], ['heat', '#ff8a5c'], ['rot', '#f29b38'], ['hv', '#ffe14d'], ['lv', '#ff6a2f']].map(function (s) {
+      return h('span', null, h('i', { style: { background: s[1] } }), (T[lang].flowNames || {})[s[0]]);
+    }));
+    function tog(label, key, fn) {
+      var c = h('input', { type: 'checkbox', checked: true });
+      c.addEventListener('change', function () { show[key] = c.checked; fn(c.checked); });
+      return h('label', null, c, label);
+    }
+    var tabs = h('div', { class: 'row' }, [1, 2, 3].map(function (k) { return h('a', { class: 'btn' + ('mk' + k === mk ? ' on' : ''), href: '#/centrale/mk' + k }, 'MK' + k); }));
+    app.appendChild(h('section', { class: 'panel' }, h('div', { class: 'band' }, NRI.icon(MODID + ':turbine_' + mk, 28), t('plant') + ' · ' + mk.toUpperCase()),
+      h('p', { class: 'dim' }, t('plantSub')),
+      h('div', { class: 'row' }, tabs, h('span', { class: 'grow' }),
+        tog(t('flows'), 'flows', function (v) { if (api) api.showFlows(v); }), tog(t('labelsT'), 'labels', function (v) { if (api) api.showLabels(v); })),
+      h('div', { style: { height: '10px' } }), box, swatches));
+    app.appendChild(h('section', { class: 'panel' }, h('div', { class: 'band' }, t('stepsT')), legend,
+      h('a', { class: 'btn wood', href: '#/c/power' }, chapter('power') ? chapter('power').title : 'power')));
+  }
+
+  // ------------------------------------------------------------------ salle des machines
+  var FAMILIES = ['crusher', 'leacher', 'converter', 'centrifuge', 'sinter', 'pool', 'purex', 'distiller', 'mixer'];
+  function famName(f) { return nm(MODID + ':' + f + '_mk1').replace(/\s*MK ?1\s*$/i, ''); }
+  function processesOf(family) {
+    var out = [];
+    manual().chapters.forEach(function (c) {
+      var page = 1;
+      c.entries.forEach(function (e) {
+        if (e.pagebreak) page++;
+        if (e.process && bare(e.process.machine).replace(/_mk\d$/, '') === family) out.push({ p: e.process, c: c.id, page: page });
+      });
+    });
+    return out;
+  }
+
+  function pageMachines(sel) {
+    var cur = /^([a-z]+)_mk([123])$/.exec(sel || '') || [null, 'crusher', '1'];
+    var cells = [], labels = [];
+    FAMILIES.forEach(function (f, i) {
+      var cx = (2 - i % 3) * 6, cz = (2 - Math.floor(i / 3)) * 4.5;
+      [1, 2, 3].forEach(function (k) {
+        cells.push({ block: f + '_mk' + k, props: { active: 'true', facing: 'north' }, pos: [cx + (3 - k) * 1.6, 0, cz], fam: f, tier: k });
+        labels.push({ pos: [cx + (3 - k) * 1.6 + 0.5, 1.05, cz + 0.5], html: String(k), cls: 'tier mk' + k });
+      });
+      labels.push({ pos: [cx + 2.1, 1.75, cz + 0.5], html: esc(famName(f)), cls: 'name' });
+    });
+    var box = h('div', { class: 'stage big' });
+    var side = h('div', { class: 'machine-side' });
+    var api = null;
+    function select(f, k) {
+      cur = [null, f, String(k)];
+      var id = MODID + ':' + f + '_mk' + k;
+      side.innerHTML = '';
+      side.appendChild(h('div', { class: 'row' }, NRI.icon(id, 48), h('div', null, h('h2', { style: { margin: 0 } }, nm(id)), h('span', { class: 'tag mk' + k }, 'MK' + k), ' ', h('a', { href: objHref(id) }, t('open3d') + ' →'))));
+      side.appendChild(h('div', { class: 'row', style: { margin: '10px 0' } }, [1, 2, 3].map(function (n) {
+        return h('button', { class: 'btn small' + (n === +k ? ' on' : ''), onclick: function () { select(f, n); hl(f, n); } }, 'MK' + n);
+      })));
+      side.appendChild(h('h3', null, t('craftedBy')));
+      side.appendChild(h('div', { class: 'recipes' }, recipesFor(id).map(craftGrid)));
+      var ps = processesOf(f);
+      if (ps.length) {
+        side.appendChild(h('h3', null, t('processes')));
+        ps.forEach(function (x) { side.appendChild(processFlow(x.p)); side.appendChild(h('a', { class: 'dim small-link', href: '#/c/' + x.c + '/' + x.page }, '↳ ' + chapter(x.c).title + ' · ' + t('page') + ' ' + x.page)); });
+      }
+      if (NR.gui.indexOf(f + '.png') >= 0) {
+        side.appendChild(h('h3', null, t('gui')));
+        side.appendChild(h('img', { class: 'gui-shot', src: 'img/gui/' + f + '.png', alt: famName(f) }));
+      }
+      try { history.replaceState(null, '', '#/machines/' + f + '_mk' + k); } catch (e) { /* file:// */ }
+    }
+    function hl(f, k) { for (var i = 0; i < cells.length; i++) if (cells[i].fam === f && cells[i].tier === +k) { if (api) api.select(i); return; } }
+    mount3d(box, function (el) {
+      return V.createSceneViewer(el, { cells: cells, labels: labels, az: 160, elev: 40, auto: false, frame: 10.4, floor: [-1.5, -1.5, 17.2, 11.5], onHover: hover3d(box), onPick: function (c) { select(c.fam, c.tier); } });
+    }).then(function (v) { api = v; hl(cur[1], cur[2]); });
+    var cards = h('div', { class: 'cards' }, FAMILIES.map(function (f) {
+      return h('a', { class: 'card', href: '#/machines/' + f + '_mk1', onclick: function (e) { e.preventDefault(); select(f, 1); hl(f, 1); window.scrollTo({ top: 0, behavior: 'smooth' }); } }, NRI.icon(MODID + ':' + f + '_mk1', 40), h('span', { class: 'nm' }, famName(f), h('small', null, processesOf(f).length + ' ' + t('processes').toLowerCase())));
+    }));
+    app.appendChild(h('section', { class: 'panel' }, h('div', { class: 'band' }, NRI.icon(MODID + ':centrifuge_mk2', 28), t('machinesT')), h('p', { class: 'dim' }, t('machinesSub')),
+      h('div', { class: 'machines-layout' }, box, side)));
+    app.appendChild(h('section', { class: 'panel' }, h('div', { class: 'band' }, t('families')), cards));
+    select(cur[1], cur[2]);
+  }
+
+  // ------------------------------------------------------------------ crafts
+  function pageCrafts(cat) {
+    var input = h('input', { class: 'filter', type: 'search', placeholder: t('filterCraft') });
+    var list = h('div', { class: 'recipes' }), count = h('span', { class: 'dim' });
+    var cats = CAT_ORDER.filter(function (c) { return NR.recipes.some(function (r) { var it = NR.items[r.out.id]; return it && it.cat === c; }); });
+    function paint() {
+      var q = fold(input.value);
+      var rs = NR.recipes.filter(function (r) {
+        var it = NR.items[r.out.id] || {};
+        if (cat && it.cat !== cat) return false;
+        if (!q) return true;
+        var txt = nm(r.out.id) + ' ' + r.grid.filter(Boolean).map(function (c) { return c.alt.map(nm).join(' ') + ' ' + (c.ore || ''); }).join(' ');
+        return fold(txt).indexOf(q) >= 0;
+      });
+      list.innerHTML = '';
+      rs.forEach(function (r) { list.appendChild(craftGrid(r)); });
+      count.textContent = rs.length + ' / ' + NR.recipes.length;
+    }
+    input.addEventListener('input', paint);
+    app.appendChild(h('section', { class: 'panel' }, h('div', { class: 'band' }, NRI.icon('minecraft:crafting_table', 28), t('crafts')),
+      h('p', { class: 'dim' }, t('craftsSub')),
+      h('div', { class: 'chips' }, h('a', { class: 'btn small' + (!cat ? ' on' : ''), href: '#/crafts' }, t('all')),
+        cats.map(function (c) { return h('a', { class: 'btn small' + (cat === c ? ' on' : ''), href: '#/crafts/' + c }, t('cats')[c]); })),
+      h('div', { class: 'row' }, input, count), h('div', { style: { height: '10px' } }), list));
+    paint();
   }
 
   // ------------------------------------------------------------------ manuel
@@ -254,8 +477,9 @@
       h('div', null, h('h1', null, 'New ', h('em', null, 'Reactors')), h('p', { class: 'prose' }, h('span', null, m.title + ' — ' + t('heroSub'))),
         h('p', null, m.intro),
         h('div', { class: 'row' }, h('a', { class: 'btn wood', href: '#/c/' + m.chapters[0].id }, t('openManual')), h('a', { class: 'btn', href: '#/reacteur/mk1' }, t('viewReactors')), h('a', { class: 'btn', href: '#/objets' }, t('allObjects')))),
-      reactorBox(1, { dims: [3, 3, 3], ports: true, rods: true, water: 0.6, steam: true }));
+      heroPlant());
     app.appendChild(hero);
+    app.appendChild(exploreCards());
 
     // paliers
     var tiers = h('div', { class: 'tiers' });
@@ -286,6 +510,25 @@
     }))));
     app.appendChild(guiGallery());
   }
+  function heroPlant() {
+    var sc = plantScene('mk1');
+    var box = h('div', { class: 'stage hero-stage' });
+    mount3d(box, function (el) { return V.createSceneViewer(el, { cells: sc.cells, flows: sc.flows, floor: sc.floor, az: 150, elev: 34, speed: 7, frame: 7.4, onHover: hover3d(box), onPick: pick3d }); });
+    return h('div', null, box, h('a', { class: 'btn small', href: '#/centrale/mk1', style: { marginTop: '8px' } }, t('plant') + ' →'));
+  }
+
+  function exploreCards() {
+    var cards = [
+      ['#/centrale/mk1', t('plant'), t('plantSub'), MODID + ':turbine_mk2'],
+      ['#/machines', t('machinesT'), t('machinesSub'), MODID + ':centrifuge_mk3'],
+      ['#/reacteur/mk2', t('reactors'), t('reactorsSub'), MODID + ':reactor_controller_mk2'],
+      ['#/crafts', t('crafts'), t('craftsSub'), 'minecraft:crafting_table'],
+    ];
+    return h('section', { class: 'panel' }, h('div', { class: 'band' }, t('explore')), h('div', { class: 'explore' }, cards.map(function (c) {
+      return h('a', { class: 'xcard', href: c[0] }, NRI.icon(c[3], 64), h('div', null, h('h3', null, c[1]), h('p', { class: 'dim' }, c[2])));
+    })));
+  }
+
   function fmt(n) { return n.toLocaleString(lang === 'fr' ? 'fr-FR' : 'en-US'); }
 
   function guiGallery() {
@@ -406,10 +649,12 @@
   function pageReactor(mk) {
     mk = /^mk[123]$/.test(mk) ? mk : 'mk1';
     var r = NR.rules.tiers[mk];
-    var st = { tier: mk, dims: [3, 3, 3], explode: 0, cut: 'none', ports: true, glass: false, rods: true, insertion: 0.5, water: 0.6, steam: true, auto: true };
+    var st = { tier: mk, dims: [3, 3, 3], explode: 0, cut: 'none', ports: true, glass: true, rods: true, insertion: 0.5, water: 0.6, steam: true, build: 5, layer: 99 };
     var stage = h('div', { class: 'stage big' });
     var apiP = null;
     var stats = h('dl', { class: 'kv' });
+    var stepInfo = h('div', { class: 'callout' });
+    var layerOut = null, layerIn = null;
     function upd(p) { Object.assign(st, p); if (apiP) apiP.update(p); paintStats(); }
     function paintStats() {
       var W = st.dims[0] + 2, H = st.dims[1] + 2, D = st.dims[2] + 2;
@@ -417,36 +662,58 @@
       stats.innerHTML = '';
       [[t('dims'), st.dims.join(' × ')], ['Ext.', W + ' × ' + H + ' × ' + D], [t('positions'), cas], [t('cavity'), st.dims[0] * st.dims[1] * st.dims[2]],
         [t('limit'), r.maxDim], [t('range'), fmt(r.minRf) + ' – ' + fmt(r.maxRf) + ' RF/t']].forEach(function (kv) { stats.appendChild(h('dt', null, kv[0])); stats.appendChild(h('dd', null, String(kv[1]))); });
+      stepInfo.textContent = (T[lang].buildSteps || [])[st.build] || '';
+      if (layerIn) { layerIn.max = H - 1; if (st.layer > H - 1) { layerIn.value = H - 1; } layerOut.textContent = st.layer >= H - 1 ? t('allLayers') : 'Y ≤ ' + st.layer; }
     }
     function slider(label, min, max, step, val, fn, show) {
       var out = h('span', { class: 'dim' }, show ? show(val) : String(val));
       var i = h('input', { type: 'range', min: min, max: max, step: step, value: val });
       i.addEventListener('input', function () { var v = +i.value; out.textContent = show ? show(v) : String(v); fn(v); });
-      return h('label', null, label, i, out);
+      var l = h('label', null, label, i, out);
+      l.__in = i; l.__out = out;
+      return l;
     }
     function toggle(label, key, on) {
       var c = h('input', { type: 'checkbox', checked: !!on });
       c.addEventListener('change', function () { var p = {}; p[key] = c.checked; upd(p); });
       return h('label', null, c, label);
     }
+    var pct = function (v) { return Math.round(v * 100) + ' %'; };
     var tabs = h('div', { class: 'row' }, [1, 2, 3].map(function (k) { return h('a', { class: 'btn' + ('mk' + k === mk ? ' on' : ''), href: '#/reacteur/mk' + k }, 'MK' + k); }));
     var dimsCtl = h('div', { class: 'ctl' }, ['X', 'Y', 'Z'].map(function (ax, i) {
-      return slider(ax, 1, r.maxDim, 1, 3, function (v) { var d = st.dims.slice(); d[i] = v; upd({ dims: d }); });
+      return slider(ax, 1, r.maxDim, 1, 3, function (v) { var d = st.dims.slice(); d[i] = v; upd({ dims: d, layer: 99 }); if (layerIn) layerIn.value = layerIn.max; });
     }));
     var cutSel = h('select', null, [['none', t('cutNone')], ['x', 'X'], ['y', 'Y'], ['z', 'Z']].map(function (o) { return h('option', { value: o[0] }, o[1]); }));
     cutSel.addEventListener('change', function () { upd({ cut: cutSel.value }); });
+    var buildSl = slider(t('buildT'), 0, 5, 1, 5, function (v) { upd({ build: v }); }, function (v) { return (v + 1) + ' / 6'; });
+    var layerSl = slider(t('layers'), 0, 4, 1, 4, function (v) { upd({ layer: v }); }, function () { return ''; });
+    layerIn = layerSl.__in; layerOut = layerSl.__out;
+    var play = h('button', { class: 'btn small wood' }, '▶ ' + t('animate'));
+    play.addEventListener('click', function () {
+      var k = 0;
+      (function step() {
+        if (!document.body.contains(play)) return;
+        buildSl.__in.value = k; buildSl.__out.textContent = (k + 1) + ' / 6'; upd({ build: k });
+        if (k++ < 5) setTimeout(step, 1100);
+      })();
+    });
     var panel = h('div', null,
-      tabs, h('h3', null, t('dims')), dimsCtl,
-      h('div', { class: 'ctl' }, slider(t('explode'), 0, 1, 0.01, 0, function (v) { upd({ explode: v }); }, function (v) { return Math.round(v * 100) + ' %'; }), h('label', null, t('cut'), cutSel)),
-      h('div', { class: 'ctl' }, toggle(t('ports'), 'ports', true), toggle(t('glass'), 'glass', false), toggle(t('rods'), 'rods', true), toggle(t('steam'), 'steam', true)),
-      h('div', { class: 'ctl' }, slider(t('water'), 0, 1, 0.05, 0.6, function (v) { upd({ water: v }); }, function (v) { return Math.round(v * 100) + ' %'; }),
-        slider(t('insertion'), 0, 1, 0.05, 0.5, function (v) { upd({ insertion: v }); }, function (v) { return Math.round(v * 100) + ' %'; })),
-      h('div', { class: 'ctl' }, toggle(t('rot'), 'auto', true), h('button', { class: 'btn small', onclick: function () { if (apiP) apiP.reset(); } }, t('reset'))),
+      tabs,
+      h('h3', null, t('buildT')), h('div', { class: 'ctl' }, buildSl, play), stepInfo,
+      h('h3', null, t('dims')), dimsCtl,
+      h('h3', null, t('viewT')),
+      h('div', { class: 'ctl' }, slider(t('explode'), 0, 1, 0.01, 0, function (v) { upd({ explode: v }); }, pct), h('label', null, t('cut'), cutSel)),
+      h('div', { class: 'ctl' }, layerSl),
+      h('div', { class: 'ctl' }, toggle(t('ports'), 'ports', true), toggle(t('glass'), 'glass', true), toggle(t('rods'), 'rods', true), toggle(t('steam'), 'steam', true)),
+      h('div', { class: 'ctl' }, slider(t('water'), 0, 1, 0.05, 0.6, function (v) { upd({ water: v }); }, pct), slider(t('insertion'), 0, 1, 0.05, 0.5, function (v) { upd({ insertion: v }); }, pct)),
       stats, h('p', { class: 'dim' }, t('illus')),
-      h('div', { class: 'row' }, ['reactor_controller_' + mk, 'reactor_casing', 'reactor_water_port', 'reactor_steam_port', 'reactor_glass'].map(function (n) { return slot(MODID + ':' + n); })));
-    app.appendChild(h('div', { class: 'panel' }, h('div', { class: 'band' }, t('reactors') + ' · ' + mk.toUpperCase()), h('div', { class: 'objhead' }, h('div', null, stage), panel)));
-    mount3d(stage, function (el) { return V.createReactorViewer(el, st); }).then(function (v) { apiP = v; });
+      h('div', { class: 'row' }, ['reactor_controller_' + mk, 'reactor_casing', 'reactor_water_port', 'reactor_steam_port', 'reactor_power_port', 'reactor_access_port', 'reactor_fuel_input_port', 'reactor_fuel_output_port', 'reactor_glass']
+        .concat(NR.rules.topAux[mk] ? [NR.rules.topAux[mk]] : []).concat(mk === NR.rules.coreCatcher ? ['core_catcher'] : []).map(function (n) { return slot(MODID + ':' + n); })));
+    app.appendChild(h('div', { class: 'panel' }, h('div', { class: 'band' }, NRI.icon(MODID + ':reactor_controller_' + mk, 28), t('reactors') + ' · ' + mk.toUpperCase()), h('div', { class: 'objhead' }, h('div', null, stage, h('p', { class: 'dim' }, t('hoverHelp'))), panel)));
+    mount3d(stage, function (el) { return V.createReactorViewer(el, Object.assign({}, st, { onHover: hover3d(stage), onPick: pick3d })); }).then(function (v) { apiP = v; });
     paintStats();
+    var ch = chapter('reactor_' + mk);
+    if (ch) app.appendChild(h('div', { class: 'row' }, h('a', { class: 'btn wood', href: '#/c/' + ch.id }, ch.title), h('a', { class: 'btn', href: '#/centrale/' + mk }, t('plant') + ' ' + mk.toUpperCase())));
   }
 
   function pageGui() { app.appendChild(guiGallery()); }
@@ -523,7 +790,7 @@
   // ------------------------------------------------------------------ routage
   function renderNav(active) {
     var nav = $('#nav'); nav.innerHTML = '';
-    [['#/', t('home'), 'home'], ['#/c/' + manual().chapters[0].id, t('manual'), 'c'], ['#/objets', t('objects'), 'objets'], ['#/reacteur/mk1', t('reactors'), 'reacteur'], ['#/interfaces', t('interfaces'), 'interfaces']].forEach(function (n) {
+    [['#/', t('home'), 'home'], ['#/c/' + manual().chapters[0].id, t('manual'), 'c'], ['#/centrale/mk1', t('plant'), 'centrale'], ['#/machines', t('machinesT'), 'machines'], ['#/reacteur/mk1', t('reactors'), 'reacteur'], ['#/crafts', t('crafts'), 'crafts'], ['#/objets', t('objects'), 'objets'], ['#/interfaces', t('interfaces'), 'interfaces']].forEach(function (n) {
       nav.appendChild(h('a', { href: n[0], class: n[2] === active ? 'on' : '' }, n[1]));
     });
   }
@@ -543,6 +810,9 @@
       else if (r === 'o') pageObject(parts[1]);
       else if (r === 'reacteur') pageReactor(parts[1]);
       else if (r === 'interfaces') pageGui();
+      else if (r === 'centrale') pageCentrale(parts[1]);
+      else if (r === 'machines') pageMachines(parts[1]);
+      else if (r === 'crafts') pageCrafts(parts[1]);
       else if (r === 'recherche') pageSearch(parts[1]);
       else pageHome();
     } catch (e) { console.error(e); app.appendChild(h('pre', null, String(e && e.stack || e))); }

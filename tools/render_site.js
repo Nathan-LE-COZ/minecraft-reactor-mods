@@ -56,6 +56,11 @@ function save(dataUrl, file) {
       await pg.close();
     };
     await shot('#/', '1_accueil', 2500);
+    await shot('#/centrale/mk1', '8_centrale_mk1', 3000);
+    await shot('#/centrale/mk3', '8b_centrale_mk3', 3000);
+    await shot('#/machines/centrifuge_mk2', '9_salle_machines', 3000);
+    await shot('#/crafts', '10_crafts', 1500);
+    await shot('#/reacteur/mk2', '4b_reacteur_mk2', 2500);
     await shot('#/c/fuel', '2_chapitre_combustible', 1200);
     await shot('#/o/crusher_mk2', '3_objet_concasseur_mk2', 2000);
     await shot('#/o/fluid_pipe', '3b_objet_tuyau', 2000);

@@ -56,6 +56,8 @@ Ne pas éditer à la main les fichiers générés (`.lang`, textures GUI, `GuiLa
 
 Le livre en jeu existe aussi en site statique (`site/`, FR par défaut + EN) : thème Minecraft, recherche plein texte, index des objets avec recettes, blocs et réacteurs MK1 / MK2 / MK3 en 3D (three.js, à partir des modèles JSON du mod).
 
+- Pages 3D interactives : **Centrale 3D** (réacteur → turbine → alternateur → sous-station → machines, flux animés et étapes numérotées), **Salle des machines** (toutes les familles et paliers MK1-3, recette, process et GUI au clic), **Réacteurs 3D** (montage pas à pas, couches, vue éclatée, coupe), **Crafts** (toutes les recettes par catégorie).
+- Commandes 3D : clic gauche = tourner, clic droit / Maj = déplacer, molette / pincer = zoom, double-clic = recentrer, ⛶ = plein écran. Survol = nom du bloc, clic = fiche de l’objet.
 - Ouvrir `site/index.html` directement (aucun serveur requis, données embarquées) ou publier le dossier `site/` sur GitHub Pages.
 - Régénérer après une modification du mod :
 
