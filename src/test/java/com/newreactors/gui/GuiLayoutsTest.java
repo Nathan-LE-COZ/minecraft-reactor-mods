@@ -84,9 +84,9 @@ public class GuiLayoutsTest {
     @Test
     public void reacteurJaugesDansLeRack() {
         int[] gx = GuiLayouts.R_GAUGE_X;
-        assertEquals(5, gx.length);
-        assertTrue(gx[0] >= 169 && gx[4] + 11 <= 249);
-        for (int i = 1; i < gx.length; i++) assertEquals(16, gx[i] - gx[i - 1]);
+        assertEquals(6, gx.length);
+        assertTrue(gx[0] > GuiLayouts.R_RACK_X0 && gx[5] + 11 < GuiLayouts.R_RACK_X1);
+        for (int i = 1; i < gx.length; i++) assertTrue(gx[i] - gx[i - 1] >= 14);
         assertTrue(GuiLayouts.R_GAUGE_Y > GuiLayouts.R_ICON_Y + 8);
         assertTrue(GuiLayouts.R_GAUGE_Y + GuiLayouts.R_GAUGE_H < GuiLayouts.R_ROW_A);
     }

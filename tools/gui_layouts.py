@@ -53,19 +53,19 @@ ICON_Y = 21
 # ---- Grille réacteur (256×240) --------------------------------------------------------------
 RW, RH = 256, 240
 R_HEADER = (5, 4, 250, 16)
-R_FUEL = (5, 47, 165, 75)
+R_FUEL = (5, 47, 156, 75)
 R_FUEL_X, R_FUEL_Y = 11, 58
-R_SCREEN = (5, 78, 165, 116)
-R_RACK = (168, 47, 250, 116)
+R_SCREEN = (5, 78, 156, 116)
+R_RACK = (159, 47, 250, 116)   # 6 jauges : chaleur, barres, eau, vapeur, bore, Nébrium
 R_METRIC_X = (5, 67, 129, 191)   # alignés sur la rangée A (SCRAM, réarmer, −, +)
 R_METRIC_W = 59
-R_GAUGE_X = (170, 186, 202, 218, 234)
+R_GAUGE_X = (161, 176, 191, 206, 221, 236)
 R_GAUGE_Y, R_GAUGE_H, R_ICON_Y = 64, 34, 51
 R_ROW_A, R_ROW_B = 119, 135
 R_INV_TOP = 160
 R_TOGGLES = (172, 155, 250, 237)
 R_SCREEN_COL_X = (9, 94)
-R_SCREEN_VAL_X = (86, 160)
+R_SCREEN_VAL_X = (86, 152)
 R_SCREEN_ROWS_Y = (82, 93, 104)
 R_SCREEN_SEPS_Y = (91, 102)
 R_TOGGLE_ROWS_Y = (170, 186, 202, 218)
@@ -120,10 +120,10 @@ LAYOUTS = {
                       gauges=[E, ("out", "fluid", FLUID["nebrium"])], line2="energy"),
 }
 
-# Réacteur : jauges fixes (la 5e, bore, n'est active qu'en MK3)
+# Réacteur : jauges fixes (5e bore et 6e Nébrium enrichi : MK3 seulement)
 REACTOR_GAUGES = [("heat", "heat", (255, 120, 60)), ("rods", "rods", (170, 175, 185)),
                   ("coolant", "fluid", FLUID["water"]), ("steam", "steam", FLUID["steam"]),
-                  ("boron", "fluid", FLUID["boron"])]
+                  ("boron", "fluid", FLUID["boron"]), ("nebrium", "fluid", FLUID["nebrium"])]
 
 
 def rack_x0(col, n, inner=RACK_INNER):
@@ -281,7 +281,7 @@ def reactor_background():
         slot(d, R_FUEL_X + 18 * i, R_FUEL_Y, "in")
     inset(d, R_SCREEN, P["screen"])
     for y in R_SCREEN_SEPS_Y:
-        d.line([8, y, 162, y], fill=P["screen_line"])
+        d.line([8, y, R_SCREEN[2] - 3, y], fill=P["screen_line"])
     inset(d, R_RACK, P["rack"])
     for x, (_, name, col) in zip(R_GAUGE_X, REACTOR_GAUGES):
         gauge_frame(d, x, name, col, R_GAUGE_Y, R_GAUGE_H, R_ICON_Y)
@@ -297,7 +297,7 @@ def reactor_background():
         d.line((x + 1, 22, x + 1, 40), fill=(233, 153, 87))
     for x in R_GAUGE_X:
         d.line((x, 100, x + 11, 100), fill=P["steel"])
-    d.line((4, 76, 165, 76), fill=(101, 51, 26))
+    d.line((4, 76, R_FUEL[2], 76), fill=(101, 51, 26))
     for y in (45, 117):
         d.line((4, y, 251, y), fill=(101, 51, 26))
     return img
@@ -501,6 +501,7 @@ def java_layouts(fluids):
          f"    public static final int R_FUEL_X = {R_FUEL_X}, R_FUEL_Y = {R_FUEL_Y};",
          "    public static final int[] R_METRIC_X = {" + ", ".join(map(str, R_METRIC_X)) + "};",
          f"    public static final int R_METRIC_W = {R_METRIC_W};",
+         f"    public static final int R_RACK_X0 = {R_RACK[0]}, R_RACK_X1 = {R_RACK[2]};",
          "    public static final int[] P_BAR = {" + ", ".join(map(str, P_BAR)) + "};",
          "    public static final int[] SPR_DANGER_V = {" + ", ".join(map(str, SPR_DANGER_Y)) + "};",
          "    // sprites (gui_sprites.png)",

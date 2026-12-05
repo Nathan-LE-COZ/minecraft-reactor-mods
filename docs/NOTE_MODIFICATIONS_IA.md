@@ -2,6 +2,18 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 5 décembre 2026 — Claude — Tuyau Nébrium, réservoirs vitrés, fluides translucides, jauge Nébrium du contrôleur
+
+Demandes de Nathan : réservoirs transparents où l'on voit le fluide, tuyaux Nébrium au craft complexe, barre de remplissage du Nébrium sur le contrôleur, certains fluides translucides.
+- `sim/fluid/FluidTransport` (testé) : le Nébrium ne passe pas dans l'acier (tuyau `fluid_pipe`, réservoir `fluid_tank`). `ConduitBlock.Kind.NEBRIUM_PIPE` (`nebrium_pipe`, réseau séparé du tuyau acier, porte tout). Modèles multipart copiés du tuyau.
+- `FluidTankBlock` / `FluidTankTile` (`fluid_tank` 16 000 mB, `nebrium_tank` 32 000 mB) : un fluide, toutes faces, sortie poussée par le fond (dessus pour un gaz, 1000 mB/t), coupée par redstone ; seau (`FluidUtil.interactWithFluidHandler`), chat main vide, comparateur, contenu gardé à la casse (NBT `Fluid`), infobulle. Synchro client toutes les 5 ticks. Rendu `client/FluidTankRenderer` (texture repos animée du fluide, couleur, lumière du monde).
+- Recettes : tuyau Nébrium ×4 `TNT/PGP/TNT` (titane, Nébrium, tuyau, verre de réacteur) ; réservoir acier `SGS/G G/SGS` ; réservoir Nébrium `INI/GTG/INI` (Inconel, Nébrium, verre de réacteur, réservoir acier).
+- Textures par `tools/tank_pipe_textures.py` (tuyau recoloré rouge, cadres rivetés acier / Nébrium, vitre CUTOUT).
+- Translucides : `sim/fluid/FluidLook` (testé) + `ALPHA` dans `tools/fluid_animation.py` (alpha dans les textures). Blocs fluides concernés en `TRANSLUCENT`. UF6 et Nébrium opaques.
+- Contrôleur : 6e jauge Nébrium enrichi (MK3), rack élargi (`R_RACK = 159..250`, jauges au pas de 15), combustible / écran raccourcis à 156. Infobulle de la jauge = celle du Boost.
+- Manuel FR/EN : pages « Tuyau Nébrium » et « Réservoirs » dans le chapitre Nébrium.
+- Build OK, 130 tests, 0 échec. Rendu en jeu à vérifier (sections dans `TESTS_EN_JEU.md`).
+
 ## 5 décembre 2026 — Claude — Contrôleur : cadran Boost Nébrium ; fluides animés
 
 - GUI du contrôleur : 4 encarts au lieu de 3 (`R_METRIC_X = 5, 67, 129, 191`, `R_METRIC_W = 59`, alignés sur la rangée A). 4e encart « Boost » (liseré rouge Nébrium) : `-` hors MK3, `xN.NN` en MK3, rouge quand > 1. Infobulle : enrichi / appauvri (mB / 4000) + consigne en 2 lignes selon l'état (`gui.newreactors.r.boost.{no_port,empty,full,idle,active}.{1,2}`).

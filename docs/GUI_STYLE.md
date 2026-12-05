@@ -25,7 +25,7 @@ Les neuf machines, le pupitre et les interfaces d’équipement partagent une ca
 |---|---:|---|
 | [8 machines standard](gui/mockups/_toutes_machines.png) | 176×222 | Entrées et sorties selon la machine, progression, télémétrie sur trois lignes, jauges et inventaire. Deux rivets occupent la plaque libre à droite des boutons E/S. |
 | [PUREX](gui/mockups/purex.png) | 212×240 | Un chemin relie l’entrée aux trois sorties. Le pourcentage de progression et ceux des deux jauges sont visibles. Le solvant par cycle et le temps restant ont chacun leur encart. |
-| [Contrôleur du réacteur](gui/mockups/reactor.png) | 256×240 | Sortie, température, pression et boost Nébrium dans quatre encarts alignés sur la rangée SCRAM (infobulle du boost : stocks enrichi / appauvri et marche à suivre). En dessous, combustible, valeurs secondaires, jauges, commandes et inventaire. Le SCRAM rouge est le seul bouton de cette couleur. |
+| [Contrôleur du réacteur](gui/mockups/reactor.png) | 256×240 | Six jauges (chaleur, barres, eau, vapeur, bore, Nébrium enrichi). Sortie, température, pression et boost Nébrium dans quatre encarts alignés sur la rangée SCRAM (infobulle du boost : stocks enrichi / appauvri et marche à suivre). En dessous, combustible, valeurs secondaires, jauges, commandes et inventaire. Le SCRAM rouge est le seul bouton de cette couleur. |
 | [Turbine](gui/mockups/info_turbine.png) | 200×112 | Puits de vapeur et de charge, télémétrie et état. |
 | [Condenseur](gui/mockups/info_condenser.png) | 200×112 | Puits de refroidissement et de condensat, six lignes de télémétrie et état. |
 | [Alternateur et sous-station](gui/mockups/info_power.png) | 200×112 | Rendement, entrée et sortie. |

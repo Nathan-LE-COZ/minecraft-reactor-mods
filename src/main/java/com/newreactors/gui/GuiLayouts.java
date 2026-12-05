@@ -19,17 +19,18 @@ public final class GuiLayouts {
     public static final int[] SCREEN_LINES_Y = {85, 96, 107};
     public static final int[] R_SCREEN_ROWS_Y = {82, 93, 104};
     public static final int[] R_SCREEN_COL_X = {9, 94};
-    public static final int[] R_SCREEN_VAL_X = {86, 160};
+    public static final int[] R_SCREEN_VAL_X = {86, 152};
     public static final int[] R_TOGGLE_ROWS_Y = {170, 186, 202, 218};
     public static final int R_TOGGLE_X = 176;
     /** x des cadres de jauge du réacteur : chaleur, barres, eau, vapeur, bore. */
-    public static final int[] R_GAUGE_X = {170, 186, 202, 218, 234};
+    public static final int[] R_GAUGE_X = {161, 176, 191, 206, 221, 236};
     public static final int PUREX_W = 212, PUREX_H = 240, P_INV_TOP = 156, P_CONTROL_Y = 126, P_LED_X = 197;
     public static final int P_GAUGE_Y = 38, P_GAUGE_H = 36, P_ICON_Y = 24;
     public static final int R_GAUGE_Y = 64, R_GAUGE_H = 34, R_ICON_Y = 51;
     public static final int R_FUEL_X = 11, R_FUEL_Y = 58;
     public static final int[] R_METRIC_X = {5, 67, 129, 191};
     public static final int R_METRIC_W = 59;
+    public static final int R_RACK_X0 = 159, R_RACK_X1 = 250;
     public static final int[] P_BAR = {43, 69, 46, 5};
     public static final int[] SPR_DANGER_V = {142, 156, 170};
     // sprites (gui_sprites.png)

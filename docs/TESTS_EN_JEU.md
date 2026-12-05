@@ -176,4 +176,17 @@ Pour chaque machine (concasseur → lixiviation → conversion → centrifugeuse
 - [ ] GUI du contrôleur : 4 encarts (Sortie, Temp., Press., Boost) alignés sur SCRAM / Réarmer / −10 % / +10 % ; valeurs lisibles, pas de débordement à 10M RF
 - [ ] Boost : « - » en MK1/MK2 ; MK3 « x1.00 » sans Nébrium, rouge et > 1 quand le boost tourne
 - [ ] Infobulle du Boost : stocks enrichi / appauvri ; consigne selon l'état (pas de port, port vide, appauvri plein, chargé à l'arrêt, actif)
+- [ ] 6e jauge (Nébrium enrichi, rouge) : N/A en MK1/MK2, monte avec le port en MK3 ; infobulle = celle du Boost ; « Bore 480 mB » dans le rack sans déborder ; valeurs de l'écran (col. 2) lisibles
+- [ ] Translucides : eau déminéralisée, acides sulfurique / borique / HF, TBP, vapeurs ; opaques : UF6, Nébrium. Pas de faces noires sous l'eau
 - [ ] Fluides posés (seau) : les 14 ondulent au repos et défilent en écoulement ; Nébrium plus lent, vapeurs plus rapides ; pas de raccord visible entre blocs
+
+## Tuyau Nébrium et réservoirs (5 décembre)
+
+- [ ] Tuyau acier : refuse le Nébrium (fondu / enrichi / appauvri restent dans la machine) ; infobulle « Acier : refuse le Nébrium »
+- [ ] Tuyau Nébrium : craft (4 tuyaux, 2 lingots Nébrium, 4 titane, verre de réacteur → 4), porte tous les fluides ; ne se raccorde pas au tuyau acier (réseaux séparés)
+- [ ] Réservoir acier 16 000 mB : on voit le fluide monter (texture animée, couleur du fluide), refuse le Nébrium
+- [ ] Réservoir Nébrium 32 000 mB : accepte le Nébrium
+- [ ] Seau plein / vide au clic droit ; main vide = contenu dans le chat ; comparateur 0–15
+- [ ] Sortie par le fond (gaz : par le dessus) ; colonne de réservoirs qui se remplit du bas ; signal redstone = sortie fermée
+- [ ] Cassé à la pioche : l'objet garde le fluide (infobulle), reposé il le rend
+- [ ] Gaz (vapeur) : rendu plaqué en haut du réservoir

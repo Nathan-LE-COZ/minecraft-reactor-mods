@@ -160,7 +160,7 @@ def purex():
 def reactor():
     img = G.reactor_background().crop((0, 0, G.RW, G.RH))
     fills = [(8, .42, None), (24, .30, None), (16, .80, G.FLUID["water"]),
-             (16, .35, G.FLUID["steam"]), (16, .12, G.FLUID["boron"])]
+             (16, .35, G.FLUID["steam"]), (16, .12, G.FLUID["boron"]), (16, .62, G.FLUID["nebrium"])]
     for x, (u, amount, tint) in zip(G.R_GAUGE_X, fills):
         gauge(img, x, u, amount, tint, G.R_GAUGE_Y, G.R_GAUGE_H)
     led(img, 241, 7, 1)
@@ -196,8 +196,8 @@ def reactor():
             y = G.R_SCREEN_ROWS_Y[row]
             t(G.R_SCREEN_COL_X[col], y, name, label, True)
             t(G.R_SCREEN_VAL_X[col], y, val, color, True, "ra")
-    t(173, 104, "Bore", label, True)
-    t(246, 104, "480 mB", G.FLUID["boron"], True, "ra")
+    t(G.R_RACK[0] + 4, 104, "Bore", label, True)
+    t(G.R_RACK[2] - 4, 104, "480 mB", G.FLUID["boron"], True, "ra")
     for x, y, w, name, chip, danger in controls:
         t(x + w / 2 + (2.5 if chip else 0), y + 2.5, name,
           (255, 244, 232) if danger else (32, 40, 36), True, "ma")
