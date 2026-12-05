@@ -2,6 +2,11 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 5 décembre 2026 — Claude — Demande : site web du manuel
+
+Demande de Nathan : texte à envoyer à une autre conversation pour transformer le livre en site web (thème Minecraft, 3D, visuels).
+- `docs/DEMANDE_SITE_MANUEL.md` : sources exactes (manuel JSON, lang, textures, modèles, recettes Java, charte GUI), pièges (sprites vanilla recolorés, pas de textures Mojang committées, export des recettes), livrables (site statique `site/`, three.js depuis les modèles JSON, réacteurs MK1–MK3 en 3D, captures Playwright, script de build).
+
 ## 5 décembre 2026 — Claude — Port de sortie Nébrium, conso 5 mB/s
 
 Demandes de Nathan : consommation de Nébrium plus élevée (5 mB/s), port de sortie dédié.
