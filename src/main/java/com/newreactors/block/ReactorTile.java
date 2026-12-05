@@ -620,9 +620,13 @@ public class ReactorTile extends TileEntity implements ITickable, com.newreactor
         }
     };
 
-    /** Port Nébrium : pousse l'appauvri vers les voisins du port (tuyau, réservoir, mélangeur), hors réacteur. */
-    public void pushDepletedFromPort(World w, BlockPos port) {
+    /**
+     * Port Nébrium : pousse l'appauvri vers les voisins du port (tuyau, réservoir, mélangeur), hors réacteur,
+     * sauf par les faces d'entrée d'enrichi ({@code skipFaces}, bit = ordinal).
+     */
+    public void pushDepletedFromPort(World w, BlockPos port, int skipFaces) {
         for (EnumFacing f : EnumFacing.values()) {
+            if ((skipFaces & (1 << f.ordinal())) != 0) continue;
             FluidStack s = nebriumOut.getFluid();
             if (s == null || s.amount <= 0) return;
             BlockPos n = port.offset(f);

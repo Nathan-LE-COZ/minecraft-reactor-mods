@@ -1204,7 +1204,7 @@
         },
         {"pagebreak": true},
         {"h": "Nebrium port (MK3)"},
-        {"text": "Place it in an MK3 casing and pipe enriched Nebrium in (Nebrium pipe). Output × (1 + 2 × fill): ×3 with a full tank (4000 mB). It uses 1 mB/s and returns as much depleted Nebrium, pushed by the port to its neighbors."},
+        {"text": "Place it in an MK3 casing and pipe enriched Nebrium in (Nebrium pipe). Output × (1 + 2 × fill): ×3 with a full tank (4000 mB). It uses 1 mB/s and returns as much depleted Nebrium, pushed by the port to its neighbors (200 mB/t): put a tank or a mixer on another face, or a 2nd pipe. Never pushed back through the face that receives enriched Nebrium. Empty bucket on the port: takes the depleted Nebrium."},
         {"recipe": "newreactors:reactor_nebrium_port"},
         {"pagebreak": true},
         {"h": "Boost: careful"},

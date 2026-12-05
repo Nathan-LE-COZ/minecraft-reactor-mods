@@ -2,6 +2,13 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 5 décembre 2026 — Claude — Sortie du Nébrium appauvri
+
+Question de Nathan : où sort l'appauvri ?
+- Existant : le port Nébrium pousse l'appauvri à tous ses voisins (200 mB/t par face), seau vide = vidange.
+- **Bug** : il le poussait aussi dans le tuyau qui lui amène l'enrichi → appauvri dans le réseau d'enrichi (et dans le réservoir d'enrichi dès qu'il est vide). `ReactorPortTile` : capability par face (`NebriumFace`) ; une face par laquelle un tuyau / réservoir livre de l'enrichi devient face d'entrée (`nebriumInputFaces`, NBT `nebriumIn`), oubliée quand le voisin disparaît ; `ReactorTile.pushDepletedFromPort(w, port, skipFaces)` l'évite. Seau à la main : face non retenue.
+- Manuel FR/EN, DESIGN, README, TESTS_EN_JEU. Build : 134 tests, 0 échec.
+
 ## 5 décembre 2026 — Claude — Compatibilité vanilla (seaux, fluides, distributeurs)
 
 Demande de Nathan : vérifier la compatibilité avec les objets et fluides vanilla (avant les mods de FTB Beyond).

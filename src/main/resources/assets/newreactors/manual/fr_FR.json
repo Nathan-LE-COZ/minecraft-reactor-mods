@@ -1204,7 +1204,7 @@
         },
         {"pagebreak": true},
         {"h": "Port Nébrium (MK3)"},
-        {"text": "Pose-le dans la coque d'un MK3 et injecte le Nébrium enrichi par tuyau Nébrium. Production × (1 + 2 × remplissage) : ×3 réservoir plein (4000 mB). Il consomme 1 mB/s et rend autant d'appauvri, poussé par le port vers ses voisins."},
+        {"text": "Pose-le dans la coque d'un MK3 et injecte le Nébrium enrichi par tuyau Nébrium. Production × (1 + 2 × remplissage) : ×3 réservoir plein (4000 mB). Il consomme 1 mB/s et rend autant d'appauvri, poussé par le port vers ses voisins (200 mB/t) : colle un réservoir ou un mélangeur sur une autre face, ou un 2e tuyau. Jamais renvoyé par la face qui reçoit l'enrichi. Seau vide sur le port : récupère l'appauvri."},
         {"recipe": "newreactors:reactor_nebrium_port"},
         {"pagebreak": true},
         {"h": "Boost : attention"},
