@@ -1,0 +1,1 @@
+{"tiers":{"mk1":{"maxDim":9,"minRf":100,"maxRf":2000},"mk2":{"maxDim":15,"minRf":500,"maxRf":10000},"mk3":{"maxDim":30,"minRf":10000,"maxRf":10000000}},"topAux":{"mk2":"steam_separator","mk3":"pressurizer"},"coreCatcher":"mk3"}

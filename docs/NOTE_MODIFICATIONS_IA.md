@@ -2,6 +2,29 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 5 décembre 2026 — Claude — Site : guide du débutant, crafts animés, arbre de fabrication
+
+- `#/guide` : 12 étapes (FR / EN), vue 3D collante qui change de scène au défilement (cadrage auto sur 360°, angle par scène), procédés et crafts de chaque étape. Textes tirés du manuel (`manual/*.json`) : chiffres repris tels quels (couches Y, puretés, débits, doses).
+- Crafts animés (établi, four avec flamme) et procédés animés (cuves colorées par la couleur moyenne de la texture du fluide, calculée par `build_site.py`, champ `color` des fluides). Pause au survol ; `prefers-reduced-motion` = état figé.
+- Fiche objet : arbre « Comment l’obtenir » (recettes + procédés du manuel, anti-boucle, alternatives ⇄, matières de base).
+- Viewer : `fitBox` (cadre auto), `az` / `elev` / `zoom` par mise à jour, demi-hauteur adaptée aux cadres étroits. CSS : chiffres de Pixelify remplacés par VT323 (le « 2 » se lisait « 8 »), en-tête compact sur mobile.
+- Vérifié (Chromium headless, `file://`) : 0 erreur console sur toutes les routes, FR et EN ; mobile 390 px sans débordement. Captures `11_*`, `11b_*`, `11c_*`, `12_*`, `7b_*`. Reste à vérifier : fluidité sur GPU réel et tactile.
+
+## 5 décembre 2026 — Claude — Site : refonte 3D interactive
+
+- Nouvelles pages : `#/centrale/mkN` (diorama complet de la centrale, 12 étapes numérotées, flux animés vapeur / eau / chaleur / rotation / HV / LV), `#/machines` (salle des machines 3×3 familles × 3 paliers, panneau recette + process + maquette GUI), `#/crafts` (toutes les recettes filtrables). Accueil : diorama en héros + cartes « Explorer en 3D ».
+- Réacteurs : curseur de montage (6 étapes + animation), curseur de couches, survol et clic sur chaque bloc. Viewer : pan (droit / Maj), pinch, double-clic, plein écran, surbrillance du bloc survolé, étiquettes HTML projetées, particules de flux, sol en béton baryté.
+- Vérifié (Chromium headless, `file://`) : 0 erreur console sur toutes les routes, survol → nom, clic → fiche (`#/o/reactor_casing`), pan / zoom / coupe / montage OK, bascule EN OK. Captures `docs/site_captures/8_*`, `9_*`, `10_*`, `4b_*`. Reste à vérifier : fluidité sur GPU réel et tactile sur mobile physique.
+
+## 5 décembre 2026 — Claude — Site web du manuel (`site/`)
+
+- Site statique FR / EN : accueil (3 paliers, chaînes de production tirées des blocs `process`), un chapitre par chapitre du livre, recherche plein texte, index des objets (icône, nom, recette, page du manuel), page par objet, galerie des maquettes GUI.
+- 3D three.js (`site/src/viewer.js`, bundle IIFE `site/js/viewer.bundle.js`) : modèles JSON Minecraft interprétés (elements, faces, uv, rotations blockstate, multipart des tuyaux et câbles), `NearestFilter`, face avant allumée, paliers MK1-3, raccords. Réacteurs : gabarit 5×5×5 par défaut (98 positions), intérieur réglable jusqu’aux limites de `ReactorTier`, vue éclatée, coupe X/Y/Z, ports, verre, barres (`RodLayout`) et eau / vapeur en illustration.
+- `tools/build_site.py` : parse lang, registre `init/Mod*.java`, `ModRecipes.java` (114 recettes -> `site/data/recipes.json`), modèles, palettes `VanillaItemPalettes` (lingots et poudres recolorés depuis le jar 1.10.2, repli sur les PNG du mod). `tools/render_site.js` : icônes de blocs, rendus des réacteurs et captures (Playwright).
+- Aucun fichier du mod ni ressource du jeu modifié. Seuls `README.md`, `.gitignore` et cette note changent en dehors de `site/`, `tools/` et `docs/site_captures/`.
+- Seaux : les PNG du mod sont utilisés tels quels (pas de recoloration au build : aucune palette de seau dans le code).
+- Vérifié : rendu Chromium headless (WebGL logiciel) en `file://`, aucune erreur console ; 84 icônes ; 9 rendus de réacteur. Reste à vérifier : rendu sur GPU réel et mobile physique ; pas de test des textures animées (aucun `.mcmeta` dans le mod, code prêt).
+
 ## 5 décembre 2026 — Claude — Vérif étape C, lot 5 terminé
 
 - `177c18a` vérifié. `reactor_water` et `reactor_steam` : RGBA 16×16, alpha vapeur 120–230. 3 fonds GUI : RGBA 256×256, identiques à `gui_layouts.py` régénéré.

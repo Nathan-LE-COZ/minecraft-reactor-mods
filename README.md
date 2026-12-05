@@ -52,6 +52,27 @@ python3 tools/gen_content.py
 
 Ne pas éditer à la main les fichiers générés (`.lang`, textures GUI, `GuiLayouts.java`…) : modifier `tools/gen_content.py` / `tools/gui_layouts.py`.
 
+## Site web du manuel
+
+Le livre en jeu existe aussi en site statique (`site/`, FR par défaut + EN) : thème Minecraft, recherche plein texte, index des objets avec recettes, blocs et réacteurs MK1 / MK2 / MK3 en 3D (three.js, à partir des modèles JSON du mod).
+
+- **Guide du débutant** (`#/guide`) : le mod en 12 étapes (outils, minage, machines, chimie, combustible, réacteur, refroidissement, courant, condenseur, sécurité, déchets, paliers), avec une vue 3D qui suit la lecture.
+- Crafts et procédés animés partout : ingrédients qui tombent dans la grille, flèche de progression, four allumé, machine en marche (FE + barre), cuves en mB qui se vident et se remplissent. Survol = figé sur l’état complet.
+- Fiche objet : arbre « Comment l’obtenir » dépliable jusqu’aux matières de base (crafts, four, procédés machine, recettes alternatives).
+- Pages 3D interactives : **Centrale 3D** (réacteur → turbine → alternateur → sous-station → machines, flux animés et étapes numérotées), **Salle des machines** (toutes les familles et paliers MK1-3, recette, process et GUI au clic), **Réacteurs 3D** (montage pas à pas, couches, vue éclatée, coupe), **Crafts** (toutes les recettes par catégorie).
+- Commandes 3D : clic gauche = tourner, clic droit / Maj = déplacer, molette / pincer = zoom, double-clic = recentrer, ⛶ = plein écran. Survol = nom du bloc, clic = fiche de l’objet.
+- Ouvrir `site/index.html` directement (aucun serveur requis, données embarquées) ou publier le dossier `site/` sur GitHub Pages.
+- Régénérer après une modification du mod :
+
+```bash
+python tools/build_site.py
+```
+
+  Le script lit `lang/*.lang`, `manual/*.json`, `models/`, `blockstates/`, `textures/`, `ModRecipes.java`, `ReactorTier.java` et `VanillaItemPalettes.java`, puis régénère `site/data/` (dont `recipes.json`), l’atlas de textures, les icônes isométriques et les rendus de réacteurs. Options : `--no-render`, `--no-bundle`, `--offline`.
+- Prérequis du build : Python 3 + Pillow ; `cd tools && npm i` (esbuild, three) et Playwright pour le rendu des PNG. Sans eux, les PNG et `site/js/viewer.bundle.js` déjà générés restent utilisables.
+- Les textures Minecraft ne sont jamais commitées : le jar 1.10.2 est lu dans `~/.gradle/caches/…` ou téléchargé dans `tools/.cache/`. Les fichiers dérivés (`site/data/vanilla.js`, `site/img/vanilla/`) sont ignorés par git. Sans jar, le site utilise les PNG du mod (lingots et poudres non recolorés, ingrédients vanilla affichés en texte).
+- Captures de contrôle : `node tools/render_site.js --captures` (dans `docs/site_captures/`).
+
 ## Documentation
 
 | Fichier | Contenu |
