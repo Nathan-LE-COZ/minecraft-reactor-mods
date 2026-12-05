@@ -219,5 +219,7 @@ Pour chaque machine (concasseur → lixiviation → conversion → centrifugeuse
 - [ ] Seau d'eau / seau vide sur machines, contrôleur, réservoirs : inchangé
 - [ ] Trémie vanilla au-dessus / en dessous d'une machine : entrée et sortie d'objets
 - [ ] Comparateur contre un réservoir : signal proportionnel au remplissage
-- [ ] Port Nébrium : enrichi par un tuyau sur une face, réservoir vide collé sur une autre face → l'appauvri sort dans ce réservoir, jamais dans le tuyau d'enrichi ; boost qui ne s'arrête plus (appauvri jamais plein)
+- [ ] Port d'entrée Nébrium : reçoit l'enrichi (tuyau, réservoir collé, seau) ; rien n'en sort
+- [ ] Port de sortie Nébrium (craft : port d'entrée + trémie) : l'appauvri sort vers réservoir / mélangeur / tuyau collés ; seau vide = appauvri ; boost qui ne s'arrête plus
+- [ ] Consommation : 5 mB/s d'enrichi au boost (infobulle « Conso. 5 mB/s ») ; 4000 mB tiennent ≈ 13 min
 - [ ] Mélangeur collé au port (2e entrée) + eau déminéralisée → acide borique en continu

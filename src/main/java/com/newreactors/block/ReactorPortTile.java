@@ -33,54 +33,6 @@ public class ReactorPortTile extends TileEntity implements ITickable {
 
     private BlockPos controller;
 
-    /**
-     * Port Nébrium : faces d'entrée (bit = EnumFacing.ordinal). Une face par laquelle un tuyau / réservoir a livré de
-     * l'enrichi devient face d'entrée : l'appauvri n'y est jamais renvoyé (il polluerait le réseau d'enrichi).
-     * Oubliée quand le voisin disparaît.
-     */
-    private int nebriumInputFaces;
-
-    public int getNebriumInputFaces() { return nebriumInputFaces; }
-
-    private void markNebriumInput(EnumFacing f) {
-        if (f == null || (nebriumInputFaces & (1 << f.ordinal())) != 0) return;
-        World w = getWorld();
-        if (w == null) return;
-        TileEntity te = w.getTileEntity(getPos().offset(f));
-        // seau à la main : pas de voisin à protéger
-        if (te == null || !te.hasCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, f.getOpposite())) return;
-        nebriumInputFaces |= 1 << f.ordinal();
-        markDirty();
-    }
-
-    private void forgetVanishedInputs(World w) {
-        if (nebriumInputFaces == 0) return;
-        for (EnumFacing f : EnumFacing.values()) {
-            if ((nebriumInputFaces & (1 << f.ordinal())) == 0) continue;
-            TileEntity te = w.getTileEntity(getPos().offset(f));
-            if (te == null || !te.hasCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, f.getOpposite())) {
-                nebriumInputFaces &= ~(1 << f.ordinal());
-                markDirty();
-            }
-        }
-    }
-
-    /** Vue par face du port Nébrium : remplit l'enrichi du contrôleur et retient la face d'entrée. */
-    private final class NebriumFace implements IFluidHandler {
-        private final EnumFacing face;
-        NebriumFace(EnumFacing face) { this.face = face; }
-        private IFluidHandler target() { ReactorTile r = reactor(); return r == null ? EMPTY_FLUID : r.getNebriumHandler(); }
-        @Override public IFluidTankProperties[] getTankProperties() { return target().getTankProperties(); }
-        @Override public int fill(FluidStack resource, boolean doFill) {
-            int n = target().fill(resource, doFill);
-            if (doFill && n > 0) markNebriumInput(face);
-            return n;
-        }
-        @Override public FluidStack drain(FluidStack resource, boolean doDrain) { return target().drain(resource, doDrain); }
-        @Override public FluidStack drain(int maxDrain, boolean doDrain) { return target().drain(maxDrain, doDrain); }
-    }
-
-    private final IFluidHandler[] nebriumFaces = new IFluidHandler[7];
 
     public ReactorPortBlock.Kind getKind() {
         if (getWorld() == null) return null;
@@ -112,10 +64,9 @@ public class ReactorPortTile extends TileEntity implements ITickable {
         if (k == ReactorPortBlock.Kind.STEAM) {
             ReactorTile r = reactor();
             if (r != null) r.pushSteamFromPort(w, getPos());
-        } else if (k == ReactorPortBlock.Kind.NEBRIUM) {
+        } else if (k == ReactorPortBlock.Kind.NEBRIUM_OUT) {
             ReactorTile r = reactor();
-            forgetVanishedInputs(w);
-            if (r != null) r.pushDepletedFromPort(w, getPos(), nebriumInputFaces);
+            if (r != null) r.pushDepletedFromPort(w, getPos());
         } else if (k == ReactorPortBlock.Kind.FUEL_OUT && w.getTotalWorldTime() % PUSH_PERIOD == 0) {
             pushWaste(w);
         }
@@ -228,7 +179,8 @@ public class ReactorPortTile extends TileEntity implements ITickable {
         ReactorPortBlock.Kind k = getKind();
         if ((k == ReactorPortBlock.Kind.ACCESS || k == ReactorPortBlock.Kind.FUEL_IN || k == ReactorPortBlock.Kind.FUEL_OUT)
                 && capability == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY) return true;
-        if ((k == ReactorPortBlock.Kind.WATER || k == ReactorPortBlock.Kind.STEAM || k == ReactorPortBlock.Kind.NEBRIUM)
+        if ((k == ReactorPortBlock.Kind.WATER || k == ReactorPortBlock.Kind.STEAM
+                || k == ReactorPortBlock.Kind.NEBRIUM || k == ReactorPortBlock.Kind.NEBRIUM_OUT)
                 && capability == CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY) return true;
         if (k == ReactorPortBlock.Kind.POWER && capability == CapabilityEnergy.ENERGY) return true;
         return super.hasCapability(capability, facing);
@@ -246,9 +198,12 @@ public class ReactorPortTile extends TileEntity implements ITickable {
         if (k == ReactorPortBlock.Kind.FUEL_IN && capability == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY) return (T) fuelIn;
         if (k == ReactorPortBlock.Kind.FUEL_OUT && capability == CapabilityItemHandler.ITEM_HANDLER_CAPABILITY) return (T) fuelOut;
         if (k == ReactorPortBlock.Kind.NEBRIUM && capability == CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY) {
-            int i = facing == null ? 6 : facing.ordinal();
-            if (nebriumFaces[i] == null) nebriumFaces[i] = new NebriumFace(facing);
-            return (T) nebriumFaces[i];
+            ReactorTile r = reactor();
+            return (T) (r == null ? EMPTY_FLUID : r.getNebriumInHandler());
+        }
+        if (k == ReactorPortBlock.Kind.NEBRIUM_OUT && capability == CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY) {
+            ReactorTile r = reactor();
+            return (T) (r == null ? EMPTY_FLUID : r.getNebriumOutHandler());
         }
         if ((k == ReactorPortBlock.Kind.WATER || k == ReactorPortBlock.Kind.STEAM)
                 && capability == CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY) {
@@ -262,7 +217,6 @@ public class ReactorPortTile extends TileEntity implements ITickable {
     public NBTTagCompound writeToNBT(NBTTagCompound tag) {
         super.writeToNBT(tag);
         if (controller != null) tag.setLong("controller", controller.toLong());
-        if (nebriumInputFaces != 0) tag.setByte("nebriumIn", (byte) nebriumInputFaces);
         return tag;
     }
 
@@ -270,6 +224,5 @@ public class ReactorPortTile extends TileEntity implements ITickable {
     public void readFromNBT(NBTTagCompound tag) {
         super.readFromNBT(tag);
         controller = tag.hasKey("controller") ? BlockPos.fromLong(tag.getLong("controller")) : null;
-        nebriumInputFaces = tag.getByte("nebriumIn") & 0x3F;
     }
 }

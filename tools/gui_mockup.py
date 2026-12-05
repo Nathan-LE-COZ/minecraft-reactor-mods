@@ -223,7 +223,7 @@ INFO_SAMPLES = {
         [("Vapeur reçue", "5 600 mB/t"), ("Vapeur sèche", "5 300 mB/t"), ("Condensat", "300 mB/t"),
          ("Stock", "4 000 / 10 000 mB")], "Actif"),
     "info_nebrium": ("Port Nébrium", [(16, .55, G.FLUID["nebrium"]), (16, .2, (120, 70, 64)), (0, .8, None)],
-        [("Enrichi", "2 200 / 4 000 mB"), ("Appauvri", "800 / 4 000 mB"), ("Conso.", "1 mB/s"),
+        [("Enrichi", "2 200 / 4 000 mB"), ("Appauvri", "800 / 4 000 mB"), ("Conso.", "5 mB/s"),
          ("Boost", "x2.10")], "Boost actif : x2.10"),
     "battery": ("Batterie", [(0, .72, None)],
         [("Charge", "720 000 RF"), ("Entrée", "0 RF/t"), ("Sortie", "1 000 RF/t")], "Autonomie : 36 s"),

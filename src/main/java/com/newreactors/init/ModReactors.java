@@ -20,7 +20,7 @@ public final class ModReactors {
     public static ReactorControllerBlock CONTROLLER_MK2, CONTROLLER_MK3;
     public static Block CORE_CATCHER;
     /** Ports de coque : entrée d'eau (+ bore MK3), sortie de vapeur, accès aux assemblages. */
-    public static com.newreactors.block.ReactorPortBlock WATER_PORT, STEAM_PORT, ACCESS_PORT, POWER_PORT, FUEL_IN_PORT, FUEL_OUT_PORT, NEBRIUM_PORT;
+    public static com.newreactors.block.ReactorPortBlock WATER_PORT, STEAM_PORT, ACCESS_PORT, POWER_PORT, FUEL_IN_PORT, FUEL_OUT_PORT, NEBRIUM_PORT, NEBRIUM_OUT_PORT;
     /** Séparateur de vapeur : au-dessus de la cuve, obligatoire pour un réacteur MK2. */
     public static Block STEAM_SEPARATOR;
     /** Pressuriseur : au-dessus de la cuve, obligatoire pour un réacteur MK3. */
@@ -52,6 +52,7 @@ public final class ModReactors {
         FUEL_IN_PORT = port("reactor_fuel_input_port", com.newreactors.block.ReactorPortBlock.Kind.FUEL_IN);
         FUEL_OUT_PORT = port("reactor_fuel_output_port", com.newreactors.block.ReactorPortBlock.Kind.FUEL_OUT);
         NEBRIUM_PORT = port("reactor_nebrium_port", com.newreactors.block.ReactorPortBlock.Kind.NEBRIUM);
+        NEBRIUM_OUT_PORT = port("reactor_nebrium_output_port", com.newreactors.block.ReactorPortBlock.Kind.NEBRIUM_OUT);
 
         CONTROLLER_MK1 = controller("reactor_controller_mk1", com.newreactors.sim.reactor.ReactorTier.MK1);
         CONTROLLER_MK2 = controller("reactor_controller_mk2", com.newreactors.sim.reactor.ReactorTier.MK2);

@@ -2,6 +2,15 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 5 décembre 2026 — Claude — Port de sortie Nébrium, conso 5 mB/s
+
+Demandes de Nathan : consommation de Nébrium plus élevée (5 mB/s), port de sortie dédié.
+- `NebriumBoost.CONSUMPTION_MB` = 5 par période de 20 ticks (5 mB/s ; 4000 mB ≈ 13 min). `ReactorTile` : consommation limitée à la place libre de l'appauvri. GUI info « Conso. » lit la constante.
+- Nouveau bloc `reactor_nebrium_output_port` (`Kind.NEBRIUM_OUT`, `ModReactors.NEBRIUM_OUT_PORT`) : vidange seule (`ReactorTile.getNebriumOutHandler`), pousse l'appauvri aux voisins (200 mB/t/face), seau vide, GUI Nébrium. Recette sans forme : port d'entrée + trémie. Textures `tools/nebrium_output_port_texture.py` (flèche haut du port usé, teintes appauvri) ; aperçu `docs/gui/ports_nebrium.png`.
+- Port existant `reactor_nebrium_port` (même ID, mondes conservés) = **entrée** seule (`getNebriumInHandler` : remplissage d'enrichi, rien ne sort, plus de poussée). Nom : « Port d'entrée Nébrium du réacteur ».
+- Le suivi des faces d'entrée de l'entrée précédente est retiré (inutile avec deux ports).
+- gen_content (bloc, lang, modèles, blockstate), manuel FR/EN (« Ports Nébrium », 2 recettes), DESIGN, README, ARCHITECTURE, TESTS_EN_JEU, maquette `info_nebrium`. Build : 134 tests, 0 échec.
+
 ## 5 décembre 2026 — Claude — Sortie du Nébrium appauvri
 
 Question de Nathan : où sort l'appauvri ?

@@ -169,8 +169,11 @@ public class ReactorTile extends TileEntity implements ITickable, com.newreactor
             raw = (int) Math.round(raw * lastBoost);
             if (raw > 0 && ++nebriumTicks >= NebriumBoost.CONSUMPTION_PERIOD_TICKS) {
                 nebriumTicks = 0;
-                nebriumIn.drainInternal(1, true);
-                nebriumOut.fillInternal(new FluidStack(ModFluids.DEPLETED_NEBRIUM, 1), true);
+                int room = nebriumOut.getCapacity() - nebriumOut.getFluidAmount();
+                FluidStack used = nebriumIn.drainInternal(Math.min(NebriumBoost.CONSUMPTION_MB, room), true);
+                if (used != null && used.amount > 0) {
+                    nebriumOut.fillInternal(new FluidStack(ModFluids.DEPLETED_NEBRIUM, used.amount), true);
+                }
             }
         }
         if (contained) { lastOutput = 0; thermal.step(0, cooled); markDirty(); return; }
@@ -589,8 +592,28 @@ public class ReactorTile extends TileEntity implements ITickable, com.newreactor
         return false;
     }
 
-    /** Port Nébrium : remplissage en enrichi (MK3 seulement), vidange de l'appauvri. */
+    /** Les deux réservoirs Nébrium (enrichi : remplissage MK3 ; appauvri : vidange). Seau, GUI. */
     public IFluidHandler getNebriumHandler() { return nebriumHandler; }
+
+    /** Port d'entrée Nébrium : remplissage en enrichi seulement, rien ne sort. */
+    public IFluidHandler getNebriumInHandler() { return nebriumInHandler; }
+
+    /** Port de sortie Nébrium : vidange de l'appauvri seulement, rien n'entre. */
+    public IFluidHandler getNebriumOutHandler() { return nebriumOutHandler; }
+
+    private final IFluidHandler nebriumInHandler = new IFluidHandler() {
+        @Override public IFluidTankProperties[] getTankProperties() { return nebriumIn.getTankProperties(); }
+        @Override public int fill(FluidStack resource, boolean doFill) { return nebriumHandler.fill(resource, doFill); }
+        @Override public FluidStack drain(FluidStack resource, boolean doDrain) { return null; }
+        @Override public FluidStack drain(int maxDrain, boolean doDrain) { return null; }
+    };
+
+    private final IFluidHandler nebriumOutHandler = new IFluidHandler() {
+        @Override public IFluidTankProperties[] getTankProperties() { return nebriumOut.getTankProperties(); }
+        @Override public int fill(FluidStack resource, boolean doFill) { return 0; }
+        @Override public FluidStack drain(FluidStack resource, boolean doDrain) { return nebriumHandler.drain(resource, doDrain); }
+        @Override public FluidStack drain(int maxDrain, boolean doDrain) { return nebriumHandler.drain(maxDrain, doDrain); }
+    };
 
     private final IFluidHandler nebriumHandler = new IFluidHandler() {
         @Override
@@ -620,13 +643,9 @@ public class ReactorTile extends TileEntity implements ITickable, com.newreactor
         }
     };
 
-    /**
-     * Port Nébrium : pousse l'appauvri vers les voisins du port (tuyau, réservoir, mélangeur), hors réacteur,
-     * sauf par les faces d'entrée d'enrichi ({@code skipFaces}, bit = ordinal).
-     */
-    public void pushDepletedFromPort(World w, BlockPos port, int skipFaces) {
+    /** Port de sortie Nébrium : pousse l'appauvri vers les voisins du port (tuyau, réservoir, mélangeur), hors réacteur. */
+    public void pushDepletedFromPort(World w, BlockPos port) {
         for (EnumFacing f : EnumFacing.values()) {
-            if ((skipFaces & (1 << f.ordinal())) != 0) continue;
             FluidStack s = nebriumOut.getFluid();
             if (s == null || s.amount <= 0) return;
             BlockPos n = port.offset(f);

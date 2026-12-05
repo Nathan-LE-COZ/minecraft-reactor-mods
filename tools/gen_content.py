@@ -79,7 +79,8 @@ BLOCKS.append(("reactor_glass", "Reactor Glass", "Verre de réacteur", (170, 210
 BLOCKS.append(("reactor_access_port", "Reactor Access Port", "Port d'accès du réacteur", (190, 150, 60), 5.0, 2, "reactor", None))
 BLOCKS.append(("reactor_fuel_input_port", "Reactor Fuel Input Port", "Port combustible du réacteur", (80, 170, 90), 5.0, 2, "reactor", None))
 BLOCKS.append(("reactor_fuel_output_port", "Reactor Spent Fuel Port", "Port combustible usé du réacteur", (150, 90, 170), 5.0, 2, "reactor", None))
-BLOCKS.append(("reactor_nebrium_port", "Reactor Nebrium Port", "Port Nébrium du réacteur", (200, 40, 40), 5.0, 3, "reactor", None))
+BLOCKS.append(("reactor_nebrium_port", "Reactor Nebrium Input Port", "Port d'entrée Nébrium du réacteur", (200, 40, 40), 5.0, 3, "reactor", None))
+BLOCKS.append(("reactor_nebrium_output_port", "Reactor Nebrium Output Port", "Port de sortie Nébrium du réacteur", (110, 50, 45), 5.0, 3, "reactor", None))
 # Raccordements (tuyau, arbre, câbles) et batteries : init/ModTransport.java
 BLOCKS.append(("fluid_pipe", "Fluid Pipe", "Tuyau", (150, 150, 160), 2.0, 1, "reactor", None))
 BLOCKS.append(("drive_shaft", "Drive Shaft", "Arbre de transmission", (120, 120, 130), 2.0, 1, "reactor", None))
@@ -97,7 +98,8 @@ BLOCKS.append(("creative_battery", "Creative Battery", "Batterie créative", (17
 # Ports : textures <nom>_mkN. Casing : en plus une partie (coin / arête X,Y,Z / face), textures
 # reactor_casing_mkN_{face,corner,frame_h,frame_v} (cadre sur les arêtes, quelle que soit la taille).
 FORMED_BLOCKS = {"reactor_casing", "reactor_water_port", "reactor_steam_port", "reactor_access_port", "reactor_power_port",
-                 "reactor_fuel_input_port", "reactor_fuel_output_port", "reactor_nebrium_port"}
+                 "reactor_fuel_input_port", "reactor_fuel_output_port", "reactor_nebrium_port",
+                 "reactor_nebrium_output_port"}
 FORMED_TIERS = ("mk1", "mk2", "mk3")
 CASING_PARTS = ("face", "corner", "frame_x", "frame_y", "frame_z")
 # Couleur de fond et liseré par palier (placeholders) : MK1 graphite / vert, MK2 acier bleu / cyan, MK3 béton clair / jaune

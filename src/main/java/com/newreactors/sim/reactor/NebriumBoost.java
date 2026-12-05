@@ -3,7 +3,7 @@ package com.newreactors.sim.reactor;
 /**
  * Boost au Nébrium enrichi (réacteur MK3) : production × (1 + MAX_EXTRA × remplissage du réservoir enrichi).
  * Chaleur et eau suivent la production (même facteur) ; usure du combustible × wearFactor.
- * 1 mB d'enrichi consommé par période en production, transformé en 1 mB d'appauvri.
+ * CONSUMPTION_MB d'enrichi consommés par période (5 mB/s) en production, transformés en autant d'appauvri.
  * Sans enrichi, ou réservoir d'appauvri plein : pas de boost. Constantes à équilibrer en jeu.
  */
 public final class NebriumBoost {
@@ -12,6 +12,8 @@ public final class NebriumBoost {
     /** Boost maximal ajouté (×3 au total réservoir plein). */
     public static final double MAX_EXTRA = 2.0;
     public static final int CONSUMPTION_PERIOD_TICKS = 20;
+    /** mB d'enrichi consommés (et d'appauvri rendus) par période : 5 mB/s. */
+    public static final int CONSUMPTION_MB = 5;
     /** Usure du combustible au boost maximal (interpolée). */
     public static final double MAX_WEAR = 1.5;
 

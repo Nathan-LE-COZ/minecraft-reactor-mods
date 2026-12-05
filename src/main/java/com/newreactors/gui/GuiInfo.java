@@ -162,7 +162,7 @@ public class GuiInfo extends GuiContainer {
                 r.add(new String[] {t("boost"), String.format("x%.2f", v(NB_BOOST100) / 100.0)});
                 r.add(new String[] {t("enriched"), GuiDraw.compact(v(NB_ENR)) + " mB"});
                 r.add(new String[] {t("depleted"), GuiDraw.compact(v(NB_DEP)) + " mB"});
-                r.add(new String[] {t("nebrium_rate"), v(NB_BOOST100) > 100 ? "1 mB/s" : "-"});
+                r.add(new String[] {t("nebrium_rate"), v(NB_BOOST100) > 100 ? com.newreactors.sim.reactor.NebriumBoost.CONSUMPTION_MB + " mB/s" : "-"});
                 r.add(new String[] {t("heat"), String.format("%.1f %%", v(NB_HEAT10) / 10.0)});
                 break;
             case SEPARATOR:

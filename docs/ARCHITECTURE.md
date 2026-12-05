@@ -52,6 +52,7 @@ Le moteur `sim.*` n'importe pas `net.minecraft.*` (tests JUnit sans jeu).
 | `foundry_textures.py` | Fonderie MK1–MK3 |
 | `nebrium_gear_textures.py` | Outils et armure Nébrium |
 | `tank_pipe_textures.py` | Tuyau Nébrium, réservoirs |
+| `nebrium_output_port_texture.py` | Port de sortie Nébrium (flèche du port usé, teintes de l'appauvri) |
 | `extractor_body_texture.py` | Flèche du corps de l'extracteur |
 | `check_lot3.py` | Contrôle des textures du lot 3 |
 

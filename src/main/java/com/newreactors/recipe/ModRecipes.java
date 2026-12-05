@@ -352,6 +352,9 @@ public final class ModRecipes {
         GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(ModReactors.NEBRIUM_PORT),
                 "DID", "TCT", "DBD", 'D', "dustNebrium", 'I', "ingotInconel", 'T', "ingotTitanium",
                 'C', casing, 'B', "ingotBoron"));
+        // Port de sortie Nébrium : port d'entrée + trémie (comme les ports combustible)
+        GameRegistry.addRecipe(new ShapelessOreRecipe(new ItemStack(ModReactors.NEBRIUM_OUT_PORT),
+                new ItemStack(ModReactors.NEBRIUM_PORT), new ItemStack(Blocks.HOPPER)));
         // Câble d'objets ×8 : gaine fer, fenêtre verre, redstone
         GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(com.newreactors.init.ModTransport.ITEM_CABLE, 8),
                 "III", "GRG", "III", 'I', "ingotIron", 'G', "blockGlass", 'R', "dustRedstone"));
