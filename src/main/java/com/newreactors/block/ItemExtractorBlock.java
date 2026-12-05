@@ -22,6 +22,7 @@ import net.minecraft.world.World;
  * Extracteur d'objets : posé contre un inventaire (face avant = FACING, tournée vers lui), il en tire les objets
  * qui passent son filtre et les pousse par sa face arrière (câble d'objets, coffre…).
  * Clic main vide = GUI filtre ; clic avec la clé = tourner la face avant.
+ * Modèle réduit : hotte contre l'inventaire, petit corps, manchon de la section du câble à l'arrière.
  */
 public class ItemExtractorBlock extends NRBlock implements ITileEntityProvider {
 
@@ -73,6 +74,26 @@ public class ItemExtractorBlock extends NRBlock implements ITileEntityProvider {
 
     @Override
     public void onBlockAdded(World w, BlockPos pos, IBlockState state) { ConduitTile.invalidate(w); }
+
+    /** Boîte de la hotte + corps + manchon (plein sur l'axe avant / arrière, 12×12 en travers). */
+    @Override
+    @SuppressWarnings("deprecation")
+    public net.minecraft.util.math.AxisAlignedBB getBoundingBox(IBlockState state, net.minecraft.world.IBlockAccess w, BlockPos pos) {
+        double a = 2 / 16.0, b = 14 / 16.0;
+        switch (state.getValue(FACING).getAxis()) {
+            case X: return new net.minecraft.util.math.AxisAlignedBB(0, a, a, 1, b, b);
+            case Y: return new net.minecraft.util.math.AxisAlignedBB(a, 0, a, b, 1, b);
+            default: return new net.minecraft.util.math.AxisAlignedBB(a, a, 0, b, b, 1);
+        }
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public boolean isOpaqueCube(IBlockState state) { return false; }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public boolean isFullCube(IBlockState state) { return false; }
 
     @Override
     public boolean hasTileEntity(IBlockState state) { return true; }

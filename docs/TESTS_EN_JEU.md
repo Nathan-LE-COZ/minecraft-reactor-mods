@@ -190,3 +190,9 @@ Pour chaque machine (concasseur → lixiviation → conversion → centrifugeuse
 - [ ] Sortie par le fond (gaz : par le dessus) ; colonne de réservoirs qui se remplit du bas ; signal redstone = sortie fermée
 - [ ] Cassé à la pioche : l'objet garde le fluide (infobulle), reposé il le rend
 - [ ] Gaz (vapeur) : rendu plaqué en haut du réservoir
+
+## Extracteur réduit (5 décembre)
+
+- [ ] Extracteur posé contre un coffre : petite hotte jaune plaquée au coffre, corps 8×8, manchon de la taille du câble ; plus de gros bloc
+- [ ] Le câble d'objets ne se raccorde qu'au manchon arrière (pas sur les côtés) ; la clé tourne l'extracteur et le raccord suit
+- [ ] Hitbox réduite (12×12 en travers), on voit le bloc derrière ; orientations haut / bas / 4 côtés correctes

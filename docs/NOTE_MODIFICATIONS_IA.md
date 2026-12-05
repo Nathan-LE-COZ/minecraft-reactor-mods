@@ -2,6 +2,13 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 5 décembre 2026 — Claude — Extracteur d'objets en petit embout
+
+Demande de Nathan : l'extracteur doit être un petit élément sur le câble, pas un gros bloc.
+- `models/block/item_extractor.json` : 3 éléments — hotte 12×12×3 contre l'inventaire (face avant, cadre jaune), corps 8×8×7 (flèche), manchon 6×6×6 à la section du câble (face arrière + texture du câble). Textures existantes recadrées, aucune nouvelle image.
+- `ItemExtractorBlock` : non opaque, boîte 12×12 en travers sur l'axe avant/arrière. `ConduitBlock.connects` : le câble d'objets ne se raccorde à l'extracteur que par son manchon arrière (`FACING == f`).
+- Aperçu `docs/gui/extracteur_modele.png` (rendu approximatif, hors jeu). Rendu en jeu à vérifier.
+
 ## 5 décembre 2026 — Claude — Minerai de Nébrium : End seulement, texture pierre de l'End
 
 Demande de Nathan : Nébrium uniquement dans l'End, texture sur la pierre de l'End.

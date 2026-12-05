@@ -4,37 +4,158 @@
     "front": "newreactors:blocks/item_extractor_front",
     "back": "newreactors:blocks/item_extractor_back",
     "side": "newreactors:blocks/item_extractor_side",
+    "cable": "newreactors:blocks/item_cable",
     "particle": "newreactors:blocks/item_extractor_side"
   },
   "elements": [
     {
       "from": [
-        0,
-        0,
+        2,
+        2,
         0
       ],
       "to": [
-        16,
-        16,
-        16
+        14,
+        14,
+        3
       ],
       "faces": {
         "north": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            2,
+            2,
+            14,
+            14
           ],
           "texture": "#front",
           "cullface": "north"
         },
         "south": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            2,
+            2,
+            14,
+            14
+          ],
+          "texture": "#side"
+        },
+        "west": {
+          "uv": [
+            1,
+            2,
+            4,
+            14
+          ],
+          "texture": "#side"
+        },
+        "east": {
+          "uv": [
+            12,
+            2,
+            15,
+            14
+          ],
+          "texture": "#side"
+        },
+        "up": {
+          "uv": [
+            2,
+            1,
+            14,
+            4
+          ],
+          "texture": "#side"
+        },
+        "down": {
+          "uv": [
+            2,
+            12,
+            14,
+            15
+          ],
+          "texture": "#side"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        4,
+        3
+      ],
+      "to": [
+        12,
+        12,
+        10
+      ],
+      "faces": {
+        "west": {
+          "uv": [
+            4,
+            4,
+            11,
+            12
+          ],
+          "texture": "#side"
+        },
+        "east": {
+          "uv": [
+            4,
+            4,
+            11,
+            12
+          ],
+          "texture": "#side"
+        },
+        "up": {
+          "uv": [
+            4,
+            4,
+            12,
+            11
+          ],
+          "texture": "#side",
+          "rotation": 90
+        },
+        "down": {
+          "uv": [
+            4,
+            4,
+            12,
+            11
+          ],
+          "texture": "#side",
+          "rotation": 90
+        },
+        "south": {
+          "uv": [
+            4,
+            4,
+            12,
+            12
+          ],
+          "texture": "#side"
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        5,
+        10
+      ],
+      "to": [
+        11,
+        11,
+        16
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            5,
+            5,
+            11,
+            11
           ],
           "texture": "#back",
           "cullface": "south"
@@ -42,44 +163,38 @@
         "west": {
           "uv": [
             0,
-            0,
-            16,
-            16
+            5,
+            6,
+            11
           ],
-          "texture": "#side",
-          "cullface": "west"
+          "texture": "#cable"
         },
         "east": {
           "uv": [
-            16,
             0,
-            0,
-            16
+            5,
+            6,
+            11
           ],
-          "texture": "#side",
-          "cullface": "east"
+          "texture": "#cable"
         },
         "up": {
           "uv": [
+            5,
             0,
-            0,
-            16,
-            16
+            11,
+            6
           ],
-          "rotation": 90,
-          "texture": "#side",
-          "cullface": "up"
+          "texture": "#cable"
         },
         "down": {
           "uv": [
+            5,
             0,
-            0,
-            16,
-            16
+            11,
+            6
           ],
-          "rotation": 270,
-          "texture": "#side",
-          "cullface": "down"
+          "texture": "#cable"
         }
       }
     }
