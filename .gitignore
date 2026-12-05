@@ -21,3 +21,8 @@ __pycache__/
 
 # Jar publié uniquement sur la branche dist-jar
 /dist/
+tools/.cache/
+tools/node_modules/
+site/data/vanilla.js
+site/img/vanilla/
+node_modules/

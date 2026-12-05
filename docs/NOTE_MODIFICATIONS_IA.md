@@ -2,6 +2,15 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 5 décembre 2026 — Claude — Site web du manuel (`site/`)
+
+- Site statique FR / EN : accueil (3 paliers, chaînes de production tirées des blocs `process`), un chapitre par chapitre du livre, recherche plein texte, index des objets (icône, nom, recette, page du manuel), page par objet, galerie des maquettes GUI.
+- 3D three.js (`site/src/viewer.js`, bundle IIFE `site/js/viewer.bundle.js`) : modèles JSON Minecraft interprétés (elements, faces, uv, rotations blockstate, multipart des tuyaux et câbles), `NearestFilter`, face avant allumée, paliers MK1-3, raccords. Réacteurs : gabarit 5×5×5 par défaut (98 positions), intérieur réglable jusqu’aux limites de `ReactorTier`, vue éclatée, coupe X/Y/Z, ports, verre, barres (`RodLayout`) et eau / vapeur en illustration.
+- `tools/build_site.py` : parse lang, registre `init/Mod*.java`, `ModRecipes.java` (114 recettes -> `site/data/recipes.json`), modèles, palettes `VanillaItemPalettes` (lingots et poudres recolorés depuis le jar 1.10.2, repli sur les PNG du mod). `tools/render_site.js` : icônes de blocs, rendus des réacteurs et captures (Playwright).
+- Aucun fichier du mod ni ressource du jeu modifié. Seuls `README.md`, `.gitignore` et cette note changent en dehors de `site/`, `tools/` et `docs/site_captures/`.
+- Seaux : les PNG du mod sont utilisés tels quels (pas de recoloration au build : aucune palette de seau dans le code).
+- Vérifié : rendu Chromium headless (WebGL logiciel) en `file://`, aucune erreur console ; 84 icônes ; 9 rendus de réacteur. Reste à vérifier : rendu sur GPU réel et mobile physique ; pas de test des textures animées (aucun `.mcmeta` dans le mod, code prêt).
+
 ## 5 décembre 2026 — Claude — Vérif étape C, lot 5 terminé
 
 - `177c18a` vérifié. `reactor_water` et `reactor_steam` : RGBA 16×16, alpha vapeur 120–230. 3 fonds GUI : RGBA 256×256, identiques à `gui_layouts.py` régénéré.

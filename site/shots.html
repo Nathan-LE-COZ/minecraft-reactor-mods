@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Rendus des réacteurs</title></head>
+<body style="background:#222;margin:0">
+<div id="b" style="width:512px;height:512px"></div>
+<script src="data/data.js"></script>
+<script src="data/vanilla.js"></script>
+<script src="js/viewer.bundle.js"></script>
+<script src="js/icons.js"></script>
+<script>
+  // Utilisé par tools/render_site.js : rendus PNG des réacteurs (normal, éclaté, coupe) pour l'accueil.
+  window.__shots = null;
+  var cfgs = [];
+  [1, 2, 3].forEach(function (k) {
+    var base = { tier: 'mk' + k, dims: [3, 3, 3], ports: true, glass: false, rods: true, water: 0.6, steam: true, auto: false, preserve: true };
+    cfgs.push(['reactor_mk' + k, base]);
+    cfgs.push(['reactor_mk' + k + '_explode', Object.assign({}, base, { explode: 0.7 })]);
+    cfgs.push(['reactor_mk' + k + '_cut', Object.assign({}, base, { cut: 'x' })]);
+  });
+  NRI.init().then(function () { return NRViewer.ready(); }).then(async function () {
+    var out = {};
+    for (var i = 0; i < cfgs.length; i++) {
+      var v = await NRViewer.createReactorViewer(document.getElementById('b'), cfgs[i][1]);
+      v.stage.render();
+      out[cfgs[i][0]] = v.stage.canvas.toDataURL('image/png');
+      v.dispose();
+    }
+    window.__shots = out; document.title = 'ok';
+  }).catch(function (e) { window.__shots = { error: String(e && e.stack || e) }; });
+</script>
+</body></html>

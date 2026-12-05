@@ -1,0 +1,6 @@
+{
+  "name": "new-reactors-site-tools",
+  "private": true,
+  "description": "Outils de build du site (bundle three.js, captures Playwright). Lancer : npm i",
+  "devDependencies": { "esbuild": "^0.25.0", "three": "0.170.0" }
+}

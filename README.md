@@ -52,6 +52,22 @@ python3 tools/gen_content.py
 
 Ne pas éditer à la main les fichiers générés (`.lang`, textures GUI, `GuiLayouts.java`…) : modifier `tools/gen_content.py` / `tools/gui_layouts.py`.
 
+## Site web du manuel
+
+Le livre en jeu existe aussi en site statique (`site/`, FR par défaut + EN) : thème Minecraft, recherche plein texte, index des objets avec recettes, blocs et réacteurs MK1 / MK2 / MK3 en 3D (three.js, à partir des modèles JSON du mod).
+
+- Ouvrir `site/index.html` directement (aucun serveur requis, données embarquées) ou publier le dossier `site/` sur GitHub Pages.
+- Régénérer après une modification du mod :
+
+```bash
+python tools/build_site.py
+```
+
+  Le script lit `lang/*.lang`, `manual/*.json`, `models/`, `blockstates/`, `textures/`, `ModRecipes.java`, `ReactorTier.java` et `VanillaItemPalettes.java`, puis régénère `site/data/` (dont `recipes.json`), l’atlas de textures, les icônes isométriques et les rendus de réacteurs. Options : `--no-render`, `--no-bundle`, `--offline`.
+- Prérequis du build : Python 3 + Pillow ; `cd tools && npm i` (esbuild, three) et Playwright pour le rendu des PNG. Sans eux, les PNG et `site/js/viewer.bundle.js` déjà générés restent utilisables.
+- Les textures Minecraft ne sont jamais commitées : le jar 1.10.2 est lu dans `~/.gradle/caches/…` ou téléchargé dans `tools/.cache/`. Les fichiers dérivés (`site/data/vanilla.js`, `site/img/vanilla/`) sont ignorés par git. Sans jar, le site utilise les PNG du mod (lingots et poudres non recolorés, ingrédients vanilla affichés en texte).
+- Captures de contrôle : `node tools/render_site.js --captures` (dans `docs/site_captures/`).
+
 ## Documentation
 
 | Fichier | Contenu |

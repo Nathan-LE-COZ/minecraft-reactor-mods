@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Rendu des icônes</title></head>
+<body style="background:#222">
+<script src="data/data.js"></script>
+<script src="data/vanilla.js"></script>
+<script src="js/viewer.bundle.js"></script>
+<script src="js/icons.js"></script>
+<script>
+  // Utilisé par tools/render_site.js : rend chaque bloc en isométrique et expose les PNG (data URL).
+  window.__icons = null;
+  NRViewer.renderIcons(NRI.specs().map(function (s) { var o = Object.assign({}, s.spec); o.key = s.dir + '/' + s.key; return o; }), 128)
+    .then(function (r) { window.__icons = r; document.title = 'ok'; })
+    .catch(function (e) { window.__icons = { error: String(e && e.stack || e) }; });
+</script>
+</body></html>
