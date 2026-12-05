@@ -38,6 +38,7 @@ inspiré de Big Reactors / Extreme Reactors, avec une physique simplifiée mais 
 - [x] Sons synthétisés (`tools/gen_sounds.py`) : concasseur, turbine, alarme du réacteur, Geiger ; machines orientées avec face avant allumée en marche
 - [x] Lingots (17) et poudres (9) : sprites vanilla du fer et de la redstone recolorés au chargement (`client/VanillaItemPalettes.java`), suivent le pack de ressources ; les PNG du mod servent de repli
 - [x] Seaux des 14 fluides : seau d'eau vanilla pixel pour pixel, seule l'eau prend les teintes du fluide (`BucketSprite`, même classe) ; aperçu `docs/gui/seaux_vanilla.png`
+- [x] Compatibilité vanilla / Forge des seaux : seau vide ramasse nos sources, distributeurs, FluidUtil et réservoirs d'autres mods (`NRBucket`, FluidContainerRegistry), lave au seau dans nos réservoirs
 - [ ] Équilibrage après tests
 
 ## Build

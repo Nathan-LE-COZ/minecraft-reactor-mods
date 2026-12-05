@@ -209,3 +209,13 @@ Pour chaque machine (concasseur → lixiviation → conversion → centrifugeuse
 - [ ] Port Nébrium : seau d'enrichi = remplit ; seau vide = récupère 1000 mB d'appauvri
 - [ ] Seaux de gaz (UF6, HF, vapeurs) : surface colorée, pas de coulures, volutes au-dessus
 - [ ] Infobulles des jauges (pressuriseur, turbine, condenseur, séparateur, port Nébrium, batterie) en français : milliers séparés par une espace normale, plus de carré « NBSP »
+
+## Compatibilité vanilla : seaux, fluides, distributeurs (5 décembre)
+
+- [ ] Seau vide vanilla sur une source posée d'un fluide du mod (UF6, acides, Nébrium…) : ramassée, seau du mod obtenu (avant : rien)
+- [ ] Seau du mod posé au sol : la source apparaît, seau vide rendu
+- [ ] Distributeur + seau du mod : pose le fluide devant ; distributeur + seau vide devant une source du mod : la ramasse
+- [ ] Seau de lave dans un réservoir ; seau vide sur un réservoir de lave : seau de lave récupéré (avant : rien)
+- [ ] Seau d'eau / seau vide sur machines, contrôleur, réservoirs : inchangé
+- [ ] Trémie vanilla au-dessus / en dessous d'une machine : entrée et sortie d'objets
+- [ ] Comparateur contre un réservoir : signal proportionnel au remplissage

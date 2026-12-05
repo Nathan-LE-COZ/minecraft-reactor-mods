@@ -2,6 +2,18 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 5 décembre 2026 — Claude — Compatibilité vanilla (seaux, fluides, distributeurs)
+
+Demande de Nathan : vérifier la compatibilité avec les objets et fluides vanilla (avant les mods de FTB Beyond).
+- **Bug** : nos seaux étaient des `ItemBucket` nus. Forge 1.10.2 leur donne `FluidContainerRegistryWrapper` (seau universel off) ou `FluidBucketWrapper` (seau universel on, que d'autres mods activent), qui ne connaissent que eau, lave, lait et seau universel : contenu invisible pour `FluidUtil`, les distributeurs et les réservoirs d'autres mods. Nouveau `core/NRBucket` (sous-classe) avec sa propre capability : fluide du seau + NBT matière ; vidé → seau vide vanilla.
+- **Bug** : seau vide vanilla sur une source posée du mod : rien (vanilla ne ramasse que l'eau et la lave). `NRBucket.PickUp` (`FillBucketEvent`, priorité HIGH, avant le seau universel de Forge) ramasse dans le seau du mod.
+- `FluidContainerRegistry` : seau vide vanilla ↔ seau du mod (FluidUtil, pompes / réservoirs d'autres mods quand le seau universel est désactivé).
+- Distributeur : seaux du mod → `DispenseFluidContainer` (pose). Seau vide : déjà Forge (ramasse via la capability).
+- **Bug** : seau vide sur un réservoir de lave → rien. `BucketHelper` gère la lave (`fluidOf` / `bucketOf`) ; tout autre fluide sans seau du mod (lait, seau universel) → `FluidUtil`.
+- Vérifié OK sans changement : trémies (Forge `VanillaInventoryCodeHooks` → capability objets des machines), eau des sources collées (machines, condenseur), seau d'eau, comparateur des réservoirs, recettes avec seau d'eau (seau vide rendu), seau vanilla qui ne prend plus nos fluides comme de l'eau (`NR_LIQUID`).
+- Limite Forge 1.10.2 : nos fluides posés ne font pas nager ni noyer (seuls les matériaux eau / lave vanilla le font).
+- Build : 134 tests, 0 échec. Section ajoutée dans TESTS_EN_JEU.
+
 ## 5 décembre 2026 — Claude — Carré « NBSP » dans les infobulles
 
 Retour en jeu de Nathan (pressuriseur, plusieurs machines) : « 161▯000 / 400▯000 RF ».
