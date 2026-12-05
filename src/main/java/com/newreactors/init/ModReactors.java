@@ -20,7 +20,7 @@ public final class ModReactors {
     public static ReactorControllerBlock CONTROLLER_MK2, CONTROLLER_MK3;
     public static Block CORE_CATCHER;
     /** Ports de coque : entrée d'eau (+ bore MK3), sortie de vapeur, accès aux assemblages. */
-    public static com.newreactors.block.ReactorPortBlock WATER_PORT, STEAM_PORT, ACCESS_PORT, POWER_PORT;
+    public static com.newreactors.block.ReactorPortBlock WATER_PORT, STEAM_PORT, ACCESS_PORT, POWER_PORT, FUEL_IN_PORT, FUEL_OUT_PORT;
     /** Séparateur de vapeur : au-dessus de la cuve, obligatoire pour un réacteur MK2. */
     public static Block STEAM_SEPARATOR;
     /** Pressuriseur : au-dessus de la cuve, obligatoire pour un réacteur MK3. */
@@ -49,26 +49,30 @@ public final class ModReactors {
         STEAM_PORT = port("reactor_steam_port", com.newreactors.block.ReactorPortBlock.Kind.STEAM);
         ACCESS_PORT = port("reactor_access_port", com.newreactors.block.ReactorPortBlock.Kind.ACCESS);
         POWER_PORT = port("reactor_power_port", com.newreactors.block.ReactorPortBlock.Kind.POWER);
+        FUEL_IN_PORT = port("reactor_fuel_input_port", com.newreactors.block.ReactorPortBlock.Kind.FUEL_IN);
+        FUEL_OUT_PORT = port("reactor_fuel_output_port", com.newreactors.block.ReactorPortBlock.Kind.FUEL_OUT);
 
         CONTROLLER_MK1 = controller("reactor_controller_mk1", com.newreactors.sim.reactor.ReactorTier.MK1);
         CONTROLLER_MK2 = controller("reactor_controller_mk2", com.newreactors.sim.reactor.ReactorTier.MK2);
         CONTROLLER_MK3 = controller("reactor_controller_mk3", com.newreactors.sim.reactor.ReactorTier.MK3);
 
-        CORE_CATCHER = new com.newreactors.block.ReactorAuxBlock("core_catcher", 8.0f);
+        CORE_CATCHER = new com.newreactors.block.ReactorAuxBlock("core_catcher", 8.0f, com.newreactors.gui.GuiHandler.CORE_CATCHER, com.newreactors.block.CoreCatcherTile::new, true);
         CORE_CATCHER.setRegistryName(NewReactors.MODID, "core_catcher");
         GameRegistry.register(CORE_CATCHER);
         GameRegistry.register(new NRItemBlock(CORE_CATCHER).setRegistryName(NewReactors.MODID, "core_catcher"));
 
-        STEAM_SEPARATOR = new com.newreactors.block.ReactorAuxBlock("steam_separator", 5.0f);
+        STEAM_SEPARATOR = new com.newreactors.block.ReactorAuxBlock("steam_separator", 5.0f, com.newreactors.gui.GuiHandler.SEPARATOR, null, false);
         STEAM_SEPARATOR.setRegistryName(NewReactors.MODID, "steam_separator");
         GameRegistry.register(STEAM_SEPARATOR);
         GameRegistry.register(new NRItemBlock(STEAM_SEPARATOR).setRegistryName(NewReactors.MODID, "steam_separator"));
 
-        PRESSURIZER = new com.newreactors.block.ReactorAuxBlock("pressurizer", 5.0f);
+        PRESSURIZER = new com.newreactors.block.ReactorAuxBlock("pressurizer", 5.0f, com.newreactors.gui.GuiHandler.PRESSURIZER, com.newreactors.block.PressurizerTile::new, false);
         PRESSURIZER.setRegistryName(NewReactors.MODID, "pressurizer");
         GameRegistry.register(PRESSURIZER);
         GameRegistry.register(new NRItemBlock(PRESSURIZER).setRegistryName(NewReactors.MODID, "pressurizer"));
 
+        GameRegistry.registerTileEntity(com.newreactors.block.CoreCatcherTile.class, NewReactors.MODID + ":core_catcher");
+        GameRegistry.registerTileEntity(com.newreactors.block.PressurizerTile.class, NewReactors.MODID + ":pressurizer");
         GameRegistry.registerTileEntity(com.newreactors.block.CondenserTile.class, NewReactors.MODID + ":condenser");
         CONDENSER = new com.newreactors.block.CondenserBlock("condenser");
         CONDENSER.setRegistryName(NewReactors.MODID, "condenser");

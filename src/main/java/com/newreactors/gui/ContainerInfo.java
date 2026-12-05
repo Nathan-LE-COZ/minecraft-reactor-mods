@@ -11,17 +11,19 @@ public class ContainerInfo extends Container {
 
     private final TileEntity tile;
     private final int[] values;
+    private final GuiInfo.Kind kind;
 
-    public ContainerInfo(TileEntity tile, int count) {
+    public ContainerInfo(TileEntity tile, GuiInfo.Kind kind) {
         this.tile = tile;
-        this.values = new int[count];
+        this.kind = kind;
+        this.values = new int[kind.count];
     }
 
     @Override
     public void detectAndSendChanges() {
         super.detectAndSendChanges();
         if (!(tile instanceof InfoTile)) return;
-        int[] v = ((InfoTile) tile).guiValues();
+        int[] v = ((InfoTile) tile).guiValues(kind);
         for (IContainerListener l : listeners) {
             for (int i = 0; i < Math.min(v.length, values.length); i++) IntSync.send(l, this, i, v[i]);
         }

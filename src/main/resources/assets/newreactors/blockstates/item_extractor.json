@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "newreactors:item_extractor"
+    },
+    "facing=south": {
+      "model": "newreactors:item_extractor",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "newreactors:item_extractor",
+      "y": 90
+    },
+    "facing=west": {
+      "model": "newreactors:item_extractor",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "newreactors:item_extractor",
+      "x": 270
+    },
+    "facing=down": {
+      "model": "newreactors:item_extractor",
+      "x": 90
+    }
+  }
+}

@@ -75,25 +75,31 @@ BLOCKS.append(("reactor_steam_port", "Reactor Steam Port", "Port de vapeur du r�
 BLOCKS.append(("reactor_power_port", "Reactor Power Port", "Port électrique du réacteur", (190, 60, 50), 5.0, 2, "reactor", None))
 BLOCKS.append(("reactor_glass", "Reactor Glass", "Verre de réacteur", (170, 210, 220), 5.0, 2, "reactor", None))
 BLOCKS.append(("reactor_access_port", "Reactor Access Port", "Port d'accès du réacteur", (190, 150, 60), 5.0, 2, "reactor", None))
+BLOCKS.append(("reactor_fuel_input_port", "Reactor Fuel Input Port", "Port combustible du réacteur", (80, 170, 90), 5.0, 2, "reactor", None))
+BLOCKS.append(("reactor_fuel_output_port", "Reactor Spent Fuel Port", "Port combustible usé du réacteur", (150, 90, 170), 5.0, 2, "reactor", None))
 # Raccordements (tuyau, arbre, câbles) et batteries : init/ModTransport.java
 BLOCKS.append(("fluid_pipe", "Fluid Pipe", "Tuyau", (150, 150, 160), 2.0, 1, "reactor", None))
 BLOCKS.append(("drive_shaft", "Drive Shaft", "Arbre de transmission", (120, 120, 130), 2.0, 1, "reactor", None))
 BLOCKS.append(("hv_cable", "High-Voltage Line", "Ligne haute tension", (60, 60, 70), 2.0, 1, "reactor", None))
 BLOCKS.append(("lv_cable", "Low-Voltage Cable", "Câble basse tension", (200, 110, 60), 1.0, 0, "reactor", None))
+BLOCKS.append(("item_cable", "Item Cable", "Câble d'objets", (120, 130, 150), 1.5, 0, "reactor", None))
+BLOCKS.append(("item_extractor", "Item Extractor", "Extracteur d'objets", (110, 120, 140), 2.5, 1, "reactor", None))
 BLOCKS.append(("battery", "Battery", "Batterie", (70, 140, 90), 3.0, 1, "reactor", None))
 BLOCKS.append(("creative_battery", "Creative Battery", "Batterie créative", (170, 60, 200), 3.0, 1, "reactor", None))
 
 # Blocs de coque « formés » quand la structure est valide : texture selon le palier (formed=none/mk1/mk2/mk3).
 # Ports : textures <nom>_mkN. Casing : en plus une partie (coin / arête X,Y,Z / face), textures
 # reactor_casing_mkN_{face,corner,frame_h,frame_v} (cadre sur les arêtes, quelle que soit la taille).
-FORMED_BLOCKS = {"reactor_casing", "reactor_water_port", "reactor_steam_port", "reactor_access_port", "reactor_power_port"}
+FORMED_BLOCKS = {"reactor_casing", "reactor_water_port", "reactor_steam_port", "reactor_access_port", "reactor_power_port",
+                 "reactor_fuel_input_port", "reactor_fuel_output_port"}
 FORMED_TIERS = ("mk1", "mk2", "mk3")
 CASING_PARTS = ("face", "corner", "frame_x", "frame_y", "frame_z")
 # Couleur de fond et liseré par palier (placeholders) : MK1 graphite / vert, MK2 acier bleu / cyan, MK3 béton clair / jaune
 TIER_COLORS = {"mk1": ((70, 72, 78), (80, 200, 120)), "mk2": ((80, 92, 110), (90, 190, 230)),
                "mk3": ((175, 178, 182), (230, 190, 50))}
 # Blocs à connexions (modèles multipart écrits à la main dans resources, jamais régénérés)
-CONDUIT_BLOCKS = {"fluid_pipe", "drive_shaft", "hv_cable", "lv_cable"}
+CONDUIT_BLOCKS = {"fluid_pipe", "drive_shaft", "hv_cable", "lv_cable", "item_cable",
+                  "item_extractor"}  # extracteur : 6 orientations, blockstate fait main aussi
 # Machines orientées (FACING horizontal, face avant vers le joueur à la pose) : textures <nom>_{front,side,top}
 # Blocs énergie / annexes en colonne (dessus et dessous = top, 4 côtés = side) : textures <nom>_{top,side}
 COLUMN_BLOCKS = {"turbine_mk1", "turbine_mk2", "turbine_mk3", "condenser", "alternator_copper",
@@ -492,6 +498,38 @@ def gen_assets():
         "gui.newreactors.info.coil_2": "Superconductor",
         "gui.newreactors.info.input": "Input",
         "gui.newreactors.info.losses": "Losses",
+        "gui.newreactors.info.pressure": "Pressure",
+        "gui.newreactors.info.heat": "Core heat",
+        "gui.newreactors.info.corium": "Corium",
+        "gui.newreactors.info.nominal": "Nominal",
+        "gui.newreactors.info.regulation": "Regulation",
+        "gui.newreactors.info.on": "on",
+        "gui.newreactors.info.off": "off",
+        "gui.newreactors.info.core_temp": "Core temp.",
+        "gui.newreactors.info.steam_out": "Steam out",
+        "gui.newreactors.info.reactor_invalid": "Reactor structure invalid",
+        "gui.newreactors.info.pressurizer_off": "Pressurizer off: primary boils",
+        "gui.newreactors.info.pressure_high": "Pressure too high!",
+        "gui.newreactors.info.pressure_regulated": "Pressure regulated",
+        "gui.newreactors.info.separator_idle": "Idle: reactor not producing",
+        "gui.newreactors.info.separator_full": "Full: steam not taken",
+        "gui.newreactors.info.corium_retained": "Corium retained: empty the core catcher",
+        "gui.newreactors.info.catcher_ready": "Ready: no corium",
+        "gui.newreactors.info.fresh": "New fuel",
+        "gui.newreactors.info.spent": "Spent fuel",
+        "gui.newreactors.fuel_port.hint_in": "New UO2 / MOX only",
+        "gui.newreactors.fuel_port.hint_out": "Spent + corium pushed out",
+        "gui.newreactors.extractor.whitelist": "Whitelist",
+        "gui.newreactors.extractor.blacklist": "Blacklist",
+        "gui.newreactors.extractor.mode": "Filter",
+        "gui.newreactors.extractor.only": "Only",
+        "gui.newreactors.extractor.except": "All except",
+        "gui.newreactors.extractor.front": "Pulls from",
+        "gui.newreactors.extractor.moved": "Moved",
+        "gui.newreactors.info.heaters": "Heaters",
+        "gui.newreactors.info.pressurizer_unpowered": "No power: regulation lost",
+        "gui.newreactors.info.corium_extractable": "Cooled: corium can be removed",
+        "gui.newreactors.info.corium_cooling": "Cool the core below %d %%",
         "gui.newreactors.info.running": "Running",
         "gui.newreactors.info.turbine_idle": "Idle: no steam",
         "gui.newreactors.info.turbine_blocked": "Steam but no RF output",
@@ -655,6 +693,38 @@ def gen_assets():
         "gui.newreactors.info.coil_2": "Supraconducteur",
         "gui.newreactors.info.input": "Entrée",
         "gui.newreactors.info.losses": "Pertes",
+        "gui.newreactors.info.pressure": "Pression",
+        "gui.newreactors.info.heat": "Chaleur cœur",
+        "gui.newreactors.info.corium": "Corium",
+        "gui.newreactors.info.nominal": "Nominale",
+        "gui.newreactors.info.regulation": "Régulation",
+        "gui.newreactors.info.on": "active",
+        "gui.newreactors.info.off": "coupée",
+        "gui.newreactors.info.core_temp": "Temp. cœur",
+        "gui.newreactors.info.steam_out": "Vapeur sortie",
+        "gui.newreactors.info.reactor_invalid": "Structure du réacteur invalide",
+        "gui.newreactors.info.pressurizer_off": "Pressuriseur coupé : le primaire bout",
+        "gui.newreactors.info.pressure_high": "Pression trop haute !",
+        "gui.newreactors.info.pressure_regulated": "Pression régulée",
+        "gui.newreactors.info.separator_idle": "Arrêt : le réacteur ne produit pas",
+        "gui.newreactors.info.separator_full": "Plein : vapeur non reprise",
+        "gui.newreactors.info.corium_retained": "Corium retenu : vider le core catcher",
+        "gui.newreactors.info.catcher_ready": "Prêt : aucun corium",
+        "gui.newreactors.info.fresh": "Neufs",
+        "gui.newreactors.info.spent": "Usés",
+        "gui.newreactors.fuel_port.hint_in": "UO2 / MOX neufs seulement",
+        "gui.newreactors.fuel_port.hint_out": "Usés + corium éjectés",
+        "gui.newreactors.extractor.whitelist": "Liste blanche",
+        "gui.newreactors.extractor.blacklist": "Liste noire",
+        "gui.newreactors.extractor.mode": "Filtre",
+        "gui.newreactors.extractor.only": "Seulement",
+        "gui.newreactors.extractor.except": "Tout sauf",
+        "gui.newreactors.extractor.front": "Tire de",
+        "gui.newreactors.extractor.moved": "Déplacés",
+        "gui.newreactors.info.heaters": "Résistances",
+        "gui.newreactors.info.pressurizer_unpowered": "Sans courant : régulation perdue",
+        "gui.newreactors.info.corium_extractable": "Refroidi : corium récupérable",
+        "gui.newreactors.info.corium_cooling": "Refroidir le cœur sous %d %%",
         "gui.newreactors.info.running": "En marche",
         "gui.newreactors.info.turbine_idle": "À l'arrêt : pas de vapeur",
         "gui.newreactors.info.turbine_blocked": "Vapeur mais aucun RF",
@@ -876,6 +946,9 @@ def gen_gui_texture():
     G.reactor_background().save(os.path.join(gdir, "reactor_controller.png"))
     for name in G.INFO_BACKGROUNDS:
         G.info_background(name).save(os.path.join(gdir, name + ".png"))
+    G.core_catcher_background().save(os.path.join(gdir, "core_catcher.png"))
+    G.fuel_port_background().save(os.path.join(gdir, "fuel_port.png"))
+    G.item_extractor_background().save(os.path.join(gdir, "item_extractor.png"))
     G.sprites().save(os.path.join(gdir, "gui_sprites.png"))
     old = os.path.join(gdir, "machine.png")          # ancien fond commun, remplacé par machine_<id>.png
     if os.path.exists(old):

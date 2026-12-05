@@ -18,15 +18,15 @@ import net.minecraft.world.World;
 import net.minecraftforge.fluids.capability.CapabilityFluidHandler;
 
 /**
- * Conduit à connexions : tuyau (fluides), arbre de transmission, ligne HT, câble BT.
+ * Conduit à connexions : tuyau (fluides), arbre de transmission, ligne HT, câble BT, câble d'objets.
  * Les connexions sont calculées à l'affichage (getActualState) ; le transport passe par {@link ConduitTile}.
  */
 public class ConduitBlock extends Block implements ITileEntityProvider {
 
     public enum Kind {
-        PIPE(null, 3), SHAFT(Node.SHAFT, 2), HV(Node.HV, 3), LV(Node.LV, 2);
+        PIPE(null, 3), SHAFT(Node.SHAFT, 2), HV(Node.HV, 3), LV(Node.LV, 2), ITEM(null, 3);
 
-        /** Rôle énergie (null pour le tuyau). */
+        /** Rôle énergie (null pour le tuyau et le câble d'objets). */
         public final Node node;
         /** Demi-épaisseur du conduit en pixels (sur 16). */
         public final int radius;
@@ -79,6 +79,8 @@ public class ConduitBlock extends Block implements ITileEntityProvider {
         TileEntity te = w.getTileEntity(n);
         if (te == null) return false;
         if (kind == Kind.PIPE) return te.hasCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, f.getOpposite());
+        if (kind == Kind.ITEM) return te instanceof ItemExtractorTile
+                || te.hasCapability(net.minecraftforge.items.CapabilityItemHandler.ITEM_HANDLER_CAPABILITY, f.getOpposite());
         Node other = EnergyNodes.classify(te);
         return other != null && (EnergyRoute.canFeed(other, kind.node) || EnergyRoute.canFeed(kind.node, other));
     }

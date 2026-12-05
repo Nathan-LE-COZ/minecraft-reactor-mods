@@ -139,7 +139,21 @@ Pour chaque machine (concasseur → lixiviation → conversion → centrifugeuse
 
 ## Correctifs du 4 décembre (retours de Nathan)
 
-- [ ] Pressuriseur, séparateur de vapeur, core catcher : clic main vide = pupitre du réacteur ; seul = message « Aucun contrôleur… »
+- [ ] Pressuriseur, séparateur de vapeur : clic main vide = GUI d'information (pression / vapeur, valeurs du réacteur voisin) ; seul = message « Aucun contrôleur… »
+- [ ] Pressuriseur MK3 alimenté (câble BT, batterie ou sous-station) : jauge « Résistances » qui monte, régulation OK ; sans courant : état « Sans courant : régulation perdue », pression ~70 bar, refroidissement réduit
+- [ ] Core catcher : clic main vide = GUI 4 slots + télémétrie ; impossible d'y poser un objet (main, shift-clic, trémie)
 - [ ] Acide borique au seau sur le contrôleur MK3, n'importe quelle face : accepté ; sur MK1/MK2 : message « réacteur MK3 uniquement »
 - [ ] Seau refusé (mauvais fluide, réservoir plein) : message explicite au lieu de rien
-- [ ] Fusion MK3 avec core catcher : pas d'explosion, pupitre « CORIUM RETENU », 4 corium dans les emplacements ; les retirer → le réacteur redémarre après réarmement
+- [ ] Fusion MK3 avec core catcher : pas d'explosion, pupitre « CORIUM RETENU », 4 corium dans le core catcher ; retrait refusé au-dessus de 30 % de chaleur (main et trémie dessous), accepté en dessous ; core catcher vidé → le réacteur redémarre après réarmement ; casser le core catcher lâche le corium
+
+## Logistique combustible, câble d'objets, cuve visible (5 décembre)
+
+- [ ] Port combustible : trémie / câble → n'accepte que UO2 et MOX neufs (autre objet refusé) ; rien n'en ressort
+- [ ] Port combustible usé : assemblage épuisé → éjecté seul vers le coffre / câble collé (pas vers la coque) ; corium éjecté aussi ; combustible neuf jamais éjecté
+- [ ] Clic main vide sur un port combustible : GUI 8 emplacements + compteurs neufs / usés / corium ; shift-clic d'un assemblage neuf depuis l'inventaire ; port non relié = message « non relié »
+- [ ] Câble d'objets : connexions visuelles vers coffres, trémies, ports, extracteurs ; trémie → câble → coffre éloigné ; plusieurs coffres = répartition
+- [ ] Extracteur : posé contre un coffre (face jaune vers lui), tire et pousse par l'arrière ; clé = rotation ; redstone = pause ; GUI filtre (clic objet = copie, main vide = vide, shift-clic), bouton liste blanche / noire
+- [ ] Chaîne complète : coffre neufs → extracteur → câble → port combustible ; port usé → câble → piscine ; réacteur qui tourne sans intervention
+- [ ] Cuve : eau qui monte avec le réservoir, surface qui ondule, bulles au-dessus de 20 % de chaleur, vapeur sous le plafond ; lisible à travers le verre, pas de clignotement avec les barres
+- [ ] Livre : page « Combustible automatique », « Acide borique », « Pressuriseur et récupérateur », chapitre « Transport d'objets » avec recettes
+- [ ] GUI cuivre massif : pupitre, 9 machines, turbine, condenseur, alternateur / sous-station, batterie, pressuriseur, séparateur, core catcher — textes lisibles, objets pile dans les slots, boutons 3 états, SCRAM rouge

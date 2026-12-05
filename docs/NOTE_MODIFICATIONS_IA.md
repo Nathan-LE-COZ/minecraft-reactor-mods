@@ -2,6 +2,80 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 5 décembre 2026 — Claude — Vérif étape C, lot 5 terminé
+
+- `177c18a` vérifié. `reactor_water` et `reactor_steam` : RGBA 16×16, alpha vapeur 120–230. 3 fonds GUI : RGBA 256×256, identiques à `gui_layouts.py` régénéré.
+- Au pixel près par rapport à `454a058` : aucun slot modifié, inventaire et bouton de l'extracteur identiques. Seul le décor a changé (port 10,22–83,63 ; extracteur 9,24–68,81 ; core catcher 9,23–51,68).
+- Build OK, 111 tests, 0 échec. Jar publié sur `dist-jar`.
+- Reste à vérifier en jeu : animation eau/vapeur, rendu des 3 GUI, flèches de l'extracteur (faces est et dessous).
+
+## 5 décembre 2026 — Codex — Lot 5, étape C validée
+
+- Cuve : eau claire et ondulée, vapeur diffuse gris perle (#C8CCD0 à #E8ECEF). Les deux textures RGBA 16×16 se raccordent sur les deux axes. Alpha de l’eau à 255, alpha de la vapeur de 120 à 230. Mosaïques 3×3 examinées avec simulation de la teinte et de l’opacité du jeu.
+- Fonds cuivre : glissières du port combustible, fixations et poignée du filtre de l’extracteur, rebord et marquage de danger du bac à corium. Retouches limitées au décor dans les trois fonctions de génération.
+- Contrôles : trois fonds RGBA 256×256 régénérés à l’identique des PNG livrés. Vérification des 21 slots machine, des 108 slots joueur, du bouton de mode (74, 64 ; 96×14), des titres, des LED et des écrans. Le marquage du bac reste sous les slots. GuiLayouts.java identique après génération.
+- Rendu animé, éclairage et interactions à vérifier dans Minecraft.
+
+## 5 décembre 2026 — Claude — Vérif étape B + jar
+
+- `92d3652` vérifié : 4 PNG RGBA 16×16, noms conformes. Build OK, 111 tests, 0 échec.
+- Jar publié sur `dist-jar` (`b010db0`).
+- Étape C (eau, vapeur, 3 fonds GUI) en attente du go de Nathan. Le rendu multiplie la texture par la couleur de vertex, donc une base claire est correcte.
+
+## 5 décembre 2026 — Codex — Lot 5, étape B validée
+
+- Câble d’objets en acier avec fenêtre vitrée, bouche d’aspiration à cadre jaune, raccord arrière et flèche de transport sur le carter.
+- Les quatre PNG sont en RGBA 16×16 opaques. Les bandes du câble coïncident après rotation de 90° et le raccord arrière reprend son centre de 6×6 au pixel près.
+- Textures intégrées après le correctif de modèle `e611551`. Rendu en jeu à vérifier.
+
+## 5 décembre 2026 — Claude — Lot 5, étape A : ports combustible
+
+- Trois propositions ChatGPT refusées par Nathan : formés en plaque biseautée au lieu de la coque, chevrons en traits de 1 px, puis flèches en croix.
+- Fait par Claude à partir de `reactor_access_port{,_mk1,_mk2,_mk3}.png` : intérieur de la trappe (6×6, x 5–10, y 5–10) assombri, flèche pleine 6×6 (entrée ↓ vert `#50C878`, sortie ↑ violet `#B060D0`, 1 px clair et 1 px sombre de relief), LED 2 px verte / violette sur les formés. 8 PNG RGBA 16×16.
+- Planche `docs/gui/lot5_ports_combustible.png`. Demande lot 5 mise à jour : ChatGPT reprend à l'étape B.
+
+## 5 décembre 2026 — Claude — Logistique combustible, câble d'objets, cuve visible, livre
+
+Choix de Nathan : ports dédiés **et** câble avec extracteur ; GUI sur les deux ; niveaux animés.
+- **Ports combustible** (`ReactorPortBlock.Kind.FUEL_IN/FUEL_OUT`, `FuelPortHandler`) : entrée = UO2/MOX neufs seulement ; sortie = pousse usés + corium aux voisins hors réacteur (10 ticks). GUI commune `ContainerFuelPort` / `GuiFuelPort` (id 9, fond `fuel_port.png`). Recettes : casing + trémie + acier / plomb.
+- **Câble d'objets** (`ConduitBlock.Kind.ITEM`, `ConduitTile.routeItem`) : passif, tourniquet, jamais vers la source ni un extracteur. Modèles copiés du tuyau. Recette ×8 : fer, verre, redstone.
+- **Extracteur** (`ItemExtractorBlock/Tile`) : FACING 6 directions, 8 objets / 10 ticks, filtre 9 fantômes liste noire / blanche, clé = rotation, redstone = pause. GUI `ContainerExtractor` / `GuiExtractor` (id 10, fond `item_extractor.png`). Recette : piston, trémie, fer, câble.
+- **Cuve** : `ReactorRenderer` dessine l'eau (ondulation), les bulles (≥ 20 % de chaleur) et la vapeur ; `ReactorTile` synchronise `vWater`, `vSteam`, `vHeat`.
+- **Livre** FR/EN : pages acide borique, combustible automatique (+ recettes), pressuriseur et core catcher ; nouveau chapitre « Transport d'objets ». Mise en forme du JSON conservée.
+- Placeholders : ports (port d'accès + flèche), câble, extracteur, eau, vapeur. Demande ChatGPT `docs/DEMANDE_CHATGPT_TEXTURES_LOT5.md`.
+- Build OK, 111 tests, 0 échec. **Non testé en jeu.**
+
+## 5 décembre 2026 — Claude — Core catcher qui stocke le corium, pressuriseur alimenté en RF
+
+Choix de Nathan : « Refroidissement obligatoire » et « Consomme de l'énergie ».
+- `ReactorAuxRules` (+ 2 tests) : 1 000 RF/t, réserve 400 000 RF, retrait du corium sous 30 % de chaleur, 4 slots.
+- `CoreCatcherTile` : 4 slots ; handler exposé (GUI, trémie) qui refuse l'insertion et n'extrait qu'à froid ; corium lâché à la casse. `ReactorTile` : à la fusion contenue, le corium va dans le core catcher (repli dans le contrôleur s'il manque) ; `contained` levé quand le core catcher et le contrôleur sont vides.
+- `PressurizerTile` : capacité ENERGY toutes faces (consommateur du réseau BT). `ReactorTile.pressurizerActive` = allumé et alimenté (MK3), utilisé pour le refroidissement, la pression et la GUI.
+- GUI : `ContainerCoreCatcher` / `GuiCoreCatcher` (fond `core_catcher.png`, `gui_layouts.core_catcher_background`, cuivre) ; `GuiInfo` pressuriseur : jauge « Résistances », état « Sans courant » ; type `CORE_CATCHER` et `info_core_catcher.png` supprimés. Lang EN/FR.
+- Build OK, 111 tests, 0 échec. **Non testé en jeu.** Consommation à équilibrer.
+
+## 5 décembre 2026 — Claude — Vérification de la refonte GUI cuivre massif
+
+- Commit `da02d1d` : `tools/gui_layouts.py`, 18 PNG `textures/gui/`, maquettes et docs ; aucun fichier Java modifié.
+- Régénération `gen_gui_texture()` : `GuiLayouts.java` identique, 18 PNG identiques au pixel près (seule la compression diffère, fichiers livrés conservés). Tous en 256×256.
+- Build OK, 109 tests, 0 échec. Jar publié sur `dist-jar`. Ligne de test en jeu ajoutée.
+
+## 5 décembre 2026 — Codex — Interfaces en cuivre massif
+
+- 17 fonds et une feuille de sprites partagée, avec la palette cuivre et le tableau des dispositions dans `docs/GUI_STYLE.md`.
+- Pupitre avec SCRAM rouge plein et zone unie à droite d’« Inventaire ». Deux rivets à droite des boutons E/S sur les huit machines standard. Les deux commandes de PUREX occupent toute la largeur disponible.
+- Maquettes actualisées dans `docs/gui/mockups/`, boutons E/S en état normal.
+- Contrôles sur les PNG générés : 18 fichiers RGBA 256×256, deux rivets par plaque E/S standard, bande unie sur le pupitre et six faces de boutons distinctes (ordinaire et SCRAM, trois états chacun). Diff Java vide et contrôle Git des espaces réussi.
+- Rendu et interactions en jeu à vérifier.
+
+## 4 décembre 2026 — Claude — GUI d'équipement du réacteur + demande de refonte des GUI
+
+- Pressuriseur, séparateur, core catcher : GUI d'information dédiées (`GuiInfo` types `PRESSURIZER`, `SEPARATOR`, `CORE_CATCHER`, ids 6 à 8 dans `GuiHandler`), ouvertes sur la position du contrôleur voisin. `ReactorTile` implémente `InfoTile` ; `InfoTile.guiValues(Kind)` (méthode par défaut) permet à un même TileEntity de servir plusieurs GUI ; `ContainerInfo` prend le `Kind`.
+- Valeurs : pression ×10, nominale ×10, pressuriseur on/off, chaleur ×10, temp. cœur ; vapeur, débit de vapeur, RF/t ; corium dans le contrôleur, état contenu. Palier et validité en indices 5 et 6.
+- Fonds provisoires `info_pressurizer/separator/core_catcher.png` générés par `gui_layouts.info_background` (ancien style). Lang EN/FR via `gen_content.py`.
+- Demande ChatGPT `docs/DEMANDE_CHATGPT_GUI_REFONTE.md` : refaire toutes les GUI dans la DA des blocs (carrosserie, rivets), coordonnées et `GuiLayouts.java` inchangés, étapes A (DA) puis B.
+- Build OK, 109 tests, 0 échec. **Non testé en jeu.**
+
 ## 4 décembre 2026 — Claude — Correctifs : GUI qui se ferme, équipement réacteur, acide borique, corium
 
 - **Interface du distillateur qui se ferme** (toutes les machines en fait) : Forge 1.10.2 recrée le TileEntity moddé à **chaque** changement d'état (`TileEntity.shouldRefresh` : `oldState != newState` hors vanilla). Le passage ACTIVE introduit avec la face allumée recréait la machine : GUI fermée, inventaire et progression perdus. `shouldRefresh` surchargé dans `MachineTile` et `ReactorPortTile` (formation du réacteur : même perte des tampons) → recréé seulement au changement de bloc.

@@ -314,6 +314,18 @@ public final class ModRecipes {
                 casing, pipe, "ingotSteel", "ingotSteel"));
         GameRegistry.addRecipe(new ShapelessOreRecipe(new ItemStack(com.newreactors.init.ModReactors.ACCESS_PORT),
                 casing, new ItemStack(Blocks.HOPPER)));
+        // Ports combustible : entrée (neufs seulement, acier), sortie (usés + corium éjectés, plomb)
+        GameRegistry.addRecipe(new ShapelessOreRecipe(new ItemStack(ModReactors.FUEL_IN_PORT),
+                casing, new ItemStack(Blocks.HOPPER), "ingotSteel"));
+        GameRegistry.addRecipe(new ShapelessOreRecipe(new ItemStack(ModReactors.FUEL_OUT_PORT),
+                casing, new ItemStack(Blocks.HOPPER), "ingotLead"));
+        // Câble d'objets ×8 : gaine fer, fenêtre verre, redstone
+        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(com.newreactors.init.ModTransport.ITEM_CABLE, 8),
+                "III", "GRG", "III", 'I', "ingotIron", 'G', "blockGlass", 'R', "dustRedstone"));
+        // Extracteur d'objets : piston, trémie, câble d'objets
+        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(com.newreactors.init.ModTransport.ITEM_EXTRACTOR),
+                " P ", "IHI", " C ", 'P', new ItemStack(Blocks.PISTON), 'I', "ingotIron", 'H', new ItemStack(Blocks.HOPPER),
+                'C', new ItemStack(com.newreactors.init.ModTransport.ITEM_CABLE)));
         // Port électrique : casing + bobine d'alternateur cuivre + cuivre (rôle d'alternateur sur la cuve)
         GameRegistry.addRecipe(new ShapelessOreRecipe(new ItemStack(ModReactors.POWER_PORT),
                 casing, ModItems.ALTERNATOR_COIL_COPPER, "ingotCopper"));

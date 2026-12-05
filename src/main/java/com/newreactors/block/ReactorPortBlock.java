@@ -15,12 +15,14 @@ import net.minecraft.world.World;
 /**
  * Port de coque du réacteur (à la Big Reactors). Compte comme coque ; relié au contrôleur quand la structure
  * est valide. Eau : entrée eau déminéralisée + acide borique (MK3). Vapeur : sortie vapeur poussée aux voisins.
- * Accès : entrée / sortie des assemblages (hoppers, tuyaux d'objets).
+ * Accès : entrée / sortie des assemblages sans filtre (hoppers, câble d'objets).
+ * Combustible (entrée) : assemblages neufs seulement. Combustible usé (sortie) : pousse usés et corium aux voisins.
+ * Les deux ports combustible ont leur GUI (slots du contrôleur, état).
  * Électrique : sortie RF des turbines alimentées par ce réacteur (rôle d'alternateur) vers ligne HT / sous-station.
  */
 public class ReactorPortBlock extends FormedBlock implements ITileEntityProvider {
 
-    public enum Kind { WATER, STEAM, ACCESS, POWER }
+    public enum Kind { WATER, STEAM, ACCESS, POWER, FUEL_IN, FUEL_OUT }
 
     private final Kind kind;
 
@@ -43,11 +45,17 @@ public class ReactorPortBlock extends FormedBlock implements ITileEntityProvider
                 p.addChatMessage(new TextComponentTranslation("msg.newreactors.port_unlinked"));
             } else {
                 BlockPos c = r.getPos();
-                p.addChatMessage(new TextComponentTranslation("msg.newreactors.port_linked", c.getX(), c.getY(), c.getZ()));
+                if (kind != Kind.FUEL_IN && kind != Kind.FUEL_OUT) {
+                    p.addChatMessage(new TextComponentTranslation("msg.newreactors.port_linked", c.getX(), c.getY(), c.getZ()));
+                }
                 if (kind == Kind.POWER) {
                     p.addChatMessage(new TextComponentTranslation("msg.newreactors.power_port", r.getLastPortRf()));
                 }
-                p.openGui(com.newreactors.core.NewReactors.instance, com.newreactors.gui.GuiHandler.REACTOR, w, c.getX(), c.getY(), c.getZ());
+                if (kind == Kind.FUEL_IN || kind == Kind.FUEL_OUT) {
+                    p.openGui(com.newreactors.core.NewReactors.instance, com.newreactors.gui.GuiHandler.FUEL_PORT, w, pos.getX(), pos.getY(), pos.getZ());
+                } else {
+                    p.openGui(com.newreactors.core.NewReactors.instance, com.newreactors.gui.GuiHandler.REACTOR, w, c.getX(), c.getY(), c.getZ());
+                }
             }
         }
         return true;

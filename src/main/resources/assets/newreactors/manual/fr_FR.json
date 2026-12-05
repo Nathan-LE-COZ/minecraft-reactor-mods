@@ -558,7 +558,7 @@
         {"pagebreak": true},
         {"h": "2. Refroidir et brancher"},
         {"text": "Verse ou envoie l'eau déminéralisée au port d'eau. La pompe primaire refroidit le cœur quand elle a de l'eau. La consommation suit la puissance : 1 mB d'eau pour 1 000 mB de vapeur, exactement ce que rend le condenseur. À pleine puissance : MK1 1 mB/t, MK2 5 mB/t, MK3 5 000 mB/t. Pour le MK3, ferme la boucle avec un condenseur : un distillateur seul ne suffit pas. La pompe secondaire pousse la vapeur vers la turbine."},
-        {"text": "Les faces d'entrée d'eau et de sortie de vapeur se règlent dans l'interface. Sur le MK3, laisse le pressuriseur actif et réserve une entrée à l'acide borique si tu veux réduire la puissance."},
+        {"text": "Les faces d'entrée d'eau et de sortie de vapeur se règlent dans l'interface. Sur le MK3, laisse le pressuriseur actif et alimenté en courant. L'acide borique réduit la puissance : voir la page « Acide borique »."},
         {
           "link": "power",
           "text": "Brancher la turbine"
@@ -645,15 +645,15 @@
             ]
           ]
         },
-        {"text": "Une fusion peut provoquer une explosion et contaminer la zone de jeu. Le récupérateur de corium est prévu pour contenir la fusion du MK3. Vérifie la structure après l'avoir posé."},
+        {"text": "Une fusion peut provoquer une explosion et contaminer la zone de jeu. Sur le MK3, le récupérateur de corium contient la fusion : le combustible fond en 4 corium qui tombent dedans. Vérifie la structure après l'avoir posé."},
         {
           "link": "safety",
           "text": "Mesurer la radioactivité"
         },
         {"pagebreak": true},
         {"h": "Verre et ports"},
-        {"text": "Quand la structure est valide, la coque et les ports prennent la teinte du palier. Le cadre suit les arêtes. Derrière le verre, les barres de combustible jaunes brillent en production et les barres de contrôle grises descendent selon leur insertion."},
-        {"text": "Le port d'eau reçoit l'eau déminéralisée. Le port de vapeur alimente la turbine. Le port d'accès permet le transfert des assemblages avec une trémie ou un autre système d'automatisation. Clic droit main vide sur un port pour vérifier son lien au contrôleur."},
+        {"text": "Quand la structure est valide, la coque et les ports prennent la teinte du palier. Le cadre suit les arêtes. Derrière le verre, les barres de combustible jaunes brillent en production et les barres de contrôle grises descendent selon leur insertion. L'eau du primaire monte du fond selon le réservoir et sa surface ondule. Au-dessus de 20 % de chaleur, des bulles montent, de plus en plus nombreuses. La vapeur forme une couche blanche sous le plafond."},
+        {"text": "Le port d'eau reçoit l'eau déminéralisée et l'acide borique. Le port de vapeur alimente la turbine. Le port d'accès échange tous les objets sans filtre. Les ports combustible trient : voir « Combustible automatique ». Clic droit main vide sur un port pour vérifier son lien au contrôleur."},
         {"pagebreak": true},
         {"h": "Recettes des ports"},
         {"recipe": "newreactors:reactor_water_port"},
@@ -662,6 +662,29 @@
         {"h": "Accès et hublots"},
         {"recipe": "newreactors:reactor_access_port"},
         {"recipe": "newreactors:reactor_glass"},
+        {"pagebreak": true},
+        {"h": "Combustible automatique"},
+        {"text": "Le port combustible n'accepte que les assemblages UO2 ou MOX neufs : branche-y un câble d'objets ou une trémie. Le port combustible usé éjecte tout seul les assemblages usés et le corium vers le câble ou le coffre collé à lui, un objet toutes les demi-secondes."},
+        {"text": "Clic droit main vide sur l'un des deux : interface avec les 8 emplacements du contrôleur, le nombre d'assemblages neufs, usés et de corium. On y pose des assemblages neufs et on y retire n'importe quel objet à la main."},
+        {"pagebreak": true},
+        {"h": "Combustible automatique"},
+        {"recipe": "newreactors:reactor_fuel_input_port"},
+        {"recipe": "newreactors:reactor_fuel_output_port"},
+        {"pagebreak": true},
+        {"h": "Acide borique (MK3)"},
+        {"text": "Le bore absorbe les neutrons et réduit la puissance du MK3. Trois façons de le verser : un seau d'acide borique en clic droit sur le contrôleur (n'importe quelle face), un tuyau sur le port d'eau, ou un tuyau sur la face du contrôleur réglée « Bore » dans l'interface. Le réservoir fait 4 000 mB et se consomme pendant la production."},
+        {"text": "Sur MK1 et MK2, le seau est refusé avec un message : le bore n'y sert pas."},
+        {
+          "items": [
+            "newreactors:boric_acid_bucket"
+          ]
+        },
+        {"pagebreak": true},
+        {"h": "Pressuriseur et récupérateur"},
+        {"text": "Le pressuriseur chauffe le primaire avec des résistances : 1 000 RF/t quand il est allumé, réserve de 400 000 RF. Alimente-le par un câble basse tension, une batterie ou une sous-station sur n'importe quelle face. Sans courant, la régulation tombe : refroidissement divisé par 2 et pression ramenée à 70 bar. Clic droit main vide : pression, réserve d'énergie et état."},
+        {"pagebreak": true},
+        {"h": "Pressuriseur et récupérateur"},
+        {"text": "Le récupérateur de corium reçoit les 4 corium d'une fusion. Clic droit main vide : ses 4 emplacements et la chaleur du cœur. Rien ne peut y entrer. Le corium ne sort, à la main ou par une trémie dessous, qu'une fois le cœur sous 30 % de chaleur. Vide-le pour pouvoir redémarrer le réacteur."},
         {"pagebreak": true},
         {"h": "Port électrique"},
         {"text": "Remplace un bloc de coque sur une face, à l'intérieur du cadre, par un port électrique. Il joue le rôle d'alternateur et utilise la bobine du palier de la cuve."},
@@ -1116,6 +1139,38 @@
         {"h": "Diagnostic"},
         {"text": "Fais un clic droit main vide sur la turbine pour voir vapeur et production. Le condenseur indique la vapeur reçue, la condensation et l'eau produite. La batterie affiche sa charge et un port indique son lien au contrôleur."},
         {"text": "Clic droit main vide sur le port électrique pour afficher sa liaison au contrôleur et ses RF/t en sortie."}
+      ]
+    },
+    {
+      "id": "items",
+      "title": "Transport d'objets",
+      "icon": "newreactors:item_cable",
+      "entries": [
+        {"h": "Câble d'objets"},
+        {"text": "Le câble d'objets relie trémies, extracteurs, ports et coffres. Il ne stocke rien : ce qu'on y pousse part tout de suite vers le premier inventaire du réseau qui l'accepte, à tour de rôle. Il ne tire rien tout seul : utilise un extracteur ou une trémie."},
+        {"recipe": "newreactors:item_cable"},
+        {"pagebreak": true},
+        {"h": "Extracteur"},
+        {"text": "Pose l'extracteur contre l'inventaire à vider : sa face jaune le regarde. Il tire jusqu'à 8 objets toutes les demi-secondes et les pousse par sa face arrière vitrée, vers un câble ou un coffre. Clic avec la clé pour tourner la face avant. Un signal redstone le met en pause."},
+        {"pagebreak": true},
+        {"h": "Extracteur"},
+        {"text": "Clic droit main vide : filtre de 9 emplacements. Clique avec un objet pour le copier dans le filtre, main vide pour vider l'emplacement. Le bouton bascule entre liste noire (tout sauf le filtre) et liste blanche (seulement le filtre). Le filtre compare l'objet et sa variante, pas les données de combustible."},
+        {"recipe": "newreactors:item_extractor"},
+        {"pagebreak": true},
+        {"h": "Exemple : réacteur automatique"},
+        {"text": "Coffre d'assemblages neufs → extracteur → câble → port combustible. Port combustible usé → câble → piscine de refroidissement. Dans la piscine, un extracteur en liste blanche « combustible refroidi » renvoie les assemblages froids vers le retraitement."},
+        {
+          "items": [
+            "newreactors:item_extractor",
+            "newreactors:item_cable",
+            "newreactors:reactor_fuel_input_port",
+            "newreactors:reactor_fuel_output_port"
+          ]
+        },
+        {
+          "link": "reactor",
+          "text": "Combustible automatique"
+        }
       ]
     },
     {

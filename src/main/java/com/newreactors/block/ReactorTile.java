@@ -49,7 +49,7 @@ import java.util.Map;
  * Contrôleur MK1 : valide le gabarit (casing autour d'un intérieur d'air), consomme les assemblages
  * de l'inventaire (slot 0 = assemblage actif) et fournit la sortie RF/t en direct.
  */
-public class ReactorTile extends TileEntity implements ITickable {
+public class ReactorTile extends TileEntity implements ITickable, com.newreactors.gui.InfoTile {
 
     private static final int VALIDATE_EVERY_TICKS = 20;
     private static final int SLOTS = 8;
@@ -121,11 +121,14 @@ public class ReactorTile extends TileEntity implements ITickable {
             if (need > 0) coolant.drainInternal(need, true);
             coolantRemainder = demand[1];
         }
-        double cooled = water ? ReactorTelemetry.coolantFactor(tier(), primaryPump, pressurizerOn) : 0.0;
+        // MK3 : le pressuriseur ne régule que s'il est allumé ET alimenté (résistances chauffantes, réseau BT)
+        pressurizerActive = tier() != ReactorTier.MK3 ? pressurizerOn : drawPressurizer(w);
+        double cooled = water ? ReactorTelemetry.coolantFactor(tier(), primaryPump, pressurizerActive) : 0.0;
 
         // Assemblage actif = premier assemblage neuf (UO2/MOX) ; les usés restent dans leur slot (extraction par pipes)
         // Fusion contenue : le réacteur redevient utilisable une fois tout le corium retiré
-        if (contained && !hasCorium()) { contained = false; markDirty(); }
+        CoreCatcherTile catcherNow = coreCatcher();
+        if (contained && !hasCorium() && (catcherNow == null || catcherNow.isEmpty())) { contained = false; markDirty(); }
         int slot = activeSlot();
         ItemStack active = slot < 0 ? null : fuel.getStackInSlot(slot);
         if (!valid || active == null || !running) {
@@ -164,9 +167,11 @@ public class ReactorTile extends TileEntity implements ITickable {
             if (tier().hasCoreCatcher() && w.getBlockState(getPos().down()).getBlock() == ModReactors.CORE_CATCHER) {
                 thermal.contain(); // corium retenu par le Core Catcher
                 contained = true;
-                // le combustible fond en corium, retenu dans le contrôleur : à retirer par le pupitre
+                // le combustible fond en corium, qui tombe dans le core catcher (retrait sous 30 % de chaleur)
                 for (int i = 0; i < fuel.getSlots(); i++) fuel.setStackInSlot(i, null);
-                fuel.setStackInSlot(0, new ItemStack(ModItems.CORIUM, ContaminationModel.CORIUM_PER_MELTDOWN));
+                CoreCatcherTile catcher = coreCatcher();
+                if (catcher != null) catcher.receiveCorium(ContaminationModel.CORIUM_PER_MELTDOWN);
+                else fuel.setStackInSlot(0, new ItemStack(ModItems.CORIUM, ContaminationModel.CORIUM_PER_MELTDOWN));
                 lastOutput = 0;
                 markDirty();
                 return;
@@ -418,7 +423,7 @@ public class ReactorTile extends TileEntity implements ITickable {
     /** Envoie l'état visuel au client quand il change (bloc mis à jour, flag 2). */
     private void syncVisual(World w) {
         int h = java.util.Objects.hash(valid, interiorMin, interiorMax, assemblyCount(), lastOutput > 0,
-                (int) Math.round(thermal.getRodInsertion() * 32));
+                (int) Math.round(thermal.getRodInsertion() * 32), level(coolant), level(steam), (int) (thermal.getHeat() / 5));
         if (h == visHash) return;
         visHash = h;
         IBlockState st = w.getBlockState(getPos());
@@ -434,6 +439,9 @@ public class ReactorTile extends TileEntity implements ITickable {
         tag.setInteger("vFuel", assemblyCount());
         tag.setBoolean("vActive", lastOutput > 0);
         tag.setFloat("vIns", (float) thermal.getRodInsertion());
+        tag.setByte("vWater", (byte) level(coolant));
+        tag.setByte("vSteam", (byte) level(steam));
+        tag.setByte("vHeat", (byte) Math.round(thermal.getHeat()));
         return tag;
     }
 
@@ -446,7 +454,24 @@ public class ReactorTile extends TileEntity implements ITickable {
         visAssemblies = tag.getInteger("vFuel");
         visActive = tag.getBoolean("vActive");
         visInsertion = tag.getFloat("vIns");
+        visWater = tag.getByte("vWater") / (float) VIS_LEVELS;
+        visSteam = tag.getByte("vSteam") / (float) VIS_LEVELS;
+        visHeat = tag.getByte("vHeat");
     }
+
+    /** Niveaux d'eau / vapeur envoyés au client (rendu de la cuve), en 1/32. */
+    private static final int VIS_LEVELS = 32;
+    private float visWater, visSteam;
+    private int visHeat;
+
+    private static int level(FluidTank t) {
+        return t.getCapacity() <= 0 ? 0 : (int) Math.ceil(VIS_LEVELS * t.getFluidAmount() / (double) t.getCapacity());
+    }
+
+    /** Côté client : remplissage d'eau du primaire (0..1), vapeur (0..1), chaleur du cœur (%). */
+    public float getVisualWater() { return visWater; }
+    public float getVisualSteam() { return visSteam; }
+    public int getVisualHeat() { return visHeat; }
 
     @Override
     public NBTTagCompound getUpdateTag() {
@@ -685,8 +710,28 @@ public class ReactorTile extends TileEntity implements ITickable {
     }
 
     public double getThermalMw() { return ReactorTelemetry.thermalMw(lastOutput); }
+    public boolean isContained() { return contained; }
+
     public double getCoreTemperature() { return ReactorTelemetry.coreTemperature(thermal.getHeat()); }
-    public double getPressure() { return ReactorTelemetry.pressure(tier(), thermal.getHeat(), pressurizerOn); }
+    public double getPressure() { return ReactorTelemetry.pressure(tier(), thermal.getHeat(), pressurizerActive); }
+
+    /** Pressuriseur régulant au dernier tick (allumé et alimenté). */
+    private boolean pressurizerActive = true;
+
+    private PressurizerTile pressurizer() {
+        TileEntity te = getWorld() == null ? null : getWorld().getTileEntity(getPos().up());
+        return te instanceof PressurizerTile ? (PressurizerTile) te : null;
+    }
+
+    private boolean drawPressurizer(World w) {
+        PressurizerTile pz = pressurizer();
+        return pz != null && pz.draw(pressurizerOn);
+    }
+
+    private CoreCatcherTile coreCatcher() {
+        TileEntity te = getWorld() == null ? null : getWorld().getTileEntity(getPos().down());
+        return te instanceof CoreCatcherTile ? (CoreCatcherTile) te : null;
+    }
 
     /** Débit de dose de l'inventaire du contrôleur (mSv/h, sans blindage). */
     public double getDoseRate() {
@@ -695,6 +740,32 @@ public class ReactorTile extends TileEntity implements ITickable {
         return sum;
     }
     public ReactorThermal getThermal() { return thermal; }
+
+    // ---- GUI d'équipement (pressuriseur, séparateur, core catcher), ordre fixé par GuiInfo ----
+
+    @Override
+    public int[] guiValues() { return new int[0]; }
+
+    @Override
+    public int[] guiValues(com.newreactors.gui.GuiInfo.Kind kind) {
+        double heat = thermal.getHeat();
+        int heat10 = (int) Math.round(heat * 10);
+        int temp = (int) Math.round(ReactorTelemetry.coreTemperature(heat));
+        int t = tier().ordinal(), v = valid ? 1 : 0;
+        switch (kind) {
+            case PRESSURIZER:
+            {
+                PressurizerTile pz = pressurizer();
+                return new int[] {(int) Math.round(getPressure() * 10), (int) Math.round(ReactorTelemetry.nominalPressure(tier()) * 10),
+                        pressurizerOn ? 1 : 0, heat10, temp, t, v, pz == null ? 0 : pz.getEnergy(),
+                        com.newreactors.sim.reactor.ReactorAuxRules.PRESSURIZER_BUFFER, pressurizerActive ? 1 : 0};
+            }
+            case SEPARATOR:
+                return new int[] {steam.getFluidAmount(), steam.getCapacity(), SteamCycle.steamForRf(lastOutput), lastOutput, heat10, t, v};
+            default:
+                return new int[0];
+        }
+    }
 
     // ---- Config de faces : -1 = toutes, sinon EnumFacing.ordinal() ----------
     private int faceCoolant = -1;
