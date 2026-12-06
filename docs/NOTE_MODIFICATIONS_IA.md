@@ -9,7 +9,7 @@ Demande de Nathan : tout doit reconnaître les câbles énergie, objets, fluides
 - Branché partout : `ConduitBlock.connects` (raccord visuel), `ConduitTile` (livraison énergie / fluide / objets), `EnergyNodes.classify`, `ItemExtractorTile`, `BatteryTile`, `PowerTile`, `TurbineTile`, `ReactorTile` (vapeur, Nébrium, port électrique), `ReactorPortTile` (déchets), `CondenserTile`, `MachineTile`, `FluidTankTile`.
 - Côté nous : toutes nos tiles exposent déjà leurs capabilities sur toutes les faces et `null`.
 - Conservé : règles de chaîne `EnergyRoute` (alternateur / HT ne nourrissent pas un câble étranger).
-- Non fait : EU IC2, gaz Mekanism, blocs RF-only qui poussent vers nous (il faudrait embarquer l'API RF). Noms de l'API RF 1.10.2 de mémoire, non vérifiés sur les sources (réflexion : absent = ignoré, pas de crash).
+- Non fait : EU IC2, gaz Mekanism, blocs RF-only qui poussent vers nous (il faudrait embarquer l'API RF). API RF vérifiée sur le jar CoFHCore 1.10.2-4.1.12.17 (maven.covers1624.net, `javap`) : `IEnergyReceiver.receiveEnergy(EnumFacing,int,boolean)`, `IEnergyHandler.getEnergyStored/getMaxEnergyStored(EnumFacing)`, `IEnergyConnection.canConnectEnergy(EnumFacing)` = conforme. Thermal Dynamics 1.10.2-2.0.11.19 : `DuctUnitEnergy` référence Forge Energy et RF.
 
 ## 6 décembre 2026 — Claude — Correctif : batterie non rechargée par un Fluxduct
 
