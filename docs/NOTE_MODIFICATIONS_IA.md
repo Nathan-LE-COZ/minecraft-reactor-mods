@@ -2,6 +2,19 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 6 décembre 2026 — Claude — Vérification sur les jars de Nathan (câbles des autres mods)
+
+Jars fournis (zip) : Thermal Expansion 5.1.9.23, Thermal Dynamics 2.0.10.16, Thermal Foundation 2.1.5.12, EnderIO 3.1.183 + EnderCore, Mekanism / Generators / Tools 9.2.4.103, IC2 2.6.252-ex110, EnderStorage. Analyse `javap` (scratchpad, rien de commité).
+
+| Mod | Ce que leurs câbles testent sur nos blocs | Résultat |
+|---|---|---|
+| EnderIO conduits énergie | `PowerHandlerUtil` → `ForgeAdapter` : capability Forge Energy sur la face ; le conduit pousse (`receiveEnergy`), reçoit via capability attachée au bundle | OK sans changement |
+| Thermal Dynamics fluxduct | `DuctUnitEnergy.cacheTile` : RF `IEnergyReceiver/Provider.canConnectEnergy`, sinon Forge Energy : `canReceive` → récepteur, sinon fournisseur | OK |
+| Mekanism câble universel | `CableUtils.isAcceptor` (Forge Energy `canReceive`) / `isOutputter` (`canExtract`), RF, Tesla | **Corrigé** : faces de sortie de la sous-station / alternateur étaient `canReceive=false, canExtract=false` → câble non raccordé. Maintenant `canExtract=true` (extraction 0, on pousse) |
+| Thermal Expansion | Machines / cellules : RF + Forge Energy | Couvert par `Caps` |
+| Objets / fluides (itemduct, fluiduct, conduits EnderIO, transporteur / tuyau Mekanism) | Capabilities `IItemHandler` / `IFluidHandler` par face | Nos tiles exposent toutes les faces + `null` : OK |
+| IC2 | EU uniquement (ni Forge Energy ni RF) | Non compatible : demande un pont EU (interfaces IC2 + inscription à l'EnergyNet) |
+
 ## 6 décembre 2026 — Claude — Raccordement à tous les câbles / tuyaux / conduits
 
 Demande de Nathan : tout doit reconnaître les câbles énergie, objets, fluides des autres mods.

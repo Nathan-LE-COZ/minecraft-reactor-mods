@@ -92,13 +92,17 @@ public class PowerTile extends TileEntity implements ITickable, com.newreactors.
         return b instanceof PowerBlock ? (PowerBlock) b : null;
     }
 
-    /** Face sans entrée : les câbles s'y connectent (pour recevoir), mais ne peuvent rien y injecter. */
+    /**
+     * Face de sortie : les câbles s'y connectent (pour recevoir), mais ne peuvent rien y injecter.
+     * canExtract = vrai (extraction nulle, on pousse) : Mekanism ne raccorde un câble universel qu'à un bloc
+     * qui reçoit ou fournit (CableUtils.isOutputter / isAcceptor, vérifié sur Mekanism 9.2.4).
+     */
     private final IEnergyStorage closed = new IEnergyStorage() {
         @Override public int receiveEnergy(int maxReceive, boolean simulate) { return 0; }
         @Override public int extractEnergy(int maxExtract, boolean simulate) { return 0; }
         @Override public int getEnergyStored() { return 0; }
         @Override public int getMaxEnergyStored() { return 0; }
-        @Override public boolean canExtract() { return false; }
+        @Override public boolean canExtract() { return true; }
         @Override public boolean canReceive() { return false; }
     };
 
