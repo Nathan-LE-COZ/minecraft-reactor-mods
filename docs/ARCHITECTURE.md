@@ -20,7 +20,7 @@ Règle : le moteur n'importe jamais `net.minecraft.*`. Il reçoit des `float`/`d
 
 | Package | Rôle |
 |---|---|
-| `com.newreactors.core` | Point d'entrée, proxys, onglet, config (`NRConfig`), `NRFluid`, seaux (`NRBucket`, `BucketHelper`), cratère de fusion (`ReactorBlast`), compat autres mods (`ModCompat`, `TopCompat`) |
+| `com.newreactors.core` | Point d'entrée, proxys, onglet, config (`NRConfig`), `NRFluid`, seaux (`NRBucket`, `BucketHelper`), cratère de fusion (`ReactorBlast`), compat autres mods (`ModCompat`, `TopCompat` ; accès voisins tolérant `block/Caps`) |
 | `com.newreactors.init` | Registres (`ModItems`, `ModBlocks`, `ModFluids`, `ModWorldGen` générés par `tools/gen_content.py`), `ModTransport`, `ModRecipes` |
 | `com.newreactors.sim.material` | `MaterialData` (pureté, enrichissement, burnup, radioactivité), ordre de l'onglet créatif (`TabOrder`) |
 | `com.newreactors.sim.chem` | Réactions par étape, pertes par palier, chaîne Nébrium (`NebriumChain`) |

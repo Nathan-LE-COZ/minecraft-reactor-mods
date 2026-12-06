@@ -2,6 +2,15 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 6 décembre 2026 — Claude — Raccordement à tous les câbles / tuyaux / conduits
+
+Demande de Nathan : tout doit reconnaître les câbles énergie, objets, fluides des autres mods.
+- Nouveau `block/Caps` : `energy` / `fluid` / `items(te, face)` = capability sur la face, puis face `null`, puis `SidedInvWrapper` / `InvWrapper` (IInventory vanilla sans capability), puis API RF CoFH 1.10.2 (`cofh.api.energy.IEnergyReceiver`, `IEnergyConnection.canConnectEnergy`) par réflexion ; `hasEnergy` (toutes faces + RF).
+- Branché partout : `ConduitBlock.connects` (raccord visuel), `ConduitTile` (livraison énergie / fluide / objets), `EnergyNodes.classify`, `ItemExtractorTile`, `BatteryTile`, `PowerTile`, `TurbineTile`, `ReactorTile` (vapeur, Nébrium, port électrique), `ReactorPortTile` (déchets), `CondenserTile`, `MachineTile`, `FluidTankTile`.
+- Côté nous : toutes nos tiles exposent déjà leurs capabilities sur toutes les faces et `null`.
+- Conservé : règles de chaîne `EnergyRoute` (alternateur / HT ne nourrissent pas un câble étranger).
+- Non fait : EU IC2, gaz Mekanism, blocs RF-only qui poussent vers nous (il faudrait embarquer l'API RF). Noms de l'API RF 1.10.2 de mémoire, non vérifiés sur les sources (réflexion : absent = ignoré, pas de crash).
+
 ## 6 décembre 2026 — Claude — Correctif : batterie non rechargée par un Fluxduct
 
 Retour de Nathan (capture) : Fluxduct Thermal Dynamics relié à une batterie EnderIO et à notre batterie : la nôtre ne se charge pas. Cause : `EnergyNodes.classify` testait Forge Energy avec la face `null` ; le Fluxduct ne l'expose que par face → bloc non classé → `EnergyRoute.canFeed(null, BATTERY)` refusé (et la batterie ne poussait pas non plus vers lui). Correctif : un bloc étranger avec Forge Energy sur n'importe quelle face = `CONSUMER` (générateur / consommateur d'un autre mod, accepté par batterie et câble BT). Confirme au passage que Thermal Dynamics 1.10.2 parle Forge Energy.

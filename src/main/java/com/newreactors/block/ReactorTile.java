@@ -569,8 +569,7 @@ public class ReactorTile extends TileEntity implements ITickable, com.newreactor
             if (!w.isBlockLoaded(n)) continue;
             TileEntity te = w.getTileEntity(n);
             if (te == null || te instanceof ReactorTile || te instanceof ReactorPortTile) continue;
-            if (!te.hasCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, f.getOpposite())) continue;
-            IFluidHandler h = te.getCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, f.getOpposite());
+            IFluidHandler h = Caps.fluid(te, f.getOpposite());
             if (h == null) continue;
             int filled = com.newreactors.core.ModCompat.fillSteam(h, new FluidStack(s.getFluid(), s.amount), true);
             if (filled > 0) steam.drainInternal(filled, true);
@@ -660,8 +659,7 @@ public class ReactorTile extends TileEntity implements ITickable, com.newreactor
             if (!w.isBlockLoaded(n)) continue;
             TileEntity te = w.getTileEntity(n);
             if (te == null || te instanceof ReactorTile || te instanceof ReactorPortTile) continue;
-            if (!te.hasCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, f.getOpposite())) continue;
-            IFluidHandler h = te.getCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, f.getOpposite());
+            IFluidHandler h = Caps.fluid(te, f.getOpposite());
             if (h == null) continue;
             int filled = h.fill(new FluidStack(s.getFluid(), Math.min(s.amount, 200)), true);
             if (filled > 0) { nebriumOut.drainInternal(filled, true); markDirty(); }
@@ -738,8 +736,7 @@ public class ReactorTile extends TileEntity implements ITickable, com.newreactor
                 if (te == null || te instanceof ReactorTile || te instanceof ReactorPortTile) continue;
                 if (!com.newreactors.sim.power.EnergyRoute.canFeed(com.newreactors.sim.power.EnergyRoute.Node.ALTERNATOR,
                         EnergyNodes.classify(te))) continue;
-                if (!te.hasCapability(CapabilityEnergy.ENERGY, f.getOpposite())) continue;
-                net.minecraftforge.energy.IEnergyStorage target = te.getCapability(CapabilityEnergy.ENERGY, f.getOpposite());
+                net.minecraftforge.energy.IEnergyStorage target = Caps.energy(te, f.getOpposite());
                 if (target != null) sent += target.receiveEnergy(budget - sent, simulate);
             }
         }
@@ -762,8 +759,7 @@ public class ReactorTile extends TileEntity implements ITickable, com.newreactor
             if (!faceOk(faceSteam, f)) continue;
             TileEntity te = w.getTileEntity(getPos().offset(f));
             if (te == null || te instanceof ReactorTile) continue;
-            if (!te.hasCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, f.getOpposite())) continue;
-            IFluidHandler h = te.getCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, f.getOpposite());
+            IFluidHandler h = Caps.fluid(te, f.getOpposite());
             if (h == null) continue;
             int filled = com.newreactors.core.ModCompat.fillSteam(h, new FluidStack(s.getFluid(), steam.getFluidAmount()), true);
             if (filled > 0) steam.drainInternal(filled, true);

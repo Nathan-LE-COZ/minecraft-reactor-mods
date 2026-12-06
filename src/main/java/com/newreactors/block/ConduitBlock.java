@@ -87,13 +87,13 @@ public class ConduitBlock extends Block implements ITileEntityProvider {
         if (b instanceof ConduitBlock) return ((ConduitBlock) b).kind == kind;
         TileEntity te = w.getTileEntity(n);
         if (te == null) return false;
-        if (kind.isFluid()) return te.hasCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, f.getOpposite());
+        if (kind.isFluid()) return Caps.fluid(te, f.getOpposite()) != null;
         if (kind == Kind.ITEM && te instanceof ItemExtractorTile) {
             // le câble ne se raccorde qu'au manchon arrière de l'extracteur
             IBlockState s = w.getBlockState(n);
             return s.getBlock() instanceof ItemExtractorBlock && s.getValue(ItemExtractorBlock.FACING) == f;
         }
-        if (kind == Kind.ITEM) return te.hasCapability(net.minecraftforge.items.CapabilityItemHandler.ITEM_HANDLER_CAPABILITY, f.getOpposite());
+        if (kind == Kind.ITEM) return Caps.items(te, f.getOpposite()) != null;
         Node other = EnergyNodes.classify(te);
         return other != null && (EnergyRoute.canFeed(other, kind.node) || EnergyRoute.canFeed(kind.node, other));
     }

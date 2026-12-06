@@ -73,8 +73,7 @@ public class PowerTile extends TileEntity implements ITickable, com.newreactors.
             TileEntity te = w.getTileEntity(getPos().offset(f));
             // alternateur -> sous-station (collée ou par ligne HT) ; sous-station -> réseau BT, batteries, machines
             if (!EnergyRoute.canFeed(node(role), EnergyNodes.classify(te))) continue;
-            if (!te.hasCapability(CapabilityEnergy.ENERGY, f.getOpposite())) continue;
-            IEnergyStorage target = te.getCapability(CapabilityEnergy.ENERGY, f.getOpposite());
+            IEnergyStorage target = Caps.energy(te, f.getOpposite());
             if (target != null) remaining -= target.receiveEnergy(remaining, false);
         }
         return remaining;

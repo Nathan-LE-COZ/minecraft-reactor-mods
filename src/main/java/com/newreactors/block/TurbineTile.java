@@ -60,8 +60,7 @@ public class TurbineTile extends TileEntity implements ITickable, com.newreactor
             if (condensed >= mb) break;
             TileEntity te = w.getTileEntity(getPos().offset(f));
             if (te == null || te instanceof TurbineTile || te instanceof ReactorTile || te instanceof ReactorPortTile) continue;
-            if (!te.hasCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, f.getOpposite())) continue;
-            IFluidHandler h = te.getCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, f.getOpposite());
+            IFluidHandler h = Caps.fluid(te, f.getOpposite());
             if (h != null) condensed += h.fill(new FluidStack(ModFluids.EXHAUST_STEAM, mb - condensed), true);
         }
         lastCondensed = condensed;
@@ -84,8 +83,7 @@ public class TurbineTile extends TileEntity implements ITickable, com.newreactor
             TileEntity te = w.getTileEntity(getPos().offset(f));
             if (!com.newreactors.sim.power.EnergyRoute.canFeed(com.newreactors.sim.power.EnergyRoute.Node.TURBINE,
                     EnergyNodes.classify(te))) continue;
-            if (!te.hasCapability(CapabilityEnergy.ENERGY, f.getOpposite())) continue;
-            IEnergyStorage target = te.getCapability(CapabilityEnergy.ENERGY, f.getOpposite());
+            IEnergyStorage target = Caps.energy(te, f.getOpposite());
             if (target != null) {
                 remaining -= target.receiveEnergy(remaining, false);
             }

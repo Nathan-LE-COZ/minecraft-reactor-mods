@@ -92,8 +92,7 @@ public class ReactorPortTile extends TileEntity implements ITickable {
         for (EnumFacing f : EnumFacing.values()) {
             TileEntity te = w.getTileEntity(getPos().offset(f));
             if (te == null || te instanceof ReactorTile || te instanceof ReactorPortTile) continue;
-            if (!te.hasCapability(CapabilityItemHandler.ITEM_HANDLER_CAPABILITY, f.getOpposite())) continue;
-            IItemHandler target = te.getCapability(CapabilityItemHandler.ITEM_HANDLER_CAPABILITY, f.getOpposite());
+            IItemHandler target = Caps.items(te, f.getOpposite());
             if (target == null) continue;
             for (int i = 0; i < fuelOut.getSlots(); i++) {
                 net.minecraft.item.ItemStack one = fuelOut.extractItem(i, 1, true);

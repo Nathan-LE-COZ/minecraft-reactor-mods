@@ -230,8 +230,7 @@ public class MachineTile extends TileEntity implements ITickable {
                 if (budget <= 0) break;
                 if (!faceOk(faceOut, f)) continue;
                 TileEntity te = w.getTileEntity(getPos().offset(f));
-                if (te == null || !te.hasCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, f.getOpposite())) continue;
-                IFluidHandler h = te.getCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, f.getOpposite());
+                IFluidHandler h = Caps.fluid(te, f.getOpposite());
                 if (h == null) continue;
                 budget -= pushTank(tankOut, h, budget);
                 if (type == MachineType.CENTRIFUGE && budget > 0) budget -= pushTank(tankTails, h, budget);

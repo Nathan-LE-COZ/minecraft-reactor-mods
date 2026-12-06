@@ -133,8 +133,7 @@ public class ConduitTile extends TileEntity {
                 if (e.pos.equals(srcPos)) continue;
                 TileEntity te = w.getTileEntity(e.pos);
                 if (te == null || !EnergyRoute.canDeliver(source, kind.node, EnergyNodes.classify(te))) continue;
-                if (!te.hasCapability(CapabilityEnergy.ENERGY, e.side)) continue;
-                IEnergyStorage target = te.getCapability(CapabilityEnergy.ENERGY, e.side);
+                IEnergyStorage target = Caps.energy(te, e.side);
                 if (target != null) sent += target.receiveEnergy(amount - sent, simulate);
             }
         } finally {
@@ -174,8 +173,7 @@ public class ConduitTile extends TileEntity {
                 if (e.pos.equals(srcPos)) continue;
                 TileEntity te = w.getTileEntity(e.pos);
                 if (te instanceof FluidTankTile && FluidTankTile.sidePush) continue;
-                if (te == null || !te.hasCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, e.side)) continue;
-                IFluidHandler h = te.getCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, e.side);
+                IFluidHandler h = Caps.fluid(te, e.side);
                 if (h == null) continue;
                 FluidStack part = resource.copy();
                 part.amount = resource.amount - sent;
@@ -215,9 +213,8 @@ public class ConduitTile extends TileEntity {
                 Endpoint e = list.get((start + i) % list.size());
                 if (e.pos.equals(srcPos)) continue;
                 TileEntity te = w.getTileEntity(e.pos);
-                if (te == null || te instanceof ItemExtractorTile
-                        || !te.hasCapability(CapabilityItemHandler.ITEM_HANDLER_CAPABILITY, e.side)) continue;
-                IItemHandler h = te.getCapability(CapabilityItemHandler.ITEM_HANDLER_CAPABILITY, e.side);
+                if (te == null || te instanceof ItemExtractorTile) continue;
+                IItemHandler h = Caps.items(te, e.side);
                 if (h != null) rest = ItemHandlerHelper.insertItem(h, rest, simulate);
             }
         } finally {

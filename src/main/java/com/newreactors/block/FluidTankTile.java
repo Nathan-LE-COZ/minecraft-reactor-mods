@@ -142,9 +142,8 @@ public class FluidTankTile extends TileEntity implements ITickable {
     private void pushTo(World w, EnumFacing out, boolean side) {
         if (fluid == null) return;
         TileEntity te = w.getTileEntity(getPos().offset(out));
-        if (te == null || (side && te instanceof FluidTankTile)
-                || !te.hasCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, out.getOpposite())) return;
-        IFluidHandler h = te.getCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, out.getOpposite());
+        if (te == null || (side && te instanceof FluidTankTile)) return;
+        IFluidHandler h = Caps.fluid(te, out.getOpposite());
         if (h == null) return;
         FluidStack offer = fluid.copy();
         offer.amount = Math.min(fluid.amount, FluidTransport.TANK_PUSH_PER_TICK);
