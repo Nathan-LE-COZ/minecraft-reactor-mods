@@ -2,6 +2,10 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 6 décembre 2026 — Claude — Correctif : cycle de tri des mods avec UniDict
+
+Retour de Nathan (capture FML) : « A mod sorting cycle was detected » (UniDict). UniDict se déclare `after:*` ; notre `@Mod` avait `after:unidict` → cycle. `after:unidict` retiré des dépendances (inutile : notre compat lit le dictionnaire en postInit). Build OK.
+
 ## 6 décembre 2026 — Claude — Compatibilité FTB Beyond 1.10.2 (lot 2 : Mekanism, EnderIO, TOP…)
 
 Demande de Nathan : faire aussi Mekanism, EnderIO, RFTools, etc.

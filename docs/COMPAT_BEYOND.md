@@ -15,6 +15,8 @@ Source : liste des jars du pack fournie par Nathan (`mods Beyond 1.10.2.zip`, 18
 | The One Probe | theoneprobe + topaddons | Réacteur (chaleur, température, RF/t, corium retenu ; aussi en visant un port), turbine (RF/t, vapeur), réservoir (fluide, mB). Branché par IMC + `Proxy` (`core/TopCompat`), sans API à la compilation ; échec = message dans le log |
 | SAG Mill | EnderIO | Envoi IMC `recipe:sagmill` (XML) : uraninite ×2, zircon ×2, fluorite ×4, bore ×3, baryte ×4, Nébrium ×1 + 25 % ×1, 3 600 RF. **Format XML non vérifié** sur EnderIO 3.1 : erreur dans le log si refusé |
 
+Ordre de chargement : `after:` IC2, EnderIO, draconicevolution, thermalfoundation, thermalexpansion, immersiveengineering, bigreactors, JEI, Mekanism. **Jamais `after:unidict`** (UniDict est `after:*` → cycle de tri FML).
+
 ## Non fait / à vérifier en jeu
 
 | Point | Statut |
