@@ -64,6 +64,10 @@ function save(dataUrl, file) {
     await shot('#/guide', '11_guide', 2500);
     await shot('#/guide/fuel', '11b_guide_combustible', 3000);
     await shot('#/guide/power', '11c_guide_courant', 3000);
+    await shot('#/guide/nebrium', '11d_guide_nebrium', 3000);
+    await shot('#/objets/buckets', '13_seaux', 1500);
+    await shot('#/machines/foundry_mk2', '9b_fonderie', 3000);
+    await shot('#/c/nebrium', '2b_chapitre_nebrium', 1500);
     await shot('#/o/uo2_fuel_assembly', '12_arbre_assemblage', 2000, true);
     await shot('#/reacteur/mk2', '4b_reacteur_mk2', 2500);
     await shot('#/c/fuel', '2_chapitre_combustible', 1200);

@@ -157,3 +157,69 @@ Pour chaque machine (concasseur → lixiviation → conversion → centrifugeuse
 - [ ] Cuve : eau qui monte avec le réservoir, surface qui ondule, bulles au-dessus de 20 % de chaleur, vapeur sous le plafond ; lisible à travers le verre, pas de clignotement avec les barres
 - [ ] Livre : page « Combustible automatique », « Acide borique », « Pressuriseur et récupérateur », chapitre « Transport d'objets » avec recettes
 - [ ] GUI cuivre massif : pupitre, 9 machines, turbine, condenseur, alternateur / sous-station, batterie, pressuriseur, séparateur, core catcher — textes lisibles, objets pile dans les slots, boutons 3 états, SCRAM rouge
+
+## Nébrium (5 décembre)
+
+- [ ] Minerai de Nébrium **dans l'End seulement** (pierre de l'End, y 10–75, îles extérieures comprises), aucun en surface ; casse à la pioche en diamant (pas au fer) ; lâche du Nébrium brut ; texture pierre de l'End veinée de rouge (suit le pack de ressources)
+- [ ] Brut au four → lingot ; brut au concasseur → 2 poussières
+- [ ] Fonderie à induction MK1/MK2/MK3 : craft (bloc de graphite au centre), GUI (slot d'entrée, jauge fondu), 1 poussière → 250 mB de Nébrium fondu poussé dans un tuyau
+- [ ] Centrifugeuse MK1/MK2 : Nébrium fondu accepté mais ne démarre pas ; MK3 : 1000 mB → 100 enrichi + 900 appauvri
+- [ ] Mélangeur : eau déminéralisée + Nébrium appauvri → acide borique
+- [ ] Port Nébrium dans la coque d'un MK3 : enrichi accepté par tuyau (refusé sur MK1/MK2) ; clic main vide = GUI (jauges enrichi / appauvri / chaleur, boost, LED)
+- [ ] Boost : sortie RF ×2 à 2000 mB, ×3 à 4000 mB ; 1 mB/s consommé ; appauvri poussé au tuyau collé ; appauvri plein = boost coupé ; chaleur et besoin en eau qui montent
+- [ ] Outils : minent l'obsidienne vite, épée qui enflamme, réparation à l'enclume au lingot
+- [ ] Armure : chaque pièce donne son effet, set complet = célérité II + résistance au feu + résistance I ; infobulle avec le compte de pièces ; pas de clignotement de la vision nocturne
+- [ ] Livre : chapitre « Nébrium » avec recettes
+
+## Contrôleur : cadran Boost, fluides animés (5 décembre)
+
+- [ ] GUI du contrôleur : 4 encarts (Sortie, Temp., Press., Boost) alignés sur SCRAM / Réarmer / −10 % / +10 % ; valeurs lisibles, pas de débordement à 10M RF
+- [ ] Boost : « - » en MK1/MK2 ; MK3 « x1.00 » sans Nébrium, rouge et > 1 quand le boost tourne
+- [ ] Infobulle du Boost : stocks enrichi / appauvri ; consigne selon l'état (pas de port, port vide, appauvri plein, chargé à l'arrêt, actif)
+- [ ] 6e jauge (Nébrium enrichi, rouge) : N/A en MK1/MK2, monte avec le port en MK3 ; infobulle = celle du Boost ; « Bore 480 mB » dans le rack sans déborder ; valeurs de l'écran (col. 2) lisibles
+- [ ] Translucides : eau déminéralisée, acides sulfurique / borique / HF, TBP, vapeurs ; opaques : UF6, Nébrium. Pas de faces noires sous l'eau
+- [ ] Fluides posés (seau) : les 14 ondulent au repos et défilent en écoulement ; Nébrium plus lent, vapeurs plus rapides ; pas de raccord visible entre blocs
+
+## Tuyau Nébrium et réservoirs (5 décembre)
+
+- [ ] Tuyau acier : refuse le Nébrium (fondu / enrichi / appauvri restent dans la machine) ; infobulle « Acier : refuse le Nébrium »
+- [ ] Tuyau Nébrium : craft (4 tuyaux, 2 lingots Nébrium, 4 titane, verre de réacteur → 4), porte tous les fluides ; ne se raccorde pas au tuyau acier (réseaux séparés)
+- [ ] Réservoir acier 16 000 mB : on voit le fluide monter (texture animée, couleur du fluide), accepte tous les fluides, Nébrium compris (seau)
+- [ ] Réservoir Nébrium 64 000 mB (×4 acier) : accepte le Nébrium
+- [ ] Seaux du mod (UF6, acides, Nébrium…) dans un réservoir : se vide ; seau vide sur réservoir plein : récupère 1000 mB (enrichissement UF6 conservé) ; message si fluide différent ou plein
+- [ ] Extracteur : flèche du corps nette, pointe vers le câble sur les 4 faces latérales
+- [ ] Seau plein / vide au clic droit ; main vide = contenu dans le chat ; comparateur 0–15
+- [ ] Sortie par le fond (gaz : par le dessus) ; colonne de réservoirs qui se remplit du bas ; signal redstone = sortie fermée
+- [ ] Cassé à la pioche : l'objet garde le fluide (infobulle), reposé il le rend
+- [ ] Gaz (vapeur) : rendu plaqué en haut du réservoir
+
+## Extracteur réduit (5 décembre)
+
+- [ ] Extracteur posé contre un coffre : petite hotte jaune plaquée au coffre, corps 8×8, manchon de la taille du câble ; plus de gros bloc
+- [ ] Le câble d'objets ne se raccorde qu'au manchon arrière (pas sur les côtés) ; la clé tourne l'extracteur et le raccord suit
+- [ ] Hitbox réduite (12×12 en travers), on voit le bloc derrière ; orientations haut / bas / 4 côtés correctes
+
+## Seaux vanilla, armure discrète (5 décembre)
+
+- [ ] Seaux des 14 fluides : forme identique au seau d'eau vanilla, eau aux couleurs du fluide ; avec un pack de ressources, ils suivent son seau
+- [ ] Armure Nébrium portée : effets actifs (vision nocturne, force, vitesse, saut, set complet), aucune particule, aucune icône en haut à droite, inventaire centré sans liste d'effets
+- [ ] Potion normale bue en portant l'armure : elle, elle reste affichée
+- [ ] Réservoir avec tuyau Nébrium sur le **côté** → port Nébrium : l'enrichi passe (avant : sortie par le fond seulement)
+- [ ] Deux réservoirs reliés par tuyau latéral : pas d'aller-retour du fluide
+- [ ] Port Nébrium : seau d'enrichi = remplit ; seau vide = récupère 1000 mB d'appauvri
+- [ ] Seaux de gaz (UF6, HF, vapeurs) : surface colorée, pas de coulures, volutes au-dessus
+- [ ] Infobulles des jauges (pressuriseur, turbine, condenseur, séparateur, port Nébrium, batterie) en français : milliers séparés par une espace normale, plus de carré « NBSP »
+
+## Compatibilité vanilla : seaux, fluides, distributeurs (5 décembre)
+
+- [ ] Seau vide vanilla sur une source posée d'un fluide du mod (UF6, acides, Nébrium…) : ramassée, seau du mod obtenu (avant : rien)
+- [ ] Seau du mod posé au sol : la source apparaît, seau vide rendu
+- [ ] Distributeur + seau du mod : pose le fluide devant ; distributeur + seau vide devant une source du mod : la ramasse
+- [ ] Seau de lave dans un réservoir ; seau vide sur un réservoir de lave : seau de lave récupéré (avant : rien)
+- [ ] Seau d'eau / seau vide sur machines, contrôleur, réservoirs : inchangé
+- [ ] Trémie vanilla au-dessus / en dessous d'une machine : entrée et sortie d'objets
+- [ ] Comparateur contre un réservoir : signal proportionnel au remplissage
+- [ ] Port d'entrée Nébrium : reçoit l'enrichi (tuyau, réservoir collé, seau) ; rien n'en sort
+- [ ] Port de sortie Nébrium (craft : port d'entrée + trémie) : l'appauvri sort vers réservoir / mélangeur / tuyau collés ; seau vide = appauvri ; boost qui ne s'arrête plus
+- [ ] Consommation : 5 mB/s d'enrichi au boost (infobulle « Conso. 5 mB/s ») ; 4000 mB tiennent ≈ 13 min
+- [ ] Mélangeur collé au port (2e entrée) + eau déminéralisée → acide borique en continu

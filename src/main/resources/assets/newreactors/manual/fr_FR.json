@@ -1174,6 +1174,79 @@
       ]
     },
     {
+      "id": "nebrium",
+      "title": "Nébrium",
+      "icon": "newreactors:nebrium_ingot",
+      "entries": [
+        {"h": "Le Nébrium"},
+        {"text": "Métal rare : pierre de l'End veinée de rouge profond. On ne le trouve que dans l'End, en petits filons dans la pierre de l'End (île principale et îles extérieures). Il faut une pioche en diamant. Le minerai donne du Nébrium brut (Fortune marche)."},
+        {
+          "items": [
+            "newreactors:nebrium_ore",
+            "newreactors:raw_nebrium",
+            "newreactors:nebrium_dust",
+            "newreactors:nebrium_ingot"
+          ]
+        },
+        {"pagebreak": true},
+        {"h": "Chaîne de production"},
+        {"text": "Brut au four : lingot (outils, armure). Brut au concasseur : 2 poussières. Poussière à la fonderie à induction : 250 mB de Nébrium fondu. Fondu à la centrifugeuse MK3 seulement : 1000 mB donnent 100 mB de Nébrium enrichi et 900 mB d'appauvri."},
+        {"recipe": "newreactors:foundry_mk1"},
+        {"pagebreak": true},
+        {"h": "Appauvri : retraitement"},
+        {"text": "Le Nébrium appauvri ne se jette pas : au mélangeur, 1000 mB d'eau déminéralisée (entrée) + 1000 mB d'appauvri (2e entrée) donnent 1000 mB d'acide borique, le frein du MK3."},
+        {
+          "items": [
+            "newreactors:mixer_mk1",
+            "newreactors:depleted_nebrium_bucket",
+            "newreactors:boric_acid_bucket"
+          ]
+        },
+        {"pagebreak": true},
+        {"h": "Ports Nébrium (MK3)"},
+        {"text": "Deux ports dans la coque d'un MK3. Port d'entrée : reçoit le Nébrium enrichi (tuyau Nébrium, réservoir collé ou seau), rien n'en sort. Port de sortie : pousse l'appauvri vers ses voisins (200 mB/t) : réservoir, mélangeur, tuyau Nébrium ; seau vide = vidange. Production × (1 + 2 × remplissage) : ×3 réservoir plein (4000 mB). Consomme 5 mB/s d'enrichi et rend autant d'appauvri."},
+        {"recipe": "newreactors:reactor_nebrium_port"},
+        {"recipe": "newreactors:reactor_nebrium_output_port"},
+        {"pagebreak": true},
+        {"h": "Boost : attention"},
+        {"text": "La chaleur, l'eau et la vapeur suivent la production : à ×3, il faut trois fois plus de refroidissement et de turbines. Le combustible s'use jusqu'à 1,5 fois plus vite. Si le réservoir d'appauvri est plein (pas de port de sortie, ou sortie bouchée), le boost s'arrête. Clic droit sur le port : état du boost."},
+        {"pagebreak": true},
+        {"h": "Tuyau Nébrium"},
+        {"text": "Le Nébrium ronge l'acier : le tuyau normal le refuse (les réservoirs, eux, acceptent tout). Seul le tuyau Nébrium le transporte (il porte aussi tous les autres fluides). Fonderie → centrifugeuse MK3 → port Nébrium : tout en tuyau Nébrium."},
+        {"recipe": "newreactors:nebrium_pipe"},
+        {"pagebreak": true},
+        {"h": "Réservoirs"},
+        {"text": "Réservoir vitré : on voit le fluide monter. Acier 16 000 mB, Nébrium 64 000 mB : les deux acceptent tous les fluides, Nébrium compris. Remplissage par toutes les faces, seau compris. Sortie par le fond (le dessus pour un gaz) : empile-les en colonne ; puis par les côtés vers tuyaux, machines et ports (jamais vers un autre réservoir). Signal redstone = vanne fermée. Cassé, il garde son contenu."},
+        {"recipe": "newreactors:fluid_tank"},
+        {"recipe": "newreactors:nebrium_tank"},
+        {"pagebreak": true},
+        {"h": "Outils en Nébrium"},
+        {"text": "Niveau de minage 4, deux fois plus rapides que le diamant, 3000 utilisations. Lingots de Nébrium et manches en titane. L'épée enflamme la cible. Réparation à l'enclume avec un lingot."},
+        {
+          "items": [
+            "newreactors:nebrium_pickaxe",
+            "newreactors:nebrium_axe",
+            "newreactors:nebrium_shovel",
+            "newreactors:nebrium_sword",
+            "newreactors:nebrium_hoe"
+          ]
+        },
+        {"recipe": "newreactors:nebrium_pickaxe"},
+        {"pagebreak": true},
+        {"h": "Armure booster"},
+        {"text": "Plus solide que le diamant. Chaque pièce donne un effet : casque vision nocturne, plastron force, jambières vitesse, bottes saut. Les 4 pièces ajoutent célérité II, résistance au feu et résistance I. Renforts en Inconel."},
+        {
+          "items": [
+            "newreactors:nebrium_helmet",
+            "newreactors:nebrium_chestplate",
+            "newreactors:nebrium_leggings",
+            "newreactors:nebrium_boots"
+          ]
+        },
+        {"recipe": "newreactors:nebrium_chestplate"}
+      ]
+    },
+    {
       "id": "safety",
       "title": "Radioprotection",
       "icon": "newreactors:hazmat_helmet",

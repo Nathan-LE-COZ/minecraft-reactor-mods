@@ -12,10 +12,11 @@ inspiré de Big Reactors / Extreme Reactors, avec une physique simplifiée mais 
 
 ## Contenu
 
-- **Minerais et matériaux** : 13 minerais (uranium, zircon, fluorite, soufre, bore, plomb, cuivre, nickel, étain, chrome, argent, ilménite, baryte), alliages (acier, acier allié, acier HP, Zircaloy, Inconel, électrum), béton baryté.
-- **Cycle du combustible** (9 machines × MK1/MK2/MK3) : concasseur, lixiviation, conversion UF₆, centrifugeuse, frittage, piscine de refroidissement, PUREX, distillateur, mélangeur. Données matière suivies (pureté, enrichissement, burnup), faces d'entrée/sortie configurables.
+- **Minerais et matériaux** : 14 minerais (uranium, zircon, fluorite, soufre, bore, plomb, cuivre, nickel, étain, chrome, argent, ilménite, baryte, Nébrium), alliages (acier, acier allié, acier HP, Zircaloy, Inconel, électrum), béton baryté.
+- **Cycle du combustible** (10 machines × MK1/MK2/MK3) : concasseur, lixiviation, conversion UF₆, centrifugeuse, frittage, piscine de refroidissement, PUREX, distillateur, mélangeur, fonderie à induction. Données matière suivies (pureté, enrichissement, burnup), faces d'entrée/sortie configurables.
 - **Réacteurs multiblocs** : MK1 graphite-eau, MK2 REB, MK3 EPR (gabarits 9 / 15 / 30 blocs par axe). k_eff, barres de contrôle, SCRAM, pompes, pressuriseur et injection de bore (MK3), télémétrie complète.
-- **Logistique** : ports combustible entrée (neufs seulement) / sortie (usés + corium éjectés), câble d'objets, extracteur à filtre. Eau, bulles et vapeur visibles dans la cuve.
+- **Nébrium** (matériau fictif) : minerai rare de l'End (dans la pierre de l'End), fonderie → Nébrium fondu → centrifugeuse MK3 → enrichi + appauvri (retraité en acide borique). Ports Nébrium MK3 (entrée d'enrichi, sortie d'appauvri ; 5 mB/s) : production jusqu'à ×3 (chaleur et usure en plus), boost et jauge d'enrichi affichés sur le contrôleur. Outils niveau 4 et armure booster (effets par pièce + bonus de set, invisibles : ni particules ni icônes).
+- **Logistique** : ports combustible entrée (neufs seulement) / sortie (usés + corium éjectés), câble d'objets, extracteur à filtre (petit embout entre l'inventaire et le câble). Réservoirs vitrés (acier 16 000 mB, Nébrium 64 000 mB) où l'on voit le fluide monter, sortie par le fond puis par les côtés vers tuyaux/machines/ports, vanne redstone. Les deux réservoirs acceptent tous les fluides ; le Nébrium ronge le tuyau acier : tuyau Nébrium obligatoire. Eau, bulles et vapeur visibles dans la cuve. Les 14 fluides posés sont animés (ondulation au repos, écoulement qui défile, `tools/fluid_animation.py`) ; eau, acides clairs, solvant et vapeurs translucides.
 - **Accidents** : seuils de chaleur, fusion du cœur → corium, explosion et zone contaminée (MK1/MK2), core catcher (MK3) : le corium y tombe, récupérable sous 30 % de chaleur. Pressuriseur MK3 alimenté en RF.
 - **Chaîne électrique** : réacteur → turbine (MK1–3) → alternateur (cuivre / électrum / supraconducteur) → sous-station → câbles. Condenseur + tour aéroréfrigérante, prise d'eau par sources ou tuyau. Eau déminéralisée consommée proportionnellement à la puissance (= condensat rendu : boucle fermée).
 - **Raccordements (à la Big Reactors)** : ports d'eau / vapeur / accès / électrique dans la coque, tuyau, arbre de transmission, ligne HT, câble BT. Plus besoin de coller les blocs. Coque « formée » quand la structure est valide : cadre sur les arêtes, teinte selon le palier MK1/MK2/MK3. Verre de réacteur (hublot) : on voit les barres de combustible et de contrôle à l'intérieur. Cadre en casing obligatoire. Les machines poussent leurs fluides dans les tuyaux ; le distillateur pompe l'eau d'une source collée. GUI pour turbine, condenseur, alternateur, sous-station ; les ports ouvrent le GUI du réacteur. Batterie (vide à la pose) et batterie créative (source infinie, sans recette).
@@ -36,6 +37,8 @@ inspiré de Big Reactors / Extreme Reactors, avec une physique simplifiée mais 
 - [x] Textures 16×16 intégrées, lots 1 à 4 (minerais sur pierre vanilla, machines orientées avec face allumée, objets, armure, verre, contrôleurs, conduits) — à valider en jeu
 - [x] Sons synthétisés (`tools/gen_sounds.py`) : concasseur, turbine, alarme du réacteur, Geiger ; machines orientées avec face avant allumée en marche
 - [x] Lingots (17) et poudres (9) : sprites vanilla du fer et de la redstone recolorés au chargement (`client/VanillaItemPalettes.java`), suivent le pack de ressources ; les PNG du mod servent de repli
+- [x] Seaux des 14 fluides : seau d'eau vanilla pixel pour pixel, seule l'eau prend les teintes du fluide (`BucketSprite`, même classe) ; aperçu `docs/gui/seaux_vanilla.png`
+- [x] Compatibilité vanilla / Forge des seaux : seau vide ramasse nos sources, distributeurs, FluidUtil et réservoirs d'autres mods (`NRBucket`, FluidContainerRegistry), lave au seau dans nos réservoirs
 - [ ] Équilibrage après tests
 
 ## Build
@@ -56,7 +59,7 @@ Ne pas éditer à la main les fichiers générés (`.lang`, textures GUI, `GuiLa
 
 Le livre en jeu existe aussi en site statique (`site/`, FR par défaut + EN) : thème Minecraft, recherche plein texte, index des objets avec recettes, blocs et réacteurs MK1 / MK2 / MK3 en 3D (three.js, à partir des modèles JSON du mod).
 
-- **Guide du débutant** (`#/guide`) : le mod en 12 étapes (outils, minage, machines, chimie, combustible, réacteur, refroidissement, courant, condenseur, sécurité, déchets, paliers), avec une vue 3D qui suit la lecture.
+- **Guide du débutant** (`#/guide`) : le mod en 13 étapes (outils, minage, machines, chimie, combustible, réacteur, refroidissement, courant, condenseur, sécurité, déchets, paliers, Nébrium), avec une vue 3D qui suit la lecture.
 - Crafts et procédés animés partout : ingrédients qui tombent dans la grille, flèche de progression, four allumé, machine en marche (FE + barre), cuves en mB qui se vident et se remplissent. Survol = figé sur l’état complet.
 - Fiche objet : arbre « Comment l’obtenir » dépliable jusqu’aux matières de base (crafts, four, procédés machine, recettes alternatives).
 - Pages 3D interactives : **Centrale 3D** (réacteur → turbine → alternateur → sous-station → machines, flux animés et étapes numérotées), **Salle des machines** (toutes les familles et paliers MK1-3, recette, process et GUI au clic), **Réacteurs 3D** (montage pas à pas, couches, vue éclatée, coupe), **Crafts** (toutes les recettes par catégorie).

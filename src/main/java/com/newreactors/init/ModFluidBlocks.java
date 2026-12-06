@@ -22,22 +22,36 @@ public final class ModFluidBlocks {
 
     private ModFluidBlocks() {}
 
+    @SuppressWarnings("deprecation")
+    private static void registerContainer(Fluid fluid, ItemBucket bucket) {
+        net.minecraftforge.fluids.FluidContainerRegistry.registerFluidContainer(fluid,
+                new net.minecraft.item.ItemStack(bucket), new net.minecraft.item.ItemStack(Items.BUCKET));
+    }
+
     public static void register() {
         for (Fluid fluid : ModFluids.ALL) {
             String name = fluid.getName();
             BlockFluidClassic block = new BlockFluidClassic(fluid, NR_LIQUID);
+            // Eau, acides clairs, solvant, vapeurs : rendu translucide (alpha dans la texture)
+            if (com.newreactors.sim.fluid.FluidLook.isTranslucent(name)) {
+                block.setRenderLayer(net.minecraft.util.BlockRenderLayer.TRANSLUCENT);
+            }
             block.setUnlocalizedName("newreactors.fluid." + name);
             block.setRegistryName(NewReactors.MODID, name);
             GameRegistry.register(block);
             fluid.setBlock(block);
 
-            ItemBucket bucket = new ItemBucket(block);
+            com.newreactors.core.NRBucket bucket = new com.newreactors.core.NRBucket(block, fluid);
             bucket.setUnlocalizedName("newreactors." + name + "_bucket");
             bucket.setCreativeTab(NewReactors.TAB);
-            bucket.setContainerItem(Items.BUCKET);
             bucket.setRegistryName(NewReactors.MODID, name + "_bucket");
             GameRegistry.register(bucket);
             FluidRegistry.addBucketForFluid(fluid);
+            // seau vide vanilla <-> seau du mod pour FluidUtil quand le seau universel est désactivé
+            registerContainer(fluid, bucket);
+            // distributeur : pose le fluide (seau vide : déjà géré par Forge, DispenseFluidContainer)
+            net.minecraft.block.BlockDispenser.DISPENSE_BEHAVIOR_REGISTRY.putObject(bucket,
+                    net.minecraftforge.fluids.DispenseFluidContainer.getInstance());
         }
     }
 }

@@ -22,7 +22,8 @@ SPR = G.sprites()
 STATE_TXT = {0: ("Arrêt", G.P["off"]), 1: ("Actif", G.P["ok"]), 2: ("Attente", G.P["wait"]), 3: ("Bloqué", G.P["err"])}
 TITLES = {"crusher": "Concasseur", "leacher": "Unité de lixiviation", "converter": "Unité de conversion UF6",
           "centrifuge": "Centrifugeuse", "sinter": "Four de frittage", "pool": "Piscine de refroidissement",
-          "purex": "Usine PUREX", "distiller": "Distillateur", "mixer": "Mélangeur chimique"}
+          "purex": "Usine PUREX", "distiller": "Distillateur", "mixer": "Mélangeur chimique",
+          "foundry": "Fonderie à induction"}
 # valeurs d'exemple : état, progression, remplissage des jauges, ligne 2 de l'écran, temps restant
 SAMPLES = {
     "purex": (1, 0.46, [0.72, 0.6], ("TBP/cycle", "1000 mB"), "16 s"),
@@ -34,6 +35,7 @@ SAMPLES = {
     "pool": (1, 0.12, [0.4], ("Burnup GWj/t", "42.0"), "4 min 24"),
     "distiller": (0, 0.0, [0.0, 0.0, 0.0, 0.0], ("Énergie", "0 %"), "-"),
     "mixer": (1, 0.62, [0.72, 0.5, 0.25, 0.4], ("Énergie", "72 %"), "3 s"),
+    "foundry": (1, 0.40, [0.8, 0.55], ("Énergie", "80 %"), "12 s"),
 }
 
 
@@ -158,7 +160,7 @@ def purex():
 def reactor():
     img = G.reactor_background().crop((0, 0, G.RW, G.RH))
     fills = [(8, .42, None), (24, .30, None), (16, .80, G.FLUID["water"]),
-             (16, .35, G.FLUID["steam"]), (16, .12, G.FLUID["boron"])]
+             (16, .35, G.FLUID["steam"]), (16, .12, G.FLUID["boron"]), (16, .62, G.FLUID["nebrium"])]
     for x, (u, amount, tint) in zip(G.R_GAUGE_X, fills):
         gauge(img, x, u, amount, tint, G.R_GAUGE_Y, G.R_GAUGE_H)
     led(img, 241, 7, 1)
@@ -182,7 +184,8 @@ def reactor():
     t(10, 48, "Combustible", label, True)
     t(7, G.R_INV_TOP - 11, "Inventaire", (56, 56, 56), True)
     t(178, 160, "Équipements", label, True)
-    metrics = [("Sortie", "4.20M RF", G.P["ok"]), ("Temp.", "1196 °C", (255, 192, 98)), ("Press.", "130 bar", value)]
+    metrics = [("Sortie", "4.20M RF", G.P["ok"]), ("Temp.", "1196 °C", (255, 192, 98)), ("Press.", "130 bar", value),
+               ("Boost", "x2.50", (255, 90, 74))]
     for x, (name, val, color) in zip(G.R_METRIC_X, metrics):
         t(x + 8, 23, name, label, True)
         t(x + 8, 34, val, color)
@@ -193,8 +196,8 @@ def reactor():
             y = G.R_SCREEN_ROWS_Y[row]
             t(G.R_SCREEN_COL_X[col], y, name, label, True)
             t(G.R_SCREEN_VAL_X[col], y, val, color, True, "ra")
-    t(173, 104, "Bore", label, True)
-    t(246, 104, "480 mB", G.FLUID["boron"], True, "ra")
+    t(G.R_RACK[0] + 4, 104, "Bore", label, True)
+    t(G.R_RACK[2] - 4, 104, "480 mB", G.FLUID["boron"], True, "ra")
     for x, y, w, name, chip, danger in controls:
         t(x + w / 2 + (2.5 if chip else 0), y + 2.5, name,
           (255, 244, 232) if danger else (32, 40, 36), True, "ma")
@@ -213,6 +216,15 @@ INFO_SAMPLES = {
     "info_power": ("Alternateur cuivre", [(0, .9, None)],
         [("Rôle", "Alternateur"), ("Bobine", "Cuivre"), ("Entrée", "11.2k RF/t"),
          ("Sortie", "10.1k RF/t"), ("Pertes", "1.1k RF/t")], "Actif"),
+    "info_pressurizer": ("Pressuriseur", [(0, .62, None), (0, .5, None)],
+        [("État", "Marche"), ("Pression", "155 bar"), ("Consigne", "155 bar"),
+         ("Conso.", "200 RF/t"), ("Réacteur", "Relié")], "Pression régulée"),
+    "info_separator": ("Séparateur de vapeur", [(16, .4, G.FLUID["steam"]), (16, .3, G.FLUID["water"])],
+        [("Vapeur reçue", "5 600 mB/t"), ("Vapeur sèche", "5 300 mB/t"), ("Condensat", "300 mB/t"),
+         ("Stock", "4 000 / 10 000 mB")], "Actif"),
+    "info_nebrium": ("Port Nébrium", [(16, .55, G.FLUID["nebrium"]), (16, .2, (120, 70, 64)), (0, .8, None)],
+        [("Enrichi", "2 200 / 4 000 mB"), ("Appauvri", "800 / 4 000 mB"), ("Conso.", "5 mB/s"),
+         ("Boost", "x2.10")], "Boost actif : x2.10"),
     "battery": ("Batterie", [(0, .72, None)],
         [("Charge", "720 000 RF"), ("Entrée", "0 RF/t"), ("Sortie", "1 000 RF/t")], "Autonomie : 36 s"),
 }
@@ -258,4 +270,4 @@ if __name__ == "__main__":
     reactor().save(os.path.join(OUT_DIR, "reactor.png"))
     for name in G.INFO_BACKGROUNDS:
         info(name).save(os.path.join(OUT_DIR, name + ".png"))
-    print(f"{len(imgs)} machines + réacteur + 4 interfaces de télémétrie -> {os.path.relpath(OUT_DIR, ROOT)}")
+    print(f"{len(imgs)} machines + réacteur + {len(G.INFO_BACKGROUNDS)} interfaces de télémétrie -> {os.path.relpath(OUT_DIR, ROOT)}")
