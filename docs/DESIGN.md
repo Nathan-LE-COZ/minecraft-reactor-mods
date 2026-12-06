@@ -112,7 +112,7 @@ Bilan par tick (`ReactorThermal`) : gain = 0,05 % × sortie / sortie max du pali
 | 80 % | Endommagement des gaines → fuite radioactive dans le primaire. Risque de surpression (vapeur ou H₂) si non évacuée |
 | 100 % | Fusion du cœur (**corium**). MK1/MK2 (et MK3 sans core catcher) : explosion de puissance `ReactorPhysics.explosionPower(palier, volume intérieur)` — MK1 4→8, MK2 8→14, MK3 14→24 (TNT = 4), interpolée sur la taille linéaire de l'intérieur (∛volume − 1) / (dim max − 1) ; 5×5×5 MK1 = 6, 4 items corium au sol, zone de contamination (rayon 24 blocs, 300 mSv/h au centre décroissant, 30 min). MK3 avec Core Catcher : il retient le corium, pas d'explosion ni de zone ; le combustible devient 4 corium qui tombent dans le core catcher (pupitre « CORIUM RETENU ») ; retrait sous 30 % de chaleur, le réacteur redevient utilisable une fois le core catcher vidé |
 
-- **SCRAM** : insertion immédiate de toutes les control rods.
+- **SCRAM** : insertion immédiate de toutes les control rods. **Réarmement possible à toute chaleur** (plus de seuil 50 %) : barres retirées, un cœur chaud repart vers la fusion. Après une fusion contenue (MK3), réarmer lève le verrou `contained` sans vider le core catcher ; fusion suivante avec un core catcher non vide = **core catcher saturé → explosion** (`meltdown`).
 - Déchets : assemblages usés sortent chauds et radioactifs → **piscine obligatoire** avant PUREX ou stockage plomb. Extraction auto via pipes/hoppers sur Access Port, mais l'objet sort chaud.
 
 ## 5. Chaîne électrique

@@ -2,6 +2,13 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 6 décembre 2026 — Claude — Réarmement à chaud, core catcher saturé
+
+Demande de Nathan : le MK3 n'explosait jamais (verrou corium) ; pouvoir réarmer même à chaud pour voir l'explosion.
+- `ReactorThermal.resetScram` : plus de seuil 50 % (`RESET_BELOW_HEAT` supprimé), retourne `void`.
+- `ReactorTile.handleButton(1)` : réarmer lève aussi `contained`. Fusion MK3 : retenue seulement si le core catcher est vide, sinon saturé → `meltdown` (explosion `explosionPower`).
+- Infobulle Réarmer FR/EN (lang + gen_content), manuel FR/EN, DESIGN, TESTS_EN_JEU. Test `resetScramPossibleAChaud`. Build : 137 tests, 0 échec.
+
 ## 6 décembre 2026 — Claude — Chauffe à sec plus rapide, explosion selon palier et taille
 
 Demande de Nathan : sans eau, le réacteur chauffait trop lentement ; explosion proportionnelle au MK et à la taille.

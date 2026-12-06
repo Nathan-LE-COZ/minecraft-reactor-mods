@@ -622,7 +622,7 @@
         },
         {"text": "Le volume intérieur et la qualité du combustible augmentent la puissance. L'usure, l'insertion des barres et l'injection de bore en MK3 la réduisent."},
         {"h": "Arrêt d'urgence"},
-        {"text": "Le SCRAM insère les barres à fond et coupe la production. Tu peux aussi le déclencher en alimentant le contrôleur en redstone. Coupe le signal avant de réarmer sous 50 % de chaleur."},
+        {"text": "Le SCRAM insère les barres à fond et coupe la production. Tu peux aussi le déclencher en alimentant le contrôleur en redstone. Coupe le signal avant de réarmer. Le réarmement marche même à chaud : barres retirées, un cœur chaud peut repartir en fusion. Sur le MK3, réarmer après une fusion contenue lève le verrou : si le récupérateur de corium n'est pas vidé, la fusion suivante le sature et le réacteur explose."},
         {"pagebreak": true},
         {"h": "Surveiller la chaleur"},
         {

@@ -111,6 +111,8 @@ Pour chaque machine (concasseur → lixiviation → conversion → centrifugeuse
 - [ ] Taille d'explosion : petit MK1 (3×3×3) < grand MK1 (9×9×9) < MK2 ; MK3 sans core catcher : la plus forte
 - [ ] Sans eau : fusion en ~30 s à pleine puissance, ~2 min pour un petit réacteur
 - [ ] 100 % MK3 avec core catcher : corium retenu, pas d'explosion
+- [ ] Réarmer à chaud (> 50 %) : accepté, barres remontent
+- [ ] MK3 après fusion contenue : Réarmer, recharger un assemblage sans vider le core catcher → fusion immédiate → explosion (14–24)
 
 ## 10. Radioprotection
 

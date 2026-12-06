@@ -184,7 +184,10 @@ public class ReactorTile extends TileEntity implements ITickable, com.newreactor
         notifyAlert(w);
         soundAlarm(w);
         if (thermal.alert() == ReactorThermal.Alert.MELTDOWN) {
-            if (tier().hasCoreCatcher() && w.getBlockState(getPos().down()).getBlock() == ModReactors.CORE_CATCHER) {
+            CoreCatcherTile catcherMelt = coreCatcher();
+            // core catcher déjà chargé de corium (réarmement forcé avant vidage) : saturé → explosion
+            if (tier().hasCoreCatcher() && w.getBlockState(getPos().down()).getBlock() == ModReactors.CORE_CATCHER
+                    && (catcherMelt == null || catcherMelt.isEmpty())) {
                 thermal.contain(); // corium retenu par le Core Catcher
                 contained = true;
                 // le combustible fond en corium, qui tombe dans le core catcher (retrait sous 30 % de chaleur)
@@ -773,7 +776,11 @@ public class ReactorTile extends TileEntity implements ITickable, com.newreactor
     public void handleButton(int id) {
         switch (id) {
             case 0: thermal.scram(); break;
-            case 1: thermal.resetScram(); break;
+            case 1:
+                thermal.resetScram();
+                // réarmement forcé : lève aussi le verrou de fusion contenue (le corium reste dans le core catcher)
+                contained = false;
+                break;
             case 2: if (!thermal.isScrammed()) thermal.setRodInsertion(thermal.getRodInsertion() - 0.1); break;
             case 3: if (!thermal.isScrammed()) thermal.setRodInsertion(thermal.getRodInsertion() + 0.1); break;
             case 4: case 5: case 6: cycleFace(id - 4); return;

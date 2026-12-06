@@ -73,12 +73,14 @@ public class ReactorThermalTest {
     }
 
     @Test
-    public void resetScramOnlyBelowThreshold() {
-        ReactorThermal hot = new ReactorThermal(60, 0, true);
-        assertFalse(hot.resetScram());
-        assertTrue(hot.isScrammed());
+    public void resetScramPossibleAChaud() {
+        ReactorThermal hot = new ReactorThermal(95, 0, true);
+        hot.resetScram();
+        assertFalse(hot.isScrammed());
+        for (int i = 0; i < 100; i++) hot.step(MAX, false);
+        assertEquals(ReactorThermal.Alert.MELTDOWN, hot.alert()); // réarmé à chaud sans eau → fusion
         ReactorThermal cool = new ReactorThermal(10, 0.3, true);
-        assertTrue(cool.resetScram());
+        cool.resetScram();
         assertFalse(cool.isScrammed());
         assertEquals(0.0, cool.getRodInsertion(), 0.0);
     }

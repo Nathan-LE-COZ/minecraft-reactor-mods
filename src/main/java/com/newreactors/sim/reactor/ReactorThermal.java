@@ -7,7 +7,7 @@ package com.newreactors.sim.reactor;
  * refroidissement passif + eau déminéralisée.
  * Seuils : 50 % alerte, 80 % dégâts combustible (sortie × DAMAGED_EFFICIENCY), 100 % fusion.
  * Barres de contrôle : 0 = retirées (pleine sortie), 1 = insérées (sortie nulle).
- * SCRAM : insère toutes les barres et coupe la sortie jusqu'à réarmement.
+ * SCRAM : insère toutes les barres et coupe la sortie jusqu'à réarmement (possible à toute chaleur : à l'opérateur d'assumer).
  */
 public final class ReactorThermal {
 
@@ -32,8 +32,6 @@ public final class ReactorThermal {
     public static final int COOLANT_BUFFER_TICKS = 20;
     /** Rendement de la sortie quand le combustible est endommagé (80 %+). */
     public static final double DAMAGED_EFFICIENCY = 0.5;
-    /** Chaleur sous laquelle le SCRAM peut être réarmé. */
-    public static final double RESET_BELOW_HEAT = 50.0;
 
     private double heat;
     private double rodInsertion;   // 0..1
@@ -129,14 +127,10 @@ public final class ReactorThermal {
         this.rodInsertion = 1.0;
     }
 
-    /** Réarme le SCRAM si la chaleur est redescendue sous le seuil. Renvoie vrai si réarmé. */
-    public boolean resetScram() {
-        if (heat < RESET_BELOW_HEAT) {
-            scrammed = false;
-            rodInsertion = 0.0;
-            return true;
-        }
-        return false;
+    /** Réarme le SCRAM, même à chaud (barres retirées : un cœur chaud peut repartir vers la fusion). */
+    public void resetScram() {
+        scrammed = false;
+        rodInsertion = 0.0;
     }
 
     public double getHeat() { return heat; }

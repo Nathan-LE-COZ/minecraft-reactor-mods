@@ -622,7 +622,7 @@
         },
         {"text": "A larger interior and better fuel increase output. Fuel wear, control rod insertion and MK3 boron injection reduce it."},
         {"h": "Emergency shutdown"},
-        {"text": "SCRAM fully inserts the rods and stops production. A redstone signal at the controller also triggers it. Remove the signal before resetting below 50% heat."},
+        {"text": "SCRAM fully inserts the rods and stops production. A redstone signal at the controller also triggers it. Remove the signal before resetting. Resetting works even while hot: rods are pulled out and a hot core can head back to meltdown. On MK3, resetting after a contained meltdown lifts the lock: if the core catcher is not emptied, the next meltdown saturates it and the reactor explodes."},
         {"pagebreak": true},
         {"h": "Monitor heat"},
         {
