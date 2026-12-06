@@ -104,13 +104,13 @@ Un assemblage hors spécification (pureté/enrichissement insuffisants pour le r
 
 ## 4. Thermique, sécurité et accidents
 
-Bilan par tick (`ReactorThermal`) : gain = 0,05 % × sortie / sortie max du palier. Refroidissement = 0,04 % × facteur eau + 0,01 % passif. **Le passif ne joue qu'à l'arrêt ou avec de l'eau** : sans eau, un cœur qui produit chauffe toujours, même à faible puissance. Exemples sans eau : pleine puissance → fusion en ~2 400 ticks (2 min) ; 5×5×5 MK1 (~112 RF/t) → environ +1,6 °C/s. Avec eau, la pleine puissance est stable.
+Bilan par tick (`ReactorThermal`) : gain = 0,05 % × sortie / sortie max du palier. Refroidissement = 0,04 % × facteur eau + 0,01 % passif. **Le passif ne joue qu'à l'arrêt ou avec de l'eau** : sans eau, un cœur qui produit chauffe toujours, même à faible puissance. **Cœur à sec** (aucune eau, cœur en production) : gain ×4 (`DRY_GAIN_MULT`), plancher 0,04 %/tick (`DRY_MIN_GAIN_PER_TICK`). Exemples sans eau : pleine puissance → fusion en ~600 ticks (30 s) ; petit réacteur (5×5×5 MK1, ~112 RF/t) → plancher, fusion en ~2 500 ticks (~2 min). Eau partielle : bilan normal, pas de ×4. Avec eau, la pleine puissance est stable.
 
 | Seuil de chaleur | Effet |
 |---|---|
 | 50 % | Alerte : message chat (joueurs à moins de 32 blocs) + son, une seule fois par franchissement. Baisse du rendement neutronique |
 | 80 % | Endommagement des gaines → fuite radioactive dans le primaire. Risque de surpression (vapeur ou H₂) si non évacuée |
-| 100 % | Fusion du cœur (**corium**). MK1/MK2 : explosion, 4 items corium au sol, zone de contamination (rayon 24 blocs, 300 mSv/h au centre décroissant, 30 min). MK3 : Core Catcher retient le corium, pas d'explosion ni de zone ; le combustible devient 4 corium qui tombent dans le core catcher (pupitre « CORIUM RETENU ») ; retrait sous 30 % de chaleur, le réacteur redevient utilisable une fois le core catcher vidé |
+| 100 % | Fusion du cœur (**corium**). MK1/MK2 (et MK3 sans core catcher) : explosion de puissance `ReactorPhysics.explosionPower(palier, volume intérieur)` — MK1 4→8, MK2 8→14, MK3 14→24 (TNT = 4), interpolée sur la taille linéaire de l'intérieur (∛volume − 1) / (dim max − 1) ; 5×5×5 MK1 = 6, 4 items corium au sol, zone de contamination (rayon 24 blocs, 300 mSv/h au centre décroissant, 30 min). MK3 avec Core Catcher : il retient le corium, pas d'explosion ni de zone ; le combustible devient 4 corium qui tombent dans le core catcher (pupitre « CORIUM RETENU ») ; retrait sous 30 % de chaleur, le réacteur redevient utilisable une fois le core catcher vidé |
 
 - **SCRAM** : insertion immédiate de toutes les control rods.
 - Déchets : assemblages usés sortent chauds et radioactifs → **piscine obligatoire** avant PUREX ou stockage plomb. Extraction auto via pipes/hoppers sur Access Port, mais l'objet sort chaud.

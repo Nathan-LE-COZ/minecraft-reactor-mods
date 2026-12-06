@@ -108,6 +108,8 @@ Pour chaque machine (concasseur → lixiviation → conversion → centrifugeuse
 
 - [ ] Montée en chaleur : message chat jaune à 50 % puis rouge à 80 % (joueur à < 32 blocs), son, **une seule fois** par franchissement ; sortie divisée par 2 à 80 %
 - [ ] 100 % MK1/MK2 : explosion, corium ×4, zone contaminée
+- [ ] Taille d'explosion : petit MK1 (3×3×3) < grand MK1 (9×9×9) < MK2 ; MK3 sans core catcher : la plus forte
+- [ ] Sans eau : fusion en ~30 s à pleine puissance, ~2 min pour un petit réacteur
 - [ ] 100 % MK3 avec core catcher : corium retenu, pas d'explosion
 
 ## 10. Radioprotection

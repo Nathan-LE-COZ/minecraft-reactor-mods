@@ -645,7 +645,7 @@
             ]
           ]
         },
-        {"text": "Une fusion peut provoquer une explosion et contaminer la zone de jeu. Sur le MK3, le récupérateur de corium contient la fusion : le combustible fond en 4 corium qui tombent dedans. Vérifie la structure après l'avoir posé."},
+        {"text": "Une fusion provoque une explosion et contamine la zone. Plus le palier et le réacteur sont grands, plus l'explosion est forte (MK1 4 à 8, MK2 8 à 14, MK3 14 à 24 ; TNT = 4). Sans eau, le cœur chauffe 4 fois plus vite : fusion en 30 s à pleine puissance, 2 min au plus. Sur le MK3, le récupérateur de corium contient la fusion : le combustible fond en 4 corium qui tombent dedans. Vérifie la structure après l'avoir posé."},
         {
           "link": "safety",
           "text": "Mesurer la radioactivité"

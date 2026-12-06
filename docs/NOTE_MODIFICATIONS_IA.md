@@ -2,6 +2,14 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 6 décembre 2026 — Claude — Chauffe à sec plus rapide, explosion selon palier et taille
+
+Demande de Nathan : sans eau, le réacteur chauffait trop lentement ; explosion proportionnelle au MK et à la taille.
+- `ReactorThermal.step` : cœur à sec (sortie > 0, aucune eau) → gain ×4 (`DRY_GAIN_MULT`), plancher 0,04 %/tick (`DRY_MIN_GAIN_PER_TICK`). Pleine puissance : fusion 2 400 → 600 ticks ; petit réacteur : ~2 500 ticks au lieu de plusieurs dizaines de minutes. Eau partielle inchangée.
+- `ReactorPhysics.explosionPower(tier, volume)` : MK1 4→8, MK2 8→14, MK3 14→24, interpolé sur (∛volume − 1)/(dim max − 1). Remplace le 8 fixe de `ReactorTile.meltdown` (MK3 sans core catcher compris).
+- Tests : `ExplosionPowerTest`, `ReactorThermalTest` / `ReactorTierTest` ajustés. Build : 137 tests, 0 échec.
+- Docs : DESIGN §thermique + tableau fusion, manuel FR/EN, README, TESTS_EN_JEU. À vérifier en jeu : ressenti des tailles d'explosion (lag MK3 à 24).
+
 ## 6 décembre 2026 — Claude — Coque : symbole radioactif sur les coins seulement
 
 Retour de Nathan : le symbole radioactif uniquement dans les coins.

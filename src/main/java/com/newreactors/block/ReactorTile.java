@@ -290,7 +290,8 @@ public class ReactorTile extends TileEntity implements ITickable, com.newreactor
         // le combustible fond : il devient corium, rien n'est lâché à la casse du contrôleur
         for (int i = 0; i < fuel.getSlots(); i++) fuel.setStackInSlot(i, null);
         updateFormed(w);
-        w.createExplosion(null, p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, 8.0f, true);
+        w.createExplosion(null, p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5,
+                ReactorPhysics.explosionPower(tier(), interiorVolume), true);
         w.setBlockToAir(p);
         // corium libéré au sol + zone de contamination autour du point de fusion
         for (int i = 0; i < ContaminationModel.CORIUM_PER_MELTDOWN; i++) {

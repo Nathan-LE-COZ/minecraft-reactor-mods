@@ -61,4 +61,18 @@ public final class ReactorPhysics {
     private static double clamp01(double v) {
         return Math.max(0.0, Math.min(1.0, v));
     }
+
+    /** Puissance d'explosion à la fusion (TNT = 4) : min / max par palier, interpolée sur la taille linéaire de l'intérieur. */
+    public static final float[][] EXPLOSION_POWER = {{4f, 8f}, {8f, 14f}, {14f, 24f}};
+
+    /**
+     * Puissance d'explosion selon le palier et le volume intérieur : MK1 4–8, MK2 8–14, MK3 14–24.
+     * Taille linéaire = (∛volume − 1) / (dim max − 1), bornée 0..1.
+     */
+    public static float explosionPower(ReactorTier tier, int interiorVolume) {
+        float[] r = EXPLOSION_POWER[tier.ordinal()];
+        double side = Math.cbrt(Math.max(1, interiorVolume));
+        double t = Math.max(0.0, Math.min(1.0, (side - 1.0) / (tier.maxInteriorDim - 1.0)));
+        return (float) (r[0] + (r[1] - r[0]) * t);
+    }
 }

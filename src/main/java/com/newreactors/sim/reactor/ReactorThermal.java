@@ -3,7 +3,8 @@ package com.newreactors.sim.reactor;
 /**
  * Thermique et sécurité du réacteur MK1 (pur Java).
  *
- * Chaleur en % (0..100). Gain = sortie effective × facteur ; refroidissement passif + eau déminéralisée.
+ * Chaleur en % (0..100). Gain = sortie effective × facteur (×4, plancher 0,04 %/tick sans eau) ;
+ * refroidissement passif + eau déminéralisée.
  * Seuils : 50 % alerte, 80 % dégâts combustible (sortie × DAMAGED_EFFICIENCY), 100 % fusion.
  * Barres de contrôle : 0 = retirées (pleine sortie), 1 = insérées (sortie nulle).
  * SCRAM : insère toutes les barres et coupe la sortie jusqu'à réarmement.
@@ -17,6 +18,10 @@ public final class ReactorThermal {
     public static final double MELTDOWN_HEAT = 100.0;
     /** Gain de chaleur (%/tick) à la puissance max MK1 sans refroidissement. */
     public static final double GAIN_PER_TICK_AT_MAX = 0.05;
+    /** Sans eau : gain de chaleur multiplié (cœur à sec, plus aucune évacuation). */
+    public static final double DRY_GAIN_MULT = 4.0;
+    /** Sans eau : gain minimal (%/tick) dès que le cœur produit → fusion en ~2 min même à faible puissance. */
+    public static final double DRY_MIN_GAIN_PER_TICK = 0.04;
     /** Refroidissement passif (%/tick) : à l'arrêt, ou en complément de l'eau. Nul sans eau quand le cœur produit. */
     public static final double PASSIVE_COOLING_PER_TICK = 0.01;
     /** Refroidissement ajouté par l'eau déminéralisée (%/tick). */
@@ -88,7 +93,10 @@ public final class ReactorThermal {
         double cf = Math.max(0.0, Math.min(1.0, coolantFactor));
         // Sans eau, un cœur qui produit n'évacue rien : le refroidissement passif ne joue qu'à l'arrêt ou avec de l'eau.
         // (Avant : passif 0,01 %/tick > gain à faible puissance → un petit réacteur sans eau ne chauffait jamais.)
-        double passive = (out > 0 && cf <= 0.0) ? 0.0 : PASSIVE_COOLING_PER_TICK;
+        boolean dry = out > 0 && cf <= 0.0;
+        // Cœur à sec : chauffe ×4, avec un plancher (avant : 2 400 ticks à pleine puissance, bien plus à faible puissance).
+        if (dry) gain = Math.max(DRY_MIN_GAIN_PER_TICK, gain * DRY_GAIN_MULT);
+        double passive = dry ? 0.0 : PASSIVE_COOLING_PER_TICK;
         double cooling = passive + COOLANT_COOLING_PER_TICK * cf;
         heat = clamp(heat + gain - cooling, 0, MELTDOWN_HEAT);
         return out;
