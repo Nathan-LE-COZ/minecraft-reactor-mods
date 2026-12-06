@@ -187,7 +187,7 @@ export const CONDUITS = ['fluid_pipe', 'drive_shaft', 'hv_cable', 'lv_cable', 'i
 const DIRS = { north: [0, 0, -1], south: [0, 0, 1], east: [1, 0, 0], west: [-1, 0, 0], up: [0, 1, 0], down: [0, -1, 0] };
 
 /** -> [{model, x, y}] pour un bloc et des propriétés. */
-export function resolveState(blockId, props = {}) {
+export function resolveState(blockId, props = {}, seed) {
   const bs = NR.blockstates[blockId];
   if (!bs) return [];
   const p = Object.assign({}, DEFAULT_PROPS, props);
@@ -199,7 +199,15 @@ export function resolveState(blockId, props = {}) {
       if (Object.entries(kv).every(([a, b]) => String(p[a]) === b)) { pick = v; break; }
     }
     if (!pick) pick = Object.values(bs.variants)[0];
-    const v = Array.isArray(pick) ? pick[0] : pick;
+    let v = pick;
+    if (Array.isArray(pick)) {
+      v = pick[0];
+      if (seed !== undefined && pick.length > 1) { // variantes pondérées comme en jeu, tirage stable par position
+        const tot = pick.reduce((a, b) => a + (b.weight || 1), 0);
+        let r = (Math.imul(seed ^ (seed >>> 15), 0x2c1b3c6d) >>> 0) % tot;
+        for (const c of pick) { r -= (c.weight || 1); if (r < 0) { v = c; break; } }
+      }
+    }
     out.push({ model: v.model.split(':').pop(), x: v.x || 0, y: v.y || 0 });
   }
   for (const part of bs.multipart || []) {
@@ -215,7 +223,8 @@ export function resolveState(blockId, props = {}) {
 }
 
 function emitBlock(batch, blockId, props, tx, ty, tz, opts) {
-  for (const s of resolveState(blockId, props)) {
+  const seed = (Math.round(tx) * 3129871) ^ (Math.round(tz) * 116129781) ^ (Math.round(ty) * 987654323);
+  for (const s of resolveState(blockId, props, seed)) {
     const m = NR.models[s.model];
     if (m) emitModel(batch, m, s.x, s.y, tx, ty, tz, opts);
   }

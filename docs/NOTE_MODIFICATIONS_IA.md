@@ -2,6 +2,17 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 6 décembre 2026 — Claude — Site : symbole radioactif sur les coins (merge `correctifs-reacteur`)
+
+- Fusion de `d9001af` : plus de variante `face_sign`, le symbole est sur les 8 coins seulement. Retour à 361 textures du mod et 165 modèles ; atlas, icônes et rendus régénérés. Le rendu MK3 montre le symbole aux coins.
+- Le tirage pondéré ajouté à `resolveState` reste en place (inutilisé tant qu'aucun blockstate n'a de variantes).
+
+## 6 décembre 2026 — Claude — Site : coque de réacteur industrielle (merge `correctifs-reacteur`)
+
+- Fusion des 3 commits de coque (bandes de danger, plaques, panneau radioactif) et des 12 textures de ports MK1-3 : 364 textures du mod, 168 modèles. Atlas, icônes (93) et rendus de réacteurs (9) régénérés.
+- `site/src/viewer.js` : `resolveState` gère les variantes pondérées (`weight`) avec un tirage stable par position, comme le jeu (panneau radioactif 1 face sur 13). Sans graine (icônes), première variante.
+- Vérifié : rendu MK3 et guide en Chromium headless, captures `docs/site_captures/` mises à jour. Le panneau est tiré au hasard par bloc, donc sa position diffère de celle du jeu.
+
 ## 6 décembre 2026 — Claude — Site : textures recolorées publiées (décision du propriétaire)
 
 - Sur demande explicite du propriétaire (option « A »), `site/data/vanilla.js` et `site/img/vanilla/` ne sont plus ignorés par git : lingots (17), poudres (9), seaux (14) recolorés comme en jeu et icônes d'ingrédients vanilla sont servis par GitHub Pages. Le jar Minecraft lui-même n'est pas commité (`tools/.cache/` reste ignoré).
@@ -38,6 +49,33 @@ Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu
 - Aucun fichier du mod ni ressource du jeu modifié. Seuls `README.md`, `.gitignore` et cette note changent en dehors de `site/`, `tools/` et `docs/site_captures/`.
 - Seaux : les PNG du mod sont utilisés tels quels (pas de recoloration au build : aucune palette de seau dans le code).
 - Vérifié : rendu Chromium headless (WebGL logiciel) en `file://`, aucune erreur console ; 84 icônes ; 9 rendus de réacteur. Reste à vérifier : rendu sur GPU réel et mobile physique ; pas de test des textures animées (aucun `.mcmeta` dans le mod, code prêt).
+
+## 6 décembre 2026 — Claude — Coque : symbole radioactif sur les coins seulement
+
+Retour de Nathan : le symbole radioactif uniquement dans les coins.
+- `reactor_casing_mkN_corner.png` : sabot d'acier, liseré du palier, panneau jaune avec trèfle noir (`TREFOIL` 8×8). Faces : plaque de base seule (plus de variante aléatoire ; `CASING_FACE_VARIANTS` = face seule, blockstate redevenu simple ; mécanisme gardé pour plus tard). Textures / modèles `face_sign` supprimés.
+- Aperçu `docs/gui/coque_reacteur_indus.png`. Build : 134 tests, 0 échec.
+
+## 6 décembre 2026 — Claude — Coque : seul le panneau radioactif reste
+
+Retour de Nathan : garder les contours industriels (bandes de danger, coins boulonnés), retirer grilles, trappes et manomètres, garder le logo radioactif.
+- `CASING_FACE_VARIANTS` = face 12 / face_sign 1 (≈ 1 bloc sur 13). Textures et modèles `face_vent`, `face_hatch`, `face_gauge` supprimés ; code mort retiré de `tools/reactor_casing_textures.py`.
+- Aperçu `docs/gui/coque_reacteur_indus.png` régénéré. Build : 134 tests, 0 échec.
+
+## 6 décembre 2026 — Claude — Coque de réacteur style industriel
+
+Demande de Nathan : coque « plus réacteur, indus ». Remplace l'entrée précédente (plaques / boulons simples).
+- `tools/reactor_casing_textures.py` réécrit : faces de base (MK1 plaques rivetées, MK2 panneaux brossés, MK3 béton banché) + 4 variantes : grille d'aération, trappe boulonnée (poignée au liseré du palier), panneau radioactif (trèfle noir sur jaune), manomètre sur piquage. Arêtes : bandes de danger diagonales liseré du palier / noir entre deux profilés (motif continu, période 8). Coins : sabot d'acier boulonné, carré au liseré. Teintes de palier inchangées.
+- Variantes aléatoires par position : `gen_content.CASING_FACE_VARIANTS` (poids 12 / 2 / 2 / 1 / 1) → blockstate `reactor_casing` « formed=mkN,part=face » = liste pondérée (vanilla), modèles `reactor_casing_mkN_face_<variante>`.
+- Fonds des ports formés toujours raccord (recopiés depuis la face). `tools/ref/casing/` supprimé (inutile).
+- Aperçu : `docs/gui/coque_reacteur_indus.png`.
+
+## 6 décembre 2026 — Claude — Textures de la coque de réacteur assemblée
+
+Demande de Nathan : textures du réacteur assemblé plus belles, mêmes couleurs, raccord avec les blocs.
+- `tools/reactor_casing_textures.py` : faces MK1 (plaques d'acier rivetées, biseau, joint), MK2 (2 panneaux d'acier brossé par bloc, joints rivés), MK3 (béton banché, joint de coffrage, 2 trous d'entretoise). Teinte de base et liseré du palier inchangés. Cadres : 2 boulons par bloc ; coins : 4 boulons. Originaux des cadres / coins gardés dans `tools/ref/casing/` (script relançable).
+- Fonds des 8 ports × 3 paliers (pixels égaux à l'ancienne face) remplacés par la nouvelle face : ports raccord avec la coque. Contrôleur et verre inchangés.
+- Avant / après : image supprimée depuis (remplacée par `docs/gui/coque_reacteur_indus.png`).
 
 ## 5 décembre 2026 — Claude — Demande : site web du manuel
 
