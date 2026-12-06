@@ -2,6 +2,12 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 6 décembre 2026 — Claude — Site : textures recolorées publiées (décision du propriétaire)
+
+- Sur demande explicite du propriétaire (option « A »), `site/data/vanilla.js` et `site/img/vanilla/` ne sont plus ignorés par git : lingots (17), poudres (9), seaux (14) recolorés comme en jeu et icônes d'ingrédients vanilla sont servis par GitHub Pages. Le jar Minecraft lui-même n'est pas commité (`tools/.cache/` reste ignoré).
+- Cela déroge à la consigne initiale de `DEMANDE_SITE_MANUEL.md` (« ne pas committer de textures Mojang ») : ce sont des sprites Mojang recolorés, donc à retirer (`git rm`, remettre les deux chemins dans `.gitignore`) si le dépôt doit être public sans assets Minecraft.
+- README (section site) et docstring de `tools/build_site.py` mis à jour. Build relancé : sortie identique aux fichiers déjà commités, hors les deux chemins ajoutés.
+
 ## 5 décembre 2026 — Claude — Site : mise à jour Nébrium et seaux (merge `correctifs-reacteur`)
 
 - Le site GitHub Pages ne contenait pas les 21 commits de `correctifs-reacteur` (Nébrium, fonderie, réservoirs, tuyau Nébrium, ports Nébrium, seaux) : la branche était fusionnée dans la branche du site, `main` ne l'avait pas. Après fusion : 212 objets (+27), 84 blocs, 165 modèles, 132 recettes, 118 apparitions, 361 textures du mod.

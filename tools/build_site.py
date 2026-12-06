@@ -6,8 +6,8 @@ Usage :  python tools/build_site.py [--no-render] [--no-bundle] [--offline]
 Étapes :
   1. noms FR/EN (lang), registre (init/Mod*.java), recettes (ModRecipes.java) -> site/data/recipes.json
   2. modèles / blockstates JSON résolus (parents intégrés), textures du mod -> atlas
-  3. textures vanilla (jar 1.10.2 téléchargé dans tools/.cache, jamais commité) et lingots / poudres recolorés
-     comme `VanillaItemPalettes` -> atlas vanilla (site/data/vanilla.js, ignoré par git)
+  3. textures vanilla (jar 1.10.2 téléchargé dans tools/.cache, jamais commité ; seuls les dérivés recolorés le sont) et lingots / poudres recolorés
+     comme `VanillaItemPalettes` -> atlas vanilla (site/data/vanilla.js, commité pour GitHub Pages)
   4. manuel FR/EN, index des objets, règles de gabarit des réacteurs
   5. (optionnel) bundle three.js avec esbuild, rendu des icônes et captures avec Playwright (tools/render_site.js)
 
