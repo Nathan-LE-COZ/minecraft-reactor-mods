@@ -2,6 +2,10 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 6 décembre 2026 — Claude — Correctif : batterie non rechargée par un Fluxduct
+
+Retour de Nathan (capture) : Fluxduct Thermal Dynamics relié à une batterie EnderIO et à notre batterie : la nôtre ne se charge pas. Cause : `EnergyNodes.classify` testait Forge Energy avec la face `null` ; le Fluxduct ne l'expose que par face → bloc non classé → `EnergyRoute.canFeed(null, BATTERY)` refusé (et la batterie ne poussait pas non plus vers lui). Correctif : un bloc étranger avec Forge Energy sur n'importe quelle face = `CONSUMER` (générateur / consommateur d'un autre mod, accepté par batterie et câble BT). Confirme au passage que Thermal Dynamics 1.10.2 parle Forge Energy.
+
 ## 6 décembre 2026 — Claude — Onglet créatif rangé
 
 Retour de Nathan (captures dans le pack) : onglet New Reactors mélangé (ordre des ID du registre, remappés par le modpack).

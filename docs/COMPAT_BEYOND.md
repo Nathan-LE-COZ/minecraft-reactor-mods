@@ -10,7 +10,7 @@ Source : liste des jars du pack fournie par Nathan (`mods Beyond 1.10.2.zip`, 18
 | Lingots / poudres | Tous + UniDict | Nos recettes prennent les clés du dictionnaire (`ingotCopper`, `ingotLead`, `ingotSteel`, `ingotSilver`, `ingotNickel`, `ingotElectrum`, `ingotTin`, `ingotTitanium`, `dustSulfur`…) : les lingots des autres mods marchent. UniDict unifie les sorties |
 | Alias chrome | TechReborn | `ingotChrome` / `oreChrome` en plus de `ingotChromium` / `oreChromium` |
 | Vapeur | Thermal Foundation, Mekanism, Railcraft (fluide Forge `steam`) | La turbine accepte `steam` comme vapeur propre (convertie à l'entrée) |
-| Énergie | Mods à Forge Energy (`CapabilityEnergy`) : EnderIO (conduits Forge Energy, confirmé), Flux Networks ; Mekanism, RFTools, Thermal à tester | Nos machines, câbles, batteries, ports exposent déjà Forge Energy |
+| Énergie | Mods à Forge Energy (`CapabilityEnergy`) : Thermal Dynamics (Fluxduct, vu en jeu), EnderIO (conduits Forge Energy), Flux Networks ; Mekanism, RFTools à tester | Nos machines, câbles, batteries, ports exposent déjà Forge Energy |
 | Vapeur vers les turbines des autres mods | Extreme Reactors, Mekanism (turbine industrielle), Railcraft | Port de vapeur, contrôleur et tuyaux : si la cible refuse `clean_steam`, la vapeur part en `steam` (`ModCompat.fillSteam`) |
 | The One Probe | theoneprobe + topaddons | Réacteur (chaleur, température, RF/t, corium retenu ; aussi en visant un port), turbine (RF/t, vapeur), réservoir (fluide, mB). Branché par IMC + `Proxy` (`core/TopCompat`), sans API à la compilation ; échec = message dans le log |
 | SAG Mill | EnderIO | Envoi IMC `recipe:sagmill` (XML) : uraninite ×2, zircon ×2, fluorite ×4, bore ×3, baryte ×4, Nébrium ×1 + 25 % ×1, 3 600 RF. **Format XML non vérifié** sur EnderIO 3.1 : erreur dans le log si refusé |
@@ -21,7 +21,6 @@ Ordre de chargement : `after:` IC2, EnderIO, draconicevolution, thermalfoundatio
 
 | Point | Statut |
 |---|---|
-| Énergie Thermal Expansion / Thermal Dynamics (RF CoFH) | Je ne sais pas si CoFH 1.10.2 (4.1.x) lit Forge Energy : à tester avec un câble Thermal Dynamics sur un port électrique. Sinon : passerelle Flux Networks ou RFTools |
 | Énergie IC2 (EU) | Pas de Forge Energy natif connu en 1.10.2 : convertisseur nécessaire |
 | Recettes Mekanism (enrichissement, broyeur), Thermal (pulvérisateur) | Format des messages IMC introuvable (docs sans clés, sources 1.10 en 404) : pas fait. Possible via CraftTweaker (présent) une fois la syntaxe vérifiée |
 | Uranium IC2 / Extreme Reactors (yellorium) | Pas convertible en uraninite (`MaterialData` propre au mod) |

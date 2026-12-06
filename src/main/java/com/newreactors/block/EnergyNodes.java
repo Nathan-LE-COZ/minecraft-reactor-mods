@@ -28,7 +28,11 @@ public final class EnergyNodes {
             if (!(b instanceof PowerBlock)) return null;
             return ((PowerBlock) b).getRole() == PowerBlock.Role.ALTERNATOR ? Node.ALTERNATOR : Node.SUBSTATION;
         }
+        // blocs d'autres mods : beaucoup (Thermal Dynamics, EnderIO…) n'exposent Forge Energy que par face
         if (te.hasCapability(CapabilityEnergy.ENERGY, null)) return Node.CONSUMER;
+        for (net.minecraft.util.EnumFacing f : net.minecraft.util.EnumFacing.values()) {
+            if (te.hasCapability(CapabilityEnergy.ENERGY, f)) return Node.CONSUMER;
+        }
         return null;
     }
 }
