@@ -572,7 +572,7 @@ public class ReactorTile extends TileEntity implements ITickable, com.newreactor
             if (!te.hasCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, f.getOpposite())) continue;
             IFluidHandler h = te.getCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, f.getOpposite());
             if (h == null) continue;
-            int filled = h.fill(new FluidStack(s.getFluid(), s.amount), true);
+            int filled = com.newreactors.core.ModCompat.fillSteam(h, new FluidStack(s.getFluid(), s.amount), true);
             if (filled > 0) steam.drainInternal(filled, true);
         }
     }
@@ -765,7 +765,7 @@ public class ReactorTile extends TileEntity implements ITickable, com.newreactor
             if (!te.hasCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, f.getOpposite())) continue;
             IFluidHandler h = te.getCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, f.getOpposite());
             if (h == null) continue;
-            int filled = h.fill(new FluidStack(s.getFluid(), steam.getFluidAmount()), true);
+            int filled = com.newreactors.core.ModCompat.fillSteam(h, new FluidStack(s.getFluid(), steam.getFluidAmount()), true);
             if (filled > 0) steam.drainInternal(filled, true);
             s = steam.getFluid();
             if (s == null || s.amount <= 0) return;
@@ -828,6 +828,9 @@ public class ReactorTile extends TileEntity implements ITickable, com.newreactor
 
     public double getThermalMw() { return ReactorTelemetry.thermalMw(lastOutput); }
     public boolean isContained() { return contained; }
+
+    /** Chaleur du cœur (%). */
+    public double getHeat() { return thermal.getHeat(); }
 
     public double getCoreTemperature() { return ReactorTelemetry.coreTemperature(thermal.getHeat()); }
     public double getPressure() { return ReactorTelemetry.pressure(tier(), thermal.getHeat(), pressurizerActive); }

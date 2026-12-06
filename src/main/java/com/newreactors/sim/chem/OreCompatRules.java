@@ -29,7 +29,34 @@ public final class OreCompatRules {
         COMMON_ORES = Collections.unmodifiableMap(m);
     }
 
+    /** SAG Mill (EnderIO) : minerai propre au mod → {produit, nombre, produit bonus, chance bonus}. */
+    public static final String[][] SAG_MILL = {
+            {"uranium_ore", "raw_uraninite", "2", "", "0"},
+            {"zircon_ore", "raw_zircon", "2", "", "0"},
+            {"fluorite_ore", "fluorite_dust", "4", "", "0"},
+            {"boron_ore", "boron_dust", "3", "", "0"},
+            {"baryte_ore", "baryte_dust", "4", "", "0"},
+            {"nebrium_ore", "raw_nebrium", "1", "raw_nebrium", "0.25"},
+    };
+    /** Coût d'un broyage SAG Mill (µI / RF), celui des minerais vanilla dans EnderIO. */
+    public static final int SAG_ENERGY = 3600;
+
     private OreCompatRules() {}
+
+    /** Recettes SAG Mill au format XML d'EnderIO (message IMC « recipe:sagmill »). */
+    public static String sagMillXml() {
+        StringBuilder b = new StringBuilder("<SAGMillRecipes><recipeGroup name=\"NewReactors\">");
+        for (String[] r : SAG_MILL) {
+            b.append("<recipe name=\"").append(r[0]).append("\" energyCost=\"").append(SAG_ENERGY).append("\">")
+             .append("<input><itemStack modID=\"newreactors\" itemName=\"").append(r[0]).append("\"/></input><output>")
+             .append("<itemStack modID=\"newreactors\" itemName=\"").append(r[1]).append("\" number=\"").append(r[2]).append("\"/>");
+            if (!r[3].isEmpty()) {
+                b.append("<itemStack modID=\"newreactors\" itemName=\"").append(r[3]).append("\" chance=\"").append(r[4]).append("\"/>");
+            }
+            b.append("</output></recipe>");
+        }
+        return b.append("</recipeGroup></SAGMillRecipes>").toString();
+    }
 
     /** Vrai si notre minerai peut être cédé à un autre mod. */
     public static boolean isCommon(String ore) {

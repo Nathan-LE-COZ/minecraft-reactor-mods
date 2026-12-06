@@ -179,7 +179,7 @@ public class ConduitTile extends TileEntity {
                 if (h == null) continue;
                 FluidStack part = resource.copy();
                 part.amount = resource.amount - sent;
-                sent += h.fill(part, doFill);
+                sent += com.newreactors.core.ModCompat.fillSteam(h, part, doFill);
             }
         } finally {
             depth--;

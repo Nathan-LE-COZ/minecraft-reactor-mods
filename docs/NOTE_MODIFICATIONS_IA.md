@@ -2,6 +2,15 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 6 décembre 2026 — Claude — Compatibilité FTB Beyond 1.10.2 (lot 2 : Mekanism, EnderIO, TOP…)
+
+Demande de Nathan : faire aussi Mekanism, EnderIO, RFTools, etc.
+- `ModCompat.fillSteam` : vapeur propre refusée → réessai en `steam` (port de vapeur, contrôleur, tuyaux) : turbines Extreme Reactors / Mekanism / Railcraft.
+- `core/TopCompat` : The One Probe par IMC + `java.lang.reflect.Proxy` sur `IProbeInfoProvider`, texte par réflexion (réacteur / port, turbine, réservoir). `ReactorTile.getHeat()`.
+- EnderIO : IMC `recipe:sagmill` (XML `OreCompatRules.sagMillXml`, format non vérifié sur 3.1). Forge Energy des conduits EnderIO confirmé (doc).
+- Non fait : recettes Mekanism / Thermal par IMC (format introuvable, je ne l'invente pas) ; JEI (API à la compilation).
+- Test XML bien formé. Build : 144 tests, 0 échec. Docs : COMPAT_BEYOND, TESTS_EN_JEU.
+
 ## 6 décembre 2026 — Claude — Compatibilité FTB Beyond 1.10.2 (lot 1)
 
 Source : `mods_info.txt` de Nathan (186 jars du pack). Analyse et statut : `docs/COMPAT_BEYOND.md`.

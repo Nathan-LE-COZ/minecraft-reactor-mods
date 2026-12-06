@@ -15,4 +15,14 @@ public class OreCompatRulesTest {
         assertFalse(OreCompatRules.isCommon("zircon_ore"));
         assertEquals("steam", OreCompatRules.FOREIGN_STEAM);
     }
+
+    @Test
+    public void sagMillXmlBienForme() throws Exception {
+        String xml = OreCompatRules.sagMillXml();
+        javax.xml.parsers.DocumentBuilderFactory.newInstance().newDocumentBuilder()
+                .parse(new java.io.ByteArrayInputStream(xml.getBytes("UTF-8")));
+        assertEquals(OreCompatRules.SAG_MILL.length, xml.split("<recipe ").length - 1);
+        assertTrue(xml.contains("itemName=\"raw_zircon\" number=\"2\""));
+        for (String[] r : OreCompatRules.SAG_MILL) assertFalse(OreCompatRules.isCommon(r[0]));
+    }
 }

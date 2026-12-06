@@ -27,6 +27,17 @@ public final class ModCompat {
         OreDictionary.registerOre("oreChrome", ModBlocks.CHROMIUM_ORE);
     }
 
+    /** Messages inter-mods (à envoyer en init) : The One Probe, SAG Mill d'EnderIO. */
+    public static void sendImc() {
+        TopCompat.register();
+        String enderio = net.minecraftforge.fml.common.Loader.isModLoaded("EnderIO") ? "EnderIO"
+                : net.minecraftforge.fml.common.Loader.isModLoaded("enderio") ? "enderio" : null;
+        if (enderio != null) {
+            net.minecraftforge.fml.common.event.FMLInterModComms.sendMessage(enderio, "recipe:sagmill", OreCompatRules.sagMillXml());
+            NewReactors.logger.info("Compat : recettes SAG Mill envoyées à EnderIO");
+        }
+    }
+
     /** Après le chargement de tous les mods : coupe nos minerais communs déjà générés par un autre mod. */
     public static void postInit() {
         if (!NRConfig.skipDuplicateOres) return;
@@ -54,6 +65,18 @@ public final class ModCompat {
     /** Vapeur propre : la nôtre, ou la vapeur générique « steam » d'un autre mod. */
     public static boolean isCleanSteam(Fluid f) {
         return f != null && (f == ModFluids.CLEAN_STEAM || OreCompatRules.FOREIGN_STEAM.equals(f.getName()));
+    }
+
+    /**
+     * Remplit {@code h} ; si c'est de la vapeur propre refusée, réessaie en vapeur générique « steam »
+     * (turbines Extreme Reactors / Mekanism / Railcraft, dynamos…). Autres fluides : fill normal.
+     */
+    public static int fillSteam(net.minecraftforge.fluids.capability.IFluidHandler h,
+                                net.minecraftforge.fluids.FluidStack s, boolean doFill) {
+        int n = h.fill(s, doFill);
+        if (n > 0 || s.getFluid() != ModFluids.CLEAN_STEAM) return n;
+        Fluid other = foreignSteam();
+        return other == null ? 0 : h.fill(new net.minecraftforge.fluids.FluidStack(other, s.amount), doFill);
     }
 
     /** La vapeur générique enregistrée par un autre mod, ou null. */

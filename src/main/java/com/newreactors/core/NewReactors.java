@@ -76,6 +76,7 @@ public class NewReactors {
     public void init(FMLInitializationEvent event) {
         com.newreactors.recipe.ModRecipes.register();
         ModCompat.registerAliases();
+        ModCompat.sendImc();
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new com.newreactors.rad.RadiationHandler());
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new com.newreactors.rad.ContaminationZones());
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new ManualHandler());
