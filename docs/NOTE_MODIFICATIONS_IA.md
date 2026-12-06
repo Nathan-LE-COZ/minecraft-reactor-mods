@@ -2,12 +2,20 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 6 décembre 2026 — Claude — Coque de réacteur style industriel
+
+Demande de Nathan : coque « plus réacteur, indus ». Remplace l'entrée précédente (plaques / boulons simples).
+- `tools/reactor_casing_textures.py` réécrit : faces de base (MK1 plaques rivetées, MK2 panneaux brossés, MK3 béton banché) + 4 variantes : grille d'aération, trappe boulonnée (poignée au liseré du palier), panneau radioactif (trèfle noir sur jaune), manomètre sur piquage. Arêtes : bandes de danger diagonales liseré du palier / noir entre deux profilés (motif continu, période 8). Coins : sabot d'acier boulonné, carré au liseré. Teintes de palier inchangées.
+- Variantes aléatoires par position : `gen_content.CASING_FACE_VARIANTS` (poids 12 / 2 / 2 / 1 / 1) → blockstate `reactor_casing` « formed=mkN,part=face » = liste pondérée (vanilla), modèles `reactor_casing_mkN_face_<variante>`.
+- Fonds des ports formés toujours raccord (recopiés depuis la face). `tools/ref/casing/` supprimé (inutile).
+- Aperçu : `docs/gui/coque_reacteur_indus.png`.
+
 ## 6 décembre 2026 — Claude — Textures de la coque de réacteur assemblée
 
 Demande de Nathan : textures du réacteur assemblé plus belles, mêmes couleurs, raccord avec les blocs.
 - `tools/reactor_casing_textures.py` : faces MK1 (plaques d'acier rivetées, biseau, joint), MK2 (2 panneaux d'acier brossé par bloc, joints rivés), MK3 (béton banché, joint de coffrage, 2 trous d'entretoise). Teinte de base et liseré du palier inchangés. Cadres : 2 boulons par bloc ; coins : 4 boulons. Originaux des cadres / coins gardés dans `tools/ref/casing/` (script relançable).
 - Fonds des 8 ports × 3 paliers (pixels égaux à l'ancienne face) remplacés par la nouvelle face : ports raccord avec la coque. Contrôleur et verre inchangés.
-- Avant / après : `docs/gui/coque_reacteur_avant_apres.png`. À valider en jeu (TESTS_EN_JEU).
+- Avant / après : image supprimée depuis (remplacée par `docs/gui/coque_reacteur_indus.png`).
 
 ## 5 décembre 2026 — Claude — Demande : site web du manuel
 

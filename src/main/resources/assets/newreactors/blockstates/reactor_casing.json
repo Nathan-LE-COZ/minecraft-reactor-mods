@@ -15,9 +15,28 @@
     "formed=none,part=frame_z": {
       "model": "newreactors:reactor_casing"
     },
-    "formed=mk1,part=face": {
-      "model": "newreactors:reactor_casing_mk1_face"
-    },
+    "formed=mk1,part=face": [
+      {
+        "model": "newreactors:reactor_casing_mk1_face",
+        "weight": 12
+      },
+      {
+        "model": "newreactors:reactor_casing_mk1_face_vent",
+        "weight": 2
+      },
+      {
+        "model": "newreactors:reactor_casing_mk1_face_hatch",
+        "weight": 2
+      },
+      {
+        "model": "newreactors:reactor_casing_mk1_face_sign",
+        "weight": 1
+      },
+      {
+        "model": "newreactors:reactor_casing_mk1_face_gauge",
+        "weight": 1
+      }
+    ],
     "formed=mk1,part=corner": {
       "model": "newreactors:reactor_casing_mk1_corner"
     },
@@ -30,9 +49,28 @@
     "formed=mk1,part=frame_z": {
       "model": "newreactors:reactor_casing_mk1_frame_z"
     },
-    "formed=mk2,part=face": {
-      "model": "newreactors:reactor_casing_mk2_face"
-    },
+    "formed=mk2,part=face": [
+      {
+        "model": "newreactors:reactor_casing_mk2_face",
+        "weight": 12
+      },
+      {
+        "model": "newreactors:reactor_casing_mk2_face_vent",
+        "weight": 2
+      },
+      {
+        "model": "newreactors:reactor_casing_mk2_face_hatch",
+        "weight": 2
+      },
+      {
+        "model": "newreactors:reactor_casing_mk2_face_sign",
+        "weight": 1
+      },
+      {
+        "model": "newreactors:reactor_casing_mk2_face_gauge",
+        "weight": 1
+      }
+    ],
     "formed=mk2,part=corner": {
       "model": "newreactors:reactor_casing_mk2_corner"
     },
@@ -45,9 +83,28 @@
     "formed=mk2,part=frame_z": {
       "model": "newreactors:reactor_casing_mk2_frame_z"
     },
-    "formed=mk3,part=face": {
-      "model": "newreactors:reactor_casing_mk3_face"
-    },
+    "formed=mk3,part=face": [
+      {
+        "model": "newreactors:reactor_casing_mk3_face",
+        "weight": 12
+      },
+      {
+        "model": "newreactors:reactor_casing_mk3_face_vent",
+        "weight": 2
+      },
+      {
+        "model": "newreactors:reactor_casing_mk3_face_hatch",
+        "weight": 2
+      },
+      {
+        "model": "newreactors:reactor_casing_mk3_face_sign",
+        "weight": 1
+      },
+      {
+        "model": "newreactors:reactor_casing_mk3_face_gauge",
+        "weight": 1
+      }
+    ],
     "formed=mk3,part=corner": {
       "model": "newreactors:reactor_casing_mk3_corner"
     },

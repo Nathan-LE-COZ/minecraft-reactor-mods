@@ -1,0 +1,12 @@
+{
+  "parent": "block/cube",
+  "textures": {
+    "down": "newreactors:blocks/reactor_casing_mk3_face_hatch",
+    "up": "newreactors:blocks/reactor_casing_mk3_face_hatch",
+    "north": "newreactors:blocks/reactor_casing_mk3_face_hatch",
+    "south": "newreactors:blocks/reactor_casing_mk3_face_hatch",
+    "west": "newreactors:blocks/reactor_casing_mk3_face_hatch",
+    "east": "newreactors:blocks/reactor_casing_mk3_face_hatch",
+    "particle": "newreactors:blocks/reactor_casing_mk3_face_hatch"
+  }
+}
