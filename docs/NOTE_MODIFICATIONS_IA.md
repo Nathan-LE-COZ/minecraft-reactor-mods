@@ -45,6 +45,12 @@ Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu
 - Seaux : les PNG du mod sont utilisés tels quels (pas de recoloration au build : aucune palette de seau dans le code).
 - Vérifié : rendu Chromium headless (WebGL logiciel) en `file://`, aucune erreur console ; 84 icônes ; 9 rendus de réacteur. Reste à vérifier : rendu sur GPU réel et mobile physique ; pas de test des textures animées (aucun `.mcmeta` dans le mod, code prêt).
 
+## 6 décembre 2026 — Claude — Coque : symbole radioactif sur les coins seulement
+
+Retour de Nathan : le symbole radioactif uniquement dans les coins.
+- `reactor_casing_mkN_corner.png` : sabot d'acier, liseré du palier, panneau jaune avec trèfle noir (`TREFOIL` 8×8). Faces : plaque de base seule (plus de variante aléatoire ; `CASING_FACE_VARIANTS` = face seule, blockstate redevenu simple ; mécanisme gardé pour plus tard). Textures / modèles `face_sign` supprimés.
+- Aperçu `docs/gui/coque_reacteur_indus.png`. Build : 134 tests, 0 échec.
+
 ## 6 décembre 2026 — Claude — Coque : seul le panneau radioactif reste
 
 Retour de Nathan : garder les contours industriels (bandes de danger, coins boulonnés), retirer grilles, trappes et manomètres, garder le logo radioactif.

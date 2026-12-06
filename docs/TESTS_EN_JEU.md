@@ -226,4 +226,4 @@ Pour chaque machine (concasseur → lixiviation → conversion → centrifugeuse
 
 ## Coque de réacteur assemblée (6 décembre)
 
-- [ ] MK1 / MK2 / MK3 formés : faces industrielles avec panneau radioactif au hasard (~1 bloc sur 13), arêtes à bandes de danger continues, coins boulonnés, ports raccord ; la variante d'un bloc ne change pas en le regardant / en rechargeant
+- [ ] MK1 / MK2 / MK3 formés : faces unies (plaques / panneaux / béton), arêtes à bandes de danger continues, symbole radioactif sur les 8 coins, ports raccord
