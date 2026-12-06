@@ -2,6 +2,12 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 6 décembre 2026 — Claude — Site : coque de réacteur industrielle (merge `correctifs-reacteur`)
+
+- Fusion des 3 commits de coque (bandes de danger, plaques, panneau radioactif) et des 12 textures de ports MK1-3 : 364 textures du mod, 168 modèles. Atlas, icônes (93) et rendus de réacteurs (9) régénérés.
+- `site/src/viewer.js` : `resolveState` gère les variantes pondérées (`weight`) avec un tirage stable par position, comme le jeu (panneau radioactif 1 face sur 13). Sans graine (icônes), première variante.
+- Vérifié : rendu MK3 et guide en Chromium headless, captures `docs/site_captures/` mises à jour. Le panneau est tiré au hasard par bloc, donc sa position diffère de celle du jeu.
+
 ## 6 décembre 2026 — Claude — Site : textures recolorées publiées (décision du propriétaire)
 
 - Sur demande explicite du propriétaire (option « A »), `site/data/vanilla.js` et `site/img/vanilla/` ne sont plus ignorés par git : lingots (17), poudres (9), seaux (14) recolorés comme en jeu et icônes d'ingrédients vanilla sont servis par GitHub Pages. Le jar Minecraft lui-même n'est pas commité (`tools/.cache/` reste ignoré).
