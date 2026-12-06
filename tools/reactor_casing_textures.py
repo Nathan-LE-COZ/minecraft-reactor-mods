@@ -2,13 +2,11 @@
 """Coque de réacteur assemblée (MK1/MK2/MK3), style industriel, mêmes teintes de palier.
 
 - Faces (base) : MK1 plaques d'acier rivetées, MK2 panneaux d'acier brossé, MK3 béton banché.
-- Variante de face tirée au hasard par position (blockstate pondéré, gen_content.CASING_FACE_VARIANTS) :
-  panneau « radioactif » (trèfle noir sur jaune).
 - Arêtes : bandes de danger diagonales (liseré du palier + noir) entre deux profilés d'acier ; motif continu
   d'un bloc à l'autre (période 8).
-- Coins : sabot d'acier boulonné, carré au liseré du palier.
+- Coins : sabot d'acier avec panneau radioactif (trèfle noir sur jaune) cerclé du liseré du palier.
 Les fonds des ports formés (pixels identiques à la face courante) prennent la nouvelle face : raccord.
-Relançable. Usage : python3 tools/reactor_casing_textures.py  (puis python3 tools/gen_content.py)
+Relançable. Usage : python3 tools/reactor_casing_textures.py
 """
 import glob
 import os
@@ -24,7 +22,6 @@ ACCENT = {"mk1": (104, 152, 64), "mk2": (64, 184, 200), "mk3": (224, 184, 56)}
 STEEL = {"mk1": (60, 66, 68), "mk2": (58, 74, 86), "mk3": (104, 106, 100)}
 BLACK = (28, 28, 26)
 YELLOW = (232, 190, 40)
-VARIANTS = ("sign",)
 
 
 def sh(c, d):
@@ -102,30 +99,6 @@ def base_face(tier):
     return img
 
 
-def variant(tier, kind):
-    img = base_face(tier)
-    p = Px(img)
-    b, a, st = BASE[tier], ACCENT[tier], STEEL[tier]
-    if kind == "sign":                    # panneau radioactif : trèfle noir sur jaune
-        p.rect(2, 2, 13, 13, YELLOW)
-        p.bevel(2, 2, 13, 13, YELLOW, 18)
-        tref = ["####..####",
-                "####..####",
-                ".###..###.",
-                "..#....#..",
-                "....##....",
-                "....##....",
-                "..........",
-                "....##....",
-                "...####...",
-                "..######.."]
-        for j, row in enumerate(tref):
-            for i, ch in enumerate(row):
-                if ch == "#":
-                    p(3 + i, 3 + j, BLACK)
-    return img
-
-
 def frame(tier, horizontal):
     st, a = STEEL[tier], ACCENT[tier]
     img = Image.new("RGBA", (16, 16))
@@ -151,21 +124,35 @@ def frame(tier, horizontal):
     return img
 
 
+TREFOIL = ["##....##",
+           "###..###",
+           ".##..##.",
+           "...##...",
+           "...##...",
+           "........",
+           "..####..",
+           ".######."]
+
+
 def corner(tier):
+    """Sabot d'acier : panneau radioactif (trèfle noir sur jaune) cerclé du liseré du palier."""
     st, a = STEEL[tier], ACCENT[tier]
     img = Image.new("RGBA", (16, 16))
     p = Px(img)
     p.rect(0, 0, 15, 15, st)
     for i in range(16):
         p(i, 0, sh(st, -26)); p(i, 15, sh(st, -26)); p(0, i, sh(st, -26)); p(15, i, sh(st, -26))
-    p.bevel(1, 1, 14, 14, st, 20)
-    p.rect(4, 4, 11, 11, sh(st, -14))
-    for i in range(4, 12):
-        p(i, 4, a); p(i, 11, sh(a, -40)); p(4, i, a); p(11, i, sh(a, -40))
-    p.rect(6, 6, 9, 9, sh(st, 8))
-    p(6, 6, sh(st, 40)); p(9, 9, sh(st, -30))
-    for x, y in ((2, 2), (12, 2), (2, 12), (12, 12)):
-        rivet(p, x, y, st)
+    for i in range(1, 15):
+        p(i, 1, sh(st, 20)); p(1, i, sh(st, 20)); p(i, 14, sh(st, -16)); p(14, i, sh(st, -16))
+    for i in range(2, 14):
+        p(i, 2, a); p(2, i, a); p(i, 13, sh(a, -40)); p(13, i, sh(a, -40))
+    p.rect(3, 3, 12, 12, YELLOW)
+    for i in range(3, 13):
+        p(i, 3, sh(YELLOW, 18)); p(3, i, sh(YELLOW, 18)); p(i, 12, sh(YELLOW, -34)); p(12, i, sh(YELLOW, -34))
+    for j, row in enumerate(TREFOIL):
+        for i, ch in enumerate(row):
+            if ch == "#":
+                p(4 + i, 4 + j, BLACK)
     return img
 
 
@@ -182,8 +169,6 @@ def main():
                         im.putpixel((x, y), new.getpixel((x, y)))
             im.save(path)
         new.save(fp)
-        for k in VARIANTS:
-            variant(tier, k).save(os.path.join(B, "reactor_casing_%s_face_%s.png" % (tier, k)))
         frame(tier, True).save(os.path.join(B, "reactor_casing_%s_frame_h.png" % tier))
         frame(tier, False).save(os.path.join(B, "reactor_casing_%s_frame_v.png" % tier))
         corner(tier).save(os.path.join(B, "reactor_casing_%s_corner.png" % tier))
