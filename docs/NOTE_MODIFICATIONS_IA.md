@@ -2,6 +2,11 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 6 décembre 2026 — Claude — Site : symbole radioactif sur les coins (merge `correctifs-reacteur`)
+
+- Fusion de `d9001af` : plus de variante `face_sign`, le symbole est sur les 8 coins seulement. Retour à 361 textures du mod et 165 modèles ; atlas, icônes et rendus régénérés. Le rendu MK3 montre le symbole aux coins.
+- Le tirage pondéré ajouté à `resolveState` reste en place (inutilisé tant qu'aucun blockstate n'a de variantes).
+
 ## 6 décembre 2026 — Claude — Site : coque de réacteur industrielle (merge `correctifs-reacteur`)
 
 - Fusion des 3 commits de coque (bandes de danger, plaques, panneau radioactif) et des 12 textures de ports MK1-3 : 364 textures du mod, 168 modèles. Atlas, icônes (93) et rendus de réacteurs (9) régénérés.
