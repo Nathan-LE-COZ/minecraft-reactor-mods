@@ -2,6 +2,22 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 6 décembre 2026 — Claude — Vérification lot 2 de jars (ER, DE, Flux, XNet, AE2, RS, XU2, Railcraft)
+
+Jars fournis par Nathan, inspectés avec `javap` (scratchpad, rien de commité). Aucun changement de code nécessaire.
+
+| Mod | Ce qui est testé sur nos blocs | Résultat |
+|---|---|---|
+| Extreme Reactors 0.4.5.30 (port de puissance RF) | `PowerTapForgeHandler` : Forge Energy sur la face extérieure (`hasCapability`), pousse sans test `canReceive` ; `PowerTapRedstoneFluxHandler` en parallèle | OK : batterie, câble BT, machines reçoivent |
+| Draconic Evolution 2.1.5 + BrandonsCore | Cristaux I/O, flux gate, stabilisateur : `brandonscore.lib.EnergyHelper` = RF puis Forge Energy `canReceive` | OK. Pylône de l'Energy Core : RF seul et passif (ne pousse pas) → passer par un cristal I/O |
+| Flux Networks 1.2.5 | Plug / point : Forge Energy ; transfert via SonarCore (non fourni) | Probable OK, non vérifié jusqu'au bout |
+| XNet 1.4.0 | Connecteur : Forge Energy `canExtract` / `canReceive` (+ RF) ; objets / fluides par capability | OK (extraction de nos batteries possible) |
+| AE2 rv4, Refined Storage 1.2.26, Extra Utilities 2 1.5.2 | Forge Energy + capabilities objets / fluides (+ IInventory) | OK |
+| Railcraft 10.1.2 | Fluides par capability, objets surtout IInventory, RF | OK (`Caps` gère IInventory) ; vapeur Railcraft `steam` acceptée par nos turbines |
+| Refined Relocation 2.1.27 | Objets par capability | OK |
+
+Limite connue : nos blocs ne *tirent* pas l'énergie des sources passives (pylône DE) ; il faut un câble / cristal qui pousse.
+
 ## 6 décembre 2026 — Claude — Vérification web : autres mods à câbles du pack
 
 Liste croisée avec `mods_info.txt` (instance de Nathan). Jars récupérés sur mavens publics et inspectés (`javap`) :
