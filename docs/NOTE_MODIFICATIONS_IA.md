@@ -39,6 +39,27 @@ Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu
 - Seaux : les PNG du mod sont utilisés tels quels (pas de recoloration au build : aucune palette de seau dans le code).
 - Vérifié : rendu Chromium headless (WebGL logiciel) en `file://`, aucune erreur console ; 84 icônes ; 9 rendus de réacteur. Reste à vérifier : rendu sur GPU réel et mobile physique ; pas de test des textures animées (aucun `.mcmeta` dans le mod, code prêt).
 
+## 6 décembre 2026 — Claude — Coque : seul le panneau radioactif reste
+
+Retour de Nathan : garder les contours industriels (bandes de danger, coins boulonnés), retirer grilles, trappes et manomètres, garder le logo radioactif.
+- `CASING_FACE_VARIANTS` = face 12 / face_sign 1 (≈ 1 bloc sur 13). Textures et modèles `face_vent`, `face_hatch`, `face_gauge` supprimés ; code mort retiré de `tools/reactor_casing_textures.py`.
+- Aperçu `docs/gui/coque_reacteur_indus.png` régénéré. Build : 134 tests, 0 échec.
+
+## 6 décembre 2026 — Claude — Coque de réacteur style industriel
+
+Demande de Nathan : coque « plus réacteur, indus ». Remplace l'entrée précédente (plaques / boulons simples).
+- `tools/reactor_casing_textures.py` réécrit : faces de base (MK1 plaques rivetées, MK2 panneaux brossés, MK3 béton banché) + 4 variantes : grille d'aération, trappe boulonnée (poignée au liseré du palier), panneau radioactif (trèfle noir sur jaune), manomètre sur piquage. Arêtes : bandes de danger diagonales liseré du palier / noir entre deux profilés (motif continu, période 8). Coins : sabot d'acier boulonné, carré au liseré. Teintes de palier inchangées.
+- Variantes aléatoires par position : `gen_content.CASING_FACE_VARIANTS` (poids 12 / 2 / 2 / 1 / 1) → blockstate `reactor_casing` « formed=mkN,part=face » = liste pondérée (vanilla), modèles `reactor_casing_mkN_face_<variante>`.
+- Fonds des ports formés toujours raccord (recopiés depuis la face). `tools/ref/casing/` supprimé (inutile).
+- Aperçu : `docs/gui/coque_reacteur_indus.png`.
+
+## 6 décembre 2026 — Claude — Textures de la coque de réacteur assemblée
+
+Demande de Nathan : textures du réacteur assemblé plus belles, mêmes couleurs, raccord avec les blocs.
+- `tools/reactor_casing_textures.py` : faces MK1 (plaques d'acier rivetées, biseau, joint), MK2 (2 panneaux d'acier brossé par bloc, joints rivés), MK3 (béton banché, joint de coffrage, 2 trous d'entretoise). Teinte de base et liseré du palier inchangés. Cadres : 2 boulons par bloc ; coins : 4 boulons. Originaux des cadres / coins gardés dans `tools/ref/casing/` (script relançable).
+- Fonds des 8 ports × 3 paliers (pixels égaux à l'ancienne face) remplacés par la nouvelle face : ports raccord avec la coque. Contrôleur et verre inchangés.
+- Avant / après : image supprimée depuis (remplacée par `docs/gui/coque_reacteur_indus.png`).
+
 ## 5 décembre 2026 — Claude — Demande : site web du manuel
 
 Demande de Nathan : texte à envoyer à une autre conversation pour transformer le livre en site web (thème Minecraft, 3D, visuels).

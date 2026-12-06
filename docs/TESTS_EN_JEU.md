@@ -223,3 +223,7 @@ Pour chaque machine (concasseur → lixiviation → conversion → centrifugeuse
 - [ ] Port de sortie Nébrium (craft : port d'entrée + trémie) : l'appauvri sort vers réservoir / mélangeur / tuyau collés ; seau vide = appauvri ; boost qui ne s'arrête plus
 - [ ] Consommation : 5 mB/s d'enrichi au boost (infobulle « Conso. 5 mB/s ») ; 4000 mB tiennent ≈ 13 min
 - [ ] Mélangeur collé au port (2e entrée) + eau déminéralisée → acide borique en continu
+
+## Coque de réacteur assemblée (6 décembre)
+
+- [ ] MK1 / MK2 / MK3 formés : faces industrielles avec panneau radioactif au hasard (~1 bloc sur 13), arêtes à bandes de danger continues, coins boulonnés, ports raccord ; la variante d'un bloc ne change pas en le regardant / en rechargeant

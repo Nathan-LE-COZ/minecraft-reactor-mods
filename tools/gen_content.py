@@ -102,6 +102,8 @@ FORMED_BLOCKS = {"reactor_casing", "reactor_water_port", "reactor_steam_port", "
                  "reactor_nebrium_output_port"}
 FORMED_TIERS = ("mk1", "mk2", "mk3")
 CASING_PARTS = ("face", "corner", "frame_x", "frame_y", "frame_z")
+# Faces de coque formée : variantes tirées au hasard par position (poids), textures tools/reactor_casing_textures.py
+CASING_FACE_VARIANTS = (("face", 12), ("face_sign", 1))
 # Couleur de fond et liseré par palier (placeholders) : MK1 graphite / vert, MK2 acier bleu / cyan, MK3 béton clair / jaune
 TIER_COLORS = {"mk1": ((70, 72, 78), (80, 200, 120)), "mk2": ((80, 92, 110), (90, 190, 230)),
                "mk3": ((175, 178, 182), (230, 190, 50))}
@@ -971,6 +973,14 @@ def gen_assets():
                     write(os.path.join(RES, f"models/block/{name}_{t}_{part}.json"), json.dumps(
                         {"parent": "block/cube", "textures": tx}, indent=2))
                     variants[f"formed={t},part={part}"] = {"model": f"{MODID}:{name}_{t}_{part}"}
+                choices = []
+                for var, weight in CASING_FACE_VARIANTS:
+                    if var != "face":
+                        tx = dict.fromkeys(("down", "up", "north", "south", "west", "east", "particle"), base + var)
+                        write(os.path.join(RES, f"models/block/{name}_{t}_{var}.json"), json.dumps(
+                            {"parent": "block/cube", "textures": tx}, indent=2))
+                    choices.append({"model": f"{MODID}:{name}_{t}_{var}", "weight": weight})
+                variants[f"formed={t},part=face"] = choices
             write(os.path.join(RES, f"blockstates/{name}.json"), json.dumps({"variants": variants}, indent=2))
         elif name in FORMED_BLOCKS:
             variants = {"formed=none": {"model": f"{MODID}:{name}"}}
