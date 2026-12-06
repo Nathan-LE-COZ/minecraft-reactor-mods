@@ -63,6 +63,11 @@ public class NewReactors {
     }
 
     @EventHandler
+    public void postInit(net.minecraftforge.fml.common.event.FMLPostInitializationEvent event) {
+        ModCompat.postInit();
+    }
+
+    @EventHandler
     public void serverStopping(net.minecraftforge.fml.common.event.FMLServerStoppingEvent event) {
         com.newreactors.rad.ContaminationZones.clear();
     }
@@ -70,6 +75,7 @@ public class NewReactors {
     @EventHandler
     public void init(FMLInitializationEvent event) {
         com.newreactors.recipe.ModRecipes.register();
+        ModCompat.registerAliases();
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new com.newreactors.rad.RadiationHandler());
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new com.newreactors.rad.ContaminationZones());
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new ManualHandler());

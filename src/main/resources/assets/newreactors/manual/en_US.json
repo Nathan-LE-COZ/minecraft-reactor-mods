@@ -740,6 +740,7 @@
         {"pagebreak": true},
         {"h": "Ports and startup"},
         {"text": "3. Replace casing inside the face frames with a water port, a steam port and an access port if needed. Add reactor glass to a face to see the rods. All 98 shell positions remain occupied."},
+        {"text": "The turbine also accepts steam from other mods (Thermal, Mekanism, Railcraft)."},
         {"text": "Run a fluid pipe from the steam port to the turbine. Run a second pipe network from the condenser to the water port to return demineralized water."},
         {"text": "You can replace another face block with a power port. Its MK1 efficiency is 90%."},
         {"pagebreak": true},

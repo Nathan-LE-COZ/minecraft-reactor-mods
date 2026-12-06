@@ -740,6 +740,7 @@
         {"pagebreak": true},
         {"h": "Ports et mise en service"},
         {"text": "3. Remplace des blocs au milieu des faces par un port d'eau, un port de vapeur et, si besoin, un port d'accès. Ajoute du verre de réacteur sur une face pour voir les barres. Les 98 positions restent occupées."},
+        {"text": "La turbine accepte aussi la vapeur des autres mods (Thermal, Mekanism, Railcraft)."},
         {"text": "Relie le port de vapeur à la turbine avec un tuyau. Tire un deuxième circuit du condenseur au port d'eau pour renvoyer l'eau déminéralisée."},
         {"text": "Tu peux remplacer un autre bloc de face par un port électrique. En MK1, son rendement est de 90 %."},
         {"pagebreak": true},

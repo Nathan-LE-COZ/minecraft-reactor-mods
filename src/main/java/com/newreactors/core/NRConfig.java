@@ -12,6 +12,9 @@ public final class NRConfig {
     private static Configuration cfg;
     private static final Map<String, int[]> ORES = new HashMap<>();
 
+    /** Coupe la génération de nos minerais communs déjà fournis par un autre mod (cuivre, étain, plomb…). */
+    public static boolean skipDuplicateOres = true;
+
     /** Manuel offert à la première connexion. */
     public static boolean giveManualOnFirstJoin = true;
 
@@ -34,6 +37,9 @@ public final class NRConfig {
         ore("baryte_ore", 5, 8, 10, 64);
         ore("lead_ore", 8, 8, 0, 60);
         ore("nebrium_ore_end", 6, 4, 10, 75); // End seulement, dans la pierre de l'End
+        skipDuplicateOres = cfg.getBoolean("skipDuplicateOres", "compat", true,
+                "Ne génère pas nos minerais communs (cuivre, étain, plomb, argent, nickel, soufre, titane, chrome) "
+                        + "si un autre mod en fournit déjà un (dictionnaire de minerais)");
         giveManualOnFirstJoin = cfg.getBoolean("giveManualOnFirstJoin", "general", true,
                 "Donne le Manuel de l'ingénieur à la première connexion");
         if (cfg.hasChanged()) cfg.save();
@@ -45,6 +51,13 @@ public final class NRConfig {
         int lo = cfg.getInt("minY", "worldgen." + name, minY, 0, 255, "Y minimum");
         int hi = cfg.getInt("maxY", "worldgen." + name, maxY, 1, 255, "Y maximum");
         ORES.put(name, new int[] {v, s, lo, hi});
+    }
+
+    /** Coupe la génération d'un minerai (filons par chunk = 0). */
+    public static void disableOre(String name) {
+        int[] p = oreParams(name).clone();
+        p[0] = 0;
+        ORES.put(name, p);
     }
 
     /** {filons par chunk, taille, Y min, Y max} pour un minerai. Valeurs par défaut si non chargé. */

@@ -138,8 +138,9 @@ public class TurbineTile extends TileEntity implements ITickable, com.newreactor
 
         @Override
         public int fill(FluidStack resource, boolean doFill) {
-            if (resource == null || resource.getFluid() != ModFluids.CLEAN_STEAM) return 0;
-            int n = steam.fill(resource, doFill);
+            if (resource == null || !com.newreactors.core.ModCompat.isCleanSteam(resource.getFluid())) return 0;
+            // vapeur d'un autre mod (« steam » : Thermal, Mekanism, Railcraft) = vapeur propre
+            int n = steam.fill(new FluidStack(ModFluids.CLEAN_STEAM, resource.amount), doFill);
             if (doFill && n > 0 && sendingReactor != null && getWorld() != null) {
                 feeder = sendingReactor;
                 feederTick = getWorld().getTotalWorldTime();

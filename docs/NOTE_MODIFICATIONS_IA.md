@@ -2,6 +2,14 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 6 décembre 2026 — Claude — Compatibilité FTB Beyond 1.10.2 (lot 1)
+
+Source : `mods_info.txt` de Nathan (186 jars du pack). Analyse et statut : `docs/COMPAT_BEYOND.md`.
+- `core/ModCompat` + `sim/chem/OreCompatRules` : en postInit, nos minerais communs (cuivre, étain, plomb, argent, nickel, soufre, titane, chrome) ne sont plus générés si un autre mod les a dans le dictionnaire (`NRConfig.disableOre`, config `compat.skipDuplicateOres`). Alias `ingotChrome` / `oreChrome`.
+- Turbine : accepte le fluide Forge `steam` (Thermal, Mekanism, Railcraft), converti en vapeur propre.
+- Manuel FR/EN (turbine), README, TESTS_EN_JEU, ARCHITECTURE. Test `OreCompatRulesTest`. Build : 143 tests, 0 échec.
+- Non vérifié : énergie Thermal (RF CoFH) / IC2 (EU) avec Forge Energy, je ne sais pas ; à tester en jeu.
+
 ## 6 décembre 2026 — Claude — Retombées : fond vitrifié, terre contaminée, zone à la taille du cratère
 
 Demande de Nathan : zone ∝ cratère, fond vitrifié + feux, retombées qui irradient ; rayon MK3 selon la taille (déjà le cas, 50→75).
