@@ -2,6 +2,13 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 6 décembre 2026 — Claude — Vérification web : autres mods à câbles du pack
+
+Liste croisée avec `mods_info.txt` (instance de Nathan). Jars récupérés sur mavens publics et inspectés (`javap`) :
+- Immersive Engineering 0.10-60-122 (pack : 0.10-61) : `EnergyHelper.isFluxReceiver/insertFlux` = IFlux IE, RF, puis Forge Energy `canReceive` → OK. Toutes ses tiles d'énergie exposent Forge Energy sauf le paratonnerre (pousse, OK).
+- TechReborn 2.1.17.233 + RebornCore 2.13.6.142 : câbles = API RebornCore seule (ni FE ni RF) → pas raccordables, même cas qu'IC2 (refusé par Nathan). Machines TR : Forge Energy → OK.
+- Non trouvables hors CurseForge (API 403) : Extreme Reactors + ZeroCore, Draconic Evolution + BrandonsCore, Flux Networks, XNet, AE2, Refined Storage, Extra Utilities 2, Railcraft. Point à vérifier : générateurs RF-only qui *poussent* (port de puissance ER, cristaux DE) ne verraient pas nos blocs (Forge Energy seulement).
+
 ## 6 décembre 2026 — Claude — Vérification sur les jars de Nathan (câbles des autres mods)
 
 Jars fournis (zip) : Thermal Expansion 5.1.9.23, Thermal Dynamics 2.0.10.16, Thermal Foundation 2.1.5.12, EnderIO 3.1.183 + EnderCore, Mekanism / Generators / Tools 9.2.4.103, IC2 2.6.252-ex110, EnderStorage. Analyse `javap` (scratchpad, rien de commité).
