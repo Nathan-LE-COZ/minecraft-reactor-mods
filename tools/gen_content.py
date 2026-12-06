@@ -75,6 +75,9 @@ BLOCKS.append(("substation", "Substation", "Sous-station électrique", (190, 120
 BLOCKS.append(("reactor_water_port", "Reactor Water Port", "Port d'eau du réacteur", (60, 110, 200), 5.0, 2, "reactor", None))
 BLOCKS.append(("reactor_steam_port", "Reactor Steam Port", "Port de vapeur du réacteur", (210, 215, 225), 5.0, 2, "reactor", None))
 BLOCKS.append(("reactor_power_port", "Reactor Power Port", "Port électrique du réacteur", (190, 60, 50), 5.0, 2, "reactor", None))
+# Retombées de fusion (init/ModReactors.java, block/RadioactiveBlock) : textures tools/fallout_textures.py
+BLOCKS.append(("fallout_soil", "Fallout Soil", "Terre contaminée", (96, 86, 50), 0.6, 0, "reactor", None))
+BLOCKS.append(("trinitite", "Trinitite", "Trinitite (sable vitrifié)", (70, 110, 60), 2.0, 0, "reactor", None))
 BLOCKS.append(("reactor_glass", "Reactor Glass", "Verre de réacteur", (170, 210, 220), 5.0, 2, "reactor", None))
 BLOCKS.append(("reactor_access_port", "Reactor Access Port", "Port d'accès du réacteur", (190, 150, 60), 5.0, 2, "reactor", None))
 BLOCKS.append(("reactor_fuel_input_port", "Reactor Fuel Input Port", "Port combustible du réacteur", (80, 170, 90), 5.0, 2, "reactor", None))
@@ -520,6 +523,7 @@ def gen_assets():
         "msg.newreactors.irradiated": "Radiation sickness: %s mSv accumulated, %s mSv/h, main source: %s. Hazmat suit %s/4, HEPA: %s.",
         "msg.newreactors.source_zone": "contamination zone",
         "msg.newreactors.source_none": "none",
+        "msg.newreactors.source_fallout": "fallout (contaminated ground)",
         "msg.newreactors.hepa_on": "active",
         "msg.newreactors.hepa_off": "none",
         "msg.newreactors.dosimeter": "Accumulated dose: %s mSv (below the nausea threshold in %s min without exposure)",
@@ -754,6 +758,7 @@ def gen_assets():
         "msg.newreactors.irradiated": "Mal des rayons : %s mSv cumulés, %s mSv/h, source principale : %s. Tenue NRBC %s/4, HEPA : %s.",
         "msg.newreactors.source_zone": "zone de contamination",
         "msg.newreactors.source_none": "aucune",
+        "msg.newreactors.source_fallout": "retombées (sol contaminé)",
         "msg.newreactors.hepa_on": "active",
         "msg.newreactors.hepa_off": "aucune",
         "msg.newreactors.dosimeter": "Dose cumulée : %s mSv (sous le seuil des nausées dans %s min sans exposition)",

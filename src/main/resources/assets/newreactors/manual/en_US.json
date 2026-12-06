@@ -645,7 +645,7 @@
             ]
           ]
         },
-        {"text": "A meltdown causes an explosion and contaminates the area. It digs a crater straight through the casing: radius MK1 10 to 15 blocks, MK2 30 to 45, MK3 50 to 75 depending on reactor size. Anything alive within half the radius dies. Without water the core heats 4 times faster: meltdown in 30 s at full power, 2 min at most. In MK3, the core catcher contains the meltdown: the fuel melts into 4 corium that fall into it. Check the structure after placing it."},
+        {"text": "A meltdown causes an explosion and contaminates the area. It digs a crater straight through the casing: radius MK1 10 to 15 blocks, MK2 30 to 45, MK3 50 to 75 depending on reactor size. Anything alive within half the radius dies. The floor is vitrified (radioactive trinitite, magma, obsidian), the rim burns and the ground around becomes fallout soil up to twice the radius (it turns back into dirt in about 30 min). The contaminated zone spans 1.5 times the crater radius. Without water the core heats 4 times faster: meltdown in 30 s at full power, 2 min at most. In MK3, the core catcher contains the meltdown: the fuel melts into 4 corium that fall into it. Check the structure after placing it."},
         {
           "link": "safety",
           "text": "Measure radiation"

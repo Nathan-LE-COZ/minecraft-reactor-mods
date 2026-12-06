@@ -304,7 +304,8 @@ public class ReactorTile extends TileEntity implements ITickable, com.newreactor
             InventoryHelper.spawnItemStack(w, p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5,
                     new ItemStack(ModItems.CORIUM));
         }
-        ContaminationZones.add(w.provider.getDimension(), p);
+        ContaminationZones.add(w.provider.getDimension(), centre,
+                com.newreactors.sim.rad.FalloutModel.zoneRadius(radius));
     }
 
     // ---- Validation du gabarit -------------------------------------------

@@ -1,5 +1,7 @@
 package com.newreactors.core;
 
+import com.newreactors.init.ModReactors;
+import com.newreactors.sim.rad.FalloutModel;
 import com.newreactors.sim.reactor.CraterShape;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
@@ -102,7 +104,59 @@ public final class ReactorBlast {
             if (j.shell % 4 == 0) effects(w, j);
             j.shell++;
         }
-        return j.shell > j.radius;
+        if (j.shell > j.radius) {
+            scorch(j);
+            return true;
+        }
+        return false;
+    }
+
+    /**
+     * Fin du cratère : fond vitrifié (trinitite / magma / obsidienne), feux sur le bord, terre contaminée
+     * de R à 2 R (50 % au bord → 0). Colonnes des chunks chargés seulement.
+     */
+    private static void scorch(Job j) {
+        World w = j.world;
+        java.util.Random rnd = w.rand;
+        int r = j.radius, cx = j.centre.getX(), cy = j.centre.getY(), cz = j.centre.getZ();
+        int outer = 2 * r;
+        BlockPos.MutableBlockPos mp = new BlockPos.MutableBlockPos();
+        for (int dx = -outer; dx <= outer; dx++) {
+            for (int dz = -outer; dz <= outer; dz++) {
+                double d = Math.sqrt(dx * dx + dz * dz);
+                if (d > outer) continue;
+                int x = cx + dx, z = cz + dz;
+                mp.setPos(x, 0, z);
+                if (!w.isBlockLoaded(mp)) continue;
+                if (d <= r) {
+                    // fond : premier bloc solide sous le cratère
+                    int top = Math.min(255, cy + r + 1), bottom = Math.max(0, cy - r - 2);
+                    for (int y = top; y >= bottom; y--) {
+                        mp.setPos(x, y, z);
+                        IBlockState s = w.getBlockState(mp);
+                        if (s.getMaterial() == Material.AIR) continue;
+                        if (s.getBlockHardness(w, mp) < 0 || s.getMaterial().isLiquid()) break;
+                        double roll = rnd.nextDouble();
+                        if (roll < FalloutModel.FLOOR_TRINITITE) w.setBlockState(mp, ModReactors.TRINITITE.getDefaultState(), 2);
+                        else if (roll < FalloutModel.FLOOR_TRINITITE + FalloutModel.FLOOR_MAGMA) w.setBlockState(mp, Blocks.MAGMA.getDefaultState(), 2);
+                        else if (roll < FalloutModel.FLOOR_TRINITITE + FalloutModel.FLOOR_MAGMA + FalloutModel.FLOOR_OBSIDIAN) w.setBlockState(mp, Blocks.OBSIDIAN.getDefaultState(), 2);
+                        break;
+                    }
+                }
+                boolean fire = d >= 0.95 * r && d <= 1.2 * r && rnd.nextDouble() < FalloutModel.RIM_FIRE_CHANCE;
+                boolean soil = rnd.nextDouble() < FalloutModel.soilChance(d, r);
+                if (!fire && !soil) continue;
+                BlockPos ground = w.getTopSolidOrLiquidBlock(new BlockPos(x, 0, z)).down();
+                IBlockState g = w.getBlockState(ground);
+                if (soil && (g.getMaterial() == Material.GRASS || g.getMaterial() == Material.GROUND
+                        || g.getMaterial() == Material.SAND)) {
+                    w.setBlockState(ground, ModReactors.FALLOUT_SOIL.getDefaultState(), 2);
+                }
+                if (fire && w.isAirBlock(ground.up()) && g.getMaterial().isSolid()) {
+                    w.setBlockState(ground.up(), Blocks.FIRE.getDefaultState(), 3);
+                }
+            }
+        }
     }
 
     /** Onde : boules de feu sur la coquille courante + grondement. */

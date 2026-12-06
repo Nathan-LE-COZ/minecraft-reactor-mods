@@ -645,7 +645,7 @@
             ]
           ]
         },
-        {"text": "Une fusion provoque une explosion et contamine la zone. Elle creuse un cratère qui traverse la coque : rayon MK1 10 à 15 blocs, MK2 30 à 45, MK3 50 à 75 selon la taille du réacteur. Tout ce qui vit à moins de la moitié du rayon meurt. Sans eau, le cœur chauffe 4 fois plus vite : fusion en 30 s à pleine puissance, 2 min au plus. Sur le MK3, le récupérateur de corium contient la fusion : le combustible fond en 4 corium qui tombent dedans. Vérifie la structure après l'avoir posé."},
+        {"text": "Une fusion provoque une explosion et contamine la zone. Elle creuse un cratère qui traverse la coque : rayon MK1 10 à 15 blocs, MK2 30 à 45, MK3 50 à 75 selon la taille du réacteur. Tout ce qui vit à moins de la moitié du rayon meurt. Le fond est vitrifié (trinitite radioactive, magma, obsidienne), le bord brûle et la terre autour devient contaminée jusqu'à 2 fois le rayon (elle redevient de la terre en 30 min environ). La zone contaminée fait 1,5 fois le rayon du cratère. Sans eau, le cœur chauffe 4 fois plus vite : fusion en 30 s à pleine puissance, 2 min au plus. Sur le MK3, le récupérateur de corium contient la fusion : le combustible fond en 4 corium qui tombent dedans. Vérifie la structure après l'avoir posé."},
         {
           "link": "safety",
           "text": "Mesurer la radioactivité"

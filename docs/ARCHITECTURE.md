@@ -25,10 +25,10 @@ Règle : le moteur n'importe jamais `net.minecraft.*`. Il reçoit des `float`/`d
 | `com.newreactors.sim.material` | `MaterialData` (pureté, enrichissement, burnup, radioactivité) |
 | `com.newreactors.sim.chem` | Réactions par étape, pertes par palier, chaîne Nébrium (`NebriumChain`) |
 | `com.newreactors.sim.reactor` | k_eff, thermique, pression, gabarits (`StructureRules`), boost Nébrium (`NebriumBoost`), forme du cratère (`CraterShape`) |
-| `com.newreactors.sim.rad` | Radiations, blindage |
+| `com.newreactors.sim.rad` | Radiations, blindage, zones et retombées (`FalloutModel`) |
 | `com.newreactors.sim.power` | Turbine, alternateur, transformateur, routage énergie (`EnergyRoute`) |
 | `com.newreactors.sim.fluid` | Règles tuyaux/réservoirs (`FluidTransport` : capacités, acier vs Nébrium, sortie bas/haut), transparence (`FluidLook`) |
-| `com.newreactors.block` | Blocs et TileEntities : contrôleur, machines, coque, ports, conduits (`ConduitBlock`/`ConduitTile`), extracteur (`ItemExtractorBlock`), réservoirs (`FluidTankBlock`/`FluidTankTile`) |
+| `com.newreactors.block` | Blocs et TileEntities : contrôleur, machines, coque, ports, conduits (`ConduitBlock`/`ConduitTile`), extracteur (`ItemExtractorBlock`), réservoirs (`FluidTankBlock`/`FluidTankTile`), blocs radioactifs (`RadioactiveBlock`) |
 | `com.newreactors.gui` | Containers, écrans, `GuiLayouts` (généré par `tools/gui_layouts.py`) |
 | `com.newreactors.client` | Proxy client, rendus TESR (`ReactorRenderer`, `FluidTankRenderer`), manuel (`client.manual`) |
 | `com.newreactors.gear` | Outils et armure Nébrium (`NebriumGear`, `NebriumArmor`, `NebriumBonus`) |
@@ -53,6 +53,7 @@ Le moteur `sim.*` n'importe pas `net.minecraft.*` (tests JUnit sans jeu).
 | `nebrium_gear_textures.py` | Outils et armure Nébrium |
 | `tank_pipe_textures.py` | Tuyau Nébrium, réservoirs |
 | `reactor_casing_textures.py` | Coque formée MK1–MK3 industrielle : faces, arêtes à bandes de danger, coins à panneau radioactif ; fonds des ports raccord |
+| `fallout_textures.py` | Retombées de fusion : terre contaminée (cendres, éclats jaune-vert), trinitite (verre vert, bulles) |
 | `nebrium_output_port_texture.py` | Port de sortie Nébrium (flèche du port usé, teintes de l'appauvri) |
 | `extractor_body_texture.py` | Flèche du corps de l'extracteur |
 | `check_lot3.py` | Contrôle des textures du lot 3 |

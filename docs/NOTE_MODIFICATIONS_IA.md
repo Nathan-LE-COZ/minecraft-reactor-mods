@@ -2,6 +2,15 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 6 décembre 2026 — Claude — Retombées : fond vitrifié, terre contaminée, zone à la taille du cratère
+
+Demande de Nathan : zone ∝ cratère, fond vitrifié + feux, retombées qui irradient ; rayon MK3 selon la taille (déjà le cas, 50→75).
+- `sim/rad/FalloutModel` : zone = max(24, 1,5 R) ; terre contaminée 50 % au bord → 0 à 2 R ; débit bloc = contact / (1 + d²) ; parts du fond, feux. `ContaminationModel.rateAt(d, rayon)` ; `ContaminationZones.add(dim, centre, rayon)` (centre = milieu de l'intérieur).
+- Blocs `fallout_soil` (terre contaminée, 20 mSv/h, pelle, redevient terre : tick aléatoire 1/26 ≈ 30 min) et `trinitite` (10 mSv/h, pioche, son verre, permanente) : `block/RadioactiveBlock`, `ModReactors.FALLOUT_SOIL / TRINITITE`, kind `reactor` dans gen_content, textures `tools/fallout_textures.py`, aperçu `docs/gui/retombees.png`.
+- `ReactorBlast.scorch` après le cratère : fond 40 % trinitite / 15 % magma / 15 % obsidienne, feux 0,95–1,2 R (8 %), terre contaminée sur herbe / terre / sable.
+- `RadiationHandler.blockRate` : cube ±4 autour du joueur, source « retombées » (lang `msg.newreactors.source_fallout`).
+- Test `FalloutModelTest`. Build : 142 tests, 0 échec. Docs : DESIGN, manuel FR/EN, README, TESTS_EN_JEU.
+
 ## 6 décembre 2026 — Claude — Fusion : cratère à rayon garanti
 
 Retour de Nathan (capture) : explosion minuscule ; minimum 10 blocs MK1, 30 MK2, 50 MK3 au plus petit réacteur. Cause : résistance élevée de la coque, les rayons de l'explosion vanilla s'arrêtaient dessus.
