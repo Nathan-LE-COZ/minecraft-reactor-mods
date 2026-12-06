@@ -62,17 +62,17 @@ public final class ReactorPhysics {
         return Math.max(0.0, Math.min(1.0, v));
     }
 
-    /** Puissance d'explosion à la fusion (TNT = 4) : min / max par palier, interpolée sur la taille linéaire de l'intérieur. */
-    public static final float[][] EXPLOSION_POWER = {{4f, 8f}, {8f, 14f}, {14f, 24f}};
+    /** Rayon du cratère de fusion (blocs) : min (plus petit intérieur) / max (intérieur max) par palier. */
+    public static final int[][] EXPLOSION_RADIUS = {{10, 15}, {30, 45}, {50, 75}};
 
     /**
-     * Puissance d'explosion selon le palier et le volume intérieur : MK1 4–8, MK2 8–14, MK3 14–24.
-     * Taille linéaire = (∛volume − 1) / (dim max − 1), bornée 0..1.
+     * Rayon du cratère selon le palier et le volume intérieur : MK1 10–15, MK2 30–45, MK3 50–75 blocs.
+     * Interpolé sur la taille linéaire (∛volume − 1) / (dim max − 1), bornée 0..1.
      */
-    public static float explosionPower(ReactorTier tier, int interiorVolume) {
-        float[] r = EXPLOSION_POWER[tier.ordinal()];
+    public static int explosionRadius(ReactorTier tier, int interiorVolume) {
+        int[] r = EXPLOSION_RADIUS[tier.ordinal()];
         double side = Math.cbrt(Math.max(1, interiorVolume));
         double t = Math.max(0.0, Math.min(1.0, (side - 1.0) / (tier.maxInteriorDim - 1.0)));
-        return (float) (r[0] + (r[1] - r[0]) * t);
+        return (int) Math.round(r[0] + (r[1] - r[0]) * t);
     }
 }

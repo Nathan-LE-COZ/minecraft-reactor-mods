@@ -108,11 +108,11 @@ Pour chaque machine (concasseur → lixiviation → conversion → centrifugeuse
 
 - [ ] Montée en chaleur : message chat jaune à 50 % puis rouge à 80 % (joueur à < 32 blocs), son, **une seule fois** par franchissement ; sortie divisée par 2 à 80 %
 - [ ] 100 % MK1/MK2 : explosion, corium ×4, zone contaminée
-- [ ] Taille d'explosion : petit MK1 (3×3×3) < grand MK1 (9×9×9) < MK2 ; MK3 sans core catcher : la plus forte
+- [ ] Cratère : MK1 3×3×3 ≈ 10–11 blocs de rayon, MK2 min ≈ 30, MK3 min ≈ 50 ; coque détruite ; onde visible ; TPS correct pendant le creusement (MK3 75 = cas le plus lourd)
 - [ ] Sans eau : fusion en ~30 s à pleine puissance, ~2 min pour un petit réacteur
 - [ ] 100 % MK3 avec core catcher : corium retenu, pas d'explosion
 - [ ] Réarmer à chaud (> 50 %) : accepté, barres remontent
-- [ ] MK3 après fusion contenue : Réarmer, recharger un assemblage sans vider le core catcher → fusion immédiate → explosion (14–24)
+- [ ] MK3 après fusion contenue : Réarmer, recharger un assemblage sans vider le core catcher → fusion immédiate → cratère (rayon 50–75)
 
 ## 10. Radioprotection
 

@@ -74,6 +74,7 @@ public class NewReactors {
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new com.newreactors.rad.ContaminationZones());
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new ManualHandler());
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new NRBucket.PickUp());
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new ReactorBlast());
         logger.info("New Reactors : {} items, {} blocs, {} fluides chargés", ModItems.count(), ModBlocks.count(), ModFluids.count());
     }
 }

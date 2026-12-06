@@ -288,14 +288,17 @@ public class ReactorTile extends TileEntity implements ITickable, com.newreactor
 
     private void meltdown(World w) {
         BlockPos p = getPos();
+        // centre du cratère : milieu de l'intérieur (sinon le contrôleur)
+        BlockPos centre = interiorMin == null ? p : new BlockPos((interiorMin.getX() + interiorMax.getX()) / 2,
+                (interiorMin.getY() + interiorMax.getY()) / 2, (interiorMin.getZ() + interiorMax.getZ()) / 2);
+        int radius = ReactorPhysics.explosionRadius(tier(), interiorVolume);
         lastOutput = 0;
         valid = false;
         // le combustible fond : il devient corium, rien n'est lâché à la casse du contrôleur
         for (int i = 0; i < fuel.getSlots(); i++) fuel.setStackInSlot(i, null);
         updateFormed(w);
-        w.createExplosion(null, p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5,
-                ReactorPhysics.explosionPower(tier(), interiorVolume), true);
         w.setBlockToAir(p);
+        com.newreactors.core.ReactorBlast.detonate(w, centre, radius);
         // corium libéré au sol + zone de contamination autour du point de fusion
         for (int i = 0; i < ContaminationModel.CORIUM_PER_MELTDOWN; i++) {
             InventoryHelper.spawnItemStack(w, p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5,

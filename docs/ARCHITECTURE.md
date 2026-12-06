@@ -20,11 +20,11 @@ Règle : le moteur n'importe jamais `net.minecraft.*`. Il reçoit des `float`/`d
 
 | Package | Rôle |
 |---|---|
-| `com.newreactors.core` | Point d'entrée, proxys, onglet, config (`NRConfig`), `NRFluid` |
+| `com.newreactors.core` | Point d'entrée, proxys, onglet, config (`NRConfig`), `NRFluid`, seaux (`NRBucket`, `BucketHelper`), cratère de fusion (`ReactorBlast`) |
 | `com.newreactors.init` | Registres (`ModItems`, `ModBlocks`, `ModFluids`, `ModWorldGen` générés par `tools/gen_content.py`), `ModTransport`, `ModRecipes` |
 | `com.newreactors.sim.material` | `MaterialData` (pureté, enrichissement, burnup, radioactivité) |
 | `com.newreactors.sim.chem` | Réactions par étape, pertes par palier, chaîne Nébrium (`NebriumChain`) |
-| `com.newreactors.sim.reactor` | k_eff, thermique, pression, gabarits (`StructureRules`), boost Nébrium (`NebriumBoost`) |
+| `com.newreactors.sim.reactor` | k_eff, thermique, pression, gabarits (`StructureRules`), boost Nébrium (`NebriumBoost`), forme du cratère (`CraterShape`) |
 | `com.newreactors.sim.rad` | Radiations, blindage |
 | `com.newreactors.sim.power` | Turbine, alternateur, transformateur, routage énergie (`EnergyRoute`) |
 | `com.newreactors.sim.fluid` | Règles tuyaux/réservoirs (`FluidTransport` : capacités, acier vs Nébrium, sortie bas/haut), transparence (`FluidLook`) |

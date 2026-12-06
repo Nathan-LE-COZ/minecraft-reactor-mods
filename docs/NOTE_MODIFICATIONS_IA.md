@@ -2,6 +2,14 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 6 décembre 2026 — Claude — Fusion : cratère à rayon garanti
+
+Retour de Nathan (capture) : explosion minuscule ; minimum 10 blocs MK1, 30 MK2, 50 MK3 au plus petit réacteur. Cause : résistance élevée de la coque, les rayons de l'explosion vanilla s'arrêtaient dessus.
+- `ReactorPhysics.explosionRadius` (remplace `explosionPower`) : MK1 10→15, MK2 30→45, MK3 50→75 (max = min × 1,5, choix Claude, à valider).
+- `sim/reactor/CraterShape` : coquilles de Chebyshev, bord déchiqueté 85–100 % de R. `core/ReactorBlast` : explosion vanilla sans terrain (son, source de dégâts), dégâts entités (mort < R/2), cratère creusé sur plusieurs ticks (budget 400 k positions / 30 k blocs), bedrock épargnée, chunks non chargés ignorés, sans drop. Centre = milieu de l'intérieur.
+- Tests `ExplosionPowerTest` réécrits (rayons, coquilles, bord). Build : 139 tests, 0 échec. Docs : DESIGN, manuel FR/EN, README, TESTS_EN_JEU.
+- À vérifier en jeu : TPS pendant un cratère MK3 (jusqu'à ~1,7 M positions), éclairage.
+
 ## 6 décembre 2026 — Claude — Réarmement à chaud, core catcher saturé
 
 Demande de Nathan : le MK3 n'explosait jamais (verrou corium) ; pouvoir réarmer même à chaud pour voir l'explosion.
