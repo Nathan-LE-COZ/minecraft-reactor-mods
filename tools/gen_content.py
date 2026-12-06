@@ -103,7 +103,7 @@ FORMED_BLOCKS = {"reactor_casing", "reactor_water_port", "reactor_steam_port", "
 FORMED_TIERS = ("mk1", "mk2", "mk3")
 CASING_PARTS = ("face", "corner", "frame_x", "frame_y", "frame_z")
 # Faces de coque formée : variantes tirées au hasard par position (poids), textures tools/reactor_casing_textures.py
-CASING_FACE_VARIANTS = (("face", 12), ("face_vent", 2), ("face_hatch", 2), ("face_sign", 1), ("face_gauge", 1))
+CASING_FACE_VARIANTS = (("face", 12), ("face_sign", 1))
 # Couleur de fond et liseré par palier (placeholders) : MK1 graphite / vert, MK2 acier bleu / cyan, MK3 béton clair / jaune
 TIER_COLORS = {"mk1": ((70, 72, 78), (80, 200, 120)), "mk2": ((80, 92, 110), (90, 190, 230)),
                "mk3": ((175, 178, 182), (230, 190, 50))}

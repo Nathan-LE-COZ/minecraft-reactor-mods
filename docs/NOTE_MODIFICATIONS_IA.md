@@ -2,6 +2,12 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 6 décembre 2026 — Claude — Coque : seul le panneau radioactif reste
+
+Retour de Nathan : garder les contours industriels (bandes de danger, coins boulonnés), retirer grilles, trappes et manomètres, garder le logo radioactif.
+- `CASING_FACE_VARIANTS` = face 12 / face_sign 1 (≈ 1 bloc sur 13). Textures et modèles `face_vent`, `face_hatch`, `face_gauge` supprimés ; code mort retiré de `tools/reactor_casing_textures.py`.
+- Aperçu `docs/gui/coque_reacteur_indus.png` régénéré. Build : 134 tests, 0 échec.
+
 ## 6 décembre 2026 — Claude — Coque de réacteur style industriel
 
 Demande de Nathan : coque « plus réacteur, indus ». Remplace l'entrée précédente (plaques / boulons simples).

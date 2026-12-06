@@ -2,8 +2,8 @@
 """Coque de réacteur assemblée (MK1/MK2/MK3), style industriel, mêmes teintes de palier.
 
 - Faces (base) : MK1 plaques d'acier rivetées, MK2 panneaux d'acier brossé, MK3 béton banché.
-- Variantes de face, tirées au hasard par position (blockstate pondéré, gen_content.CASING_FACE_VARIANTS) :
-  grille d'aération, trappe boulonnée, panneau « radioactif » (trèfle jaune et noir), manomètre.
+- Variante de face tirée au hasard par position (blockstate pondéré, gen_content.CASING_FACE_VARIANTS) :
+  panneau « radioactif » (trèfle noir sur jaune).
 - Arêtes : bandes de danger diagonales (liseré du palier + noir) entre deux profilés d'acier ; motif continu
   d'un bloc à l'autre (période 8).
 - Coins : sabot d'acier boulonné, carré au liseré du palier.
@@ -24,7 +24,7 @@ ACCENT = {"mk1": (104, 152, 64), "mk2": (64, 184, 200), "mk3": (224, 184, 56)}
 STEEL = {"mk1": (60, 66, 68), "mk2": (58, 74, 86), "mk3": (104, 106, 100)}
 BLACK = (28, 28, 26)
 YELLOW = (232, 190, 40)
-VARIANTS = ("vent", "hatch", "sign", "gauge")
+VARIANTS = ("sign",)
 
 
 def sh(c, d):
@@ -106,28 +106,7 @@ def variant(tier, kind):
     img = base_face(tier)
     p = Px(img)
     b, a, st = BASE[tier], ACCENT[tier], STEEL[tier]
-    if kind == "vent":                      # grille à ailettes
-        p.rect(2, 3, 13, 12, sh(st, -10))
-        p.bevel(2, 3, 13, 12, st, 18)
-        for y in range(5, 12, 2):
-            for x in range(4, 12):
-                p(x, y, sh(BLACK, 6))
-                p(x, y - 1, sh(st, 22))
-    elif kind == "hatch":                   # trappe d'accès boulonnée, charnières, poignée
-        p.rect(3, 3, 12, 12, sh(st, 6))
-        p.bevel(3, 3, 12, 12, st, 18)
-        for y in (5, 9):
-            p.rect(2, y, 4, y + 1, sh(st, 30))
-            p(2, y + 1, sh(st, -20))
-        p.rect(10, 6, 10, 9, a)
-        p(11, 6, sh(a, -40))
-        p(11, 9, sh(a, -40))
-        for x, y in ((5, 4), (8, 4), (5, 10), (8, 10)):
-            p(x, y, sh(st, 44))
-            p(x + 1, y, sh(st, -24))
-        for x in range(5, 10):
-            p(x, 7, sh(st, -12))
-    elif kind == "sign":                    # panneau radioactif : trèfle noir sur jaune
+    if kind == "sign":                    # panneau radioactif : trèfle noir sur jaune
         p.rect(2, 2, 13, 13, YELLOW)
         p.bevel(2, 2, 13, 13, YELLOW, 18)
         tref = ["####..####",
@@ -144,31 +123,6 @@ def variant(tier, kind):
             for i, ch in enumerate(row):
                 if ch == "#":
                     p(3 + i, 3 + j, BLACK)
-    elif kind == "gauge":                   # manomètre sur piquage
-        p.rect(7, 11, 8, 15, sh(st, 10))
-        p(7, 11, sh(st, 34))
-        p(8, 15, sh(st, -24))
-        circle = ["..####..",
-                  ".#....#.",
-                  "#......#",
-                  "#......#",
-                  "#......#",
-                  "#......#",
-                  ".#....#.",
-                  "..####.."]
-        for j, row in enumerate(circle):
-            for i, ch in enumerate(row):
-                if ch == "#":
-                    p(4 + i, 3 + j, sh(st, -30))
-            first, last = row.find("#"), row.rfind("#")
-            for i in range(first + 1, last):
-                p(4 + i, 3 + j, (226, 226, 214))
-        p(5, 7, sh(st, 40))
-        for x, y in ((6, 8), (7, 7), (8, 6), (9, 5)):  # aiguille rouge vers la zone haute
-            p(x, y, (200, 40, 32))
-        p(7, 7, BLACK)
-        p(10, 5, a)
-        p(10, 6, a)
     return img
 
 
