@@ -73,7 +73,7 @@ python tools/build_site.py
 
   Le script lit `lang/*.lang`, `manual/*.json`, `models/`, `blockstates/`, `textures/`, `ModRecipes.java`, `ReactorTier.java` et `VanillaItemPalettes.java`, puis régénère `site/data/` (dont `recipes.json`), l’atlas de textures, les icônes isométriques et les rendus de réacteurs. Options : `--no-render`, `--no-bundle`, `--offline`.
 - Prérequis du build : Python 3 + Pillow ; `cd tools && npm i` (esbuild, three) et Playwright pour le rendu des PNG. Sans eux, les PNG et `site/js/viewer.bundle.js` déjà générés restent utilisables.
-- Les textures Minecraft ne sont jamais commitées : le jar 1.10.2 est lu dans `~/.gradle/caches/…` ou téléchargé dans `tools/.cache/`. Les fichiers dérivés (`site/data/vanilla.js`, `site/img/vanilla/`) sont ignorés par git. Sans jar, le site utilise les PNG du mod (lingots et poudres non recolorés, ingrédients vanilla affichés en texte).
+- Textures Minecraft : le build lit le jar 1.10.2 (`~/.gradle/caches/…` ou téléchargé dans `tools/.cache/`, jamais commité) et en dérive les lingots / poudres / seaux recolorés et les icônes vanilla. Ces dérivés (`site/data/vanilla.js`, `site/img/vanilla/`, quelques dizaines de petites images recolorées à partir de sprites Mojang) sont commités à la demande du propriétaire pour que GitHub Pages affiche le rendu du jeu ; ce sont des assets Minecraft, à retirer si le dépôt doit rester libre de droits. Sans jar et sans ces fichiers, le site retombe sur les PNG du mod.
 - Captures de contrôle : `node tools/render_site.js --captures` (dans `docs/site_captures/`).
 
 ## Documentation

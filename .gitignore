@@ -23,6 +23,4 @@ __pycache__/
 /dist/
 tools/.cache/
 tools/node_modules/
-site/data/vanilla.js
-site/img/vanilla/
 node_modules/
