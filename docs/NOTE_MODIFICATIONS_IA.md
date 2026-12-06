@@ -2,6 +2,13 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 6 décembre 2026 — Claude — Onglet créatif rangé
+
+Retour de Nathan (captures dans le pack) : onglet New Reactors mélangé (ordre des ID du registre, remappés par le modpack).
+- `sim/material/TabOrder` : ordre fixe par catégorie et chaîne (outils, radioprotection, minerais, bruts / poudres, lingots, blocs, cycle combustible, seaux, machines par type puis MK, réacteur, énergie, logistique, Nébrium, retombées) ; inconnu = fin, alphabétique.
+- `NewReactors.TAB.displayAllRelevantItems` trie la liste (client).
+- `TabOrderTest` : tout objet du lang doit être classé (rappel à chaque nouvel objet), pas de doublon. Build : 146 tests, 0 échec.
+
 ## 6 décembre 2026 — Claude — Correctif : cycle de tri des mods avec UniDict
 
 Retour de Nathan (capture FML) : « A mod sorting cycle was detected » (UniDict). UniDict se déclare `after:*` ; notre `@Mod` avait `after:unidict` → cycle. `after:unidict` retiré des dépendances (inutile : notre compat lit le dictionnaire en postInit). Build OK.

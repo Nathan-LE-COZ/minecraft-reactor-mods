@@ -41,6 +41,20 @@ public class NewReactors {
         public Item getTabIconItem() {
             return ModItems.YELLOWCAKE != null ? ModItems.YELLOWCAKE : Item.getItemFromBlock(ModBlocks.URANIUM_ORE);
         }
+
+        /** Tri par catégorie et chaîne de production (sim/material/TabOrder), indépendant des ID du registre. */
+        @Override
+        @net.minecraftforge.fml.relauncher.SideOnly(net.minecraftforge.fml.relauncher.Side.CLIENT)
+        public void displayAllRelevantItems(java.util.List<net.minecraft.item.ItemStack> list) {
+            super.displayAllRelevantItems(list);
+            list.sort((x, y) -> com.newreactors.sim.material.TabOrder.compare(
+                    path(x), x.getMetadata(), path(y), y.getMetadata()));
+        }
+
+        private String path(net.minecraft.item.ItemStack s) {
+            return s == null || s.getItem() == null || s.getItem().getRegistryName() == null ? ""
+                    : s.getItem().getRegistryName().getResourcePath();
+        }
     };
 
     @EventHandler

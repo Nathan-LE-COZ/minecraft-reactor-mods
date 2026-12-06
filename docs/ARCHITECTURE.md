@@ -22,7 +22,7 @@ Règle : le moteur n'importe jamais `net.minecraft.*`. Il reçoit des `float`/`d
 |---|---|
 | `com.newreactors.core` | Point d'entrée, proxys, onglet, config (`NRConfig`), `NRFluid`, seaux (`NRBucket`, `BucketHelper`), cratère de fusion (`ReactorBlast`), compat autres mods (`ModCompat`, `TopCompat`) |
 | `com.newreactors.init` | Registres (`ModItems`, `ModBlocks`, `ModFluids`, `ModWorldGen` générés par `tools/gen_content.py`), `ModTransport`, `ModRecipes` |
-| `com.newreactors.sim.material` | `MaterialData` (pureté, enrichissement, burnup, radioactivité) |
+| `com.newreactors.sim.material` | `MaterialData` (pureté, enrichissement, burnup, radioactivité), ordre de l'onglet créatif (`TabOrder`) |
 | `com.newreactors.sim.chem` | Réactions par étape, pertes par palier, chaîne Nébrium (`NebriumChain`) |
 | `com.newreactors.sim.reactor` | k_eff, thermique, pression, gabarits (`StructureRules`), boost Nébrium (`NebriumBoost`), forme du cratère (`CraterShape`) |
 | `com.newreactors.sim.rad` | Radiations, blindage, zones et retombées (`FalloutModel`) |
