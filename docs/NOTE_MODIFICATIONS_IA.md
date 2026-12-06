@@ -2,6 +2,13 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 6 décembre 2026 — Claude — Textures de la coque de réacteur assemblée
+
+Demande de Nathan : textures du réacteur assemblé plus belles, mêmes couleurs, raccord avec les blocs.
+- `tools/reactor_casing_textures.py` : faces MK1 (plaques d'acier rivetées, biseau, joint), MK2 (2 panneaux d'acier brossé par bloc, joints rivés), MK3 (béton banché, joint de coffrage, 2 trous d'entretoise). Teinte de base et liseré du palier inchangés. Cadres : 2 boulons par bloc ; coins : 4 boulons. Originaux des cadres / coins gardés dans `tools/ref/casing/` (script relançable).
+- Fonds des 8 ports × 3 paliers (pixels égaux à l'ancienne face) remplacés par la nouvelle face : ports raccord avec la coque. Contrôleur et verre inchangés.
+- Avant / après : `docs/gui/coque_reacteur_avant_apres.png`. À valider en jeu (TESTS_EN_JEU).
+
 ## 5 décembre 2026 — Claude — Demande : site web du manuel
 
 Demande de Nathan : texte à envoyer à une autre conversation pour transformer le livre en site web (thème Minecraft, 3D, visuels).
