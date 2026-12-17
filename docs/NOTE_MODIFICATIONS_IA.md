@@ -2,6 +2,14 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 17 décembre 2026 — Claude — Site : mise à jour (merge `correctifs-reacteur`)
+
+Nathan : « go » pour mettre le site à jour.
+- Branche depuis `main`, fusion de `correctifs-reacteur` (chaudière, formule MK3 250 k, livre 2 pages, points d'audit I1–I5). Seul conflit : cette note (les deux séries d'entrées gardées).
+- `python3 tools/build_site.py` : 214 objets, 87 blocs, 169 modèles, 134 recettes, 96 icônes, 9 rendus. Vapeur contaminée absente, chaudière présente (page objet, 3D, recette), corium → fût scellé dans « Utilisé dans », maquette GUI PUREX nouvelle charte. Bundle three.js non reconstruit (esbuild absent, `site/src` inchangé).
+- `node tools/render_site.js --captures` : `docs/site_captures/` régénéré. Aucune erreur console sur les pages contrôlées.
+- Reste : vérifier sur un vrai téléphone ; Pages redéploie au merge sur `main`.
+
 ## 17 décembre 2026 — Claude — Site : refonte du design (PC + téléphone)
 
 - Design repris de la maquette (artboards Accueil / Chapitre / Index, PC et mobile). Corps de texte en Inter (woff2 locaux dans `site/fonts/`, licence OFL jointe), titres en Pixelify. Les chiffres passent en VT323 (`.d`, helper `dg()` dans `app.js`) car Pixelify rend le 5 comme un S.
