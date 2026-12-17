@@ -26,25 +26,33 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Manuel de l'ingénieur. Contenu : assets/newreactors/manual/<langue>.json (fallback en_US).
+ * Manuel de l'ingénieur. Contenu : assets/newreactors/manual/<langue>.json (fallback en_US). Affichage en livre ouvert : deux pages par écran.
  * Entrées JSON d'un chapitre : h, text, table, items, reactorModel, process, recipe, link, pagebreak, allRecipes.
  * Les recettes sont lues dans le CraftingManager / FurnaceRecipes (toujours à jour).
  */
 public class GuiManual extends GuiScreen {
 
-    private static final int W = 206;
-    private static final int H = 222;
-    private static final int CX = 10;
-    private static final int CY = 26;
-    private static final int CW = W - 2 * CX;
-    private static final int CH = H - CY - 32;
+    /** Livre ouvert 400×226 (tools/manual_book_texture.py) : page gauche + page droite, reliure au centre. */
+    private static final int W = 400;
+    private static final int H = 226;
+    /** x du contenu des pages gauche / droite, y du contenu, largeur et hauteur utiles d'une page. */
+    private static final int CX_L = 16;
+    private static final int CX_R = 214;
+    private static final int CY = 30;
+    private static final int CW = 172;
+    private static final int CH = 162;
+    /** Ligne des boutons et numéros de page. */
+    private static final int FOOT_Y = 199;
 
-    private static final ResourceLocation PANEL = new ResourceLocation(NewReactors.MODID, "textures/gui/engineer_manual.png");
+    private static final ResourceLocation PANEL = new ResourceLocation(NewReactors.MODID, "textures/gui/engineer_manual_book.png");
 
     private static final ResourceLocation REACTOR_MODELS = new ResourceLocation(NewReactors.MODID, "textures/gui/manual_reactors.png");
     private static final int MODEL_WIDTH = 156;
     private static final int MODEL_HEIGHT = 92;
     private static final int MODEL_COUNT = 3;
+
+    /** Objets par ligne d'icônes. */
+    private static final int ROW = 8;
 
     private static final int COL_TEXT = 0x282D25;
     private static final int COL_HEAD = 0x304834;
@@ -128,7 +136,7 @@ public class GuiManual extends GuiScreen {
     public GuiManual() {
         load();
         chapter = Math.min(savedChapter, chapters.size() - 1);
-        page = Math.min(savedPage, chapters.get(chapter).pages.size() - 1);
+        page = spreadOf(Math.min(savedPage, chapters.get(chapter).pages.size() - 1));
     }
 
     private void load() {
@@ -192,7 +200,7 @@ public class GuiManual extends GuiScreen {
                 List<Slot> row = new ArrayList<>();
                 for (JsonElement s : e.getAsJsonArray("items")) {
                     row.add(spec(s.getAsString()));
-                    if (row.size() == 9) { p.add(slotRow(row)); row = new ArrayList<>(); }
+                    if (row.size() == ROW) { p.add(slotRow(row)); row = new ArrayList<>(); }
                 }
                 if (!row.isEmpty()) p.add(slotRow(row));
                 p.space(2);
@@ -228,7 +236,7 @@ public class GuiManual extends GuiScreen {
         List<Slot> line = new ArrayList<>();
         for (Slot s : all) {
             line.add(s);
-            if (line.size() == 9) { p.add(slotRow(line)); line = new ArrayList<>(); }
+            if (line.size() == ROW) { p.add(slotRow(line)); line = new ArrayList<>(); }
         }
         if (!line.isEmpty()) p.add(slotRow(line));
         p.pageBreak();
@@ -248,7 +256,7 @@ public class GuiManual extends GuiScreen {
             List<Slot> row = new ArrayList<>();
             for (Slot s : noRecipe) {
                 row.add(s);
-                if (row.size() == 9) { p.add(slotRow(row)); row = new ArrayList<>(); }
+                if (row.size() == ROW) { p.add(slotRow(row)); row = new ArrayList<>(); }
             }
             if (!row.isEmpty()) p.add(slotRow(row));
         }
@@ -315,8 +323,16 @@ public class GuiManual extends GuiScreen {
             }
         }
 
+        /** Paragraphe : gardé sur une seule page s'il fait au plus 2/3 de page, sinon coupé ligne à ligne. */
         void text(net.minecraft.client.gui.FontRenderer font, String s, int color) {
-            for (String line : font.listFormattedStringToWidth(s, CW)) add(textLine(line, color));
+            List<String> lines = font.listFormattedStringToWidth(s, CW);
+            if (lines.size() * 10 <= CH * 2 / 3) {
+                List<Elem> b = new ArrayList<>();
+                for (String line : lines) b.add(textLine(line, color));
+                block(b);
+                return;
+            }
+            for (String line : lines) add(textLine(line, color));
         }
 
         void pageBreak() {
@@ -477,13 +493,13 @@ public class GuiManual extends GuiScreen {
             @Override void draw(GuiManual g, int x, int y, int mx, int my) {
                 int cx = x;
                 for (Slot s : in) { g.slot(s, cx, y + 1); cx += 20; }
-                g.arrow(cx, y + 5);
-                cx += 16;
+                g.arrow(cx + 1, y + 5);
+                cx += 14;
                 drawRect(cx - 1, y, cx + 19, y + 20, 0xFF6D8559);
                 g.slot(machine, cx, y + 1);
                 cx += 20;
-                g.arrow(cx, y + 5);
-                cx += 16;
+                g.arrow(cx + 1, y + 5);
+                cx += 14;
                 for (Slot s : out) { g.slot(s, cx, y + 1); cx += 20; }
             }
         };
@@ -543,15 +559,20 @@ public class GuiManual extends GuiScreen {
         left = (width - W) / 2;
         top = (height - H) / 2;
         buttonList.clear();
-        prev = new ManualButton(0, left + 10, top + H - 25, 24, 16, "<");
-        next = new ManualButton(2, left + W - 34, top + H - 25, 24, 16, ">");
+        prev = new ManualButton(0, left + CX_L, top + FOOT_Y, 18, 11, ManualButton.PREV);
+        next = new ManualButton(2, left + CX_R + CW - 18, top + FOOT_Y, 18, 11, ManualButton.NEXT);
+        String contents = I18n.format("gui.newreactors.manual.contents");
+        int cw = fontRendererObj.getStringWidth(contents) + 10;
         buttonList.add(prev);
-        buttonList.add(new ManualButton(1, left + W / 2 - 40, top + H - 25, 80, 16, I18n.format("gui.newreactors.manual.contents")));
+        buttonList.add(new ManualButton(1, left + CX_R + CW - cw, top + 11, cw, 11, contents));
         buttonList.add(next);
         Keyboard.enableRepeatEvents(true);
     }
 
+    /** Boutons dessinés à l'encre sur la page : flèches de page tournée ou lien texte. */
     private static final class ManualButton extends GuiButton {
+        static final String PREV = "<prev>", NEXT = "<next>";
+
         ManualButton(int id, int x, int y, int width, int height, String label) {
             super(id, x, y, width, height, label);
         }
@@ -562,14 +583,20 @@ public class GuiManual extends GuiScreen {
             int x = xPosition;
             int y = yPosition;
             hovered = mx >= x && mx < x + width && my >= y && my < y + height;
-            boolean highlight = enabled && hovered;
-            drawRect(x, y, x + width, y + height, 0xFF121A15);
-            drawRect(x + 1, y + 1, x + width - 1, y + height - 2,
-                    highlight ? 0xFF566C4C : 0xFF363F37);
-            drawRect(x + 1, y + 1, x + width - 1, y + 2,
-                    highlight ? 0xFF9BAF7C : 0xFF626D5F);
-            drawCenteredString(mc.fontRendererObj, displayString, x + width / 2, y + 4,
-                    enabled ? 0xF6EDD8 : 0xA3AA9E);
+            int c = !enabled ? 0xFFC9BE9F : hovered ? 0xFF1F3A1A : COL_LINK | 0xFF000000;
+            if (PREV.equals(displayString) || NEXT.equals(displayString)) {
+                boolean right = NEXT.equals(displayString);
+                // flèche : hampe + pointe, comme une page qu'on tourne
+                int mid = y + height / 2;
+                drawRect(x + 3, mid - 1, x + width - 3, mid + 1, c);
+                for (int k = 0; k < 5; k++) {
+                    int px = right ? x + width - 4 - k : x + 3 + k;
+                    drawRect(px, mid - 1 - k, px + 1, mid + 1 + k, c);
+                }
+                return;
+            }
+            String t = (hovered && enabled ? "§n" : "") + displayString;
+            mc.fontRendererObj.drawString(t, x + width - mc.fontRendererObj.getStringWidth(displayString), y + 2, c & 0xFFFFFF);
         }
     }
 
@@ -586,30 +613,27 @@ public class GuiManual extends GuiScreen {
         hots.clear();
         Chapter ch = chapters.get(chapter);
         prev.enabled = chapter > 0 || page > 0;
-        next.enabled = chapter < chapters.size() - 1 || page < ch.pages.size() - 1;
+        next.enabled = chapter < chapters.size() - 1 || page + 2 < ch.pages.size();
 
         GlStateManager.color(1f, 1f, 1f, 1f);
         GlStateManager.enableBlend();
         mc.getTextureManager().bindTexture(PANEL);
-        drawModalRectWithCustomSizedTexture(left, top, 0, 0, W, H, W, H);
+        drawModalRectWithCustomSizedTexture(left, top, 0, 0, W, H, 512, 256);
         GlStateManager.disableBlend();
 
-        int tx = left + 11;
+        // en-tête de la page gauche : icône + titre du chapitre, filet
+        int tx = left + CX_L;
         if (ch.icon != null) {
-            item(ch.icon, left + 9, top + 5);
-            tx = left + 25;
+            item(ch.icon, left + CX_L, top + 8);
+            tx += 19;
         }
         String title = chapter == 0 && !bookTitle.isEmpty() ? bookTitle : ch.title;
-        String num = (page + 1) + "/" + ch.pages.size();
-        int numW = fontRendererObj.getStringWidth(num);
-        fontRendererObj.drawString(fontRendererObj.trimStringToWidth(title, left + W - 12 - numW - tx), tx, top + 10, 0xF5ECD7);
-        fontRendererObj.drawString(num, left + W - 11 - numW, top + 10, 0xBCD49F);
+        fontRendererObj.drawString(fontRendererObj.trimStringToWidth("§l" + title, left + CX_L + CW - tx), tx, top + 13, COL_HEAD);
+        drawRect(left + CX_L, top + 25, left + CX_L + CW, top + 26, 0xFFB7AD95);
+        drawRect(left + CX_R, top + 25, left + CX_R + CW, top + 26, 0xFFB7AD95);
 
-        int y = top + CY;
-        for (Elem e : ch.pages.get(page)) {
-            e.draw(this, left + CX, y, mx, my);
-            y += e.h;
-        }
+        drawPage(ch, page, left + CX_L, mx, my);
+        drawPage(ch, page + 1, left + CX_R, mx, my);
 
         super.drawScreen(mx, my, partial);
 
@@ -619,6 +643,18 @@ public class GuiManual extends GuiScreen {
             else if (h.text != null) drawHoveringText(Collections.singletonList(h.text), mx, my);
             break;
         }
+    }
+
+    /** Contenu d'une page et son numéro en pied de page (rien si la page n'existe pas). */
+    private void drawPage(Chapter ch, int p, int x, int mx, int my) {
+        if (p >= ch.pages.size()) return;
+        int y = top + CY;
+        for (Elem e : ch.pages.get(p)) {
+            e.draw(this, x, y, mx, my);
+            y += e.h;
+        }
+        String num = (p + 1) + " / " + ch.pages.size();
+        fontRendererObj.drawString(num, x + (CW - fontRendererObj.getStringWidth(num)) / 2, top + FOOT_Y + 2, COL_MUTED);
     }
 
     @Override
@@ -635,7 +671,7 @@ public class GuiManual extends GuiScreen {
         if (button != 0) return;
         for (Hot h : hots) {
             if (h.target != null && h.contains(mx, my)
-                    && (h.target[0] != chapter || h.target[1] != page)) {
+                    && (h.target[0] != chapter || spreadOf(h.target[1]) != page)) {
                 go(h.target);
                 return;
             }
@@ -659,13 +695,20 @@ public class GuiManual extends GuiScreen {
         else super.keyTyped(c, key);
     }
 
+    /** Outil de dev (client/DevShots) : affiche la double page du chapitre et de la page donnés. */
+    public void devShow(int ch, int p) {
+        chapter = Math.max(0, Math.min(ch, chapters.size() - 1));
+        page = spreadOf(Math.max(0, Math.min(p, chapters.get(chapter).pages.size() - 1)));
+    }
+
+    /** Tourne une double page ; passe au chapitre voisin en bout de chapitre. */
     private void flip(int dir) {
-        int p = page + dir;
+        int p = page + 2 * dir;
         int c = chapter;
         if (p < 0) {
             if (c == 0) return;
             c--;
-            p = chapters.get(c).pages.size() - 1;
+            p = spreadOf(chapters.get(c).pages.size() - 1);
         } else if (p >= chapters.get(c).pages.size()) {
             if (c >= chapters.size() - 1) return;
             c++;
@@ -675,10 +718,15 @@ public class GuiManual extends GuiScreen {
         page = p;
     }
 
+    /** Page gauche de la double page qui contient la page {@code p}. */
+    private static int spreadOf(int p) {
+        return Math.max(0, p - p % 2);
+    }
+
     private void go(int[] target) {
         history.push(new int[] {chapter, page});
         chapter = Math.max(0, Math.min(target[0], chapters.size() - 1));
-        page = Math.max(0, Math.min(target[1], chapters.get(chapter).pages.size() - 1));
+        page = spreadOf(Math.max(0, Math.min(target[1], chapters.get(chapter).pages.size() - 1)));
     }
 
     private void back() {

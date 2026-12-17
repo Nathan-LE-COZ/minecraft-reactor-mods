@@ -211,6 +211,8 @@ Plus besoin de coller les blocs : tuyaux et câbles relient tout. Les maillons c
 - Contenu : `assets/newreactors/manual/<langue>.json` (fr_FR, en_US ; surchargeable par resource pack).
 - Entrées JSON : `h` (titre), `text`, `table`, `items`, `process` (entrées → machine → sorties, étiquettes mB), `recipe`, `link`, `pagebreak`, `allRecipes`.
 - Recettes lues dans le CraftingManager/FurnaceRecipes : jamais désynchronisées de ModRecipes. Clic sur un item = sa recette ; clic droit / Retour arrière = page précédente ; molette / flèches = pages.
+- **Livre ouvert 2 pages** (17/12/2026, demande de Nathan « comme le livre ») : fond `textures/gui/engineer_manual_book.png` 400×226 (`tools/manual_book_texture.py`, cuir bleu nuit comme l'icône, coins laiton, pages crème, tranche). Page gauche + page droite d'un même chapitre (`GuiManual` : `CX_L` 16, `CX_R` 214, `CW` 172, `CH` 162) ; titre du chapitre en tête de page gauche, lien « Sommaire » en tête de page droite, flèches de page tournée et numéros en pied. Flèches / molette = double page suivante ; un lien ouvre la double page qui contient la cible. Icônes 8 par ligne. Paragraphe de 2/3 de page ou moins jamais coupé. Captures du vrai client : `docs/gui/manual/`.
+- Captures sans joueur (dev) : `-Dnewreactors.shots=<dossier> -Dnewreactors.shots.pages=chapitre:page,...` + `xvfb-run ./gradlew --offline runClient -x getAssets` (`client/DevShots` : ouvre le manuel au menu principal, capture, ferme le jeu).
 
 ## 11. Questions ouvertes
 - Textures : placeholders, vraies textures à fournir (MCP IA ou token, à confirmer par Nathan).

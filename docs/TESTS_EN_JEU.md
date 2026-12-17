@@ -247,3 +247,5 @@ Pour chaque machine (concasseur → lixiviation → conversion → centrifugeuse
 - [ ] Casser la chaudière : le combustible tombe
 - [ ] Réacteur MK1 3×3×3, combustible MK1 neuf : ≈ 650 RF/t affichés (avant ≈ 160) ; pas de baisse avant 70 % de burnup, puis jusqu'à la moitié
 - [ ] MK3 : sortie max 250 k RF/t, turbine MK3 150 k mB/t, eau MK3 125 mB/t à pleine puissance
+- [ ] Manuel : livre ouvert 2 pages, lisible à l'échelle GUI « Auto » et « Grande » (livre 400×226)
+- [ ] Manuel : flèches, molette et ← → tournent une double page ; lien d'item / de chapitre ouvre la bonne double page ; Retour arrière revient

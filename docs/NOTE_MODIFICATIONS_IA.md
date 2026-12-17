@@ -2,6 +2,16 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 17 décembre 2026 — Claude — Manuel en livre ouvert 2 pages
+
+Nathan : « Oui livre 2 pages ».
+- `GuiManual` : double page (gauche + droite d'un même chapitre), largeur de page 172, 8 icônes par ligne, flèches dessinées à l'encre, « Sommaire » en tête de page droite, numéros en pied, navigation par double page, paragraphes ≤ 2/3 de page non coupés. Ancien fond `engineer_manual.png` supprimé.
+- Fond `engineer_manual_book.png` dessiné par `tools/manual_book_texture.py` (aucune texture Mojang).
+- Manuel FR : « Volume d'air » → « Volume » (tableaux des plans, colonne tronquée).
+- `client/DevShots` (dev, inactif sans `-Dnewreactors.shots`) : captures du manuel dans le vrai client sans joueur. Le client tourne ici hors ligne sous Xvfb (`runClient -x getAssets`, assets en cache, pas de son).
+- Vérifié : captures réelles (sommaire, premier démarrage, plan MK1, courant, machines, toutes les recettes) dans `docs/gui/manual/` ; build OK.
+- Reste : test en jeu avec joueur (échelles GUI), citer les 51 objets absents du manuel.
+
 ## 17 décembre 2026 — Claude — Chaudière de démarrage + nouvelle formule de production
 
 « Go » de Nathan sur les propositions B1 et B2 de l'audit (`docs/AUDIT_2026-12-17.md`, section 5).

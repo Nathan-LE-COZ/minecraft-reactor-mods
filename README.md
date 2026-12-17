@@ -64,6 +64,7 @@ Ne pas éditer à la main les fichiers générés (`.lang`, textures GUI, `GuiLa
 | `docs/ARCHITECTURE.md` | Architecture du code |
 | `docs/GUI_STYLE.md` | Charte GUI (palette, grille, composants, réacteur) |
 | `docs/gui/mockups/` | Maquettes générées (`tools/gui_mockup.py`) |
+| `docs/gui/manual/` | Captures du manuel (livre 2 pages) dans le vrai client (`client/DevShots`) |
 | `docs/AUDIT_2026-12-17.md` | Audit complet du 17 décembre : constats et propositions |
 | `docs/COMPAT_BEYOND.md` | Compatibilité FTB Beyond 1.10.2 : minerais en double coupés, dictionnaire, vapeur `steam`, points à tester |
 | `docs/TESTS_EN_JEU.md` | Checklist de validation en jeu, étape par étape |
