@@ -2,6 +2,14 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 17 décembre 2026 — Claude — Audit complet (aucune correction)
+
+Demande de Nathan : tout vérifier avant de corriger. Rapport : `docs/AUDIT_2026-12-17.md`.
+- Ajout outil : `core/AuditDump` (postInit, inactif sans `-Dnewreactors.audit=<fichier>`) écrit registre, dictionnaire, recettes établi / four ; `tools/audit_obtain.py` vérifie l'obtention en survie.
+- Serveur dédié lancé ici (`./gradlew --offline runServer -x getAssets`, `run/eula.txt`) : chargement sans erreur.
+- Constats bloquants : démarrage impossible sans énergie externe ; production réacteur trop faible (taille en volume + usure linéaire). Importants : vapeur contaminée orpheline, uranium retraité / corium sans usage, réservoir d'entrée unique (conversion, mélangeur), GUI sans indication de recette, PUREX hors charte, manuel incomplet.
+- En attente : choix de Nathan (démarrage, formule de production, design du manuel).
+
 ## 6 décembre 2026 — Claude — Vérification lot 2 de jars (ER, DE, Flux, XNet, AE2, RS, XU2, Railcraft)
 
 Jars fournis par Nathan, inspectés avec `javap` (scratchpad, rien de commité). Aucun changement de code nécessaire.

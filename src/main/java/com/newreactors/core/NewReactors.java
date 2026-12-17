@@ -79,6 +79,7 @@ public class NewReactors {
     @EventHandler
     public void postInit(net.minecraftforge.fml.common.event.FMLPostInitializationEvent event) {
         ModCompat.postInit();
+        AuditDump.run();
     }
 
     @EventHandler
