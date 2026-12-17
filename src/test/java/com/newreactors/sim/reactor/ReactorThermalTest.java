@@ -9,7 +9,7 @@ public class ReactorThermalTest {
     private static final int MAX = ReactorPhysics.MK1_MAX_RF;
 
     @Test
-    public void noCoolantAtFullPowerMeltsDownAfterAbout2400Ticks() {
+    public void noCoolantAtFullPowerMeltsDownAfterAbout600Ticks() {
         ReactorThermal t = new ReactorThermal();
         int ticks = 0;
         while (t.alert() != ReactorThermal.Alert.MELTDOWN && ticks < 10000) {
@@ -18,8 +18,8 @@ public class ReactorThermalTest {
         }
         assertEquals(ReactorThermal.Alert.MELTDOWN, t.alert());
         // sans eau, pas de refroidissement passif tant que le cœur produit
-        // 0→80 % : gain 0.05 %/tick → 1600 ticks ; 80→100 % : sortie ÷2 → 0.025 %/tick → 800 ticks
-        assertEquals(2400, ticks, 5);
+        // à sec ×4 : 0→80 % à 0.2 %/tick → 400 ticks ; 80→100 % : sortie ÷2 → 0.1 %/tick → 200 ticks
+        assertEquals(600, ticks, 5);
     }
 
     @Test
@@ -27,7 +27,8 @@ public class ReactorThermalTest {
         // 5×5×5 MK1 : ~112 RF/t (5,6 % de la puissance max)
         ReactorThermal t = new ReactorThermal();
         for (int i = 0; i < 1200; i++) t.step(112, false);
-        assertTrue(t.getHeat() > 3.0);
+        // plancher 0.04 %/tick → 48 % en 1 min, fusion en ~2 min
+        assertEquals(48.0, t.getHeat(), 0.5);
     }
 
     @Test
@@ -72,12 +73,14 @@ public class ReactorThermalTest {
     }
 
     @Test
-    public void resetScramOnlyBelowThreshold() {
-        ReactorThermal hot = new ReactorThermal(60, 0, true);
-        assertFalse(hot.resetScram());
-        assertTrue(hot.isScrammed());
+    public void resetScramPossibleAChaud() {
+        ReactorThermal hot = new ReactorThermal(95, 0, true);
+        hot.resetScram();
+        assertFalse(hot.isScrammed());
+        for (int i = 0; i < 100; i++) hot.step(MAX, false);
+        assertEquals(ReactorThermal.Alert.MELTDOWN, hot.alert()); // réarmé à chaud sans eau → fusion
         ReactorThermal cool = new ReactorThermal(10, 0.3, true);
-        assertTrue(cool.resetScram());
+        cool.resetScram();
         assertFalse(cool.isScrammed());
         assertEquals(0.0, cool.getRodInsertion(), 0.0);
     }
@@ -105,7 +108,7 @@ public class ReactorThermalTest {
         assertEquals(0, ReactorThermal.coolantDemand(0, 0)[0]);
         assertEquals(1, ReactorThermal.coolantDemand(0, ReactorTier.MK1.maxRf)[0]);
         assertEquals(5, ReactorThermal.coolantDemand(0, ReactorTier.MK2.maxRf)[0]);
-        assertEquals(5000, ReactorThermal.coolantDemand(0, ReactorTier.MK3.maxRf)[0]);
+        assertEquals(125, ReactorThermal.coolantDemand(0, ReactorTier.MK3.maxRf)[0]);
         // MK1 à mi-puissance : 500 mB/t de vapeur → 1 mB tous les 2 ticks, le reste est reporté
         long[] r = ReactorThermal.coolantDemand(0, 1000);
         assertEquals(0, r[0]);
@@ -126,6 +129,13 @@ public class ReactorThermalTest {
     public void reservoirEauSelonPalier() {
         assertEquals(10_000, ReactorThermal.coolantCapacity(ReactorTier.MK1.maxRf));
         assertEquals(10_000, ReactorThermal.coolantCapacity(ReactorTier.MK2.maxRf));
-        assertEquals(100_000, ReactorThermal.coolantCapacity(ReactorTier.MK3.maxRf));
+        assertEquals(10_000, ReactorThermal.coolantCapacity(ReactorTier.MK3.maxRf));
+    }
+
+    @Test
+    public void eauPartielleNActivePasLaChauffeASec() {
+        ReactorThermal t = new ReactorThermal();
+        for (int i = 0; i < 100; i++) t.step(MAX, 0.5);
+        assertEquals(100 * (0.05 - 0.01 - 0.02), t.getHeat(), 1e-6);
     }
 }

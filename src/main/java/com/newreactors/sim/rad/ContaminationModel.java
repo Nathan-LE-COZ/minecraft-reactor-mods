@@ -17,9 +17,14 @@ public final class ContaminationModel {
 
     private ContaminationModel() {}
 
-    /** Débit à une distance donnée du centre (blocs). 0 hors zone. */
+    /** Débit à une distance donnée du centre (blocs), zone de rayon par défaut. 0 hors zone. */
     public static double rateAt(double distanceBlocks) {
-        if (distanceBlocks < 0 || distanceBlocks >= RADIUS_BLOCKS) return 0;
-        return PEAK_MSV_PER_H * (1.0 - distanceBlocks / RADIUS_BLOCKS);
+        return rateAt(distanceBlocks, RADIUS_BLOCKS);
+    }
+
+    /** Débit à une distance donnée du centre d'une zone de rayon {@code radius} (blocs). 0 hors zone. */
+    public static double rateAt(double distanceBlocks, double radius) {
+        if (distanceBlocks < 0 || distanceBlocks >= radius) return 0;
+        return PEAK_MSV_PER_H * (1.0 - distanceBlocks / radius);
     }
 }

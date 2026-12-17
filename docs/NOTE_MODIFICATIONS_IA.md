@@ -2,6 +2,14 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 17 décembre 2026 — Claude — Site : mise à jour (merge `correctifs-reacteur`)
+
+Nathan : « go » pour mettre le site à jour.
+- Branche depuis `main`, fusion de `correctifs-reacteur` (chaudière, formule MK3 250 k, livre 2 pages, points d'audit I1–I5). Seul conflit : cette note (les deux séries d'entrées gardées).
+- `python3 tools/build_site.py` : 214 objets, 87 blocs, 169 modèles, 134 recettes, 96 icônes, 9 rendus. Vapeur contaminée absente, chaudière présente (page objet, 3D, recette), corium → fût scellé dans « Utilisé dans », maquette GUI PUREX nouvelle charte. Bundle three.js non reconstruit (esbuild absent, `site/src` inchangé).
+- `node tools/render_site.js --captures` : `docs/site_captures/` régénéré. Aucune erreur console sur les pages contrôlées.
+- Reste : vérifier sur un vrai téléphone ; Pages redéploie au merge sur `main`.
+
 ## 17 décembre 2026 — Claude — Site : refonte du design (PC + téléphone)
 
 - Design repris de la maquette (artboards Accueil / Chapitre / Index, PC et mobile). Corps de texte en Inter (woff2 locaux dans `site/fonts/`, licence OFL jointe), titres en Pixelify. Les chiffres passent en VT323 (`.d`, helper `dg()` dans `app.js`) car Pixelify rend le 5 comme un S.
@@ -58,6 +66,156 @@ Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu
 - Aucun fichier du mod ni ressource du jeu modifié. Seuls `README.md`, `.gitignore` et cette note changent en dehors de `site/`, `tools/` et `docs/site_captures/`.
 - Seaux : les PNG du mod sont utilisés tels quels (pas de recoloration au build : aucune palette de seau dans le code).
 - Vérifié : rendu Chromium headless (WebGL logiciel) en `file://`, aucune erreur console ; 84 icônes ; 9 rendus de réacteur. Reste à vérifier : rendu sur GPU réel et mobile physique ; pas de test des textures animées (aucun `.mcmeta` dans le mod, code prêt).
+## 17 décembre 2026 — Claude — Points d'audit I1–I5
+
+Nathan : « Go points audit ».
+- I1 : vapeur contaminée supprimée (`ModFluids`, `TabOrder`, `FluidLook`, `VanillaItemPalettes`, `gen_content.py`, `fluid_animation.py`, `gen_texture_prompts.py`, blockstate / modèle / textures). 13 fluides.
+- I2 : `MachineTile.converterFeed` accepte le lingot d'U retraité (+ HF → UF6 naturel) ; recette sans forme fût vide + corium + lingot de plomb → fût scellé ; `audit_obtain.py` à jour.
+- I3 : `MachineTile.dumpTank`, `ContainerMachine.BTN_DUMP` (10 + source), Maj+clic sur jauge dans `GuiMachine`, ligne d'aide dans l'infobulle.
+- I4 : `gui/MachineRecipeHint` (lignes de recettes localisées + objets fantômes), infobulle sur la flèche / le slot vide.
+- I5 : PUREX sur la grille commune (`gui_layouts.py`, `GuiLayouts` régénéré via `gen_content.py --gui`, branches PUREX retirées de `GuiMachine` / `ContainerMachine` / `gui_mockup.py`, `GuiLayoutsTest` adapté + contrôle flèche/slots). Clés lang `io.input`, `io.outputs`, `progress` supprimées (inutilisées).
+- M2 : laissé tel quel.
+- Manuel FR/EN : lingot retraité → conversion, corium → fût, aide GUI machines.
+- Vérifié : build + 151 tests OK ; seul `machine_purex.png` change au pixel près parmi les fonds GUI ; maquette PUREX contrôlée ; serveur dédié : 175 objets / 100 blocs, tout obtenable (hors batterie créative), corium et lingot retraité ont un usage, démarrage sans RF OK. Un monde existant avec la vapeur contaminée demande `/fml confirm` au chargement (attendu).
+- Reste : tests en jeu (`TESTS_EN_JEU.md`, section « Points d'audit I1–I5 »), objets jamais cités dans le manuel.
+
+## 17 décembre 2026 — Claude — Manuel en livre ouvert 2 pages
+
+Nathan : « Oui livre 2 pages ».
+- `GuiManual` : double page (gauche + droite d'un même chapitre), largeur de page 172, 8 icônes par ligne, flèches dessinées à l'encre, « Sommaire » en tête de page droite, numéros en pied, navigation par double page, paragraphes ≤ 2/3 de page non coupés. Ancien fond `engineer_manual.png` supprimé.
+- Fond `engineer_manual_book.png` dessiné par `tools/manual_book_texture.py` (aucune texture Mojang).
+- Manuel FR : « Volume d'air » → « Volume » (tableaux des plans, colonne tronquée).
+- `client/DevShots` (dev, inactif sans `-Dnewreactors.shots`) : captures du manuel dans le vrai client sans joueur. Le client tourne ici hors ligne sous Xvfb (`runClient -x getAssets`, assets en cache, pas de son).
+- Vérifié : captures réelles (sommaire, premier démarrage, plan MK1, courant, machines, toutes les recettes) dans `docs/gui/manual/` ; build OK.
+- Reste : test en jeu avec joueur (échelles GUI), citer les 51 objets absents du manuel.
+
+## 17 décembre 2026 — Claude — Chaudière de démarrage + nouvelle formule de production
+
+« Go » de Nathan sur les propositions B1 et B2 de l'audit (`docs/AUDIT_2026-12-17.md`, section 5).
+- Formule réacteur (`ReactorPhysics.outputRf`) : taille = ∛volume / côté max du palier (`sizeFactor`), usure = 1 jusqu'à 70 % puis linéaire jusqu'à 0,5 (`wearFactor`). MK3 10 M → 250 k RF/t (`ReactorTier`), turbine MK3 150 k mB/t (`TurbineTier`), `MWTH_PER_RF` 0,018 (MK3 ≈ 4 500 MWth inchangé). Eau MK3 125 mB/t, réservoir 10 000 mB.
+- Chaudière de démarrage `fuel_boiler` : `BoilerModel` (pur Java + test), `BoilerTile`, `BoilerBlock` (orienté, façade allumée), `ContainerBoiler` / `GuiBoiler` (GUI id 12), recette `CCC/CBC/IFI`, lang FR/EN et modèles via `tools/gen_content.py` (`ORIENTABLE_BLOCKS`), fond GUI `tools/gui_layouts.py` (`boiler_background`), textures `tools/boiler_textures.py` (dessinées, rien de Mojang).
+- Manuel FR/EN : « Premier démarrage » explique la chaudière (recette + chaîne), tableaux MK3 et texte de production à jour.
+- Log de démarrage : compte réel du registre (M1).
+- `tools/audit_obtain.py` : chaudière dans le graphe + contrôle « démarrage sans RF ».
+- Vérifié : build + 151 tests OK ; serveur dédié lancé, chaudière enregistrée avec sa recette, démarrage sans RF OK, 174/176 obtenables (vapeur contaminée orpheline, batterie créative).
+- Reste : tests en jeu (`TESTS_EN_JEU.md`, section du 17 décembre), points I1–I6 / M2 de l'audit, sens de « manuel comme le livre ».
+
+## 17 décembre 2026 — Claude — Audit complet (aucune correction)
+
+Demande de Nathan : tout vérifier avant de corriger. Rapport : `docs/AUDIT_2026-12-17.md`.
+- Ajout outil : `core/AuditDump` (postInit, inactif sans `-Dnewreactors.audit=<fichier>`) écrit registre, dictionnaire, recettes établi / four ; `tools/audit_obtain.py` vérifie l'obtention en survie.
+- Serveur dédié lancé ici (`./gradlew --offline runServer -x getAssets`, `run/eula.txt`) : chargement sans erreur.
+- Constats bloquants : démarrage impossible sans énergie externe ; production réacteur trop faible (taille en volume + usure linéaire). Importants : vapeur contaminée orpheline, uranium retraité / corium sans usage, réservoir d'entrée unique (conversion, mélangeur), GUI sans indication de recette, PUREX hors charte, manuel incomplet.
+- En attente : choix de Nathan (démarrage, formule de production, design du manuel).
+
+## 6 décembre 2026 — Claude — Vérification lot 2 de jars (ER, DE, Flux, XNet, AE2, RS, XU2, Railcraft)
+
+Jars fournis par Nathan, inspectés avec `javap` (scratchpad, rien de commité). Aucun changement de code nécessaire.
+
+| Mod | Ce qui est testé sur nos blocs | Résultat |
+|---|---|---|
+| Extreme Reactors 0.4.5.30 (port de puissance RF) | `PowerTapForgeHandler` : Forge Energy sur la face extérieure (`hasCapability`), pousse sans test `canReceive` ; `PowerTapRedstoneFluxHandler` en parallèle | OK : batterie, câble BT, machines reçoivent |
+| Draconic Evolution 2.1.5 + BrandonsCore | Cristaux I/O, flux gate, stabilisateur : `brandonscore.lib.EnergyHelper` = RF puis Forge Energy `canReceive` | OK. Pylône de l'Energy Core : RF seul et passif (ne pousse pas) → passer par un cristal I/O |
+| Flux Networks 1.2.5 | Plug / point : Forge Energy ; transfert via SonarCore (non fourni) | Probable OK, non vérifié jusqu'au bout |
+| XNet 1.4.0 | Connecteur : Forge Energy `canExtract` / `canReceive` (+ RF) ; objets / fluides par capability | OK (extraction de nos batteries possible) |
+| AE2 rv4, Refined Storage 1.2.26, Extra Utilities 2 1.5.2 | Forge Energy + capabilities objets / fluides (+ IInventory) | OK |
+| Railcraft 10.1.2 | Fluides par capability, objets surtout IInventory, RF | OK (`Caps` gère IInventory) ; vapeur Railcraft `steam` acceptée par nos turbines |
+| Refined Relocation 2.1.27 | Objets par capability | OK |
+
+Limite connue : nos blocs ne *tirent* pas l'énergie des sources passives (pylône DE) ; il faut un câble / cristal qui pousse.
+
+## 6 décembre 2026 — Claude — Vérification web : autres mods à câbles du pack
+
+Liste croisée avec `mods_info.txt` (instance de Nathan). Jars récupérés sur mavens publics et inspectés (`javap`) :
+- Immersive Engineering 0.10-60-122 (pack : 0.10-61) : `EnergyHelper.isFluxReceiver/insertFlux` = IFlux IE, RF, puis Forge Energy `canReceive` → OK. Toutes ses tiles d'énergie exposent Forge Energy sauf le paratonnerre (pousse, OK).
+- TechReborn 2.1.17.233 + RebornCore 2.13.6.142 : câbles = API RebornCore seule (ni FE ni RF) → pas raccordables, même cas qu'IC2 (refusé par Nathan). Machines TR : Forge Energy → OK.
+- Non trouvables hors CurseForge (API 403) : Extreme Reactors + ZeroCore, Draconic Evolution + BrandonsCore, Flux Networks, XNet, AE2, Refined Storage, Extra Utilities 2, Railcraft. Point à vérifier : générateurs RF-only qui *poussent* (port de puissance ER, cristaux DE) ne verraient pas nos blocs (Forge Energy seulement).
+
+## 6 décembre 2026 — Claude — Vérification sur les jars de Nathan (câbles des autres mods)
+
+Jars fournis (zip) : Thermal Expansion 5.1.9.23, Thermal Dynamics 2.0.10.16, Thermal Foundation 2.1.5.12, EnderIO 3.1.183 + EnderCore, Mekanism / Generators / Tools 9.2.4.103, IC2 2.6.252-ex110, EnderStorage. Analyse `javap` (scratchpad, rien de commité).
+
+| Mod | Ce que leurs câbles testent sur nos blocs | Résultat |
+|---|---|---|
+| EnderIO conduits énergie | `PowerHandlerUtil` → `ForgeAdapter` : capability Forge Energy sur la face ; le conduit pousse (`receiveEnergy`), reçoit via capability attachée au bundle | OK sans changement |
+| Thermal Dynamics fluxduct | `DuctUnitEnergy.cacheTile` : RF `IEnergyReceiver/Provider.canConnectEnergy`, sinon Forge Energy : `canReceive` → récepteur, sinon fournisseur | OK |
+| Mekanism câble universel | `CableUtils.isAcceptor` (Forge Energy `canReceive`) / `isOutputter` (`canExtract`), RF, Tesla | **Corrigé** : faces de sortie de la sous-station / alternateur étaient `canReceive=false, canExtract=false` → câble non raccordé. Maintenant `canExtract=true` (extraction 0, on pousse) |
+| Thermal Expansion | Machines / cellules : RF + Forge Energy | Couvert par `Caps` |
+| Objets / fluides (itemduct, fluiduct, conduits EnderIO, transporteur / tuyau Mekanism) | Capabilities `IItemHandler` / `IFluidHandler` par face | Nos tiles exposent toutes les faces + `null` : OK |
+| IC2 | EU uniquement (ni Forge Energy ni RF) | Non compatible : demande un pont EU (interfaces IC2 + inscription à l'EnergyNet) |
+
+## 6 décembre 2026 — Claude — Raccordement à tous les câbles / tuyaux / conduits
+
+Demande de Nathan : tout doit reconnaître les câbles énergie, objets, fluides des autres mods.
+- Nouveau `block/Caps` : `energy` / `fluid` / `items(te, face)` = capability sur la face, puis face `null`, puis `SidedInvWrapper` / `InvWrapper` (IInventory vanilla sans capability), puis API RF CoFH 1.10.2 (`cofh.api.energy.IEnergyReceiver`, `IEnergyConnection.canConnectEnergy`) par réflexion ; `hasEnergy` (toutes faces + RF).
+- Branché partout : `ConduitBlock.connects` (raccord visuel), `ConduitTile` (livraison énergie / fluide / objets), `EnergyNodes.classify`, `ItemExtractorTile`, `BatteryTile`, `PowerTile`, `TurbineTile`, `ReactorTile` (vapeur, Nébrium, port électrique), `ReactorPortTile` (déchets), `CondenserTile`, `MachineTile`, `FluidTankTile`.
+- Côté nous : toutes nos tiles exposent déjà leurs capabilities sur toutes les faces et `null`.
+- Conservé : règles de chaîne `EnergyRoute` (alternateur / HT ne nourrissent pas un câble étranger).
+- Non fait : EU IC2, gaz Mekanism, blocs RF-only qui poussent vers nous (il faudrait embarquer l'API RF). API RF vérifiée sur le jar CoFHCore 1.10.2-4.1.12.17 (maven.covers1624.net, `javap`) : `IEnergyReceiver.receiveEnergy(EnumFacing,int,boolean)`, `IEnergyHandler.getEnergyStored/getMaxEnergyStored(EnumFacing)`, `IEnergyConnection.canConnectEnergy(EnumFacing)` = conforme. Thermal Dynamics 1.10.2-2.0.11.19 : `DuctUnitEnergy` référence Forge Energy et RF.
+
+## 6 décembre 2026 — Claude — Correctif : batterie non rechargée par un Fluxduct
+
+Retour de Nathan (capture) : Fluxduct Thermal Dynamics relié à une batterie EnderIO et à notre batterie : la nôtre ne se charge pas. Cause : `EnergyNodes.classify` testait Forge Energy avec la face `null` ; le Fluxduct ne l'expose que par face → bloc non classé → `EnergyRoute.canFeed(null, BATTERY)` refusé (et la batterie ne poussait pas non plus vers lui). Correctif : un bloc étranger avec Forge Energy sur n'importe quelle face = `CONSUMER` (générateur / consommateur d'un autre mod, accepté par batterie et câble BT). Confirme au passage que Thermal Dynamics 1.10.2 parle Forge Energy.
+
+## 6 décembre 2026 — Claude — Onglet créatif rangé
+
+Retour de Nathan (captures dans le pack) : onglet New Reactors mélangé (ordre des ID du registre, remappés par le modpack).
+- `sim/material/TabOrder` : ordre fixe par catégorie et chaîne (outils, radioprotection, minerais, bruts / poudres, lingots, blocs, cycle combustible, seaux, machines par type puis MK, réacteur, énergie, logistique, Nébrium, retombées) ; inconnu = fin, alphabétique.
+- `NewReactors.TAB.displayAllRelevantItems` trie la liste (client).
+- `TabOrderTest` : tout objet du lang doit être classé (rappel à chaque nouvel objet), pas de doublon. Build : 146 tests, 0 échec.
+
+## 6 décembre 2026 — Claude — Correctif : cycle de tri des mods avec UniDict
+
+Retour de Nathan (capture FML) : « A mod sorting cycle was detected » (UniDict). UniDict se déclare `after:*` ; notre `@Mod` avait `after:unidict` → cycle. `after:unidict` retiré des dépendances (inutile : notre compat lit le dictionnaire en postInit). Build OK.
+
+## 6 décembre 2026 — Claude — Compatibilité FTB Beyond 1.10.2 (lot 2 : Mekanism, EnderIO, TOP…)
+
+Demande de Nathan : faire aussi Mekanism, EnderIO, RFTools, etc.
+- `ModCompat.fillSteam` : vapeur propre refusée → réessai en `steam` (port de vapeur, contrôleur, tuyaux) : turbines Extreme Reactors / Mekanism / Railcraft.
+- `core/TopCompat` : The One Probe par IMC + `java.lang.reflect.Proxy` sur `IProbeInfoProvider`, texte par réflexion (réacteur / port, turbine, réservoir). `ReactorTile.getHeat()`.
+- EnderIO : IMC `recipe:sagmill` (XML `OreCompatRules.sagMillXml`, format non vérifié sur 3.1). Forge Energy des conduits EnderIO confirmé (doc).
+- Non fait : recettes Mekanism / Thermal par IMC (format introuvable, je ne l'invente pas) ; JEI (API à la compilation).
+- Test XML bien formé. Build : 144 tests, 0 échec. Docs : COMPAT_BEYOND, TESTS_EN_JEU.
+
+## 6 décembre 2026 — Claude — Compatibilité FTB Beyond 1.10.2 (lot 1)
+
+Source : `mods_info.txt` de Nathan (186 jars du pack). Analyse et statut : `docs/COMPAT_BEYOND.md`.
+- `core/ModCompat` + `sim/chem/OreCompatRules` : en postInit, nos minerais communs (cuivre, étain, plomb, argent, nickel, soufre, titane, chrome) ne sont plus générés si un autre mod les a dans le dictionnaire (`NRConfig.disableOre`, config `compat.skipDuplicateOres`). Alias `ingotChrome` / `oreChrome`.
+- Turbine : accepte le fluide Forge `steam` (Thermal, Mekanism, Railcraft), converti en vapeur propre.
+- Manuel FR/EN (turbine), README, TESTS_EN_JEU, ARCHITECTURE. Test `OreCompatRulesTest`. Build : 143 tests, 0 échec.
+- Non vérifié : énergie Thermal (RF CoFH) / IC2 (EU) avec Forge Energy, je ne sais pas ; à tester en jeu.
+
+## 6 décembre 2026 — Claude — Retombées : fond vitrifié, terre contaminée, zone à la taille du cratère
+
+Demande de Nathan : zone ∝ cratère, fond vitrifié + feux, retombées qui irradient ; rayon MK3 selon la taille (déjà le cas, 50→75).
+- `sim/rad/FalloutModel` : zone = max(24, 1,5 R) ; terre contaminée 50 % au bord → 0 à 2 R ; débit bloc = contact / (1 + d²) ; parts du fond, feux. `ContaminationModel.rateAt(d, rayon)` ; `ContaminationZones.add(dim, centre, rayon)` (centre = milieu de l'intérieur).
+- Blocs `fallout_soil` (terre contaminée, 20 mSv/h, pelle, redevient terre : tick aléatoire 1/26 ≈ 30 min) et `trinitite` (10 mSv/h, pioche, son verre, permanente) : `block/RadioactiveBlock`, `ModReactors.FALLOUT_SOIL / TRINITITE`, kind `reactor` dans gen_content, textures `tools/fallout_textures.py`, aperçu `docs/gui/retombees.png`.
+- `ReactorBlast.scorch` après le cratère : fond 40 % trinitite / 15 % magma / 15 % obsidienne, feux 0,95–1,2 R (8 %), terre contaminée sur herbe / terre / sable.
+- `RadiationHandler.blockRate` : cube ±4 autour du joueur, source « retombées » (lang `msg.newreactors.source_fallout`).
+- Test `FalloutModelTest`. Build : 142 tests, 0 échec. Docs : DESIGN, manuel FR/EN, README, TESTS_EN_JEU.
+
+## 6 décembre 2026 — Claude — Fusion : cratère à rayon garanti
+
+Retour de Nathan (capture) : explosion minuscule ; minimum 10 blocs MK1, 30 MK2, 50 MK3 au plus petit réacteur. Cause : résistance élevée de la coque, les rayons de l'explosion vanilla s'arrêtaient dessus.
+- `ReactorPhysics.explosionRadius` (remplace `explosionPower`) : MK1 10→15, MK2 30→45, MK3 50→75 (max = min × 1,5, choix Claude, à valider).
+- `sim/reactor/CraterShape` : coquilles de Chebyshev, bord déchiqueté 85–100 % de R. `core/ReactorBlast` : explosion vanilla sans terrain (son, source de dégâts), dégâts entités (mort < R/2), cratère creusé sur plusieurs ticks (budget 400 k positions / 30 k blocs), bedrock épargnée, chunks non chargés ignorés, sans drop. Centre = milieu de l'intérieur.
+- Tests `ExplosionPowerTest` réécrits (rayons, coquilles, bord). Build : 139 tests, 0 échec. Docs : DESIGN, manuel FR/EN, README, TESTS_EN_JEU.
+- À vérifier en jeu : TPS pendant un cratère MK3 (jusqu'à ~1,7 M positions), éclairage.
+
+## 6 décembre 2026 — Claude — Réarmement à chaud, core catcher saturé
+
+Demande de Nathan : le MK3 n'explosait jamais (verrou corium) ; pouvoir réarmer même à chaud pour voir l'explosion.
+- `ReactorThermal.resetScram` : plus de seuil 50 % (`RESET_BELOW_HEAT` supprimé), retourne `void`.
+- `ReactorTile.handleButton(1)` : réarmer lève aussi `contained`. Fusion MK3 : retenue seulement si le core catcher est vide, sinon saturé → `meltdown` (explosion `explosionPower`).
+- Infobulle Réarmer FR/EN (lang + gen_content), manuel FR/EN, DESIGN, TESTS_EN_JEU. Test `resetScramPossibleAChaud`. Build : 137 tests, 0 échec.
+
+## 6 décembre 2026 — Claude — Chauffe à sec plus rapide, explosion selon palier et taille
+
+Demande de Nathan : sans eau, le réacteur chauffait trop lentement ; explosion proportionnelle au MK et à la taille.
+- `ReactorThermal.step` : cœur à sec (sortie > 0, aucune eau) → gain ×4 (`DRY_GAIN_MULT`), plancher 0,04 %/tick (`DRY_MIN_GAIN_PER_TICK`). Pleine puissance : fusion 2 400 → 600 ticks ; petit réacteur : ~2 500 ticks au lieu de plusieurs dizaines de minutes. Eau partielle inchangée.
+- `ReactorPhysics.explosionPower(tier, volume)` : MK1 4→8, MK2 8→14, MK3 14→24, interpolé sur (∛volume − 1)/(dim max − 1). Remplace le 8 fixe de `ReactorTile.meltdown` (MK3 sans core catcher compris).
+- Tests : `ExplosionPowerTest`, `ReactorThermalTest` / `ReactorTierTest` ajustés. Build : 137 tests, 0 échec.
+- Docs : DESIGN §thermique + tableau fusion, manuel FR/EN, README, TESTS_EN_JEU. À vérifier en jeu : ressenti des tailles d'explosion (lag MK3 à 24).
 
 ## 6 décembre 2026 — Claude — Coque : symbole radioactif sur les coins seulement
 

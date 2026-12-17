@@ -96,7 +96,7 @@ public class ContainerReactor extends Container {
             IntSync.send(l, this, PROP_HEAT, (int) Math.round(tile.getThermal().getHeat() * 100));
             IntSync.send(l, this, PROP_RODS, (int) Math.round(tile.getThermal().getRodInsertion() * 100));
             IntSync.send(l, this, PROP_SCRAM, tile.getThermal().isScrammed() ? 1 : 0);
-            IntSync.send(l, this, PROP_OUTPUT, tile.getLastOutput()); // MK3 : jusqu'à 10 M RF/t
+            IntSync.send(l, this, PROP_OUTPUT, tile.getLastOutput()); // MK3 : jusqu'à 250 k RF/t
             IntSync.send(l, this, PROP_VALID, tile.isValid() ? 1 : 0);
             IntSync.send(l, this, PROP_ALERT, tile.getThermal().alert().ordinal());
             IntSync.send(l, this, PROP_FACE_COOLANT, tile.getFaceCoolant());

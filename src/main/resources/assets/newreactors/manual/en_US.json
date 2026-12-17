@@ -8,7 +8,7 @@
       "icon": "newreactors:engineer_manual",
       "entries": [
         {"h": "Your first MK1"},
-        {"text": "Set up an FE power source to start the machines and a way to move fluids. The interface displays power in RF/t."},
+        {"text": "Machines run on RF. Before your first reactor, power comes from a starter boiler (next page). The interface displays power in RF/t."},
         {
           "link": "ores",
           "text": "1. Gather the ores"
@@ -29,6 +29,21 @@
           "link": "power",
           "text": "5. Connect the turbine"
         },
+        {"pagebreak": true},
+        {"h": "Starting with no power"},
+        {"text": "The starter boiler burns any furnace fuel (coal, wood, lava bucket) and turns water into clean steam. Place it next to a water source (50 mB/t per adjacent source) or fill it with a bucket or a pipe."},
+        {"recipe": "newreactors:fuel_boiler"},
+        {"text": "Put a MK1 turbine against the boiler, then a copper alternator, a substation and low-voltage cable to the machines. Everything is made at the crafting table and the furnace."},
+        {
+          "items": [
+            "newreactors:fuel_boiler",
+            "newreactors:turbine_mk1",
+            "newreactors:alternator_copper",
+            "newreactors:substation",
+            "newreactors:lv_cable"
+          ]
+        },
+        {"text": "One boiler gives 100 mB/t of steam, about 176 RF/t on the grid: enough for one MK1 machine. One coal burns for 20 s. The fire idles without water or when the steam tank is full, so nothing is wasted. Add boilers for more power (10 per MK1 turbine)."},
         {"pagebreak": true},
         {"h": "Tools to keep"},
         {
@@ -410,7 +425,7 @@
       "icon": "newreactors:centrifuge_mk2",
       "entries": [
         {"h": "Power and sides"},
-        {"text": "Connect an FE power source. Put solid inputs in the left slot and collect products from the slots on the right. Hover over a gauge to inspect its energy or fluid level."},
+        {"text": "Connect an FE power source. Put solid inputs in the left slot and collect products from the slots on the right. Hover over a gauge to inspect its energy or fluid level. Hover over the arrow or the empty input slot to list the recipes; the empty slot shows a faded preview of what it accepts. Shift+click a fluid gauge to empty that tank (handy when leftover acid blocks the next recipe)."},
         {"text": "The Input and Output buttons control which sides pipes and hoppers can access. All sides are open by default. When using a bucket, interact with an allowed side."},
         {"pagebreak": true},
         {"h": "Choosing a tier"},
@@ -557,7 +572,7 @@
         },
         {"pagebreak": true},
         {"h": "2. Connect cooling and steam"},
-        {"text": "Pour or pipe demineralized water into the water port. The primary pump cools the core when water is available. Coolant use scales with power: 1 mB of water per 1,000 mB of steam, exactly what the condenser returns. At full power: MK1 1 mB/t, MK2 5 mB/t, MK3 5,000 mB/t. Close the MK3 loop with a condenser. One distiller alone cannot keep up. The secondary pump pushes steam to the turbine."},
+        {"text": "Pour or pipe demineralized water into the water port. The primary pump cools the core when water is available. Coolant use scales with power: 1 mB of water per 1,000 mB of steam, exactly what the condenser returns. At full power: MK1 1 mB/t, MK2 5 mB/t, MK3 125 mB/t. Close the MK3 loop with a condenser. The secondary pump pushes steam to the turbine."},
         {"text": "Set the water input side and steam output side in the interface. In MK3, keep the pressurizer on and powered. Boric acid reduces output: see the « Boric acid » page."},
         {
           "link": "power",
@@ -616,13 +631,13 @@
             [
               "MK3",
               "10,000",
-              "10 M"
+              "250 k"
             ]
           ]
         },
-        {"text": "A larger interior and better fuel increase output. Fuel wear, control rod insertion and MK3 boron injection reduce it."},
+        {"text": "A larger vessel (average interior side) and better fuel increase output. An assembly gives full power up to 70 % wear, then drops to half by end of life. Control rod insertion and MK3 boron injection reduce it."},
         {"h": "Emergency shutdown"},
-        {"text": "SCRAM fully inserts the rods and stops production. A redstone signal at the controller also triggers it. Remove the signal before resetting below 50% heat."},
+        {"text": "SCRAM fully inserts the rods and stops production. A redstone signal at the controller also triggers it. Remove the signal before resetting. Resetting works even while hot: rods are pulled out and a hot core can head back to meltdown. On MK3, resetting after a contained meltdown lifts the lock: if the core catcher is not emptied, the next meltdown saturates it and the reactor explodes."},
         {"pagebreak": true},
         {"h": "Monitor heat"},
         {
@@ -645,7 +660,7 @@
             ]
           ]
         },
-        {"text": "A meltdown can cause an explosion and contaminate the area in the game. In MK3, the core catcher contains the meltdown: the fuel melts into 4 corium that fall into it. Check the structure after placing it."},
+        {"text": "A meltdown causes an explosion and contaminates the area. It digs a crater straight through the casing: radius MK1 10 to 15 blocks, MK2 30 to 45, MK3 50 to 75 depending on reactor size. Anything alive within half the radius dies. The floor is vitrified (radioactive trinitite, magma, obsidian), the rim burns and the ground around becomes fallout soil up to twice the radius (it turns back into dirt in about 30 min). The contaminated zone spans 1.5 times the crater radius. Without water the core heats 4 times faster: meltdown in 30 s at full power, 2 min at most. In MK3, the core catcher contains the meltdown: the fuel melts into 4 corium that fall into it. Check the structure after placing it."},
         {
           "link": "safety",
           "text": "Measure radiation"
@@ -740,6 +755,7 @@
         {"pagebreak": true},
         {"h": "Ports and startup"},
         {"text": "3. Replace casing inside the face frames with a water port, a steam port and an access port if needed. Add reactor glass to a face to see the rods. All 98 shell positions remain occupied."},
+        {"text": "The turbine also accepts steam from other mods (Thermal, Mekanism, Railcraft)."},
         {"text": "Run a fluid pipe from the steam port to the turbine. Run a second pipe network from the condenser to the water port to return demineralized water."},
         {"text": "You can replace another face block with a power port. Its MK1 efficiency is 90%."},
         {"pagebreak": true},
@@ -1043,8 +1059,8 @@
             ],
             [
               "MK3",
-              "5 M mB/t",
-              "10 M"
+              "150 k mB/t",
+              "300 k"
             ]
           ]
         },
@@ -1376,7 +1392,7 @@
             ]
           }
         },
-        {"text": "PUREX yields 7 reprocessed uranium ingots in MK1, or 8 in MK2 and MK3. The resulting powder goes into MOX fuel."},
+        {"text": "PUREX yields 7 reprocessed uranium ingots in MK1, or 8 in MK2 and MK3. The resulting powder goes into MOX fuel. Reprocessed ingots go back into the conversion unit with 400 mB of hydrofluoric acid and give up to 1000 mB of natural UF6 depending on the tier yield."},
         {
           "link": "chemistry",
           "text": "Prepare TBP solvent"
@@ -1387,7 +1403,7 @@
         },
         {"pagebreak": true},
         {"h": "3. Seal the waste"},
-        {"text": "Craft a sealed lead cask with the vitrified waste to stop it emitting radiation in the game."},
+        {"text": "Craft a sealed lead cask with the vitrified waste or the corium (empty cask + waste or corium + lead ingot) to stop it emitting radiation in the game."},
         {"recipe": "newreactors:lead_cask_empty"},
         {"recipe": "newreactors:lead_cask_sealed"}
       ]

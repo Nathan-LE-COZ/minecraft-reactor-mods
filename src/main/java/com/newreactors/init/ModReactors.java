@@ -27,7 +27,12 @@ public final class ModReactors {
     public static Block PRESSURIZER;
     /** Condenseur (sortie turbine) et tour aéroréfrigérante (son refroidissement). */
     public static Block CONDENSER, COOLING_TOWER;
+    /** Chaudière de démarrage : combustible + eau → vapeur propre (avant le premier réacteur). */
+    public static Block FUEL_BOILER;
     public static com.newreactors.block.PowerBlock ALTERNATOR_COPPER, ALTERNATOR_ELECTRUM, ALTERNATOR_SUPERCONDUCTOR, SUBSTATION;
+
+    /** Retombées de fusion : terre contaminée, trinitite (fond de cratère). */
+    public static com.newreactors.block.RadioactiveBlock FALLOUT_SOIL, TRINITITE;
 
     private ModReactors() {}
 
@@ -38,6 +43,9 @@ public final class ModReactors {
         CASING.setRegistryName(NewReactors.MODID, "reactor_casing");
         GameRegistry.register(CASING);
         GameRegistry.register(new NRItemBlock(CASING).setRegistryName(NewReactors.MODID, "reactor_casing"));
+
+        FALLOUT_SOIL = simple(com.newreactors.block.RadioactiveBlock.soil(), "fallout_soil");
+        TRINITITE = simple(com.newreactors.block.RadioactiveBlock.trinitite(), "trinitite");
 
         GLASS = new com.newreactors.block.ReactorGlassBlock("reactor_glass");
         GLASS.setRegistryName(NewReactors.MODID, "reactor_glass");
@@ -86,6 +94,9 @@ public final class ModReactors {
         GameRegistry.register(COOLING_TOWER);
         GameRegistry.register(new NRItemBlock(COOLING_TOWER).setRegistryName(NewReactors.MODID, "cooling_tower"));
 
+        GameRegistry.registerTileEntity(com.newreactors.block.BoilerTile.class, NewReactors.MODID + ":fuel_boiler");
+        FUEL_BOILER = simple(new com.newreactors.block.BoilerBlock("fuel_boiler"), "fuel_boiler");
+
         GameRegistry.registerTileEntity(com.newreactors.block.TurbineTile.class, NewReactors.MODID + ":turbine");
         TURBINE_MK1 = new com.newreactors.block.TurbineBlock("turbine_mk1", com.newreactors.sim.reactor.TurbineTier.MK1);
         TURBINE_MK1.setRegistryName(NewReactors.MODID, "turbine_mk1");
@@ -103,6 +114,13 @@ public final class ModReactors {
 
     private static com.newreactors.block.PowerBlock power(String name, com.newreactors.block.PowerBlock.Role role, com.newreactors.sim.power.PowerChain.Coil coil) {
         com.newreactors.block.PowerBlock b = new com.newreactors.block.PowerBlock(name, role, coil);
+        b.setRegistryName(NewReactors.MODID, name);
+        GameRegistry.register(b);
+        GameRegistry.register(new NRItemBlock(b).setRegistryName(NewReactors.MODID, name));
+        return b;
+    }
+
+    private static <B extends net.minecraft.block.Block> B simple(B b, String name) {
         b.setRegistryName(NewReactors.MODID, name);
         GameRegistry.register(b);
         GameRegistry.register(new NRItemBlock(b).setRegistryName(NewReactors.MODID, name));

@@ -67,6 +67,8 @@ BLOCKS.append(("pressurizer", "Pressurizer", "Pressuriseur (MK3)", (110, 100, 14
 # Condenseur (sortie turbine) et tour aéroréfrigérante (refroidissement du condenseur) : init/ModReactors.java
 BLOCKS.append(("condenser", "Condenser", "Condenseur", (90, 140, 150), 5.0, 2, "reactor", None))
 BLOCKS.append(("cooling_tower", "Cooling Tower", "Tour aéroréfrigérante", (175, 175, 168), 4.0, 1, "reactor", None))
+# Chaudière de démarrage (combustible + eau → vapeur, avant le premier réacteur) : init/ModReactors.java
+BLOCKS.append(("fuel_boiler", "Starter Boiler", "Chaudière de démarrage", (170, 95, 55), 3.5, 1, "reactor", None))
 BLOCKS.append(("alternator_copper", "Alternator (Copper Coil)", "Alternateur (bobine cuivre)", (200, 110, 60), 4.0, 2, "reactor", None))
 BLOCKS.append(("alternator_electrum", "Alternator (Electrum Coil)", "Alternateur (bobine électrum)", (230, 200, 110), 4.0, 2, "reactor", None))
 BLOCKS.append(("alternator_superconductor", "Alternator (Superconductor Coil)", "Alternateur (bobine supraconductrice)", (120, 200, 230), 4.0, 2, "reactor", None))
@@ -75,6 +77,9 @@ BLOCKS.append(("substation", "Substation", "Sous-station électrique", (190, 120
 BLOCKS.append(("reactor_water_port", "Reactor Water Port", "Port d'eau du réacteur", (60, 110, 200), 5.0, 2, "reactor", None))
 BLOCKS.append(("reactor_steam_port", "Reactor Steam Port", "Port de vapeur du réacteur", (210, 215, 225), 5.0, 2, "reactor", None))
 BLOCKS.append(("reactor_power_port", "Reactor Power Port", "Port électrique du réacteur", (190, 60, 50), 5.0, 2, "reactor", None))
+# Retombées de fusion (init/ModReactors.java, block/RadioactiveBlock) : textures tools/fallout_textures.py
+BLOCKS.append(("fallout_soil", "Fallout Soil", "Terre contaminée", (96, 86, 50), 0.6, 0, "reactor", None))
+BLOCKS.append(("trinitite", "Trinitite", "Trinitite (sable vitrifié)", (70, 110, 60), 2.0, 0, "reactor", None))
 BLOCKS.append(("reactor_glass", "Reactor Glass", "Verre de réacteur", (170, 210, 220), 5.0, 2, "reactor", None))
 BLOCKS.append(("reactor_access_port", "Reactor Access Port", "Port d'accès du réacteur", (190, 150, 60), 5.0, 2, "reactor", None))
 BLOCKS.append(("reactor_fuel_input_port", "Reactor Fuel Input Port", "Port combustible du réacteur", (80, 170, 90), 5.0, 2, "reactor", None))
@@ -112,6 +117,8 @@ TIER_COLORS = {"mk1": ((70, 72, 78), (80, 200, 120)), "mk2": ((80, 92, 110), (90
 CONDUIT_BLOCKS = {"fluid_pipe", "nebrium_pipe", "drive_shaft", "hv_cable", "lv_cable", "item_cable",
                   "item_extractor"}  # extracteur : 6 orientations, blockstate fait main aussi
 # Machines orientées (FACING horizontal, face avant vers le joueur à la pose) : textures <nom>_{front,side,top}
+# Blocs orientés hors machines (même modèle orientable + variante _on, blockstate active/facing)
+ORIENTABLE_BLOCKS = {"fuel_boiler"}
 # Blocs énergie / annexes en colonne (dessus et dessous = top, 4 côtés = side) : textures <nom>_{top,side}
 COLUMN_BLOCKS = {"turbine_mk1", "turbine_mk2", "turbine_mk3", "condenser", "alternator_copper",
                  "alternator_electrum", "alternator_superconductor", "substation", "battery", "creative_battery",
@@ -247,7 +254,6 @@ FLUIDS = [
     ("boric_acid",          "Boric Acid",               "Acide borique liquide",        (230, 240, 250), False,  1),
     ("demineralized_water", "Demineralized Water",      "Eau déminéralisée",            (60, 120, 230),  False,  1),
     ("clean_steam",         "Clean Steam",              "Vapeur propre",                (230, 240, 250), True,  -1),
-    ("contaminated_steam",  "Contaminated Steam",       "Vapeur contaminée (radioactive)", (180, 230, 120), True, -1),
     ("exhaust_steam",       "Exhaust Steam",            "Vapeur détendue (sortie turbine)", (205, 210, 215), True, -1),
     ("molten_nebrium",      "Molten Nebrium",           "Nébrium fondu",                (220, 30, 30),   False, 3000),
     ("enriched_nebrium",    "Enriched Nebrium",         "Nébrium enrichi",              (255, 70, 50),   False, 3000),
@@ -457,9 +463,6 @@ def gen_assets():
         "gui.newreactors.state.1": "Active",
         "gui.newreactors.state.2": "Waiting",
         "gui.newreactors.state.3": "Blocked",
-        "gui.newreactors.io.input": "Input",
-        "gui.newreactors.io.outputs": "Outputs",
-        "gui.newreactors.progress": "Progress",
         "gui.newreactors.fuel": "Fuel",
         "gui.newreactors.equipment": "Equipment",
         "gui.newreactors.scr.state": "State",
@@ -473,7 +476,7 @@ def gen_assets():
         "gui.newreactors.empty": "Empty",
         "gui.newreactors.na": "Unavailable (MK3 only)",
         "gui.newreactors.scram.tip": "Emergency shutdown: all rods inserted",
-        "gui.newreactors.reset.tip": "Re-arm after SCRAM (heat below 50 %%)",
+        "gui.newreactors.reset.tip": "Re-arm after SCRAM (allowed while hot: meltdown risk)",
         "gui.newreactors.rods.tip": "Control rods -/+ 10 %%",
         "gui.newreactors.face_coolant.tip": "Demineralized water input face: %s",
         "gui.newreactors.face_boron.tip": "Boric acid input face: %s",
@@ -520,6 +523,7 @@ def gen_assets():
         "msg.newreactors.irradiated": "Radiation sickness: %s mSv accumulated, %s mSv/h, main source: %s. Hazmat suit %s/4, HEPA: %s.",
         "msg.newreactors.source_zone": "contamination zone",
         "msg.newreactors.source_none": "none",
+        "msg.newreactors.source_fallout": "fallout (contaminated ground)",
         "msg.newreactors.hepa_on": "active",
         "msg.newreactors.hepa_off": "none",
         "msg.newreactors.dosimeter": "Accumulated dose: %s mSv (below the nausea threshold in %s min without exposure)",
@@ -582,6 +586,13 @@ def gen_assets():
         "gui.newreactors.info.separator_full": "Full: steam not taken",
         "gui.newreactors.info.corium_retained": "Corium retained: empty the core catcher",
         "gui.newreactors.info.catcher_ready": "Ready: no corium",
+        "gui.newreactors.info.boiler_water": "Water",
+        "gui.newreactors.info.boiler_steam": "Steam",
+        "gui.newreactors.info.boiler_burn": "Fire",
+        "gui.newreactors.info.boiler_running": "Boiling %d mB/t",
+        "gui.newreactors.info.boiler_no_water": "Needs water",
+        "gui.newreactors.info.boiler_steam_full": "Steam full",
+        "gui.newreactors.info.boiler_no_fuel": "Needs fuel",
         "gui.newreactors.info.boost": "Boost",
         "gui.newreactors.info.enriched": "Enriched",
         "gui.newreactors.info.depleted": "Depleted",
@@ -637,6 +648,8 @@ def gen_assets():
         "gui.newreactors.tank_in": "In",
         "gui.newreactors.tank_out": "Out",
         "gui.newreactors.tank_tails": "Tails",
+        "gui.newreactors.tank_dump.tip": "Shift+click: empty this tank",
+        "gui.newreactors.recipes": "Recipes:",
         "gui.newreactors.machine.crusher": "Crusher",
         "gui.newreactors.machine.leacher": "Leaching Unit",
         "gui.newreactors.machine.converter": "UF6 Conversion Unit",
@@ -691,9 +704,6 @@ def gen_assets():
         "gui.newreactors.state.1": "Actif",
         "gui.newreactors.state.2": "Attente",
         "gui.newreactors.state.3": "Bloqué",
-        "gui.newreactors.io.input": "Entrée",
-        "gui.newreactors.io.outputs": "Sorties",
-        "gui.newreactors.progress": "Progression",
         "gui.newreactors.fuel": "Combustible",
         "gui.newreactors.equipment": "Équipements",
         "gui.newreactors.scr.state": "État",
@@ -707,7 +717,7 @@ def gen_assets():
         "gui.newreactors.empty": "Vide",
         "gui.newreactors.na": "Indisponible (MK3 uniquement)",
         "gui.newreactors.scram.tip": "Arrêt d'urgence : toutes les barres insérées",
-        "gui.newreactors.reset.tip": "Réarmer après SCRAM (chaleur sous 50 %%)",
+        "gui.newreactors.reset.tip": "Réarmer après SCRAM (possible à chaud : risque de fusion)",
         "gui.newreactors.rods.tip": "Barres de contrôle -/+ 10 %%",
         "gui.newreactors.face_coolant.tip": "Face d'entrée eau déminéralisée : %s",
         "gui.newreactors.face_boron.tip": "Face d'entrée acide borique : %s",
@@ -754,6 +764,7 @@ def gen_assets():
         "msg.newreactors.irradiated": "Mal des rayons : %s mSv cumulés, %s mSv/h, source principale : %s. Tenue NRBC %s/4, HEPA : %s.",
         "msg.newreactors.source_zone": "zone de contamination",
         "msg.newreactors.source_none": "aucune",
+        "msg.newreactors.source_fallout": "retombées (sol contaminé)",
         "msg.newreactors.hepa_on": "active",
         "msg.newreactors.hepa_off": "aucune",
         "msg.newreactors.dosimeter": "Dose cumulée : %s mSv (sous le seuil des nausées dans %s min sans exposition)",
@@ -816,6 +827,13 @@ def gen_assets():
         "gui.newreactors.info.separator_full": "Plein : vapeur non reprise",
         "gui.newreactors.info.corium_retained": "Corium retenu : vider le core catcher",
         "gui.newreactors.info.catcher_ready": "Prêt : aucun corium",
+        "gui.newreactors.info.boiler_water": "Eau",
+        "gui.newreactors.info.boiler_steam": "Vapeur",
+        "gui.newreactors.info.boiler_burn": "Feu",
+        "gui.newreactors.info.boiler_running": "Chauffe %d mB/t",
+        "gui.newreactors.info.boiler_no_water": "Manque d'eau",
+        "gui.newreactors.info.boiler_steam_full": "Vapeur pleine",
+        "gui.newreactors.info.boiler_no_fuel": "Sans combustible",
         "gui.newreactors.info.boost": "Boost",
         "gui.newreactors.info.enriched": "Enrichi",
         "gui.newreactors.info.depleted": "Appauvri",
@@ -871,6 +889,8 @@ def gen_assets():
         "gui.newreactors.tank_in": "Entrée",
         "gui.newreactors.tank_out": "Sortie",
         "gui.newreactors.tank_tails": "Queues",
+        "gui.newreactors.tank_dump.tip": "Maj+clic : vider ce réservoir",
+        "gui.newreactors.recipes": "Recettes :",
         "gui.newreactors.machine.crusher": "Concasseur",
         "gui.newreactors.machine.leacher": "Unité de lixiviation",
         "gui.newreactors.machine.converter": "Unité de conversion UF₆",
@@ -918,7 +938,7 @@ def gen_assets():
         if name in CONDUIT_BLOCKS:
             continue  # modèles multipart faits main
         tp = f"{MODID}:blocks/{name}"
-        if b[6] == "machine":
+        if b[6] == "machine" or name in ORIENTABLE_BLOCKS:
             model = {"parent": "block/orientable",
                      "textures": {"front": tp + "_front", "side": tp + "_side", "top": tp + "_top",
                                   "particle": tp + "_side"}}
@@ -939,7 +959,7 @@ def gen_assets():
         write(os.path.join(RES, f"models/block/{name}.json"), json.dumps(model, indent=2))
         write(os.path.join(RES, f"models/item/{name}.json"), json.dumps(
             {"parent": f"{MODID}:block/{name}"}, indent=2))
-        if b[6] == "machine":
+        if b[6] == "machine" or name in ORIENTABLE_BLOCKS:
             # Variante allumée (machine en marche) : même modèle, face avant <nom>_front_on
             on = dict(model["textures"], front=tp + "_front_on")
             write(os.path.join(RES, f"models/block/{name}_on.json"), json.dumps(
@@ -1019,7 +1039,7 @@ def gen_assets():
         tex(os.path.join(RES, f"textures/items/{name}.png"), color)
     for b in BLOCKS:
         name, color = b[0], b[3]
-        if b[6] == "machine":
+        if b[6] == "machine" or name in ORIENTABLE_BLOCKS:
             faces = ("front", "front_on", "side", "top")
         elif name in COLUMN_BLOCKS:
             faces = ("side", "top")
@@ -1075,12 +1095,13 @@ def gen_gui_texture():
     gdir = os.path.join(RES, "textures/gui")
     os.makedirs(gdir, exist_ok=True)
     for mid, layout in G.LAYOUTS.items():
-        background = G.purex_background() if mid == "purex" else G.machine_background(layout)
+        background = G.machine_background(layout)
         background.save(os.path.join(gdir, f"machine_{mid}.png"))
     G.reactor_background().save(os.path.join(gdir, "reactor_controller.png"))
     for name in G.INFO_BACKGROUNDS:
         G.info_background(name).save(os.path.join(gdir, name + ".png"))
     G.core_catcher_background().save(os.path.join(gdir, "core_catcher.png"))
+    G.boiler_background().save(os.path.join(gdir, "fuel_boiler.png"))
     G.fuel_port_background().save(os.path.join(gdir, "fuel_port.png"))
     G.item_extractor_background().save(os.path.join(gdir, "item_extractor.png"))
     G.sprites().save(os.path.join(gdir, "gui_sprites.png"))

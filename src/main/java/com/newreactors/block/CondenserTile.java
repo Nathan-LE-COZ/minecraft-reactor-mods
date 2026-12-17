@@ -142,8 +142,7 @@ public class CondenserTile extends TileEntity implements ITickable, com.newreact
             if (water.getFluidAmount() <= 0) return;
             TileEntity te = w.getTileEntity(getPos().offset(f));
             if (te == null || te instanceof TurbineTile || te instanceof CondenserTile) continue;
-            if (!te.hasCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, f.getOpposite())) continue;
-            IFluidHandler h = te.getCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, f.getOpposite());
+            IFluidHandler h = Caps.fluid(te, f.getOpposite());
             if (h == null) continue;
             int filled = h.fill(new FluidStack(ModFluids.DEMINERALIZED_WATER, water.getFluidAmount()), true);
             if (filled > 0) water.drainInternal(filled, true);
@@ -157,8 +156,7 @@ public class CondenserTile extends TileEntity implements ITickable, com.newreact
             if (room <= 0) return;
             TileEntity te = w.getTileEntity(getPos().offset(f));
             if (te == null || te instanceof TurbineTile || te instanceof CondenserTile) continue;
-            if (!te.hasCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, f.getOpposite())) continue;
-            IFluidHandler h = te.getCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, f.getOpposite());
+            IFluidHandler h = Caps.fluid(te, f.getOpposite());
             if (h == null) continue;
             FluidStack got = h.drain(new FluidStack(FluidRegistry.WATER, Math.min(room, PULL_PER_TICK)), true);
             if (got != null && got.amount > 0) cooling.fillInternal(got, true);

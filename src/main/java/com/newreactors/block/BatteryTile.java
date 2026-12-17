@@ -51,8 +51,7 @@ public class BatteryTile extends TileEntity implements ITickable {
             if (budget <= 0) break;
             TileEntity te = w.getTileEntity(getPos().offset(f));
             if (!EnergyRoute.canFeed(Node.BATTERY, EnergyNodes.classify(te))) continue;
-            if (!te.hasCapability(CapabilityEnergy.ENERGY, f.getOpposite())) continue;
-            IEnergyStorage target = te.getCapability(CapabilityEnergy.ENERGY, f.getOpposite());
+            IEnergyStorage target = Caps.energy(te, f.getOpposite());
             if (target == null) continue;
             int sent = target.receiveEnergy(budget, false);
             budget -= sent;

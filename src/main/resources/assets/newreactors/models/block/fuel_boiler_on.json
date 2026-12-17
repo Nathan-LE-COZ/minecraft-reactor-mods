@@ -1,0 +1,9 @@
+{
+  "parent": "block/orientable",
+  "textures": {
+    "front": "newreactors:blocks/fuel_boiler_front_on",
+    "side": "newreactors:blocks/fuel_boiler_side",
+    "top": "newreactors:blocks/fuel_boiler_top",
+    "particle": "newreactors:blocks/fuel_boiler_side"
+  }
+}

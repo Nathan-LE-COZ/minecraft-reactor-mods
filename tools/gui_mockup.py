@@ -96,8 +96,6 @@ class Text:
 
 
 def machine(mid):
-    if mid == "purex":
-        return purex()
     L = G.LAYOUTS[mid]
     st, prog, fills, line2, cycle = SAMPLES[mid]
     img = G.machine_background(L).crop((0, 0, G.MW, G.MH))
@@ -125,35 +123,6 @@ def machine(mid):
         t(100, y, val, col, True, "ra")
     t(5 + 5 + 44 / 2, G.CONTROL_Y + 2.5, "E : Bas", (32, 40, 36), True, "ma")       # centré après la puce
     t(56 + 5 + 44 / 2, G.CONTROL_Y + 2.5, "S : Tous", (32, 40, 36), True, "ma")
-    return big
-
-
-def purex():
-    img = G.purex_background().crop((0, 0, G.PW, G.PH))
-    x, y, w, h = G.P_BAR
-    ImageDraw.Draw(img).rectangle([x + 1, y + 1, x + round((w - 2) * 0.46), y + h - 2], fill=G.P["arrow_full"])
-    gauge(img, G.P_GAUGE_X[0], 0, .72, y=G.P_GAUGE_Y, height=G.P_GAUGE_H)
-    gauge(img, G.P_GAUGE_X[1], 16, .60, G.FLUID["tbp"], G.P_GAUGE_Y, G.P_GAUGE_H)
-    led(img, G.P_LED_X, 7, 1)
-    for x in (5, 107):
-        button(img, x, G.P_CONTROL_Y, 99, None)
-    big = img.resize((G.PW * SCALE, G.PH * SCALE), Image.Resampling.NEAREST)
-    t = Text(big)
-    value, label = (244, 244, 233), (190, 201, 195)
-    t(18, 6, TITLES["purex"], value)
-    t(G.P_LED_X - 4, 6, "Actif", G.P["ok"], True, "ra")
-    t(12, 25, "Entrée", G.P["in"], True)
-    t(99, 23, "Sorties", G.P["out_c"], True)
-    t(66, 46, "46 %", value, False, "ma")
-    t(66, 78, "Progression", label, True, "ma")
-    for x, pct in zip(G.P_GAUGE_X, (72, 60)):
-        t(x + 6, 79, f"{pct}%", value, True, "ma")
-    for x, name, val, color in [(5, "TBP/cycle", "1000 mB", value), (107, "Cycle", "16 s", G.P["ok"])]:
-        t(x + 8, 100, name, label, True)
-        t(x + 8, 111, val, color)
-    for x, name in [(5, "Entrée : Bas"), (107, "Sortie : Tous")]:
-        t(x + 49.5, G.P_CONTROL_Y + 2.5, name, (32, 40, 36), True, "ma")
-    t(7, 144, "Inventaire", (56, 56, 56), True)
     return big
 
 

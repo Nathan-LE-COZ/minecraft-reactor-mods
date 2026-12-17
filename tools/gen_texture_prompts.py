@@ -81,7 +81,6 @@ FLU = {
  "boric_acid": "boric acid solution: milky very light blue-white liquid",
  "demineralized_water": "demineralized water: clean bright blue water, clearer than vanilla water",
  "clean_steam": "clean steam: white-light grey puffy steam",
- "contaminated_steam": "contaminated radioactive steam: pale sickly green-white steam",
 }
 # ---------- items ----------
 IT = {

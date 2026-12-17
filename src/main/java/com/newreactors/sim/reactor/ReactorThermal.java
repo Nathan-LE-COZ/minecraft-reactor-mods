@@ -3,10 +3,11 @@ package com.newreactors.sim.reactor;
 /**
  * Thermique et sécurité du réacteur MK1 (pur Java).
  *
- * Chaleur en % (0..100). Gain = sortie effective × facteur ; refroidissement passif + eau déminéralisée.
+ * Chaleur en % (0..100). Gain = sortie effective × facteur (×4, plancher 0,04 %/tick sans eau) ;
+ * refroidissement passif + eau déminéralisée.
  * Seuils : 50 % alerte, 80 % dégâts combustible (sortie × DAMAGED_EFFICIENCY), 100 % fusion.
  * Barres de contrôle : 0 = retirées (pleine sortie), 1 = insérées (sortie nulle).
- * SCRAM : insère toutes les barres et coupe la sortie jusqu'à réarmement.
+ * SCRAM : insère toutes les barres et coupe la sortie jusqu'à réarmement (possible à toute chaleur : à l'opérateur d'assumer).
  */
 public final class ReactorThermal {
 
@@ -17,6 +18,10 @@ public final class ReactorThermal {
     public static final double MELTDOWN_HEAT = 100.0;
     /** Gain de chaleur (%/tick) à la puissance max MK1 sans refroidissement. */
     public static final double GAIN_PER_TICK_AT_MAX = 0.05;
+    /** Sans eau : gain de chaleur multiplié (cœur à sec, plus aucune évacuation). */
+    public static final double DRY_GAIN_MULT = 4.0;
+    /** Sans eau : gain minimal (%/tick) dès que le cœur produit → fusion en ~2 min même à faible puissance. */
+    public static final double DRY_MIN_GAIN_PER_TICK = 0.04;
     /** Refroidissement passif (%/tick) : à l'arrêt, ou en complément de l'eau. Nul sans eau quand le cœur produit. */
     public static final double PASSIVE_COOLING_PER_TICK = 0.01;
     /** Refroidissement ajouté par l'eau déminéralisée (%/tick). */
@@ -27,8 +32,6 @@ public final class ReactorThermal {
     public static final int COOLANT_BUFFER_TICKS = 20;
     /** Rendement de la sortie quand le combustible est endommagé (80 %+). */
     public static final double DAMAGED_EFFICIENCY = 0.5;
-    /** Chaleur sous laquelle le SCRAM peut être réarmé. */
-    public static final double RESET_BELOW_HEAT = 50.0;
 
     private double heat;
     private double rodInsertion;   // 0..1
@@ -42,7 +45,7 @@ public final class ReactorThermal {
      * Eau déminéralisée consommée pour une sortie de {@code rfOut} RF/t : 1 mB pour
      * {@link CondenserModel#CONDENSATE_RATIO} mB de vapeur produite, soit exactement le condensat rendu par
      * le condenseur (boucle fermée à toute puissance). MK1 2 000 RF/t → 1 mB/t, MK2 10 000 → 5 mB/t,
-     * MK3 10 M → 5 000 mB/t. Retourne {mB à consommer, reste de vapeur reporté au tick suivant}.
+     * MK3 250 k → 125 mB/t. Retourne {mB à consommer, reste de vapeur reporté au tick suivant}.
      */
     public static long[] coolantDemand(long remainder, int rfOut) {
         return CondenserModel.condensate(remainder, SteamCycle.steamForRf(rfOut));
@@ -88,7 +91,10 @@ public final class ReactorThermal {
         double cf = Math.max(0.0, Math.min(1.0, coolantFactor));
         // Sans eau, un cœur qui produit n'évacue rien : le refroidissement passif ne joue qu'à l'arrêt ou avec de l'eau.
         // (Avant : passif 0,01 %/tick > gain à faible puissance → un petit réacteur sans eau ne chauffait jamais.)
-        double passive = (out > 0 && cf <= 0.0) ? 0.0 : PASSIVE_COOLING_PER_TICK;
+        boolean dry = out > 0 && cf <= 0.0;
+        // Cœur à sec : chauffe ×4, avec un plancher (avant : 2 400 ticks à pleine puissance, bien plus à faible puissance).
+        if (dry) gain = Math.max(DRY_MIN_GAIN_PER_TICK, gain * DRY_GAIN_MULT);
+        double passive = dry ? 0.0 : PASSIVE_COOLING_PER_TICK;
         double cooling = passive + COOLANT_COOLING_PER_TICK * cf;
         heat = clamp(heat + gain - cooling, 0, MELTDOWN_HEAT);
         return out;
@@ -121,14 +127,10 @@ public final class ReactorThermal {
         this.rodInsertion = 1.0;
     }
 
-    /** Réarme le SCRAM si la chaleur est redescendue sous le seuil. Renvoie vrai si réarmé. */
-    public boolean resetScram() {
-        if (heat < RESET_BELOW_HEAT) {
-            scrammed = false;
-            rodInsertion = 0.0;
-            return true;
-        }
-        return false;
+    /** Réarme le SCRAM, même à chaud (barres retirées : un cœur chaud peut repartir vers la fusion). */
+    public void resetScram() {
+        scrammed = false;
+        rodInsertion = 0.0;
     }
 
     public double getHeat() { return heat; }

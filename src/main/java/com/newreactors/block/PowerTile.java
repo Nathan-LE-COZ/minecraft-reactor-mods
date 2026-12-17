@@ -73,8 +73,7 @@ public class PowerTile extends TileEntity implements ITickable, com.newreactors.
             TileEntity te = w.getTileEntity(getPos().offset(f));
             // alternateur -> sous-station (collée ou par ligne HT) ; sous-station -> réseau BT, batteries, machines
             if (!EnergyRoute.canFeed(node(role), EnergyNodes.classify(te))) continue;
-            if (!te.hasCapability(CapabilityEnergy.ENERGY, f.getOpposite())) continue;
-            IEnergyStorage target = te.getCapability(CapabilityEnergy.ENERGY, f.getOpposite());
+            IEnergyStorage target = Caps.energy(te, f.getOpposite());
             if (target != null) remaining -= target.receiveEnergy(remaining, false);
         }
         return remaining;
@@ -93,13 +92,17 @@ public class PowerTile extends TileEntity implements ITickable, com.newreactors.
         return b instanceof PowerBlock ? (PowerBlock) b : null;
     }
 
-    /** Face sans entrée : les câbles s'y connectent (pour recevoir), mais ne peuvent rien y injecter. */
+    /**
+     * Face de sortie : les câbles s'y connectent (pour recevoir), mais ne peuvent rien y injecter.
+     * canExtract = vrai (extraction nulle, on pousse) : Mekanism ne raccorde un câble universel qu'à un bloc
+     * qui reçoit ou fournit (CableUtils.isOutputter / isAcceptor, vérifié sur Mekanism 9.2.4).
+     */
     private final IEnergyStorage closed = new IEnergyStorage() {
         @Override public int receiveEnergy(int maxReceive, boolean simulate) { return 0; }
         @Override public int extractEnergy(int maxExtract, boolean simulate) { return 0; }
         @Override public int getEnergyStored() { return 0; }
         @Override public int getMaxEnergyStored() { return 0; }
-        @Override public boolean canExtract() { return false; }
+        @Override public boolean canExtract() { return true; }
         @Override public boolean canReceive() { return false; }
     };
 

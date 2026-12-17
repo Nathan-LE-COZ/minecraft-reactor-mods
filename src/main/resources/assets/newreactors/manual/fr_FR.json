@@ -8,7 +8,7 @@
       "icon": "newreactors:engineer_manual",
       "entries": [
         {"h": "Ton premier MK1"},
-        {"text": "Prévois une source d'énergie FE pour lancer les machines et de quoi transporter les fluides. L'interface affiche la puissance en RF/t."},
+        {"text": "Les machines tournent au RF. Avant ton premier réacteur, le courant vient d'une chaudière de démarrage (page suivante). L'interface affiche la puissance en RF/t."},
         {
           "link": "ores",
           "text": "1. Récolter les minerais"
@@ -29,6 +29,21 @@
           "link": "power",
           "text": "5. Brancher la turbine"
         },
+        {"pagebreak": true},
+        {"h": "Démarrer sans courant"},
+        {"text": "La chaudière de démarrage brûle tout combustible de four (charbon, bois, seau de lave) et change l'eau en vapeur propre. Pose-la contre une source d'eau (50 mB/t par source collée) ou remplis-la au seau ou au tuyau."},
+        {"recipe": "newreactors:fuel_boiler"},
+        {"text": "Colle une turbine MK1 à la chaudière, puis un alternateur cuivre, une sous-station et du câble basse tension jusqu'aux machines. Tout se fabrique à l'établi et au four."},
+        {
+          "items": [
+            "newreactors:fuel_boiler",
+            "newreactors:turbine_mk1",
+            "newreactors:alternator_copper",
+            "newreactors:substation",
+            "newreactors:lv_cable"
+          ]
+        },
+        {"text": "Une chaudière donne 100 mB/t de vapeur, soit environ 176 RF/t au réseau : de quoi faire tourner une machine MK1. Un charbon chauffe 20 s. Le feu se met en veille sans eau ou quand la vapeur est pleine : rien n'est gaspillé. Ajoute des chaudières pour plus de courant (10 par turbine MK1)."},
         {"pagebreak": true},
         {"h": "Les outils à garder"},
         {
@@ -410,7 +425,7 @@
       "icon": "newreactors:centrifuge_mk2",
       "entries": [
         {"h": "Alimentation et faces"},
-        {"text": "Branche une source FE. Place les solides dans le slot de gauche et récupère les produits dans les slots de droite. Survole une jauge pour lire le niveau d'énergie ou de fluide."},
+        {"text": "Branche une source FE. Place les solides dans le slot de gauche et récupère les produits dans les slots de droite. Survole une jauge pour lire le niveau d'énergie ou de fluide. Survole la flèche ou le slot d'entrée vide pour voir les recettes ; le slot vide montre en transparence ce qu'il accepte. Maj+clic sur une jauge de fluide vide le réservoir (utile quand un reste d'acide bloque la recette suivante)."},
         {"text": "Les boutons Entrée et Sortie règlent les faces accessibles aux tuyaux et aux trémies. Par défaut, toutes les faces sont ouvertes. Avec un seau, interagis sur une face autorisée."},
         {"pagebreak": true},
         {"h": "Choisir un palier"},
@@ -557,7 +572,7 @@
         },
         {"pagebreak": true},
         {"h": "2. Refroidir et brancher"},
-        {"text": "Verse ou envoie l'eau déminéralisée au port d'eau. La pompe primaire refroidit le cœur quand elle a de l'eau. La consommation suit la puissance : 1 mB d'eau pour 1 000 mB de vapeur, exactement ce que rend le condenseur. À pleine puissance : MK1 1 mB/t, MK2 5 mB/t, MK3 5 000 mB/t. Pour le MK3, ferme la boucle avec un condenseur : un distillateur seul ne suffit pas. La pompe secondaire pousse la vapeur vers la turbine."},
+        {"text": "Verse ou envoie l'eau déminéralisée au port d'eau. La pompe primaire refroidit le cœur quand elle a de l'eau. La consommation suit la puissance : 1 mB d'eau pour 1 000 mB de vapeur, exactement ce que rend le condenseur. À pleine puissance : MK1 1 mB/t, MK2 5 mB/t, MK3 125 mB/t. Pour le MK3, ferme la boucle avec un condenseur. La pompe secondaire pousse la vapeur vers la turbine."},
         {"text": "Les faces d'entrée d'eau et de sortie de vapeur se règlent dans l'interface. Sur le MK3, laisse le pressuriseur actif et alimenté en courant. L'acide borique réduit la puissance : voir la page « Acide borique »."},
         {
           "link": "power",
@@ -616,13 +631,13 @@
             [
               "MK3",
               "10 000",
-              "10 M"
+              "250 k"
             ]
           ]
         },
-        {"text": "Le volume intérieur et la qualité du combustible augmentent la puissance. L'usure, l'insertion des barres et l'injection de bore en MK3 la réduisent."},
+        {"text": "La taille de la cuve (côté moyen de l'intérieur) et la qualité du combustible augmentent la puissance. L'assemblage donne toute sa puissance jusqu'à 70 % d'usure, puis baisse jusqu'à moitié en fin de vie. L'insertion des barres et l'injection de bore en MK3 la réduisent."},
         {"h": "Arrêt d'urgence"},
-        {"text": "Le SCRAM insère les barres à fond et coupe la production. Tu peux aussi le déclencher en alimentant le contrôleur en redstone. Coupe le signal avant de réarmer sous 50 % de chaleur."},
+        {"text": "Le SCRAM insère les barres à fond et coupe la production. Tu peux aussi le déclencher en alimentant le contrôleur en redstone. Coupe le signal avant de réarmer. Le réarmement marche même à chaud : barres retirées, un cœur chaud peut repartir en fusion. Sur le MK3, réarmer après une fusion contenue lève le verrou : si le récupérateur de corium n'est pas vidé, la fusion suivante le sature et le réacteur explose."},
         {"pagebreak": true},
         {"h": "Surveiller la chaleur"},
         {
@@ -645,7 +660,7 @@
             ]
           ]
         },
-        {"text": "Une fusion peut provoquer une explosion et contaminer la zone de jeu. Sur le MK3, le récupérateur de corium contient la fusion : le combustible fond en 4 corium qui tombent dedans. Vérifie la structure après l'avoir posé."},
+        {"text": "Une fusion provoque une explosion et contamine la zone. Elle creuse un cratère qui traverse la coque : rayon MK1 10 à 15 blocs, MK2 30 à 45, MK3 50 à 75 selon la taille du réacteur. Tout ce qui vit à moins de la moitié du rayon meurt. Le fond est vitrifié (trinitite radioactive, magma, obsidienne), le bord brûle et la terre autour devient contaminée jusqu'à 2 fois le rayon (elle redevient de la terre en 30 min environ). La zone contaminée fait 1,5 fois le rayon du cratère. Sans eau, le cœur chauffe 4 fois plus vite : fusion en 30 s à pleine puissance, 2 min au plus. Sur le MK3, le récupérateur de corium contient la fusion : le combustible fond en 4 corium qui tombent dedans. Vérifie la structure après l'avoir posé."},
         {
           "link": "safety",
           "text": "Mesurer la radioactivité"
@@ -724,7 +739,7 @@
               "11 × 11 × 11"
             ],
             [
-              "Volume d'air",
+              "Volume",
               "27",
               "729"
             ]
@@ -740,6 +755,7 @@
         {"pagebreak": true},
         {"h": "Ports et mise en service"},
         {"text": "3. Remplace des blocs au milieu des faces par un port d'eau, un port de vapeur et, si besoin, un port d'accès. Ajoute du verre de réacteur sur une face pour voir les barres. Les 98 positions restent occupées."},
+        {"text": "La turbine accepte aussi la vapeur des autres mods (Thermal, Mekanism, Railcraft)."},
         {"text": "Relie le port de vapeur à la turbine avec un tuyau. Tire un deuxième circuit du condenseur au port d'eau pour renvoyer l'eau déminéralisée."},
         {"text": "Tu peux remplacer un autre bloc de face par un port électrique. En MK1, son rendement est de 90 %."},
         {"pagebreak": true},
@@ -816,7 +832,7 @@
               "17 × 17 × 17"
             ],
             [
-              "Volume d'air",
+              "Volume",
               "27",
               "3 375"
             ]
@@ -909,7 +925,7 @@
               "32 × 32 × 32"
             ],
             [
-              "Volume d'air",
+              "Volume",
               "27",
               "27 000"
             ]
@@ -1043,8 +1059,8 @@
             ],
             [
               "MK3",
-              "5 M mB/t",
-              "10 M"
+              "150 k mB/t",
+              "300 k"
             ]
           ]
         },
@@ -1376,7 +1392,7 @@
             ]
           }
         },
-        {"text": "Le PUREX donne 7 lingots d'uranium retraité en MK1, ou 8 en MK2 et MK3. La poudre produite sert au combustible MOX."},
+        {"text": "Le PUREX donne 7 lingots d'uranium retraité en MK1, ou 8 en MK2 et MK3. La poudre produite sert au combustible MOX. Le lingot retraité repasse dans l'unité de conversion avec 400 mB d'acide fluorhydrique : il redonne jusqu'à 1000 mB d'UF6 naturel selon le rendement du palier."},
         {
           "link": "chemistry",
           "text": "Préparer le solvant TBP"
@@ -1387,7 +1403,7 @@
         },
         {"pagebreak": true},
         {"h": "3. Sceller les déchets"},
-        {"text": "Mets les déchets vitrifiés dans un fût de plomb scellé pour supprimer leur rayonnement en jeu."},
+        {"text": "Mets les déchets vitrifiés ou le corium dans un fût de plomb scellé (fût vide + déchet ou corium + lingot de plomb) pour supprimer leur rayonnement en jeu."},
         {"recipe": "newreactors:lead_cask_empty"},
         {"recipe": "newreactors:lead_cask_sealed"}
       ]
