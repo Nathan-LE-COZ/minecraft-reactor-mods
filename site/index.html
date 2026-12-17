@@ -9,12 +9,15 @@
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<header class="top">
-  <a class="brand" href="#/"><img src="img/favicon.png" alt="" width="32" height="32"><span>New Reactors</span></a>
-  <nav id="nav" class="nav"></nav>
-  <div class="tools">
-    <div class="searchbox"><input id="q" type="search" autocomplete="off" spellcheck="false"><div id="sugg" class="sugg" hidden></div></div>
-    <button id="lang" class="btn small" title="Language">EN</button>
+<header class="top" id="top">
+  <div class="top-in">
+    <a class="brand" href="#/"><img src="img/favicon.png" alt="" width="32" height="32"><span>New Reactors</span></a>
+    <nav id="nav" class="nav" aria-label="Navigation"></nav>
+    <div class="tools">
+      <div class="searchbox"><input id="q" type="search" autocomplete="off" spellcheck="false" aria-label="Rechercher"><div id="sugg" class="sugg" hidden></div></div>
+      <button id="lang" class="btn small" title="Language">EN</button>
+      <button id="menu" class="menu" aria-label="Menu" aria-expanded="false" aria-controls="nav"><i></i></button>
+    </div>
   </div>
 </header>
 <main id="app"></main>

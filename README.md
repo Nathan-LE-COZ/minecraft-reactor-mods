@@ -57,7 +57,7 @@ Ne pas éditer à la main les fichiers générés (`.lang`, textures GUI, `GuiLa
 
 ## Site web du manuel
 
-Le livre en jeu existe aussi en site statique (`site/`, FR par défaut + EN) : thème Minecraft, recherche plein texte, index des objets avec recettes, blocs et réacteurs MK1 / MK2 / MK3 en 3D (three.js, à partir des modèles JSON du mod).
+Le livre en jeu existe aussi en site statique (`site/`, FR par défaut + EN) : thème Minecraft cuivre, mise en page adaptée PC / tablette / téléphone (menu burger ≤ 900 px), texte en Inter (local, OFL), recherche plein texte, index des objets avec recettes, blocs et réacteurs MK1 / MK2 / MK3 en 3D (three.js, à partir des modèles JSON du mod).
 
 - **Guide du débutant** (`#/guide`) : le mod en 13 étapes (outils, minage, machines, chimie, combustible, réacteur, refroidissement, courant, condenseur, sécurité, déchets, paliers, Nébrium), avec une vue 3D qui suit la lecture.
 - Crafts et procédés animés partout : ingrédients qui tombent dans la grille, flèche de progression, four allumé, machine en marche (FE + barre), cuves en mB qui se vident et se remplissent. Survol = figé sur l’état complet.
