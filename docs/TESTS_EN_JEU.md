@@ -73,7 +73,7 @@ Pour chaque machine (concasseur → lixiviation → conversion → centrifugeuse
 
 ## 6 bis. Thermique et GUI réacteur
 
-- [ ] Réacteur qui produit, sans eau déminéralisée : la température monte (5×5×5 MK1 : environ +1,6 °C/s) ; avec eau : reste à 20 °C
+- [ ] Réacteur qui produit, sans eau déminéralisée : la température monte (5×5×5 MK1 : fusion en ~50 s) ; avec eau : reste à 20 °C
 - [ ] Boutons de barres du GUI réacteur : « -10 % » et « +10 % » (plus de « Format error »)
 
 ## 7 bis. Raccordements (tuyaux, câbles, coque formée)
@@ -181,7 +181,7 @@ Pour chaque machine (concasseur → lixiviation → conversion → centrifugeuse
 
 ## Contrôleur : cadran Boost, fluides animés (5 décembre)
 
-- [ ] GUI du contrôleur : 4 encarts (Sortie, Temp., Press., Boost) alignés sur SCRAM / Réarmer / −10 % / +10 % ; valeurs lisibles, pas de débordement à 10M RF
+- [ ] GUI du contrôleur : 4 encarts (Sortie, Temp., Press., Boost) alignés sur SCRAM / Réarmer / −10 % / +10 % ; valeurs lisibles, pas de débordement à 250 k RF
 - [ ] Boost : « - » en MK1/MK2 ; MK3 « x1.00 » sans Nébrium, rouge et > 1 quand le boost tourne
 - [ ] Infobulle du Boost : stocks enrichi / appauvri ; consigne selon l'état (pas de port, port vide, appauvri plein, chargé à l'arrêt, actif)
 - [ ] 6e jauge (Nébrium enrichi, rouge) : N/A en MK1/MK2, monte avec le port en MK3 ; infobulle = celle du Boost ; « Bore 480 mB » dans le rack sans déborder ; valeurs de l'écran (col. 2) lisibles
@@ -235,3 +235,15 @@ Pour chaque machine (concasseur → lixiviation → conversion → centrifugeuse
 ## Coque de réacteur assemblée (6 décembre)
 
 - [ ] MK1 / MK2 / MK3 formés : faces unies (plaques / panneaux / béton), arêtes à bandes de danger continues, symbole radioactif sur les 8 coins, ports raccord
+
+## Chaudière de démarrage et nouvelle formule réacteur (17 décembre)
+
+- [ ] Craft chaudière `CCC/CBC/IFI` (cuivre, seau, fer, four) dans un monde sans autre mod
+- [ ] Chaudière contre une source d'eau : jauge eau qui monte seule ; seau d'eau / tuyau aussi
+- [ ] Charbon dans le slot (ou clic droit charbon en main) : façade allumée, lumière, fumée, GUI « Chauffe 100 mB/t », flamme qui descend en 20 s
+- [ ] Seau de lave en clic droit : va dans le foyer (pas refusé comme fluide), seau vide rendu dans le slot à la fin
+- [ ] Turbine MK1 collée + alternateur cuivre + sous-station + câble BT : concasseur MK1 qui tourne seul (≈ 176 RF/t)
+- [ ] Sans eau ou vapeur pleine : « Manque d'eau » / « Vapeur pleine », le combustible n'est pas consommé
+- [ ] Casser la chaudière : le combustible tombe
+- [ ] Réacteur MK1 3×3×3, combustible MK1 neuf : ≈ 650 RF/t affichés (avant ≈ 160) ; pas de baisse avant 70 % de burnup, puis jusqu'à la moitié
+- [ ] MK3 : sortie max 250 k RF/t, turbine MK3 150 k mB/t, eau MK3 125 mB/t à pleine puissance

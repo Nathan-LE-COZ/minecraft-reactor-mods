@@ -357,6 +357,40 @@ def core_catcher_background():
     return img
 
 
+# Chaudière de démarrage (176×166) : foyer + slot combustible (ContainerBoiler.FUEL_X/Y), jauges eau / vapeur
+# (GuiBoiler.WATER_X / STEAM_X, remplissage y 22, hauteur 44), écran, inventaire à 84.
+BO_W, BO_H, BO_INV_TOP = 176, 166, 84
+BO_FUEL = (22, 49)
+BO_GAUGES = (58, 74)
+BO_FLAME = (23, 29)
+
+
+def boiler_background():
+    img = Image.new("RGBA", (256, 256), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    panel(d, BO_W, BO_H)
+    inset(d, (5, 5, BO_W - 6, 16), P["header"])
+    title_stripes(d, BO_W - 22, 8)
+    inset(d, (BO_W - 15, 6, BO_W - 8, 13), P["rack"])
+    # Foyer : porte en fonte (grille) au-dessus du slot combustible
+    inset(d, (7, 21, 52, 69))
+    fx, fy = BO_FLAME
+    bevel(d, fx - 3, fy - 3, fx + 15, fy + 15, (52, 40, 34), P["lo"], P["hi"])
+    d.rectangle((fx - 1, fy - 1, fx + 13, fy + 13), fill=(24, 18, 16))
+    for x in range(fx + 1, fx + 13, 3):
+        d.line((x, fy + 13, x, fy + 15), fill=P["gauge_frame"])
+    slot(d, *BO_FUEL, "in")
+    for x in range(11, 49, 6):
+        d.line((x, 68, x + 2, 66), fill=P["hazard"])
+    for gx in BO_GAUGES:
+        gauge_frame(d, gx, None, None, 22, 44)
+    inset(d, (90, 20, BO_W - 7, 70), (30, 37, 36))
+    for y in (33, 44, 55):
+        d.line((93, y, BO_W - 10, y), fill=P["screen_line"])
+    inventory(d, BO_INV_TOP)
+    return img
+
+
 def _small_frame(d, w, h):
     panel(d, w, h)
     inset(d, (5, 5, w - 6, 16), P["header"])

@@ -5,14 +5,14 @@ package com.newreactors.sim.reactor;
  * elles ne pilotent pas la simulation (sauf la pression, qui suit le pressuriseur).
  *
  * - k_eff : 0 sans combustible ; 0,90 barres insérées ; jusqu'à ~1,02 barres retirées, combustible neuf.
- * - Puissance thermique : RF/t × MWTH_PER_RF (MK3 10 M RF/t ≈ 4 500 MWth, ordre de grandeur d'un EPR).
+ * - Puissance thermique : RF/t × MWTH_PER_RF (MK3 250 k RF/t ≈ 4 500 MWth, ordre de grandeur d'un EPR).
  * - Température cœur : 20 °C à 0 % de chaleur, ~2 820 °C à 100 % (fusion de l'UO2).
  * - Pression primaire : 1 bar à froid, nominale à 50 % de chaleur, double à 100 % (surpression).
  */
 public final class ReactorTelemetry {
 
     /** MWth par RF/t de sortie. */
-    public static final double MWTH_PER_RF = 4.5e-4;
+    public static final double MWTH_PER_RF = 0.018;
     public static final double AMBIENT_C = 20.0;
     /** °C par % de chaleur. */
     public static final double C_PER_HEAT = 28.0;

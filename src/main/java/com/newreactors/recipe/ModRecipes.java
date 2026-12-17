@@ -266,6 +266,10 @@ public final class ModRecipes {
                 "  I", " I ", "I  ", 'I', "ingotAlloySteel"));
         GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(ModItems.TURBINE_BLADE_MK3, 2),
                 "  I", " I ", "I  ", 'I', "ingotTitanium"));
+        // Chaudière de démarrage : cuve cuivre + seau sur un four, socle fer (aucune machine requise)
+        GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(ModReactors.FUEL_BOILER),
+                "CCC", "CBC", "IFI",
+                'C', "ingotCopper", 'B', net.minecraft.init.Items.BUCKET, 'I', "ingotIron", 'F', Blocks.FURNACE));
         // Turbine MK1 : arbre + roulements + pales MK1 dans un carter acier
         GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(ModReactors.TURBINE_MK1),
                 "SBS", "LTL", "SBS",

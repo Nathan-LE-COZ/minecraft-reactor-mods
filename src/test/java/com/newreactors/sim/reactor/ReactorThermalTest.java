@@ -108,7 +108,7 @@ public class ReactorThermalTest {
         assertEquals(0, ReactorThermal.coolantDemand(0, 0)[0]);
         assertEquals(1, ReactorThermal.coolantDemand(0, ReactorTier.MK1.maxRf)[0]);
         assertEquals(5, ReactorThermal.coolantDemand(0, ReactorTier.MK2.maxRf)[0]);
-        assertEquals(5000, ReactorThermal.coolantDemand(0, ReactorTier.MK3.maxRf)[0]);
+        assertEquals(125, ReactorThermal.coolantDemand(0, ReactorTier.MK3.maxRf)[0]);
         // MK1 à mi-puissance : 500 mB/t de vapeur → 1 mB tous les 2 ticks, le reste est reporté
         long[] r = ReactorThermal.coolantDemand(0, 1000);
         assertEquals(0, r[0]);
@@ -129,7 +129,7 @@ public class ReactorThermalTest {
     public void reservoirEauSelonPalier() {
         assertEquals(10_000, ReactorThermal.coolantCapacity(ReactorTier.MK1.maxRf));
         assertEquals(10_000, ReactorThermal.coolantCapacity(ReactorTier.MK2.maxRf));
-        assertEquals(100_000, ReactorThermal.coolantCapacity(ReactorTier.MK3.maxRf));
+        assertEquals(10_000, ReactorThermal.coolantCapacity(ReactorTier.MK3.maxRf));
     }
 
     @Test

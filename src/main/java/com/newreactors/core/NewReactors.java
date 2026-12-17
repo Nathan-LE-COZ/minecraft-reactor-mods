@@ -97,6 +97,10 @@ public class NewReactors {
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new ManualHandler());
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new NRBucket.PickUp());
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new ReactorBlast());
-        logger.info("New Reactors : {} items, {} blocs, {} fluides chargés", ModItems.count(), ModBlocks.count(), ModFluids.count());
+        // compte réel du registre (ModItems/ModBlocks.count() ne voient que les objets générés)
+        int items = 0, blocks = 0;
+        for (net.minecraft.util.ResourceLocation k : net.minecraft.item.Item.REGISTRY.getKeys()) if (MODID.equals(k.getResourceDomain())) items++;
+        for (net.minecraft.util.ResourceLocation k : net.minecraft.block.Block.REGISTRY.getKeys()) if (MODID.equals(k.getResourceDomain())) blocks++;
+        logger.info("New Reactors : {} items, {} blocs, {} fluides chargés", items, blocks, ModFluids.count());
     }
 }

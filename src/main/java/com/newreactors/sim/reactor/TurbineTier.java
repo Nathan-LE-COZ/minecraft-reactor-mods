@@ -4,7 +4,7 @@ package com.newreactors.sim.reactor;
 public enum TurbineTier {
     MK1(1_000, 10_000),
     MK2(10_000, 100_000),
-    MK3(5_000_000, 10_000_000);
+    MK3(150_000, 1_500_000);
 
     public final int maxSteamPerTick;
     public final int tankCapacity;

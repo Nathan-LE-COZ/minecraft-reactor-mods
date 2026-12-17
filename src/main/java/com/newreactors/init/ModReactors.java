@@ -27,6 +27,8 @@ public final class ModReactors {
     public static Block PRESSURIZER;
     /** Condenseur (sortie turbine) et tour aéroréfrigérante (son refroidissement). */
     public static Block CONDENSER, COOLING_TOWER;
+    /** Chaudière de démarrage : combustible + eau → vapeur propre (avant le premier réacteur). */
+    public static Block FUEL_BOILER;
     public static com.newreactors.block.PowerBlock ALTERNATOR_COPPER, ALTERNATOR_ELECTRUM, ALTERNATOR_SUPERCONDUCTOR, SUBSTATION;
 
     /** Retombées de fusion : terre contaminée, trinitite (fond de cratère). */
@@ -91,6 +93,9 @@ public final class ModReactors {
         COOLING_TOWER.setRegistryName(NewReactors.MODID, "cooling_tower");
         GameRegistry.register(COOLING_TOWER);
         GameRegistry.register(new NRItemBlock(COOLING_TOWER).setRegistryName(NewReactors.MODID, "cooling_tower"));
+
+        GameRegistry.registerTileEntity(com.newreactors.block.BoilerTile.class, NewReactors.MODID + ":fuel_boiler");
+        FUEL_BOILER = simple(new com.newreactors.block.BoilerBlock("fuel_boiler"), "fuel_boiler");
 
         GameRegistry.registerTileEntity(com.newreactors.block.TurbineTile.class, NewReactors.MODID + ":turbine");
         TURBINE_MK1 = new com.newreactors.block.TurbineBlock("turbine_mk1", com.newreactors.sim.reactor.TurbineTier.MK1);

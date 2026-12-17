@@ -67,6 +67,8 @@ BLOCKS.append(("pressurizer", "Pressurizer", "Pressuriseur (MK3)", (110, 100, 14
 # Condenseur (sortie turbine) et tour aéroréfrigérante (refroidissement du condenseur) : init/ModReactors.java
 BLOCKS.append(("condenser", "Condenser", "Condenseur", (90, 140, 150), 5.0, 2, "reactor", None))
 BLOCKS.append(("cooling_tower", "Cooling Tower", "Tour aéroréfrigérante", (175, 175, 168), 4.0, 1, "reactor", None))
+# Chaudière de démarrage (combustible + eau → vapeur, avant le premier réacteur) : init/ModReactors.java
+BLOCKS.append(("fuel_boiler", "Starter Boiler", "Chaudière de démarrage", (170, 95, 55), 3.5, 1, "reactor", None))
 BLOCKS.append(("alternator_copper", "Alternator (Copper Coil)", "Alternateur (bobine cuivre)", (200, 110, 60), 4.0, 2, "reactor", None))
 BLOCKS.append(("alternator_electrum", "Alternator (Electrum Coil)", "Alternateur (bobine électrum)", (230, 200, 110), 4.0, 2, "reactor", None))
 BLOCKS.append(("alternator_superconductor", "Alternator (Superconductor Coil)", "Alternateur (bobine supraconductrice)", (120, 200, 230), 4.0, 2, "reactor", None))
@@ -115,6 +117,8 @@ TIER_COLORS = {"mk1": ((70, 72, 78), (80, 200, 120)), "mk2": ((80, 92, 110), (90
 CONDUIT_BLOCKS = {"fluid_pipe", "nebrium_pipe", "drive_shaft", "hv_cable", "lv_cable", "item_cable",
                   "item_extractor"}  # extracteur : 6 orientations, blockstate fait main aussi
 # Machines orientées (FACING horizontal, face avant vers le joueur à la pose) : textures <nom>_{front,side,top}
+# Blocs orientés hors machines (même modèle orientable + variante _on, blockstate active/facing)
+ORIENTABLE_BLOCKS = {"fuel_boiler"}
 # Blocs énergie / annexes en colonne (dessus et dessous = top, 4 côtés = side) : textures <nom>_{top,side}
 COLUMN_BLOCKS = {"turbine_mk1", "turbine_mk2", "turbine_mk3", "condenser", "alternator_copper",
                  "alternator_electrum", "alternator_superconductor", "substation", "battery", "creative_battery",
@@ -586,6 +590,13 @@ def gen_assets():
         "gui.newreactors.info.separator_full": "Full: steam not taken",
         "gui.newreactors.info.corium_retained": "Corium retained: empty the core catcher",
         "gui.newreactors.info.catcher_ready": "Ready: no corium",
+        "gui.newreactors.info.boiler_water": "Water",
+        "gui.newreactors.info.boiler_steam": "Steam",
+        "gui.newreactors.info.boiler_burn": "Fire",
+        "gui.newreactors.info.boiler_running": "Boiling %d mB/t",
+        "gui.newreactors.info.boiler_no_water": "Needs water",
+        "gui.newreactors.info.boiler_steam_full": "Steam full",
+        "gui.newreactors.info.boiler_no_fuel": "Needs fuel",
         "gui.newreactors.info.boost": "Boost",
         "gui.newreactors.info.enriched": "Enriched",
         "gui.newreactors.info.depleted": "Depleted",
@@ -821,6 +832,13 @@ def gen_assets():
         "gui.newreactors.info.separator_full": "Plein : vapeur non reprise",
         "gui.newreactors.info.corium_retained": "Corium retenu : vider le core catcher",
         "gui.newreactors.info.catcher_ready": "Prêt : aucun corium",
+        "gui.newreactors.info.boiler_water": "Eau",
+        "gui.newreactors.info.boiler_steam": "Vapeur",
+        "gui.newreactors.info.boiler_burn": "Feu",
+        "gui.newreactors.info.boiler_running": "Chauffe %d mB/t",
+        "gui.newreactors.info.boiler_no_water": "Manque d'eau",
+        "gui.newreactors.info.boiler_steam_full": "Vapeur pleine",
+        "gui.newreactors.info.boiler_no_fuel": "Sans combustible",
         "gui.newreactors.info.boost": "Boost",
         "gui.newreactors.info.enriched": "Enrichi",
         "gui.newreactors.info.depleted": "Appauvri",
@@ -923,7 +941,7 @@ def gen_assets():
         if name in CONDUIT_BLOCKS:
             continue  # modèles multipart faits main
         tp = f"{MODID}:blocks/{name}"
-        if b[6] == "machine":
+        if b[6] == "machine" or name in ORIENTABLE_BLOCKS:
             model = {"parent": "block/orientable",
                      "textures": {"front": tp + "_front", "side": tp + "_side", "top": tp + "_top",
                                   "particle": tp + "_side"}}
@@ -944,7 +962,7 @@ def gen_assets():
         write(os.path.join(RES, f"models/block/{name}.json"), json.dumps(model, indent=2))
         write(os.path.join(RES, f"models/item/{name}.json"), json.dumps(
             {"parent": f"{MODID}:block/{name}"}, indent=2))
-        if b[6] == "machine":
+        if b[6] == "machine" or name in ORIENTABLE_BLOCKS:
             # Variante allumée (machine en marche) : même modèle, face avant <nom>_front_on
             on = dict(model["textures"], front=tp + "_front_on")
             write(os.path.join(RES, f"models/block/{name}_on.json"), json.dumps(
@@ -1024,7 +1042,7 @@ def gen_assets():
         tex(os.path.join(RES, f"textures/items/{name}.png"), color)
     for b in BLOCKS:
         name, color = b[0], b[3]
-        if b[6] == "machine":
+        if b[6] == "machine" or name in ORIENTABLE_BLOCKS:
             faces = ("front", "front_on", "side", "top")
         elif name in COLUMN_BLOCKS:
             faces = ("side", "top")
@@ -1086,6 +1104,7 @@ def gen_gui_texture():
     for name in G.INFO_BACKGROUNDS:
         G.info_background(name).save(os.path.join(gdir, name + ".png"))
     G.core_catcher_background().save(os.path.join(gdir, "core_catcher.png"))
+    G.boiler_background().save(os.path.join(gdir, "fuel_boiler.png"))
     G.fuel_port_background().save(os.path.join(gdir, "fuel_port.png"))
     G.item_extractor_background().save(os.path.join(gdir, "item_extractor.png"))
     G.sprites().save(os.path.join(gdir, "gui_sprites.png"))

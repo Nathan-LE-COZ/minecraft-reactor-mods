@@ -29,14 +29,32 @@ public final class ReactorPhysics {
         return outputRf(ReactorTier.MK1, volume, quality, wear);
     }
 
+    /** Usure (burnup / max) sous laquelle l'assemblage donne toute sa puissance. */
+    public static final double WEAR_KNEE = 0.7;
+    /** Puissance restante en fin de vie (usure 1.0). */
+    public static final double END_OF_LIFE_FACTOR = 0.5;
+
     /**
-     * Sortie par palier : minRf à maxRf, pondérée par taille (volume / volume max du palier),
-     * qualité et usure.
+     * Sortie par palier : minRf à maxRf, pondérée par taille, qualité et usure.
+     * Taille : côté moyen de l'intérieur (∛volume) / côté max du palier — une cuve 3×3×3 MK1 vaut 1/3, pas 1/27.
+     * Usure : pleine puissance jusqu'à 70 % du burnup, puis baisse linéaire jusqu'à 50 % en fin de vie.
      */
     public static int outputRf(ReactorTier tier, int volume, double quality, double wear) {
-        double size = clamp01((double) volume / tier.maxVolume());
-        double factor = clamp01(size * clamp01(quality) * (1.0 - clamp01(wear)));
+        double size = sizeFactor(tier, volume);
+        double factor = clamp01(size * clamp01(quality) * wearFactor(wear));
         return (int) Math.round(tier.minRf + (tier.maxRf - tier.minRf) * factor);
+    }
+
+    /** Facteur de taille 0..1 : ∛volume / côté max du palier. */
+    public static double sizeFactor(ReactorTier tier, int volume) {
+        return clamp01(Math.cbrt(Math.max(0, volume)) / tier.maxInteriorDim);
+    }
+
+    /** Facteur d'usure : 1 jusqu'à {@link #WEAR_KNEE}, puis linéaire jusqu'à {@link #END_OF_LIFE_FACTOR} à 1.0. */
+    public static double wearFactor(double wear) {
+        double w = clamp01(wear);
+        if (w <= WEAR_KNEE) return 1.0;
+        return 1.0 - (1.0 - END_OF_LIFE_FACTOR) * (w - WEAR_KNEE) / (1.0 - WEAR_KNEE);
     }
 
     /** Durée d'un assemblage par palier (minutes) : pureté 1.0 → min, pureté 0 → max. */

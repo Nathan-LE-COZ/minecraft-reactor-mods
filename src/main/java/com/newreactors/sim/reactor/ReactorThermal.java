@@ -45,7 +45,7 @@ public final class ReactorThermal {
      * Eau déminéralisée consommée pour une sortie de {@code rfOut} RF/t : 1 mB pour
      * {@link CondenserModel#CONDENSATE_RATIO} mB de vapeur produite, soit exactement le condensat rendu par
      * le condenseur (boucle fermée à toute puissance). MK1 2 000 RF/t → 1 mB/t, MK2 10 000 → 5 mB/t,
-     * MK3 10 M → 5 000 mB/t. Retourne {mB à consommer, reste de vapeur reporté au tick suivant}.
+     * MK3 250 k → 125 mB/t. Retourne {mB à consommer, reste de vapeur reporté au tick suivant}.
      */
     public static long[] coolantDemand(long remainder, int rfOut) {
         return CondenserModel.condensate(remainder, SteamCycle.steamForRf(rfOut));

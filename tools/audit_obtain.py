@@ -46,6 +46,7 @@ MACHINES = [
     # réacteur, turbine, condenseur
     ("reactor", ["uo2_fuel_assembly"], ["water"], ["spent_fuel_hot"], ["clean_steam"]),
     ("reactor", ["mox_fuel_assembly"], ["water"], ["spent_fuel_hot"], ["clean_steam"]),
+    ("boiler", [], ["water"], [], ["clean_steam"]),
     ("turbine", [], ["clean_steam"], [], ["exhaust_steam"]),
     ("condenser", [], ["exhaust_steam", "water"], [], ["demineralized_water"]),
     ("meltdown", ["uo2_fuel_assembly"], [], ["corium", "fallout_soil", "trinitite"], []),
@@ -58,7 +59,10 @@ BUCKET_SUFFIX = "_bucket"
 CREATIVE_ONLY = {"creative_battery"}
 # Bloc requis pour faire tourner chaque « machine » de la table MACHINES (un des paliers suffit)
 NEEDS = {"reactor": ["reactor_controller_mk1", "reactor_casing"], "meltdown": ["reactor_controller_mk1", "reactor_casing"],
-         "turbine": ["turbine_mk1"], "condenser": ["condenser"]}
+         "turbine": ["turbine_mk1"], "condenser": ["condenser"], "boiler": ["fuel_boiler"]}
+# Démarrage sans RF : ce qui doit se fabriquer avec l'établi et le four seuls
+BOOTSTRAP = ["fuel_boiler", "turbine_mk1", "alternator_copper", "substation", "lv_cable", "crusher_mk1", "leacher_mk1",
+             "mixer_mk1", "distiller_mk1", "converter_mk1", "centrifuge_mk1", "sinter_mk1"]
 
 
 def short(s):
@@ -109,6 +113,20 @@ def main(path):
             b = x + BUCKET_SUFFIX
             if b in items and b not in have:
                 have.add(b); changed = True
+
+    # démarrage : rien que l'établi et le four (aucune machine, donc aucun RF)
+    cold = set(WORLD_FLUIDS)
+    for o in ORES:
+        cold.update(ORE_DROPS.get(o, [o])); cold.add(o)
+    changed = True
+    while changed:
+        changed = False
+        for out, ins, _ in crafts + smelts:
+            if out not in cold and all(any(vanilla(a) or a in cold for a in alt) for alt in ins):
+                cold.add(out); changed = True
+    bad = [x for x in BOOTSTRAP if x not in cold]
+    print("Démarrage sans RF : OK (chaudière → turbine → alternateur → sous-station → machines MK1)" if not bad
+          else "Démarrage sans RF BLOQUÉ : " + ", ".join(bad))
 
     missing = sorted(x for x in items if x not in have and x not in CREATIVE_ONLY)
     print(f"objets du mod : {len(items)} ; blocs : {len(blocks)} ; recettes établi : {len(crafts)} ; four : {len(smelts)}")

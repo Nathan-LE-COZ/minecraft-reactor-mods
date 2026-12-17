@@ -45,6 +45,7 @@ public final class TabOrder {
         add(o, "reactor_casing", "reactor_glass", "reactor_water_port", "reactor_steam_port", "reactor_power_port",
                 "reactor_access_port", "reactor_fuel_input_port", "reactor_fuel_output_port", "reactor_nebrium_port",
                 "reactor_nebrium_output_port", "core_catcher", "steam_separator", "pressurizer", "control_rod_head");
+        o.add("fuel_boiler");
         for (String t : TIERS) o.add("turbine_" + t);
         add(o, "turbine_shaft", "turbine_blade_mk1", "turbine_blade_mk2", "turbine_blade_mk3", "bearing_high_speed",
                 "drive_shaft", "alternator_copper", "alternator_electrum", "alternator_superconductor",

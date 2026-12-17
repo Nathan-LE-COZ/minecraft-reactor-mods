@@ -2,6 +2,17 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 17 décembre 2026 — Claude — Chaudière de démarrage + nouvelle formule de production
+
+« Go » de Nathan sur les propositions B1 et B2 de l'audit (`docs/AUDIT_2026-12-17.md`, section 5).
+- Formule réacteur (`ReactorPhysics.outputRf`) : taille = ∛volume / côté max du palier (`sizeFactor`), usure = 1 jusqu'à 70 % puis linéaire jusqu'à 0,5 (`wearFactor`). MK3 10 M → 250 k RF/t (`ReactorTier`), turbine MK3 150 k mB/t (`TurbineTier`), `MWTH_PER_RF` 0,018 (MK3 ≈ 4 500 MWth inchangé). Eau MK3 125 mB/t, réservoir 10 000 mB.
+- Chaudière de démarrage `fuel_boiler` : `BoilerModel` (pur Java + test), `BoilerTile`, `BoilerBlock` (orienté, façade allumée), `ContainerBoiler` / `GuiBoiler` (GUI id 12), recette `CCC/CBC/IFI`, lang FR/EN et modèles via `tools/gen_content.py` (`ORIENTABLE_BLOCKS`), fond GUI `tools/gui_layouts.py` (`boiler_background`), textures `tools/boiler_textures.py` (dessinées, rien de Mojang).
+- Manuel FR/EN : « Premier démarrage » explique la chaudière (recette + chaîne), tableaux MK3 et texte de production à jour.
+- Log de démarrage : compte réel du registre (M1).
+- `tools/audit_obtain.py` : chaudière dans le graphe + contrôle « démarrage sans RF ».
+- Vérifié : build + 151 tests OK ; serveur dédié lancé, chaudière enregistrée avec sa recette, démarrage sans RF OK, 174/176 obtenables (vapeur contaminée orpheline, batterie créative).
+- Reste : tests en jeu (`TESTS_EN_JEU.md`, section du 17 décembre), points I1–I6 / M2 de l'audit, sens de « manuel comme le livre ».
+
 ## 17 décembre 2026 — Claude — Audit complet (aucune correction)
 
 Demande de Nathan : tout vérifier avant de corriger. Rapport : `docs/AUDIT_2026-12-17.md`.
