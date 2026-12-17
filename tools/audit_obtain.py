@@ -27,6 +27,7 @@ MACHINES = [
     ("crusher", ["raw_nebrium"], [], ["nebrium_dust"], []),
     ("leacher", ["crushed_uraninite"], ["sulfuric_acid"], ["yellowcake"], []),
     ("converter", ["yellowcake"], ["hydrofluoric_acid"], [], ["uf6_natural"]),
+    ("converter", ["reprocessed_uranium_ingot"], ["hydrofluoric_acid"], [], ["uf6_natural"]),
     ("converter", [], ["uf6_enriched"], ["uo2_powder"], []),
     ("converter", [], ["uf6_depleted"], ["depleted_uranium_ingot"], []),
     ("centrifuge", [], ["uf6_natural"], [], ["uf6_enriched", "uf6_depleted"]),

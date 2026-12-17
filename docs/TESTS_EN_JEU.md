@@ -249,3 +249,13 @@ Pour chaque machine (concasseur → lixiviation → conversion → centrifugeuse
 - [ ] MK3 : sortie max 250 k RF/t, turbine MK3 150 k mB/t, eau MK3 125 mB/t à pleine puissance
 - [ ] Manuel : livre ouvert 2 pages, lisible à l'échelle GUI « Auto » et « Grande » (livre 400×226)
 - [ ] Manuel : flèches, molette et ← → tournent une double page ; lien d'item / de chapitre ouvre la bonne double page ; Retour arrière revient
+
+## Points d'audit I1–I5 (17 décembre)
+
+- [ ] PUREX : GUI au même format que les autres machines (176×222), slots entrée / 3 sorties, flèche qui se remplit
+- [ ] Slot d'entrée vide : objet accepté en transparence (concasseur : uraninite puis Nébrium brut, 1 s chacun)
+- [ ] Survol flèche ou slot vide : « Recettes : » + lignes entrées → sorties (noms traduits)
+- [ ] Mélangeur avec un reste d'acide sulfurique : Maj+clic sur la jauge d'entrée = réservoir vide ; clic simple ne vide rien
+- [ ] Unité de conversion : lingot d'U retraité + 400 mB HF → UF6 naturel
+- [ ] Établi : fût vide + corium + lingot de plomb → fût scellé
+- [ ] Monde existant avec de la vapeur contaminée : FML demande `/fml confirm` (serveur) ou une confirmation (client) puis le seau disparaît (attendu)

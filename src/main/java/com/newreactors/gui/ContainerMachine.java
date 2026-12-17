@@ -20,6 +20,8 @@ public class ContainerMachine extends Container {
             PROP_FACE_IN = 6, PROP_FACE_OUT = 7,
             PROP_STATUS = 8, PROP_REMAINING = 9, PROP_FLUID_IN = 10, PROP_FLUID_OUT = 11, PROP_FLUID_TAILS = 12;
     public static final int BTN_FACE_IN = 0, BTN_FACE_OUT = 1;
+    /** Vidange : BTN_DUMP + GuiLayouts.SRC_IN / SRC_OUT / SRC_TAILS. */
+    public static final int BTN_DUMP = 10;
 
     private final MachineTile tile;
     private final GuiLayouts.Machine layout;
@@ -35,7 +37,7 @@ public class ContainerMachine extends Container {
         addSlotToContainer(new SlotItemHandler(tile.getItemHandler(), 0, s[0][0], s[0][1]));
         // sorties 1..3 : on n'insère pas à la main
         for (int i = 1; i <= 3; i++) addSlotToContainer(outputSlot(tile, i, s[i][0], s[i][1]));
-        int top = "purex".equals(tile.getMachineType().id) ? GuiLayouts.P_INV_TOP : GuiLayouts.INV_TOP;
+        int top = GuiLayouts.INV_TOP;
         for (int r = 0; r < 3; r++) {
             for (int c = 0; c < 9; c++) {
                 addSlotToContainer(new Slot(playerInv, c + r * 9 + 9, 8 + c * 18, top + r * 18));
@@ -121,6 +123,11 @@ public class ContainerMachine extends Container {
     @Override
     public boolean enchantItem(EntityPlayer playerIn, int id) {
         if (id == BTN_FACE_IN || id == BTN_FACE_OUT) { tile.handleButton(id); return true; }
+        if (id > BTN_DUMP + GuiLayouts.SRC_ENERGY && id <= BTN_DUMP + GuiLayouts.SRC_TAILS) {
+            int src = id - BTN_DUMP;
+            tile.dumpTank(src == GuiLayouts.SRC_IN ? 0 : src == GuiLayouts.SRC_OUT ? 1 : 2);
+            return true;
+        }
         return false;
     }
 

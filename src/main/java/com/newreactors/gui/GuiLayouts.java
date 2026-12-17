@@ -24,14 +24,11 @@ public final class GuiLayouts {
     public static final int R_TOGGLE_X = 176;
     /** x des cadres de jauge du réacteur : chaleur, barres, eau, vapeur, bore. */
     public static final int[] R_GAUGE_X = {161, 176, 191, 206, 221, 236};
-    public static final int PUREX_W = 212, PUREX_H = 240, P_INV_TOP = 156, P_CONTROL_Y = 126, P_LED_X = 197;
-    public static final int P_GAUGE_Y = 38, P_GAUGE_H = 36, P_ICON_Y = 24;
     public static final int R_GAUGE_Y = 64, R_GAUGE_H = 34, R_ICON_Y = 51;
     public static final int R_FUEL_X = 11, R_FUEL_Y = 58;
     public static final int[] R_METRIC_X = {5, 67, 129, 191};
     public static final int R_METRIC_W = 59;
     public static final int R_RACK_X0 = 159, R_RACK_X1 = 250;
-    public static final int[] P_BAR = {43, 69, 46, 5};
     public static final int[] SPR_DANGER_V = {142, 156, 170};
     // sprites (gui_sprites.png)
     public static final int SPR_ARROW_U = 0, SPR_ARROW_V = 0;
@@ -66,8 +63,8 @@ public final class GuiLayouts {
                     new int[] {0, 1}, new int[] {124, 140}, 0);
             case "pool": return new Machine(new int[][] {{22, 41, 0}, {72, 41, 1}, {HIDDEN, HIDDEN, -1}, {HIDDEN, HIDDEN, -1}}, 43, 42,
                     new int[] {0}, new int[] {132}, 5);
-            case "purex": return new Machine(new int[][] {{15, 49, 0}, {117, 33, 1}, {117, 51, 1}, {117, 69, 2}}, 0, 0,
-                    new int[] {0, 1}, new int[] {161, 185}, 1);
+            case "purex": return new Machine(new int[][] {{14, 41, 0}, {64, 23, 1}, {64, 41, 1}, {64, 59, 2}}, 34, 42,
+                    new int[] {0, 1}, new int[] {124, 140}, 1);
             case "distiller": return new Machine(new int[][] {{22, 41, 3}, {HIDDEN, HIDDEN, -1}, {HIDDEN, HIDDEN, -1}, {HIDDEN, HIDDEN, -1}}, 43, 42,
                     new int[] {0, 1, 3, 2}, new int[] {108, 124, 140, 156}, 0);
             case "mixer": return new Machine(new int[][] {{22, 41, 3}, {HIDDEN, HIDDEN, -1}, {HIDDEN, HIDDEN, -1}, {HIDDEN, HIDDEN, -1}}, 43, 42,
@@ -91,7 +88,6 @@ public final class GuiLayouts {
             case "boric_acid": return 0xE6F0FA;
             case "demineralized_water": return 0x3C78E6;
             case "clean_steam": return 0xE6F0FA;
-            case "contaminated_steam": return 0xB4E678;
             case "exhaust_steam": return 0xCDD2D7;
             case "molten_nebrium": return 0xDC1E1E;
             case "enriched_nebrium": return 0xFF4632;

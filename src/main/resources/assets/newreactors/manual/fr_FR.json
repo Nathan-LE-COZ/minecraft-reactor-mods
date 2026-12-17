@@ -425,7 +425,7 @@
       "icon": "newreactors:centrifuge_mk2",
       "entries": [
         {"h": "Alimentation et faces"},
-        {"text": "Branche une source FE. Place les solides dans le slot de gauche et récupère les produits dans les slots de droite. Survole une jauge pour lire le niveau d'énergie ou de fluide."},
+        {"text": "Branche une source FE. Place les solides dans le slot de gauche et récupère les produits dans les slots de droite. Survole une jauge pour lire le niveau d'énergie ou de fluide. Survole la flèche ou le slot d'entrée vide pour voir les recettes ; le slot vide montre en transparence ce qu'il accepte. Maj+clic sur une jauge de fluide vide le réservoir (utile quand un reste d'acide bloque la recette suivante)."},
         {"text": "Les boutons Entrée et Sortie règlent les faces accessibles aux tuyaux et aux trémies. Par défaut, toutes les faces sont ouvertes. Avec un seau, interagis sur une face autorisée."},
         {"pagebreak": true},
         {"h": "Choisir un palier"},
@@ -1392,7 +1392,7 @@
             ]
           }
         },
-        {"text": "Le PUREX donne 7 lingots d'uranium retraité en MK1, ou 8 en MK2 et MK3. La poudre produite sert au combustible MOX."},
+        {"text": "Le PUREX donne 7 lingots d'uranium retraité en MK1, ou 8 en MK2 et MK3. La poudre produite sert au combustible MOX. Le lingot retraité repasse dans l'unité de conversion avec 400 mB d'acide fluorhydrique : il redonne jusqu'à 1000 mB d'UF6 naturel selon le rendement du palier."},
         {
           "link": "chemistry",
           "text": "Préparer le solvant TBP"
@@ -1403,7 +1403,7 @@
         },
         {"pagebreak": true},
         {"h": "3. Sceller les déchets"},
-        {"text": "Mets les déchets vitrifiés dans un fût de plomb scellé pour supprimer leur rayonnement en jeu."},
+        {"text": "Mets les déchets vitrifiés ou le corium dans un fût de plomb scellé (fût vide + déchet ou corium + lingot de plomb) pour supprimer leur rayonnement en jeu."},
         {"recipe": "newreactors:lead_cask_empty"},
         {"recipe": "newreactors:lead_cask_sealed"}
       ]

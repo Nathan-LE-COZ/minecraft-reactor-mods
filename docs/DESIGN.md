@@ -22,7 +22,7 @@ Statut : **brouillon de référence**. Simulation nucléaire réaliste simplifi�
 | # | Machine | Entrée | Sortie |
 |---|---|---|---|
 | 1 | Concasseur + Lixiviation | Uraninite + H₂SO₄ | Yellowcake (U₃O₈) |
-| 2 | Unité de conversion (fluoration) | U₃O₈ + HF/F₂ | UF₆ (gaz) |
+| 2 | Unité de conversion (fluoration) | U₃O₈ (ou lingot d'U retraité, sortie PUREX) + HF/F₂ | UF₆ (gaz) |
 | 3 | Cascade de centrifugeuses | UF₆ naturel (0,7 % U-235) | UF₆ enrichi + U appauvri (U-238) |
 | 4a | Unité de conversion (reconversion) | UF₆ enrichi | Poudre UO₂ (données matière conservées) |
 | 4b | Unité de conversion (reconversion) | UF₆ appauvri (queues) | Lingot d'uranium appauvri |

@@ -16,15 +16,14 @@ Les neuf machines, le pupitre et les interfaces d’équipement partagent une ca
 
 - Un pictogramme identifie chaque jauge. Le remplissage est continu, gradué par quarts à droite, avec un reflet et un repère de niveau clair.
 - La première jauge des machines affiche l’énergie en orange. Les autres sont teintées selon le fluide réel. Au survol, les jauges affichent leur nom et leurs quantités.
-- La LED indique arrêt, actif, attente ou blocage. PUREX et le contrôleur affichent aussi l’état en toutes lettres. Les machines standard gardent la ligne d’état dans leur écran de télémétrie.
+- La LED indique arrêt, actif, attente ou blocage. Le contrôleur affiche aussi l’état en toutes lettres. Les machines gardent la ligne d’état dans leur écran de télémétrie.
 - Les boutons ont trois états graphiques (normal, survol, désactivé). Les interrupteurs du contrôleur ont leur libellé à gauche et le curseur à droite.
 
 ## Dispositions
 
 | Interface | Taille utile | Organisation |
 |---|---:|---|
-| [8 machines standard](gui/mockups/_toutes_machines.png) | 176×222 | Entrées et sorties selon la machine, progression, télémétrie sur trois lignes, jauges et inventaire. Deux rivets occupent la plaque libre à droite des boutons E/S. |
-| [PUREX](gui/mockups/purex.png) | 212×240 | Un chemin relie l’entrée aux trois sorties. Le pourcentage de progression et ceux des deux jauges sont visibles. Le solvant par cycle et le temps restant ont chacun leur encart. |
+| [10 machines](gui/mockups/_toutes_machines.png) | 176×222 | Entrées et sorties selon la machine, progression, télémétrie sur trois lignes, jauges et inventaire. Deux rivets occupent la plaque libre à droite des boutons E/S. [PUREX](gui/mockups/purex.png) suit la même grille : entrée, flèche, trois sorties empilées (U retraité, PuO₂, déchets). Aide : survol de la flèche ou du slot d’entrée vide = liste des recettes ; slot d’entrée vide = objet accepté en fantôme (cycle 1 s) ; Maj+clic sur une jauge de fluide = vidange du réservoir. |
 | [Contrôleur du réacteur](gui/mockups/reactor.png) | 256×240 | Six jauges (chaleur, barres, eau, vapeur, bore, Nébrium enrichi). Sortie, température, pression et boost Nébrium dans quatre encarts alignés sur la rangée SCRAM (infobulle du boost : stocks enrichi / appauvri et marche à suivre). En dessous, combustible, valeurs secondaires, jauges, commandes et inventaire. Le SCRAM rouge est le seul bouton de cette couleur. |
 | [Turbine](gui/mockups/info_turbine.png) | 200×112 | Puits de vapeur et de charge, télémétrie et état. |
 | [Condenseur](gui/mockups/info_condenser.png) | 200×112 | Puits de refroidissement et de condensat, six lignes de télémétrie et état. |

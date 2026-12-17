@@ -22,10 +22,10 @@ N_STILL, N_FLOW = 32, 16
 # ticks par frame (repos, écoulement)
 SPEED = {"default": (3, 2), "viscous": (5, 4), "gas": (2, 1)}
 KIND = {"molten_nebrium": "viscous", "enriched_nebrium": "viscous", "depleted_nebrium": "viscous",
-        "clean_steam": "gas", "contaminated_steam": "gas", "exhaust_steam": "gas"}
+        "clean_steam": "gas", "exhaust_steam": "gas"}
 # Alpha de base (0..255) ; absent = opaque. Garder identique à FluidLook.java.
 ALPHA = {"demineralized_water": 140, "boric_acid": 165, "sulfuric_acid": 185, "tbp_solvent": 185,
-         "hydrofluoric_acid": 150, "clean_steam": 120, "exhaust_steam": 120, "contaminated_steam": 150}
+         "hydrofluoric_acid": 150, "clean_steam": 120, "exhaust_steam": 120}
 
 
 def first_frame(im):

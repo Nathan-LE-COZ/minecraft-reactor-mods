@@ -425,7 +425,7 @@
       "icon": "newreactors:centrifuge_mk2",
       "entries": [
         {"h": "Power and sides"},
-        {"text": "Connect an FE power source. Put solid inputs in the left slot and collect products from the slots on the right. Hover over a gauge to inspect its energy or fluid level."},
+        {"text": "Connect an FE power source. Put solid inputs in the left slot and collect products from the slots on the right. Hover over a gauge to inspect its energy or fluid level. Hover over the arrow or the empty input slot to list the recipes; the empty slot shows a faded preview of what it accepts. Shift+click a fluid gauge to empty that tank (handy when leftover acid blocks the next recipe)."},
         {"text": "The Input and Output buttons control which sides pipes and hoppers can access. All sides are open by default. When using a bucket, interact with an allowed side."},
         {"pagebreak": true},
         {"h": "Choosing a tier"},
@@ -1392,7 +1392,7 @@
             ]
           }
         },
-        {"text": "PUREX yields 7 reprocessed uranium ingots in MK1, or 8 in MK2 and MK3. The resulting powder goes into MOX fuel."},
+        {"text": "PUREX yields 7 reprocessed uranium ingots in MK1, or 8 in MK2 and MK3. The resulting powder goes into MOX fuel. Reprocessed ingots go back into the conversion unit with 400 mB of hydrofluoric acid and give up to 1000 mB of natural UF6 depending on the tier yield."},
         {
           "link": "chemistry",
           "text": "Prepare TBP solvent"
@@ -1403,7 +1403,7 @@
         },
         {"pagebreak": true},
         {"h": "3. Seal the waste"},
-        {"text": "Craft a sealed lead cask with the vitrified waste to stop it emitting radiation in the game."},
+        {"text": "Craft a sealed lead cask with the vitrified waste or the corium (empty cask + waste or corium + lead ingot) to stop it emitting radiation in the game."},
         {"recipe": "newreactors:lead_cask_empty"},
         {"recipe": "newreactors:lead_cask_sealed"}
       ]

@@ -28,12 +28,6 @@ def rgb_int(c):
 
 # ---- Grille machine (176×222) --------------------------------------------------------------
 MW, MH = 176, 222
-PW, PH = 212, 240
-P_INV_TOP, P_CONTROL_Y = 156, 126
-P_BAR = (43, 69, 46, 5)
-P_GAUGE_Y, P_GAUGE_H, P_ICON_Y = 38, 36, 24
-P_GAUGE_X = (161, 185)
-P_LED_X = PW - 15
 HEADER = (5, 4, 170, 16)
 ZONE_PROCESS = (5, 19, 103, 79)
 ZONE_SCREEN = (5, 82, 103, 117)
@@ -108,7 +102,7 @@ LAYOUTS = {
                                ("tails", "tails", FLUID["uf6d"])], line2="enrich"),
     "sinter":    dict(slots=SLOT_1TO1, arrow=(43, 42), gauges=[E, ("in", "fluid", FLUID["uf6d"])], line2="energy"),
     "pool":      dict(slots=SLOT_1TO1, arrow=(43, 42), gauges=[E], line2="burnup"),
-    "purex":     dict(slots=[(15, 49, "in"), (117, 33, "out"), (117, 51, "out"), (117, 69, "waste")], arrow=(0, 0),
+    "purex":     dict(slots=[(14, 41, "in"), (64, 23, "out"), (64, 41, "out"), (64, 59, "waste")], arrow=(34, 42),
                       gauges=[E, ("in", "fluid", FLUID["tbp"])], line2="tbp"),
     "distiller": dict(slots=[(22, 41, "cat"), None, None, None], arrow=(43, 42),
                       gauges=[E, ("in", "fluid", FLUID["h2so4"]), ("tails", "fluid", FLUID["water"]),
@@ -237,34 +231,6 @@ def machine_background(L):
     for x in (ZONE_RACK[0] + 5, ZONE_RACK[2] - 5):
         rivet(d, x, CONTROL_Y + 6)
     inventory(d, INV_TOP)
-    return img
-
-
-def purex_background():
-    img = Image.new("RGBA", (256, 256), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
-    panel(d, PW, PH)
-    header(d, (5, 4, PW - 6, 16))
-    inset(d, (5, 20, 145, 92))
-    d.line([(31, 57), (105, 57), (105, 41), (116, 41)], fill=P["arrow_empty"], width=2)
-    d.line([(105, 57), (105, 77), (116, 77)], fill=P["arrow_empty"], width=2)
-    d.line([105, 59, 116, 59], fill=P["arrow_empty"], width=2)
-    d.rectangle([104, 56, 106, 58], fill=P["arrow_full"])
-    for entry in LAYOUTS["purex"]["slots"]:
-        slot(d, *entry)
-    x, y, w, h = P_BAR
-    bevel(d, x, y, x + w - 1, y + h - 1, (46, 66, 75), P["inset_lo"], P["gauge_frame"])
-    inset(d, (149, 20, PW - 6, 92), P["rack"])
-    for x, (_, name, col) in zip(P_GAUGE_X, LAYOUTS["purex"]["gauges"]):
-        gauge_frame(d, x, name, col, P_GAUGE_Y, P_GAUGE_H, P_ICON_Y)
-    for x in (5, 107):
-        inset(d, (x, 97, x + 99, 122), P["screen"])
-        d.line([x + 4, 102, x + 4, 117], fill=P["gauge_frame"])
-    inventory(d, P_INV_TOP)
-    inset(d, (173, P_INV_TOP - 3, PW - 6, P_INV_TOP + 77), P["rack"])
-    for x in range(179, PW - 9, 7):
-        for y in range(P_INV_TOP + 4, P_INV_TOP + 73, 5):
-            d.line([x, y, x + 2, y], fill=P["gauge_frame"])
     return img
 
 
@@ -529,14 +495,11 @@ def java_layouts(fluids):
          f"    /** x des cadres de jauge du réacteur : chaleur, barres, eau, vapeur, bore. */",
          "    public static final int[] R_GAUGE_X = {" + ", ".join(
              map(str, R_GAUGE_X)) + "};",
-         f"    public static final int PUREX_W = {PW}, PUREX_H = {PH}, P_INV_TOP = {P_INV_TOP}, P_CONTROL_Y = {P_CONTROL_Y}, P_LED_X = {P_LED_X};",
-         f"    public static final int P_GAUGE_Y = {P_GAUGE_Y}, P_GAUGE_H = {P_GAUGE_H}, P_ICON_Y = {P_ICON_Y};",
          f"    public static final int R_GAUGE_Y = {R_GAUGE_Y}, R_GAUGE_H = {R_GAUGE_H}, R_ICON_Y = {R_ICON_Y};",
          f"    public static final int R_FUEL_X = {R_FUEL_X}, R_FUEL_Y = {R_FUEL_Y};",
          "    public static final int[] R_METRIC_X = {" + ", ".join(map(str, R_METRIC_X)) + "};",
          f"    public static final int R_METRIC_W = {R_METRIC_W};",
          f"    public static final int R_RACK_X0 = {R_RACK[0]}, R_RACK_X1 = {R_RACK[2]};",
-         "    public static final int[] P_BAR = {" + ", ".join(map(str, P_BAR)) + "};",
          "    public static final int[] SPR_DANGER_V = {" + ", ".join(map(str, SPR_DANGER_Y)) + "};",
          "    // sprites (gui_sprites.png)",
          f"    public static final int SPR_ARROW_U = {SPR_ARROW[0]}, SPR_ARROW_V = {SPR_ARROW[1]};",
@@ -562,7 +525,7 @@ def java_layouts(fluids):
         slots = ", ".join("{%d, %d, %d}" % (s[0], s[1], ROLE[s[2]]) if s else "{HIDDEN, HIDDEN, -1}" for s in Lm["slots"])
         n = len(Lm["gauges"])
         gs = ", ".join(str(GAUGE_SRC[g[0]]) for g in Lm["gauges"])
-        gx = ", ".join(map(str, P_GAUGE_X if mid == "purex" else [rack_x0(i, n) for i in range(n)]))
+        gx = ", ".join(map(str, [rack_x0(i, n) for i in range(n)]))
         L.append(f'            case "{mid}": return new Machine(new int[][] {{{slots}}}, {Lm["arrow"][0]}, {Lm["arrow"][1]},')
         L.append(f'                    new int[] {{{gs}}}, new int[] {{{gx}}}, {LINE2.index(Lm["line2"])});')
     L += ["            default: return machine(\"crusher\");",

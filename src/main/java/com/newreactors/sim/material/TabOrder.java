@@ -38,7 +38,7 @@ public final class TabOrder {
                 "depleted_uranium_ingot", "vitrified_waste", "corium", "lead_cask_empty", "lead_cask_sealed");
         add(o, "uf6_natural_bucket", "uf6_enriched_bucket", "uf6_depleted_bucket", "sulfuric_acid_bucket",
                 "hydrofluoric_acid_bucket", "tbp_solvent_bucket", "boric_acid_bucket", "demineralized_water_bucket",
-                "clean_steam_bucket", "contaminated_steam_bucket", "exhaust_steam_bucket", "molten_nebrium_bucket",
+                "clean_steam_bucket", "exhaust_steam_bucket", "molten_nebrium_bucket",
                 "enriched_nebrium_bucket", "depleted_nebrium_bucket");
         for (String m : MACHINES) for (String t : TIERS) o.add(m + "_" + t);
         for (String t : TIERS) o.add("reactor_controller_" + t);

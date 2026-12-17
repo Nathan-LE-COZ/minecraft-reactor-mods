@@ -254,7 +254,6 @@ FLUIDS = [
     ("boric_acid",          "Boric Acid",               "Acide borique liquide",        (230, 240, 250), False,  1),
     ("demineralized_water", "Demineralized Water",      "Eau déminéralisée",            (60, 120, 230),  False,  1),
     ("clean_steam",         "Clean Steam",              "Vapeur propre",                (230, 240, 250), True,  -1),
-    ("contaminated_steam",  "Contaminated Steam",       "Vapeur contaminée (radioactive)", (180, 230, 120), True, -1),
     ("exhaust_steam",       "Exhaust Steam",            "Vapeur détendue (sortie turbine)", (205, 210, 215), True, -1),
     ("molten_nebrium",      "Molten Nebrium",           "Nébrium fondu",                (220, 30, 30),   False, 3000),
     ("enriched_nebrium",    "Enriched Nebrium",         "Nébrium enrichi",              (255, 70, 50),   False, 3000),
@@ -464,9 +463,6 @@ def gen_assets():
         "gui.newreactors.state.1": "Active",
         "gui.newreactors.state.2": "Waiting",
         "gui.newreactors.state.3": "Blocked",
-        "gui.newreactors.io.input": "Input",
-        "gui.newreactors.io.outputs": "Outputs",
-        "gui.newreactors.progress": "Progress",
         "gui.newreactors.fuel": "Fuel",
         "gui.newreactors.equipment": "Equipment",
         "gui.newreactors.scr.state": "State",
@@ -652,6 +648,8 @@ def gen_assets():
         "gui.newreactors.tank_in": "In",
         "gui.newreactors.tank_out": "Out",
         "gui.newreactors.tank_tails": "Tails",
+        "gui.newreactors.tank_dump.tip": "Shift+click: empty this tank",
+        "gui.newreactors.recipes": "Recipes:",
         "gui.newreactors.machine.crusher": "Crusher",
         "gui.newreactors.machine.leacher": "Leaching Unit",
         "gui.newreactors.machine.converter": "UF6 Conversion Unit",
@@ -706,9 +704,6 @@ def gen_assets():
         "gui.newreactors.state.1": "Actif",
         "gui.newreactors.state.2": "Attente",
         "gui.newreactors.state.3": "Bloqué",
-        "gui.newreactors.io.input": "Entrée",
-        "gui.newreactors.io.outputs": "Sorties",
-        "gui.newreactors.progress": "Progression",
         "gui.newreactors.fuel": "Combustible",
         "gui.newreactors.equipment": "Équipements",
         "gui.newreactors.scr.state": "État",
@@ -894,6 +889,8 @@ def gen_assets():
         "gui.newreactors.tank_in": "Entrée",
         "gui.newreactors.tank_out": "Sortie",
         "gui.newreactors.tank_tails": "Queues",
+        "gui.newreactors.tank_dump.tip": "Maj+clic : vider ce réservoir",
+        "gui.newreactors.recipes": "Recettes :",
         "gui.newreactors.machine.crusher": "Concasseur",
         "gui.newreactors.machine.leacher": "Unité de lixiviation",
         "gui.newreactors.machine.converter": "Unité de conversion UF₆",
@@ -1098,7 +1095,7 @@ def gen_gui_texture():
     gdir = os.path.join(RES, "textures/gui")
     os.makedirs(gdir, exist_ok=True)
     for mid, layout in G.LAYOUTS.items():
-        background = G.purex_background() if mid == "purex" else G.machine_background(layout)
+        background = G.machine_background(layout)
         background.save(os.path.join(gdir, f"machine_{mid}.png"))
     G.reactor_background().save(os.path.join(gdir, "reactor_controller.png"))
     for name in G.INFO_BACKGROUNDS:

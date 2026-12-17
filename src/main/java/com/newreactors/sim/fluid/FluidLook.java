@@ -21,7 +21,6 @@ public final class FluidLook {
         ALPHA.put("hydrofluoric_acid", 150);
         ALPHA.put("clean_steam", 120);
         ALPHA.put("exhaust_steam", 120);
-        ALPHA.put("contaminated_steam", 150);
     }
 
     private FluidLook() {}

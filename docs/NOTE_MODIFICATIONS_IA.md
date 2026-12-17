@@ -2,6 +2,19 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 17 décembre 2026 — Claude — Points d'audit I1–I5
+
+Nathan : « Go points audit ».
+- I1 : vapeur contaminée supprimée (`ModFluids`, `TabOrder`, `FluidLook`, `VanillaItemPalettes`, `gen_content.py`, `fluid_animation.py`, `gen_texture_prompts.py`, blockstate / modèle / textures). 13 fluides.
+- I2 : `MachineTile.converterFeed` accepte le lingot d'U retraité (+ HF → UF6 naturel) ; recette sans forme fût vide + corium + lingot de plomb → fût scellé ; `audit_obtain.py` à jour.
+- I3 : `MachineTile.dumpTank`, `ContainerMachine.BTN_DUMP` (10 + source), Maj+clic sur jauge dans `GuiMachine`, ligne d'aide dans l'infobulle.
+- I4 : `gui/MachineRecipeHint` (lignes de recettes localisées + objets fantômes), infobulle sur la flèche / le slot vide.
+- I5 : PUREX sur la grille commune (`gui_layouts.py`, `GuiLayouts` régénéré via `gen_content.py --gui`, branches PUREX retirées de `GuiMachine` / `ContainerMachine` / `gui_mockup.py`, `GuiLayoutsTest` adapté + contrôle flèche/slots). Clés lang `io.input`, `io.outputs`, `progress` supprimées (inutilisées).
+- M2 : laissé tel quel.
+- Manuel FR/EN : lingot retraité → conversion, corium → fût, aide GUI machines.
+- Vérifié : build + 151 tests OK ; seul `machine_purex.png` change au pixel près parmi les fonds GUI ; maquette PUREX contrôlée ; serveur dédié : 175 objets / 100 blocs, tout obtenable (hors batterie créative), corium et lingot retraité ont un usage, démarrage sans RF OK. Un monde existant avec la vapeur contaminée demande `/fml confirm` au chargement (attendu).
+- Reste : tests en jeu (`TESTS_EN_JEU.md`, section « Points d'audit I1–I5 »), objets jamais cités dans le manuel.
+
 ## 17 décembre 2026 — Claude — Manuel en livre ouvert 2 pages
 
 Nathan : « Oui livre 2 pages ».

@@ -284,6 +284,9 @@ public final class ModRecipes {
                 'L', "ingotLead", 'S', "ingotSteel", 'D', "ingotDepletedUranium"));
         GameRegistry.addRecipe(new ShapelessOreRecipe(new ItemStack(ModItems.LEAD_CASK_SEALED),
                 ModItems.LEAD_CASK_EMPTY, ModItems.VITRIFIED_WASTE, "ingotLead"));
+        // Corium (fusion du cœur) : confinement dans le même château de plomb.
+        GameRegistry.addRecipe(new ShapelessOreRecipe(new ItemStack(ModItems.LEAD_CASK_SEALED),
+                ModItems.LEAD_CASK_EMPTY, ModItems.CORIUM, "ingotLead"));
     }
 
     private static void registerTools() {
