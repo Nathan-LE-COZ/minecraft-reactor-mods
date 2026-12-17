@@ -184,7 +184,10 @@ public class ReactorTile extends TileEntity implements ITickable, com.newreactor
         notifyAlert(w);
         soundAlarm(w);
         if (thermal.alert() == ReactorThermal.Alert.MELTDOWN) {
-            if (tier().hasCoreCatcher() && w.getBlockState(getPos().down()).getBlock() == ModReactors.CORE_CATCHER) {
+            CoreCatcherTile catcherMelt = coreCatcher();
+            // core catcher déjà chargé de corium (réarmement forcé avant vidage) : saturé → explosion
+            if (tier().hasCoreCatcher() && w.getBlockState(getPos().down()).getBlock() == ModReactors.CORE_CATCHER
+                    && (catcherMelt == null || catcherMelt.isEmpty())) {
                 thermal.contain(); // corium retenu par le Core Catcher
                 contained = true;
                 // le combustible fond en corium, qui tombe dans le core catcher (retrait sous 30 % de chaleur)
@@ -285,19 +288,24 @@ public class ReactorTile extends TileEntity implements ITickable, com.newreactor
 
     private void meltdown(World w) {
         BlockPos p = getPos();
+        // centre du cratère : milieu de l'intérieur (sinon le contrôleur)
+        BlockPos centre = interiorMin == null ? p : new BlockPos((interiorMin.getX() + interiorMax.getX()) / 2,
+                (interiorMin.getY() + interiorMax.getY()) / 2, (interiorMin.getZ() + interiorMax.getZ()) / 2);
+        int radius = ReactorPhysics.explosionRadius(tier(), interiorVolume);
         lastOutput = 0;
         valid = false;
         // le combustible fond : il devient corium, rien n'est lâché à la casse du contrôleur
         for (int i = 0; i < fuel.getSlots(); i++) fuel.setStackInSlot(i, null);
         updateFormed(w);
-        w.createExplosion(null, p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, 8.0f, true);
         w.setBlockToAir(p);
+        com.newreactors.core.ReactorBlast.detonate(w, centre, radius);
         // corium libéré au sol + zone de contamination autour du point de fusion
         for (int i = 0; i < ContaminationModel.CORIUM_PER_MELTDOWN; i++) {
             InventoryHelper.spawnItemStack(w, p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5,
                     new ItemStack(ModItems.CORIUM));
         }
-        ContaminationZones.add(w.provider.getDimension(), p);
+        ContaminationZones.add(w.provider.getDimension(), centre,
+                com.newreactors.sim.rad.FalloutModel.zoneRadius(radius));
     }
 
     // ---- Validation du gabarit -------------------------------------------
@@ -561,10 +569,9 @@ public class ReactorTile extends TileEntity implements ITickable, com.newreactor
             if (!w.isBlockLoaded(n)) continue;
             TileEntity te = w.getTileEntity(n);
             if (te == null || te instanceof ReactorTile || te instanceof ReactorPortTile) continue;
-            if (!te.hasCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, f.getOpposite())) continue;
-            IFluidHandler h = te.getCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, f.getOpposite());
+            IFluidHandler h = Caps.fluid(te, f.getOpposite());
             if (h == null) continue;
-            int filled = h.fill(new FluidStack(s.getFluid(), s.amount), true);
+            int filled = com.newreactors.core.ModCompat.fillSteam(h, new FluidStack(s.getFluid(), s.amount), true);
             if (filled > 0) steam.drainInternal(filled, true);
         }
     }
@@ -652,8 +659,7 @@ public class ReactorTile extends TileEntity implements ITickable, com.newreactor
             if (!w.isBlockLoaded(n)) continue;
             TileEntity te = w.getTileEntity(n);
             if (te == null || te instanceof ReactorTile || te instanceof ReactorPortTile) continue;
-            if (!te.hasCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, f.getOpposite())) continue;
-            IFluidHandler h = te.getCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, f.getOpposite());
+            IFluidHandler h = Caps.fluid(te, f.getOpposite());
             if (h == null) continue;
             int filled = h.fill(new FluidStack(s.getFluid(), Math.min(s.amount, 200)), true);
             if (filled > 0) { nebriumOut.drainInternal(filled, true); markDirty(); }
@@ -730,8 +736,7 @@ public class ReactorTile extends TileEntity implements ITickable, com.newreactor
                 if (te == null || te instanceof ReactorTile || te instanceof ReactorPortTile) continue;
                 if (!com.newreactors.sim.power.EnergyRoute.canFeed(com.newreactors.sim.power.EnergyRoute.Node.ALTERNATOR,
                         EnergyNodes.classify(te))) continue;
-                if (!te.hasCapability(CapabilityEnergy.ENERGY, f.getOpposite())) continue;
-                net.minecraftforge.energy.IEnergyStorage target = te.getCapability(CapabilityEnergy.ENERGY, f.getOpposite());
+                net.minecraftforge.energy.IEnergyStorage target = Caps.energy(te, f.getOpposite());
                 if (target != null) sent += target.receiveEnergy(budget - sent, simulate);
             }
         }
@@ -754,10 +759,9 @@ public class ReactorTile extends TileEntity implements ITickable, com.newreactor
             if (!faceOk(faceSteam, f)) continue;
             TileEntity te = w.getTileEntity(getPos().offset(f));
             if (te == null || te instanceof ReactorTile) continue;
-            if (!te.hasCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, f.getOpposite())) continue;
-            IFluidHandler h = te.getCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, f.getOpposite());
+            IFluidHandler h = Caps.fluid(te, f.getOpposite());
             if (h == null) continue;
-            int filled = h.fill(new FluidStack(s.getFluid(), steam.getFluidAmount()), true);
+            int filled = com.newreactors.core.ModCompat.fillSteam(h, new FluidStack(s.getFluid(), steam.getFluidAmount()), true);
             if (filled > 0) steam.drainInternal(filled, true);
             s = steam.getFluid();
             if (s == null || s.amount <= 0) return;
@@ -772,7 +776,11 @@ public class ReactorTile extends TileEntity implements ITickable, com.newreactor
     public void handleButton(int id) {
         switch (id) {
             case 0: thermal.scram(); break;
-            case 1: thermal.resetScram(); break;
+            case 1:
+                thermal.resetScram();
+                // réarmement forcé : lève aussi le verrou de fusion contenue (le corium reste dans le core catcher)
+                contained = false;
+                break;
             case 2: if (!thermal.isScrammed()) thermal.setRodInsertion(thermal.getRodInsertion() - 0.1); break;
             case 3: if (!thermal.isScrammed()) thermal.setRodInsertion(thermal.getRodInsertion() + 0.1); break;
             case 4: case 5: case 6: cycleFace(id - 4); return;
@@ -816,6 +824,9 @@ public class ReactorTile extends TileEntity implements ITickable, com.newreactor
 
     public double getThermalMw() { return ReactorTelemetry.thermalMw(lastOutput); }
     public boolean isContained() { return contained; }
+
+    /** Chaleur du cœur (%). */
+    public double getHeat() { return thermal.getHeat(); }
 
     public double getCoreTemperature() { return ReactorTelemetry.coreTemperature(thermal.getHeat()); }
     public double getPressure() { return ReactorTelemetry.pressure(tier(), thermal.getHeat(), pressurizerActive); }

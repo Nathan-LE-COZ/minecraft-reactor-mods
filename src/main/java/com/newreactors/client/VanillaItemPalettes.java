@@ -35,7 +35,7 @@ public final class VanillaItemPalettes {
     private final Map<String, PaletteSprite> sprites = new LinkedHashMap<>();
     /** Gaz : surface seule (pas de coulures sur le seau) + volutes qui montent. */
     private static final java.util.Set<String> GASES = new java.util.HashSet<>(java.util.Arrays.asList(
-            "uf6_natural", "uf6_enriched", "uf6_depleted", "hydrofluoric_acid", "clean_steam", "contaminated_steam", "exhaust_steam"));
+            "uf6_natural", "uf6_enriched", "uf6_depleted", "hydrofluoric_acid", "clean_steam", "exhaust_steam"));
     /** Volutes au-dessus du seau (x, y, alpha) sur une grille 16×16 : deux filets ondulés. */
     static final int[][] WISPS = {{4, 2, 200}, {5, 1, 160}, {6, 0, 110}, {11, 2, 200}, {10, 1, 160}, {11, 0, 110}};
 
@@ -70,7 +70,7 @@ public final class VanillaItemPalettes {
         dust("nebrium_dust", 0x2E0A0C, 0x5C1418, 0x8E2024, 0xC0302C, 0xF07060);
         for (String fluid : new String[] {"uf6_natural", "uf6_enriched", "uf6_depleted", "sulfuric_acid",
                 "hydrofluoric_acid", "tbp_solvent", "boric_acid", "demineralized_water", "clean_steam",
-                "contaminated_steam", "exhaust_steam", "molten_nebrium", "enriched_nebrium", "depleted_nebrium"}) {
+                "exhaust_steam", "molten_nebrium", "enriched_nebrium", "depleted_nebrium"}) {
             sprites.put(fluid + "_bucket", new BucketSprite(fluid, GASES.contains(fluid)));
         }
     }

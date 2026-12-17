@@ -111,7 +111,26 @@ public class RadiationHandler {
 
     /** Débit total reçu : inventaire + zones de contamination (mSv/h). Utilisé aussi par le compteur Geiger. */
     public static double totalRate(EntityPlayer p) {
-        return inventoryRate(p) + ContaminationZones.rateAt(p.worldObj, p.worldObj.provider.getDimension(), p.posX, p.posY, p.posZ);
+        return inventoryRate(p) + ContaminationZones.rateAt(p.worldObj, p.worldObj.provider.getDimension(), p.posX, p.posY, p.posZ)
+                + blockRate(p);
+    }
+
+    /** Débit des blocs radioactifs (terre contaminée, trinitite) dans un cube de ±4 blocs autour du joueur. */
+    public static double blockRate(EntityPlayer p) {
+        int r = com.newreactors.sim.rad.FalloutModel.SCAN_RADIUS;
+        double x = p.posX, y = p.posY + 0.5, z = p.posZ;
+        net.minecraft.util.math.BlockPos.MutableBlockPos mp = new net.minecraft.util.math.BlockPos.MutableBlockPos();
+        int bx = (int) Math.floor(x), by = (int) Math.floor(y), bz = (int) Math.floor(z);
+        double sum = 0;
+        for (int dx = -r; dx <= r; dx++) for (int dy = -r; dy <= r; dy++) for (int dz = -r; dz <= r; dz++) {
+            mp.setPos(bx + dx, by + dy, bz + dz);
+            net.minecraft.block.Block b = p.worldObj.getBlockState(mp).getBlock();
+            if (!(b instanceof com.newreactors.block.RadioactiveBlock)) continue;
+            double ex = mp.getX() + 0.5 - x, ey = mp.getY() + 0.5 - y, ez = mp.getZ() + 0.5 - z;
+            sum += com.newreactors.sim.rad.FalloutModel.blockRate(
+                    ((com.newreactors.block.RadioactiveBlock) b).getContactRate(), ex * ex + ey * ey + ez * ez);
+        }
+        return sum;
     }
 
     /** Nom de la source qui irradie le plus le joueur : stack de l'inventaire ou zone de contamination. */
@@ -123,6 +142,8 @@ public class RadiationHandler {
             if (r > bestRate) { bestRate = r; best = s; }
         }
         double zone = ContaminationZones.rateAt(p.worldObj, p.worldObj.provider.getDimension(), p.posX, p.posY, p.posZ);
+        double ground = blockRate(p);
+        if (ground > bestRate && ground >= zone) return new TextComponentTranslation("msg.newreactors.source_fallout");
         if (zone > bestRate) return new TextComponentTranslation("msg.newreactors.source_zone");
         if (best == null) return new TextComponentTranslation("msg.newreactors.source_none");
         return new TextComponentTranslation(best.getUnlocalizedName() + ".name");

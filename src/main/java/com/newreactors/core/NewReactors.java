@@ -21,7 +21,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 @Mod(modid = NewReactors.MODID, name = NewReactors.NAME, version = NewReactors.VERSION, acceptedMinecraftVersions = "[1.10.2]",
-     dependencies = "after:IC2;after:EnderIO;after:draconicevolution;after:thermalfoundation;after:thermalexpansion;after:immersiveengineering;after:bigreactors;after:unidict;after:JEI;after:Mekanism")
+     dependencies = "after:IC2;after:EnderIO;after:draconicevolution;after:thermalfoundation;after:thermalexpansion;after:immersiveengineering;after:bigreactors;after:JEI;after:Mekanism")
 public class NewReactors {
 
     public static final String MODID = "newreactors";
@@ -40,6 +40,20 @@ public class NewReactors {
         @Override
         public Item getTabIconItem() {
             return ModItems.YELLOWCAKE != null ? ModItems.YELLOWCAKE : Item.getItemFromBlock(ModBlocks.URANIUM_ORE);
+        }
+
+        /** Tri par catégorie et chaîne de production (sim/material/TabOrder), indépendant des ID du registre. */
+        @Override
+        @net.minecraftforge.fml.relauncher.SideOnly(net.minecraftforge.fml.relauncher.Side.CLIENT)
+        public void displayAllRelevantItems(java.util.List<net.minecraft.item.ItemStack> list) {
+            super.displayAllRelevantItems(list);
+            list.sort((x, y) -> com.newreactors.sim.material.TabOrder.compare(
+                    path(x), x.getMetadata(), path(y), y.getMetadata()));
+        }
+
+        private String path(net.minecraft.item.ItemStack s) {
+            return s == null || s.getItem() == null || s.getItem().getRegistryName() == null ? ""
+                    : s.getItem().getRegistryName().getResourcePath();
         }
     };
 
@@ -63,6 +77,12 @@ public class NewReactors {
     }
 
     @EventHandler
+    public void postInit(net.minecraftforge.fml.common.event.FMLPostInitializationEvent event) {
+        ModCompat.postInit();
+        AuditDump.run();
+    }
+
+    @EventHandler
     public void serverStopping(net.minecraftforge.fml.common.event.FMLServerStoppingEvent event) {
         com.newreactors.rad.ContaminationZones.clear();
     }
@@ -70,10 +90,17 @@ public class NewReactors {
     @EventHandler
     public void init(FMLInitializationEvent event) {
         com.newreactors.recipe.ModRecipes.register();
+        ModCompat.registerAliases();
+        ModCompat.sendImc();
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new com.newreactors.rad.RadiationHandler());
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new com.newreactors.rad.ContaminationZones());
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new ManualHandler());
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new NRBucket.PickUp());
-        logger.info("New Reactors : {} items, {} blocs, {} fluides chargés", ModItems.count(), ModBlocks.count(), ModFluids.count());
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new ReactorBlast());
+        // compte réel du registre (ModItems/ModBlocks.count() ne voient que les objets générés)
+        int items = 0, blocks = 0;
+        for (net.minecraft.util.ResourceLocation k : net.minecraft.item.Item.REGISTRY.getKeys()) if (MODID.equals(k.getResourceDomain())) items++;
+        for (net.minecraft.util.ResourceLocation k : net.minecraft.block.Block.REGISTRY.getKeys()) if (MODID.equals(k.getResourceDomain())) blocks++;
+        logger.info("New Reactors : {} items, {} blocs, {} fluides chargés", items, blocks, ModFluids.count());
     }
 }

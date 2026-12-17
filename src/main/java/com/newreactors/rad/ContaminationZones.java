@@ -26,11 +26,13 @@ public final class ContaminationZones {
     private static final class Zone {
         final int dim;
         final BlockPos centre;
+        final double radius;
         long remainingTicks;
 
-        Zone(int dim, BlockPos centre, long remainingTicks) {
+        Zone(int dim, BlockPos centre, double radius, long remainingTicks) {
             this.dim = dim;
             this.centre = centre;
+            this.radius = radius;
             this.remainingTicks = remainingTicks;
         }
     }
@@ -40,9 +42,14 @@ public final class ContaminationZones {
         ZONES.clear();
     }
 
-    /** Crée une zone de contamination à la position de la fusion. */
+    /** Crée une zone de contamination à la position de la fusion (rayon par défaut). */
     public static void add(int dim, BlockPos centre) {
-        ZONES.add(new Zone(dim, centre, ContaminationModel.DURATION_TICKS));
+        add(dim, centre, ContaminationModel.RADIUS_BLOCKS);
+    }
+
+    /** Crée une zone de contamination de rayon donné (blocs). */
+    public static void add(int dim, BlockPos centre, double radius) {
+        ZONES.add(new Zone(dim, centre, radius, ContaminationModel.DURATION_TICKS));
     }
 
     /**
@@ -57,7 +64,7 @@ public final class ContaminationZones {
             double cy = zone.centre.getY() + 0.5;
             double cz = zone.centre.getZ() + 0.5;
             double dx = x - cx, dy = y - cy, dz = z - cz;
-            double base = ContaminationModel.rateAt(Math.sqrt(dx * dx + dy * dy + dz * dz));
+            double base = ContaminationModel.rateAt(Math.sqrt(dx * dx + dy * dy + dz * dz), zone.radius);
             if (base <= 0) continue;
             int[] shield = shieldBetween(w, cx, cy, cz, x, y, z);
             sum += base * ShieldingModel.transmission(shield[0], shield[1]);

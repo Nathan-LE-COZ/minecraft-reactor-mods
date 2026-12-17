@@ -73,7 +73,7 @@ Pour chaque machine (concasseur → lixiviation → conversion → centrifugeuse
 
 ## 6 bis. Thermique et GUI réacteur
 
-- [ ] Réacteur qui produit, sans eau déminéralisée : la température monte (5×5×5 MK1 : environ +1,6 °C/s) ; avec eau : reste à 20 °C
+- [ ] Réacteur qui produit, sans eau déminéralisée : la température monte (5×5×5 MK1 : fusion en ~50 s) ; avec eau : reste à 20 °C
 - [ ] Boutons de barres du GUI réacteur : « -10 % » et « +10 % » (plus de « Format error »)
 
 ## 7 bis. Raccordements (tuyaux, câbles, coque formée)
@@ -108,7 +108,15 @@ Pour chaque machine (concasseur → lixiviation → conversion → centrifugeuse
 
 - [ ] Montée en chaleur : message chat jaune à 50 % puis rouge à 80 % (joueur à < 32 blocs), son, **une seule fois** par franchissement ; sortie divisée par 2 à 80 %
 - [ ] 100 % MK1/MK2 : explosion, corium ×4, zone contaminée
+- [ ] Onglet créatif New Reactors rangé : outils, radioprotection, minerais, poudres, lingots, blocs, combustible, seaux, machines (MK1→3), réacteur, énergie, logistique, Nébrium, retombées
+- [ ] Raccords autres mods (`block/Caps`) : itemduct / conduit EnderIO / tuyau logistique Mekanism sur câble d'objets, extracteur, port déchets ; fluiduct / conduit fluide / tuyau Mekanism sur port eau / vapeur / Nébrium, condenseur, réservoir, machine ; fluxduct / conduit énergie / câble universel sur batterie, sous-station, câble BT, machine ; câble BT relié à une machine RF-only (log : pas d'erreur)
+- [ ] Compat Beyond (`docs/COMPAT_BEYOND.md`) : log `Compat : minerais fournis par d'autres mods` ; pas de cuivre / étain / plomb New Reactors dans un nouveau monde ; vapeur Thermal / Mekanism → turbine ; câble Thermal Dynamics / EnderIO / Mekanism sur un port électrique ; port de vapeur → turbine Extreme Reactors / Mekanism ; The One Probe sur contrôleur, port, turbine, réservoir ; JEI : recettes SAG Mill New Reactors (sinon erreur EnderIO dans le log)
+- [ ] Après le cratère : fond trinitite / magma / obsidienne, feux au bord, terre contaminée autour (Geiger : source « retombées »), terre redevenue normale après ~30 min ; zone contaminée ≈ 1,5 × rayon
+- [ ] Cratère : MK1 3×3×3 ≈ 10–11 blocs de rayon, MK2 min ≈ 30, MK3 min ≈ 50 ; coque détruite ; onde visible ; TPS correct pendant le creusement (MK3 75 = cas le plus lourd)
+- [ ] Sans eau : fusion en ~30 s à pleine puissance, ~2 min pour un petit réacteur
 - [ ] 100 % MK3 avec core catcher : corium retenu, pas d'explosion
+- [ ] Réarmer à chaud (> 50 %) : accepté, barres remontent
+- [ ] MK3 après fusion contenue : Réarmer, recharger un assemblage sans vider le core catcher → fusion immédiate → cratère (rayon 50–75)
 
 ## 10. Radioprotection
 
@@ -173,7 +181,7 @@ Pour chaque machine (concasseur → lixiviation → conversion → centrifugeuse
 
 ## Contrôleur : cadran Boost, fluides animés (5 décembre)
 
-- [ ] GUI du contrôleur : 4 encarts (Sortie, Temp., Press., Boost) alignés sur SCRAM / Réarmer / −10 % / +10 % ; valeurs lisibles, pas de débordement à 10M RF
+- [ ] GUI du contrôleur : 4 encarts (Sortie, Temp., Press., Boost) alignés sur SCRAM / Réarmer / −10 % / +10 % ; valeurs lisibles, pas de débordement à 250 k RF
 - [ ] Boost : « - » en MK1/MK2 ; MK3 « x1.00 » sans Nébrium, rouge et > 1 quand le boost tourne
 - [ ] Infobulle du Boost : stocks enrichi / appauvri ; consigne selon l'état (pas de port, port vide, appauvri plein, chargé à l'arrêt, actif)
 - [ ] 6e jauge (Nébrium enrichi, rouge) : N/A en MK1/MK2, monte avec le port en MK3 ; infobulle = celle du Boost ; « Bore 480 mB » dans le rack sans déborder ; valeurs de l'écran (col. 2) lisibles
@@ -227,3 +235,27 @@ Pour chaque machine (concasseur → lixiviation → conversion → centrifugeuse
 ## Coque de réacteur assemblée (6 décembre)
 
 - [ ] MK1 / MK2 / MK3 formés : faces unies (plaques / panneaux / béton), arêtes à bandes de danger continues, symbole radioactif sur les 8 coins, ports raccord
+
+## Chaudière de démarrage et nouvelle formule réacteur (17 décembre)
+
+- [ ] Craft chaudière `CCC/CBC/IFI` (cuivre, seau, fer, four) dans un monde sans autre mod
+- [ ] Chaudière contre une source d'eau : jauge eau qui monte seule ; seau d'eau / tuyau aussi
+- [ ] Charbon dans le slot (ou clic droit charbon en main) : façade allumée, lumière, fumée, GUI « Chauffe 100 mB/t », flamme qui descend en 20 s
+- [ ] Seau de lave en clic droit : va dans le foyer (pas refusé comme fluide), seau vide rendu dans le slot à la fin
+- [ ] Turbine MK1 collée + alternateur cuivre + sous-station + câble BT : concasseur MK1 qui tourne seul (≈ 176 RF/t)
+- [ ] Sans eau ou vapeur pleine : « Manque d'eau » / « Vapeur pleine », le combustible n'est pas consommé
+- [ ] Casser la chaudière : le combustible tombe
+- [ ] Réacteur MK1 3×3×3, combustible MK1 neuf : ≈ 650 RF/t affichés (avant ≈ 160) ; pas de baisse avant 70 % de burnup, puis jusqu'à la moitié
+- [ ] MK3 : sortie max 250 k RF/t, turbine MK3 150 k mB/t, eau MK3 125 mB/t à pleine puissance
+- [ ] Manuel : livre ouvert 2 pages, lisible à l'échelle GUI « Auto » et « Grande » (livre 400×226)
+- [ ] Manuel : flèches, molette et ← → tournent une double page ; lien d'item / de chapitre ouvre la bonne double page ; Retour arrière revient
+
+## Points d'audit I1–I5 (17 décembre)
+
+- [ ] PUREX : GUI au même format que les autres machines (176×222), slots entrée / 3 sorties, flèche qui se remplit
+- [ ] Slot d'entrée vide : objet accepté en transparence (concasseur : uraninite puis Nébrium brut, 1 s chacun)
+- [ ] Survol flèche ou slot vide : « Recettes : » + lignes entrées → sorties (noms traduits)
+- [ ] Mélangeur avec un reste d'acide sulfurique : Maj+clic sur la jauge d'entrée = réservoir vide ; clic simple ne vide rien
+- [ ] Unité de conversion : lingot d'U retraité + 400 mB HF → UF6 naturel
+- [ ] Établi : fût vide + corium + lingot de plomb → fût scellé
+- [ ] Monde existant avec de la vapeur contaminée : FML demande `/fml confirm` (serveur) ou une confirmation (client) puis le seau disparaît (attendu)

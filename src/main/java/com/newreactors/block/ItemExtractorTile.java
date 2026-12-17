@@ -61,8 +61,7 @@ public class ItemExtractorTile extends TileEntity implements ITickable {
         TileEntity te = getWorld().getTileEntity(getPos().offset(dir));
         if (te == null || te instanceof ItemExtractorTile) return null;
         EnumFacing side = dir.getOpposite();
-        return te.hasCapability(CapabilityItemHandler.ITEM_HANDLER_CAPABILITY, side)
-                ? te.getCapability(CapabilityItemHandler.ITEM_HANDLER_CAPABILITY, side) : null;
+        return Caps.items(te, side);
     }
 
     @Override

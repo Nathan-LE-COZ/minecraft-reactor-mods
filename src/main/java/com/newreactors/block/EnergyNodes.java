@@ -3,7 +3,6 @@ package com.newreactors.block;
 import com.newreactors.sim.power.EnergyRoute.Node;
 import net.minecraft.block.Block;
 import net.minecraft.tileentity.TileEntity;
-import net.minecraftforge.energy.CapabilityEnergy;
 
 /** Rôle énergie d'un TileEntity (cf. {@link com.newreactors.sim.power.EnergyRoute}). */
 public final class EnergyNodes {
@@ -28,7 +27,7 @@ public final class EnergyNodes {
             if (!(b instanceof PowerBlock)) return null;
             return ((PowerBlock) b).getRole() == PowerBlock.Role.ALTERNATOR ? Node.ALTERNATOR : Node.SUBSTATION;
         }
-        if (te.hasCapability(CapabilityEnergy.ENERGY, null)) return Node.CONSUMER;
-        return null;
+        // blocs d'autres mods : Forge Energy (souvent par face seulement : Thermal Dynamics, EnderIO…) ou RF CoFH
+        return Caps.hasEnergy(te) ? Node.CONSUMER : null;
     }
 }

@@ -30,7 +30,26 @@ public class ReactorPhysicsTest {
         int big = ReactorPhysics.outputRf(200, 0.8, 0.0);
         assertTrue(big > small);
         assertTrue(ReactorPhysics.outputRf(200, 0.9, 0.0) > ReactorPhysics.outputRf(200, 0.5, 0.0));
-        assertTrue(ReactorPhysics.outputRf(200, 0.8, 0.5) < ReactorPhysics.outputRf(200, 0.8, 0.0));
+        assertTrue(ReactorPhysics.outputRf(200, 0.8, 0.9) < ReactorPhysics.outputRf(200, 0.8, 0.0));
+    }
+
+    @Test
+    public void sizeUsesSideLengthNotVolume() {
+        assertEquals(1.0 / 3.0, ReactorPhysics.sizeFactor(ReactorTier.MK1, 27), 1e-9);
+        assertEquals(1.0, ReactorPhysics.sizeFactor(ReactorTier.MK1, 729), 1e-9);
+        assertEquals(0.1, ReactorPhysics.sizeFactor(ReactorTier.MK3, 27), 1e-9);
+        // MK1 3×3×3, combustible MK1 (pureté 0,88, 2 %) neuf : ~657 RF/t (avant : ~162)
+        assertEquals(657, ReactorPhysics.outputRf(ReactorTier.MK1, 27, 0.88, 0.0));
+    }
+
+    @Test
+    public void wearKeepsFullPowerUntil70PercentThenDropsToHalf() {
+        assertEquals(1.0, ReactorPhysics.wearFactor(0.0), 1e-9);
+        assertEquals(1.0, ReactorPhysics.wearFactor(0.7), 1e-9);
+        assertEquals(0.75, ReactorPhysics.wearFactor(0.85), 1e-9);
+        assertEquals(0.5, ReactorPhysics.wearFactor(1.0), 1e-9);
+        assertEquals(ReactorPhysics.outputRf(ReactorTier.MK2, 1000, 0.9, 0.0),
+                ReactorPhysics.outputRf(ReactorTier.MK2, 1000, 0.9, 0.6));
     }
 
     @Test

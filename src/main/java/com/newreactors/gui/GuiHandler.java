@@ -23,6 +23,8 @@ public class GuiHandler implements IGuiHandler {
     public static final int EXTRACTOR = 10;
     /** Port Nébrium : GUI d'information ouverte sur la position du contrôleur. */
     public static final int NEBRIUM = 11;
+    /** Chaudière de démarrage : slot combustible + jauges. */
+    public static final int BOILER = 12;
 
     @Override
     public Object getServerGuiElement(int id, EntityPlayer player, World world, int x, int y, int z) {
@@ -44,6 +46,11 @@ public class GuiHandler implements IGuiHandler {
             net.minecraft.tileentity.TileEntity te = world.getTileEntity(new net.minecraft.util.math.BlockPos(x, y, z));
             return te instanceof com.newreactors.block.ItemExtractorTile
                     ? new ContainerExtractor(player.inventory, (com.newreactors.block.ItemExtractorTile) te) : null;
+        }
+        if (id == BOILER) {
+            net.minecraft.tileentity.TileEntity te = world.getTileEntity(new net.minecraft.util.math.BlockPos(x, y, z));
+            return te instanceof com.newreactors.block.BoilerTile
+                    ? new ContainerBoiler(player.inventory, (com.newreactors.block.BoilerTile) te) : null;
         }
         if (id == CORE_CATCHER) {
             net.minecraft.tileentity.TileEntity te = world.getTileEntity(new net.minecraft.util.math.BlockPos(x, y, z));
@@ -71,6 +78,11 @@ public class GuiHandler implements IGuiHandler {
         if (id == BATTERY) {
             com.newreactors.block.BatteryTile tile = (com.newreactors.block.BatteryTile) world.getTileEntity(new net.minecraft.util.math.BlockPos(x, y, z));
             return new GuiBattery(new ContainerBattery(tile));
+        }
+        if (id == BOILER) {
+            net.minecraft.tileentity.TileEntity te = world.getTileEntity(new net.minecraft.util.math.BlockPos(x, y, z));
+            return te instanceof com.newreactors.block.BoilerTile
+                    ? new GuiBoiler(new ContainerBoiler(player.inventory, (com.newreactors.block.BoilerTile) te)) : null;
         }
         if (id == FUEL_PORT) {
             net.minecraft.util.math.BlockPos p = new net.minecraft.util.math.BlockPos(x, y, z);

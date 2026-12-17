@@ -139,6 +139,14 @@ public class MachineTile extends TileEntity implements ITickable {
         cycleFace(id);
     }
 
+    /** Vidange d'un réservoir (0 entrée, 1 sortie, 2 queues/entrée B) : débloque une machine encombrée. */
+    public void dumpTank(int tank) {
+        FluidTank t = tank == 0 ? tankIn : tank == 1 ? tankOut : tankTails;
+        if (t.getFluidAmount() <= 0) return;
+        t.setFluid(null);
+        markDirty();
+    }
+
     private static int nextFace(int f) { return (f + 2) % 7 - 1; }
 
     private static boolean faceOk(int cfg, EnumFacing f) {
@@ -230,8 +238,7 @@ public class MachineTile extends TileEntity implements ITickable {
                 if (budget <= 0) break;
                 if (!faceOk(faceOut, f)) continue;
                 TileEntity te = w.getTileEntity(getPos().offset(f));
-                if (te == null || !te.hasCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, f.getOpposite())) continue;
-                IFluidHandler h = te.getCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY, f.getOpposite());
+                IFluidHandler h = Caps.fluid(te, f.getOpposite());
                 if (h == null) continue;
                 budget -= pushTank(tankOut, h, budget);
                 if (type == MachineType.CENTRIFUGE && budget > 0) budget -= pushTank(tankTails, h, budget);
@@ -308,6 +315,12 @@ public class MachineTile extends TileEntity implements ITickable {
         return null;
     }
 
+    /** Entrée solide du convertisseur : yellowcake, ou lingot d'U retraité (sortie PUREX). */
+    private boolean converterFeed() {
+        ItemStack s = items.getStackInSlot(0);
+        return isStack(s, ModItems.YELLOWCAKE) || isStack(s, ModItems.REPROCESSED_URANIUM_INGOT);
+    }
+
     private FluidStack converterOut(Tier tier) {
         return fluid(ModFluids.UF6_NATURAL, ChemEngine.outputCount(ChemEngine.UF6_PER_YELLOWCAKE_MB, tier),
                 ChemEngine.applyTier(MaterialNBT.get(items.getStackInSlot(0)), tier));
@@ -368,7 +381,7 @@ public class MachineTile extends TileEntity implements ITickable {
                         && hasFluid(tankIn, ModFluids.SULFURIC_ACID, ChemEngine.ACID_PER_CRUSHED_MB)
                         && canInsertSlot(1, leacherOut(tier));
             case CONVERTER: {
-                if (isStack(items.getStackInSlot(0), ModItems.YELLOWCAKE)
+                if (converterFeed()
                         && hasFluid(tankIn, ModFluids.HYDROFLUORIC_ACID, ChemEngine.HF_PER_YELLOWCAKE_MB)) {
                     FluidStack out = converterOut(tier);
                     return mergeFill(tankOut, out, false) == out.amount; // conversion yellowcake -> UF6
@@ -430,7 +443,7 @@ public class MachineTile extends TileEntity implements ITickable {
                 break;
             }
             case CONVERTER: {
-                if (isStack(items.getStackInSlot(0), ModItems.YELLOWCAKE)
+                if (converterFeed()
                         && hasFluid(tankIn, ModFluids.HYDROFLUORIC_ACID, ChemEngine.HF_PER_YELLOWCAKE_MB)) {
                     FluidStack out = converterOut(tier);
                     items.extractItem(0, 1, false);
