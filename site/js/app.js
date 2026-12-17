@@ -35,6 +35,9 @@
       hoverHelp: 'Survole un bloc pour son nom, clique pour ouvrir sa fiche.',
       buildSteps: ['1. Les 8 coins en blocs de coque.', '2. Les 12 arêtes, toujours en coque.', '3. Les faces ferment la cavité (air uniquement à l’intérieur).', '4. Le contrôleur au milieu d’une face verticale.', '5. Les équipements du palier : séparateur (MK2) au-dessus, pressuriseur au-dessus et récupérateur de corium en dessous (MK3).', '6. Ports et verre sur les faces, à l’intérieur du cadre.'],
       steps: { s1: 'Cuve et contrôleur. Le verre laisse voir les barres.', s2: 'Sort la vapeur vers la turbine par tuyau.', s3: 'Choisis-la selon le débit de vapeur du réacteur.', s4: 'Transmet la rotation à l’alternateur.', s5: 'Bobine cuivre 90 %, électrum 95 %, supraconducteur 99 %.', s6: 'Porte le courant vers la sous-station.', s7: 'Rendement 98 %. Le câble BT se branche après elle.', s8: 'Alimente les machines et les batteries.', s9: 'Batterie : 1 000 000 RF, jusqu’à 10 000 RF/t.', s10: 'Condense la vapeur détendue de la turbine (tuyau ou contact).', s11: 'Blocs reliés entre eux et au condenseur pour le refroidir.', s12: '1 mB d’eau déminéralisée pour 1 000 mB de vapeur, renvoyée au port d’eau.' },
+      chapterN: 'Chapitre', of: 'sur', backHome: 'Accueil', prevCh: '← Précédent', nextCh: 'Chapitre suivant →', firstMk1: 'Premier démarrage', firstMk1Sub: 'Ton premier MK1, étape par étape.',
+      pipeT: 'Du minerai au réseau électrique', pipeSub: 'Toutes les machines existent en MK1, MK2 et MK3.', fuelL: 'Combustible', energyL: 'Énergie', summary: 'Sommaire', chaptersN: 'chapitres', compare: 'MK1, MK2 ou MK3 ?', explore3d: 'Explorer en 3D',
+      stOres: 'minerais', stMach: 'machines × paliers', stReact: 'réacteurs multiblocs', stFluids: 'fluides animés', readCh: 'Lire le chapitre', nebEyebrow: 'Matériau fictif · End',
       guide: 'Guide', guideCta: 'Tu découvres le mod ? Suis le guide en 13 étapes', guideSub: 'Miner, la chimie, le combustible, le réacteur, le courant, la sécurité : dans l’ordre, en 3D, avec chaque craft animé.', howGet: 'Comment l’obtenir', expandAll: 'Tout déplier', collapseAll: 'Replier', basics: 'Matières de base nécessaires :', otherWay: 'Autre façon de l’obtenir',
       leaf: { vanilla: 'Vanilla', mine: 'À miner', reactor: 'Sort du réacteur', other: 'Base' },
       flowNames: { steam: 'Vapeur', exhaust: 'Vapeur détendue', water: 'Eau déminéralisée', heat: 'Chaleur', rot: 'Rotation', hv: 'Haute tension', lv: 'Basse tension' },
@@ -60,6 +63,9 @@
       hoverHelp: 'Hover a block for its name, click to open its page.',
       buildSteps: ['1. The 8 corners in casing blocks.', '2. The 12 edges, always casing.', '3. Faces close the cavity (only air inside).', '4. The controller in the middle of a vertical face.', '5. Tier equipment: separator (MK2) above, pressurizer above and core catcher below (MK3).', '6. Ports and glass on the faces, inside the frame.'],
       steps: { s1: 'Vessel and controller. Glass shows the rods.', s2: 'Sends steam to the turbine through a pipe.', s3: 'Pick it for the reactor steam flow.', s4: 'Carries rotation to the alternator.', s5: 'Copper coil 90 %, electrum 95 %, superconductor 99 %.', s6: 'Carries power to the substation.', s7: '98 % efficiency. LV cable goes after it.', s8: 'Feeds machines and batteries.', s9: 'Battery: 1,000,000 RF, up to 10,000 RF/t.', s10: 'Condenses the turbine exhaust steam (pipe or contact).', s11: 'Blocks linked together and to the condenser to cool it.', s12: '1 mB of demineralized water per 1,000 mB of steam, back to the water port.' },
+      chapterN: 'Chapter', of: 'of', backHome: 'Home', prevCh: '← Previous', nextCh: 'Next chapter →', firstMk1: 'First start', firstMk1Sub: 'Your first MK1, step by step.',
+      pipeT: 'From ore to the power grid', pipeSub: 'Every machine comes in MK1, MK2 and MK3.', fuelL: 'Fuel', energyL: 'Power', summary: 'Contents', chaptersN: 'chapters', compare: 'MK1, MK2 or MK3?', explore3d: 'Explore in 3D',
+      stOres: 'ores', stMach: 'machines × tiers', stReact: 'multiblock reactors', stFluids: 'animated fluids', readCh: 'Read the chapter', nebEyebrow: 'Fictional material · End',
       guide: 'Guide', guideCta: 'New to the mod? Follow the 13-step guide', guideSub: 'Mining, chemistry, fuel, reactor, power, safety: in order, in 3D, with every recipe animated.', howGet: 'How to get it', expandAll: 'Expand all', collapseAll: 'Collapse', basics: 'Base materials needed:', otherWay: 'Another way to get it',
       leaf: { vanilla: 'Vanilla', mine: 'Mine it', reactor: 'From the reactor', other: 'Base' },
       flowNames: { steam: 'Steam', exhaust: 'Exhaust steam', water: 'Demineralized water', heat: 'Heat', rot: 'Rotation', hv: 'High voltage', lv: 'Low voltage' },
@@ -95,6 +101,8 @@
     var it = NR.items[id.split('|')[0]];
     return it ? it[lang] : id.split(':').pop().replace(/_/g, ' ');
   }
+  /** Texte dont les chiffres passent en VT323 (Pixelify confond 5/S et 2/8). */
+  function dg(txt) { return String(txt).split(/(\d+)/).map(function (p, i) { return i % 2 ? h('span', { class: 'd' }, p) : p; }).filter(function (p) { return p !== ''; }); }
   function bare(id) { return id.split('|')[0].split(':').pop().split('@')[0]; }
   function objHref(id) { id = id.split('|')[0]; return id.indexOf(MODID + ':') === 0 ? '#/o/' + id.split(':')[1] : null; }
 
@@ -515,7 +523,7 @@
       }
       var el = null;
       if (e.h) el = h('h3', null, e.h);
-      else if (e.text && e.link) el = h('a', { class: 'btn wood linkbtn', href: '#/c/' + e.link }, e.text);
+      else if (e.text && e.link) el = linkRow(e.text, e.link);
       else if (e.text) el = h('p', null, e.text);
       else if (e.note) el = h('div', { class: 'callout' }, e.note);
       else if (e.table) el = h('table', null, e.table.map(function (row, i) { return h('tr', null, row.map(function (cell) { return h(i ? 'td' : 'th', null, cell); })); }));
@@ -538,6 +546,12 @@
     return out;
   }
 
+  function linkRow(text, link) {
+    var m = /^(\d+)\.\s*(.*)$/.exec(text), ch = chapter(link);
+    return h('a', { class: 'lrow', href: '#/c/' + link }, m ? h('span', { class: 'n' }, m[1]) : h('span', { class: 'n' }, ch ? NRI.icon(ch.icon, 28) : null),
+      m && ch ? NRI.icon(ch.icon, 32) : null, h('span', { class: 't' }, m ? m[2] : text));
+  }
+
   function allRecipes() {
     var box = h('div');
     var groups = {};
@@ -553,59 +567,113 @@
   function pageChapter(id, pg) {
     var c = chapter(id) || manual().chapters[0];
     var chs = manual().chapters, idx = chs.indexOf(c);
-    var toc = h('details', { class: 'toc panel' }, h('summary', null, t('chapters')), chs.map(function (x) {
-      return h('a', { href: '#/c/' + x.id, class: x === c ? 'on' : '' }, NRI.icon(x.icon, 24), x.title);
+    var toc = h('details', { class: 'toc panel' }, h('summary', null, t('summary')), chs.map(function (x, i) {
+      return h('a', { href: '#/c/' + x.id, class: x === c ? 'on' : '', 'aria-current': x === c ? 'page' : null }, NRI.icon(x.icon, 24), h('span', { class: 'k' }, pad2(i + 1)), x.title);
     }));
-    toc.open = !(window.matchMedia && window.matchMedia('(max-width:860px)').matches);
-    var body = h('article', { class: 'panel' }, h('div', { class: 'band' }, NRI.icon(c.icon, 28), c.title), renderEntries(c, c.entries),
-      h('div', { class: 'pager' },
-        idx > 0 ? h('a', { class: 'btn', href: '#/c/' + chs[idx - 1].id }, '← ' + chs[idx - 1].title) : h('span'),
-        idx < chs.length - 1 ? h('a', { class: 'btn', href: '#/c/' + chs[idx + 1].id }, chs[idx + 1].title + ' →') : h('span')));
+    toc.open = !(window.matchMedia && window.matchMedia('(max-width:900px)').matches);
+    var head = h('header', { class: 'chead' }, h('span', { class: 'ibox' }, NRI.icon(c.icon, 48)),
+      h('div', { style: { minWidth: 0 } }, h('div', { class: 'eyebrow' }, t('chapterN') + ' ' + pad2(idx + 1) + ' / ' + chs.length), h('h1', null, dg(c.title))));
+    var pager = h('nav', { class: 'pager' },
+      idx > 0 ? h('a', { href: '#/c/' + chs[idx - 1].id }, h('small', null, t('prevCh')), chs[idx - 1].title) : h('a', { href: '#/' }, h('small', null, '← ' + t('backHome')), 'New Reactors'),
+      idx < chs.length - 1 ? h('a', { class: 'nx', href: '#/c/' + chs[idx + 1].id }, h('small', null, t('nextCh')), chs[idx + 1].title) : null);
+    var body = h('article', { style: { minWidth: 0 } }, head, renderEntries(c, c.entries), pager);
     app.appendChild(h('div', { class: 'layout' }, toc, body));
     if (pg > 1) setTimeout(function () { var p = document.getElementById('p' + pg); if (p) p.scrollIntoView(); }, 60);
   }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
 
   // ------------------------------------------------------------------ accueil
+  var TIER_KIND = { fr: { mk1: 'Graphite-eau', mk2: 'REB', mk3: 'EPR' }, en: { mk1: 'Graphite-water', mk2: 'BWR', mk3: 'EPR' } };
+  var CHAIN = [['uranium_ore', 0], ['crusher_mk1', 0], ['leacher_mk1', 0], ['converter_mk1', 0], ['centrifuge_mk1', 0], ['sinter_mk1', 0], ['uo2_fuel_assembly', 0],
+    ['reactor_controller_mk1', 1], ['turbine_mk1', 1], ['alternator_copper', 1], ['substation', 1]];
+  var CH_COLOR = { start: 'var(--cu-hi)', reactor_mk1: 'var(--mk1)', reactor_mk2: 'var(--mk2)', reactor_mk3: 'var(--mk3)', nebrium: 'var(--nebrium)' };
+
   function pageHome() {
-    var m = manual();
+    var m = manual(), items = Object.keys(NR.items).map(function (k) { return NR.items[k]; });
+    var count = function (f) { return items.filter(f).length; };
+
+    // héros : texte + aperçu des paliers
+    var cur = 'mk1', shot = h('img', { alt: '' }), meta = h('div', { class: 'tmeta' }), tabs = h('div', { class: 'ttabs', role: 'tablist' });
+    function showTier(mk) {
+      cur = mk;
+      var r = NR.rules.tiers[mk];
+      shot.src = 'img/renders/reactor_' + mk + '.png'; shot.alt = mk.toUpperCase();
+      meta.className = 'tmeta ' + mk; meta.innerHTML = '';
+      add(meta, [h('b', null, dg(mk.toUpperCase() + ' · ' + TIER_KIND[lang][mk])), h('span', null, t('interior') + ' ' + r.maxDim + '³ · ' + fmt(r.minRf) + '–' + fmt(r.maxRf) + ' RF/t')]);
+      [].forEach.call(tabs.children, function (b) { var on = b.getAttribute('data-mk') === mk; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+      link.href = '#/reacteur/' + mk;
+    }
+    ['mk1', 'mk2', 'mk3'].forEach(function (mk) { tabs.appendChild(h('button', { class: 'ttab ' + mk, role: 'tab', 'data-mk': mk, onclick: function () { showTier(mk); } }, dg(mk.toUpperCase()))); });
+    var link = h('a', { class: 'btn small', style: { marginTop: '12px' } }, t('explore3d') + ' →');
     var hero = h('section', { class: 'hero' },
-      h('div', null, h('h1', null, 'New ', h('em', null, 'Reactors')), h('p', { class: 'prose' }, h('span', null, m.title + ' — ' + t('heroSub'))),
-        h('p', null, m.intro),
-        h('div', { class: 'row' }, h('a', { class: 'btn wood', href: '#/c/' + m.chapters[0].id }, t('openManual')), h('a', { class: 'btn', href: '#/reacteur/mk1' }, t('viewReactors')), h('a', { class: 'btn', href: '#/objets' }, t('allObjects')))),
-      heroPlant());
+      h('div', { class: 'hero-txt' },
+        h('div', { class: 'row', style: { gap: '8px' } }, h('span', { class: 'pill cu' }, 'Forge 1.10.2'), h('span', { class: 'pill' }, 'FR · EN')),
+        h('h1', null, m.title),
+        h('p', { class: 'lead' }, m.intro + ' ' + t('heroSub')),
+        h('div', { class: 'row' }, h('a', { class: 'btn wood', href: '#/c/' + m.chapters[0].id }, t('openManual') + ' →'), h('a', { class: 'btn', href: '#/guide' }, t('guide')), h('a', { class: 'btn', href: '#/objets' }, t('allObjects'))),
+        h('div', { class: 'stats' },
+          stat(count(function (i) { return i.cat === 'ores' && i.kind === 'block'; }), t('stOres')),
+          stat(FAMILIES.length + '×3', t('stMach')), stat(3, t('stReact')), stat(count(function (i) { return i.kind === 'fluid'; }), t('stFluids')))),
+      h('div', { class: 'hero-vis' }, h('div', { class: 'screen' }, h('div', { class: 'in' }, tabs, h('div', { class: 'tshot' }, shot), meta, link))));
+    showTier(cur);
     app.appendChild(hero);
     app.appendChild(h('a', { class: 'cta', href: '#/guide' }, NRI.icon(MODID + ':engineer_manual', 48), h('span', null, h('b', null, t('guideCta')), h('small', null, t('guideSub'))), h('span', { class: 'go' }, '▶')));
-    app.appendChild(exploreCards());
 
-    // paliers
-    var tiers = h('div', { class: 'tiers' });
-    [1, 2, 3].forEach(function (k) {
-      var r = NR.rules.tiers['mk' + k];
-      tiers.appendChild(h('a', { class: 'panel tier mk' + k, href: '#/reacteur/mk' + k, style: { display: 'block', color: 'inherit' } },
-        h('img', { class: 'shot', src: 'img/renders/reactor_mk' + k + '.png', alt: 'MK' + k, onerror: function () { this.remove(); } }),
-        h('h3', null, 'MK' + k),
-        h('dl', { class: 'kv' }, h('dt', null, t('interior')), h('dd', null, r.maxDim + ' × ' + r.maxDim + ' × ' + r.maxDim),
-          h('dt', null, t('output')), h('dd', null, fmt(r.minRf) + ' – ' + fmt(r.maxRf) + ' RF/t'))));
-    });
-    app.appendChild(h('section', { class: 'panel' }, h('div', { class: 'band' }, t('tiers')), tiers));
+    // premier démarrage : liens numérotés du chapitre 1
+    var start = m.chapters[0], links = [];
+    for (var i = 0; i < start.entries.length && !start.entries[i].pagebreak; i++) if (start.entries[i].link) links.push(start.entries[i]);
+    var intro = start.entries.filter(function (e) { return e.text && !e.link; })[0];
+    if (links.length) app.appendChild(h('section', { class: 'sec' },
+      h('div', { class: 'sec-hd' }, h('div', null, h('div', { class: 'eyebrow' }, start.title), h('h2', null, dg((start.entries[0].h || t('firstMk1'))))), intro ? h('p', null, intro.text) : null),
+      h('ol', { class: 'steps5' }, links.map(function (e) {
+        var mm = /^(\d+)\.\s*(.*)$/.exec(e.text), ch = chapter(e.link);
+        return h('li', null, h('a', { href: '#/c/' + e.link }, h('span', { class: 'row', style: { justifyContent: 'space-between' } }, h('span', { class: 'n' }, pad2(mm ? +mm[1] : 0)), ch ? NRI.icon(ch.icon, 32) : null), h('span', { class: 't' }, mm ? mm[2] : e.text)));
+      }))));
 
-    // chaînes de production
-    var chain = h('section', { class: 'panel' }, h('div', { class: 'band' }, t('chains')), h('p', { class: 'dim' }, t('chainsSub')));
-    ['chemistry', 'fuel', 'waste'].forEach(function (id) {
-      var c = chapter(id); if (!c) return;
-      var ps = c.entries.filter(function (e) { return e.process; });
-      if (!ps.length) return;
-      chain.appendChild(h('h3', null, h('a', { href: '#/c/' + id }, c.title)));
-      ps.forEach(function (e) { chain.appendChild(processFlow(e.process)); });
+    // chaîne de production
+    var pc = h('div', { class: 'pchain' });
+    CHAIN.forEach(function (c, i) {
+      var id = MODID + ':' + c[0]; if (!NR.items[id]) return;
+      if (pc.children.length) pc.appendChild(h('span', { class: 'parr', 'aria-hidden': 'true' }));
+      pc.appendChild(h('a', { class: 'pnode' + (c[1] ? ' en' : ''), href: objHref(id), 'data-tip': tipOf(id) }, NRI.icon(id, 48), nm(id).replace(/\s*MK ?1$/, '')));
     });
-    app.appendChild(chain);
+    app.appendChild(h('section', { class: 'sec' }, h('div', { class: 'sec-hd' }, h('div', null, h('div', { class: 'eyebrow' }, t('chains')), h('h2', null, t('pipeT')))),
+      h('div', { class: 'panel', style: { marginBottom: 0 } }, pc, h('div', { class: 'plegend' }, h('span', null, h('i'), t('fuelL')), h('span', null, h('i', { class: 'en' }), t('energyL')), h('span', null, t('pipeSub'))))));
+
+    app.appendChild(h('section', { class: 'sec' }, h('div', { class: 'sec-hd' }, h('div', null, h('div', { class: 'eyebrow' }, t('explore')), h('h2', null, t('quick')))), exploreCards(true)));
 
     // sommaire
-    app.appendChild(h('section', { class: 'panel' }, h('div', { class: 'band' }, t('sections')), h('div', { class: 'cards' }, m.chapters.map(function (c) {
-      return h('a', { class: 'card', href: '#/c/' + c.id }, NRI.icon(c.icon, 40), h('span', { class: 'nm' }, c.title));
-    }))));
+    app.appendChild(h('section', { class: 'sec' }, h('div', { class: 'sec-hd' }, h('div', null, h('div', { class: 'eyebrow' }, t('sections')), h('h2', null, dg(m.chapters.length + ' ' + t('chaptersN'))))),
+      h('div', { class: 'cards' }, m.chapters.map(function (c, i) {
+        return h('a', { class: 'card chcard', href: '#/c/' + c.id, style: { '--c': CH_COLOR[c.id] || 'var(--line2)' } }, h('span', { class: 'ibox', style: { width: '40px', height: '40px' } }, NRI.icon(c.icon, 32)),
+          h('span', { class: 'nm' }, h('span', { class: 'k' }, t('chapterN') + ' ' + pad2(i + 1)), c.title));
+      }))));
+
+    // comparatif des paliers
+    var G = GUIDE[lang], pur = { mk1: ['85 %', '2 %'], mk2: ['98 %', '5 %'], mk3: ['99,99 %', '20 %'] }, rows = G.tiersRows;
+    var MKS = ['mk1', 'mk2', 'mk3'];
+    function trow(label, f, num) { return h('tr', null, h('th', { scope: 'row' }, label), MKS.map(function (mk) { return h('td', { class: num ? 'num' : null }, f(mk)); })); }
+    app.appendChild(h('section', { class: 'sec', id: 'paliers' }, h('div', { class: 'sec-hd' }, h('div', null, h('div', { class: 'eyebrow' }, t('tiers')), h('h2', null, dg(t('compare'))))),
+      h('div', { class: 'tbl' }, h('table', { class: 'cmp' },
+        h('thead', null, h('tr', null, h('th', { scope: 'col', style: { width: '22%' } }), MKS.map(function (mk) { return h('th', { scope: 'col', class: mk, style: { width: '26%' } }, h('a', { href: '#/reacteur/' + mk, style: { color: 'inherit' } }, dg(mk.toUpperCase()))); }))),
+        h('tbody', null,
+          trow(lang === 'fr' ? 'Filière' : 'Type', function (mk) { return TIER_KIND[lang][mk]; }),
+          trow(rows[1], function (mk) { var d = NR.rules.tiers[mk].maxDim; return d + ' × ' + d + ' × ' + d; }, true),
+          trow(rows[2], function (mk) { var r = NR.rules.tiers[mk]; return fmt(r.minRf) + ' – ' + fmt(r.maxRf); }, true),
+          trow(rows[3], function (mk) { return lang === 'fr' ? pur[mk][0] : pur[mk][0].replace(',', '.'); }, true),
+          trow(rows[4], function (mk) { return pur[mk][1]; }, true))))));
+
+    // Nébrium
+    var nc = chapter('nebrium'), nt = nc && nc.entries.filter(function (e) { return e.text && !e.link; })[0];
+    if (nc) app.appendChild(h('section', { class: 'sec' }, h('div', { class: 'neb' },
+      h('div', { class: 'ics' }, ['nebrium_ingot', 'nebrium_tank'].map(function (n) { var id = MODID + ':' + n; return NR.items[id] ? h('a', { href: objHref(id), 'data-tip': tipOf(id) }, h('span', { class: 'nb' }, NRI.icon(id, 56))) : null; })),
+      h('div', { class: 'tx' }, h('div', { class: 'eyebrow' }, t('nebEyebrow')), h('h2', null, nc.title), nt ? h('p', null, nt.text) : null),
+      h('a', { class: 'btn red', href: '#/c/nebrium' }, t('readCh')))));
+
     app.appendChild(guiGallery());
   }
+  function stat(v, label) { return h('div', null, h('b', null, String(v)), h('span', null, label)); }
+
   function heroPlant() {
     var sc = plantScene('mk1');
     var box = h('div', { class: 'stage hero-stage' });
@@ -640,8 +708,8 @@
   function pageObjects(cat, q) {
     var ids = Object.keys(NR.items).filter(function (id) { return NR.items[id].kind !== 'vanilla'; });
     var cats = CAT_ORDER.filter(function (c) { return ids.some(function (i) { return NR.items[i].cat === c; }); });
-    var list = h('div', { class: 'cards' });
-    var counter = h('span', { class: 'dim' });
+    var list = h('div', { class: 'ogrid' });
+    var counter = h('span', { class: 'dim', style: { fontSize: '14px' } });
     var input = h('input', { class: 'filter', type: 'search', placeholder: t('filter'), value: q || '' });
     function paint() {
       var fq = fold(input.value);
@@ -650,14 +718,15 @@
       list.innerHTML = '';
       rows.forEach(function (id) {
         var it = NR.items[id], pg = (NR.appears[id] || [])[0];
-        list.appendChild(h('a', { class: 'card', href: objHref(id) }, NRI.icon(id, 48),
-          h('span', { class: 'nm' }, it[lang], h('small', null, t('cats')[it.cat] + (recipesFor(id).length ? ' · ' + t('crafting') : '') + (pg ? ' · ' + chapter(pg[0]).title + ' p.' + pg[1] : '')))));
+        list.appendChild(h('a', { class: 'ocard', href: objHref(id), title: pg ? chapter(pg[0]).title + ' · ' + t('page') + ' ' + pg[1] : null }, h('span', { class: 'slot' }, NRI.icon(id, 48)),
+          it[lang], h('small', null, t('cats')[it.cat] + (recipesFor(id).length ? ' · ' + t('crafting') : ''))));
       });
       counter.textContent = rows.length + ' ' + t('objectsCount');
     }
-    var chips = h('div', { class: 'chips' }, h('a', { class: 'btn small' + (!cat ? ' on' : ''), href: '#/objets' }, t('all')),
-      cats.map(function (c) { return h('a', { class: 'btn small' + (cat === c ? ' on' : ''), href: '#/objets/' + c }, t('cats')[c]); }));
-    app.appendChild(h('section', { class: 'panel' }, h('div', { class: 'band' }, t('objects')), chips, h('div', { class: 'row' }, input, counter), h('div', { style: { height: '12px' } }), list));
+    var nOf = function (c) { return ids.filter(function (i) { return NR.items[i].cat === c; }).length; };
+    var chips = h('div', { class: 'chips' }, h('a', { class: 'btn small' + (!cat ? ' on' : ''), href: '#/objets' }, t('all') + ' ', h('small', null, String(ids.length))),
+      cats.map(function (c) { return h('a', { class: 'btn small' + (cat === c ? ' on' : ''), href: '#/objets/' + c }, t('cats')[c] + ' ', h('small', null, String(nOf(c)))); }));
+    app.appendChild(h('section', null, h('div', { class: 'sec-hd' }, h('div', null, h('div', { class: 'eyebrow' }, 'Index'), h('h2', null, t('allObjects'))), h('div', { class: 'row', style: { flex: '0 1 420px' } }, input, counter)), chips, list));
     input.addEventListener('input', paint);
     paint();
   }
@@ -1240,9 +1309,12 @@
   function renderNav(active) {
     var nav = $('#nav'); nav.innerHTML = '';
     [['#/', t('home'), 'home'], ['#/guide', t('guide'), 'guide'], ['#/c/' + manual().chapters[0].id, t('manual'), 'c'], ['#/centrale/mk1', t('plant'), 'centrale'], ['#/machines', t('machinesT'), 'machines'], ['#/reacteur/mk1', t('reactors'), 'reacteur'], ['#/crafts', t('crafts'), 'crafts'], ['#/objets', t('objects'), 'objets'], ['#/interfaces', t('interfaces'), 'interfaces']].forEach(function (n) {
-      nav.appendChild(h('a', { href: n[0], class: n[2] === active ? 'on' : '' }, n[1]));
+      nav.appendChild(h('a', { href: n[0], class: n[2] === active ? 'on' : '', 'aria-current': n[2] === active ? 'page' : null }, n[1]));
     });
   }
+  function setMenu(open) { $('#top').classList.toggle('open', open); $('#menu').setAttribute('aria-expanded', open); }
+  $('#menu').addEventListener('click', function () { setMenu(!$('#top').classList.contains('open')); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setMenu(false); });
   function setHdr() { var tp = $('.top'); if (tp) document.documentElement.style.setProperty('--hdr', (getComputedStyle(tp).position === 'sticky' ? tp.offsetHeight + 8 : 0) + 'px'); }
   window.addEventListener('resize', setHdr);
   function route() {
@@ -1255,7 +1327,9 @@
     setHdr();
     qIn.placeholder = t('search');
     $('#lang').textContent = lang === 'fr' ? 'EN' : 'FR';
-    $('#foot').textContent = t('foot');
+    setMenu(false);
+    var ft = $('#foot'); ft.innerHTML = '';
+    ft.appendChild(h('div', { class: 'foot-in' }, h('span', null, h('b', null, 'New Reactors'), ' · Forge 1.10.2'), h('span', null, t('foot'))));
     try {
       if (r === 'c') pageChapter(parts[1] || manual().chapters[0].id, +parts[2] || 1);
       else if (r === 'objets') pageObjects(parts[1]);

@@ -2,6 +2,15 @@
 
 Historique de reprise du projet New Reactors. Ajoute une entrée datée quand tu modifies le projet et indique les vérifications faites ainsi que celles qui restent à faire.
 
+## 17 décembre 2026 — Claude — Site : refonte du design (PC + téléphone)
+
+- Design repris de la maquette (artboards Accueil / Chapitre / Index, PC et mobile). Corps de texte en Inter (woff2 locaux dans `site/fonts/`, licence OFL jointe), titres en Pixelify. Les chiffres passent en VT323 (`.d`, helper `dg()` dans `app.js`) car Pixelify rend le 5 comme un S.
+- `index.html` : en-tête `.top-in` et bouton burger `#menu`. À ≤ 900 px, la nav devient un menu déroulant et la recherche se réduit à une icône. Entre 901 et 1359 px, la nav passe sur une deuxième ligne défilante.
+- `app.js` : accueil réécrit (hero avec compteurs calculés depuis `NR`, onglets MK1-3 avec rendu et plage RF, 5 étapes, chaîne combustible → réseau, cartes chapitres, tableau comparatif depuis `NR.rules`, bandeau Nébrium). Chapitre : sommaire repliable `details.toc`, en-tête « Chapitre NN / total », liens en lignes numérotées `.lrow`, pager précédent / suivant. Index des objets : cartes `.ocard` et compteurs par catégorie. Pied de page rempli en JS. Nouvelles clés i18n FR / EN.
+- `style.css` réécrit : jetons de thème, composants, media queries 900 / 380 px. Les règles des visionneuses 3D, crafts, flux, guide et arbre sont conservées. Mouvement réduit respecté.
+- Vérifié (Chromium headless, 1440 et 390 px) : 0 erreur JS et 0 débordement horizontal sur accueil, chapitre, objets, fiche objet, guide, réacteurs 3D, centrale, salle des machines. Le `.stage` de base a dû être remis après la réécriture, sinon le canvas grandissait sans fin.
+- Reste à faire : vérifier en FR et EN sur un vrai téléphone, et mettre à jour `docs/site_captures/` (`node tools/render_site.js --captures`, pas lancé).
+
 ## 6 décembre 2026 — Claude — Site : symbole radioactif sur les coins (merge `correctifs-reacteur`)
 
 - Fusion de `d9001af` : plus de variante `face_sign`, le symbole est sur les 8 coins seulement. Retour à 361 textures du mod et 165 modèles ; atlas, icônes et rendus régénérés. Le rendu MK3 montre le symbole aux coins.
